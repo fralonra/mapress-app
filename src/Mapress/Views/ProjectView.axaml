@@ -1,0 +1,61 @@
+<UserControl
+    x:Class="Mapress.Views.ProjectView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:ProjectViewModel">
+
+    <StackPanel Margin="20" Spacing="4">
+        <StackPanel Spacing="4">
+            <Label Content="Name" Target="NameBox" />
+            <TextBox
+                x:Name="NameBox"
+                PlaceholderText="Project Title"
+                Text="{Binding Name}" />
+            <TextBlock Text="{Binding Name}" />
+        </StackPanel>
+        <StackPanel Spacing="4">
+            <Label Content="Author" Target="AuthorBox" />
+            <TextBox
+                x:Name="AuthorBox"
+                PlaceholderText="Author"
+                Text="{Binding Author}" />
+        </StackPanel>
+
+        <Button Command="{Binding NewDocumentCommand}" Content="New Document" />
+
+        <ItemsControl ItemsSource="{Binding Documents}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border
+                        Padding="12"
+                        BorderBrush="Black"
+                        BorderThickness="1"
+                        CornerRadius="4">
+                        <StackPanel Spacing="4">
+                            <TextBox PlaceholderText="Document Title" Text="{Binding Name}" />
+                            <StackPanel Spacing="2">
+                                <Button
+                                    Command="{Binding $parent[ItemsControl].((vm:ProjectViewModel)DataContext).EditDocumentCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="Edit" />
+                                <Button
+                                    Command="{Binding $parent[ItemsControl].((vm:ProjectViewModel)DataContext).RemoveDocumentCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="Remove" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+
+</UserControl>

@@ -1,0 +1,60 @@
+<UserControl
+    x:Class="Mapress.Views.LayersPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:LayersViewModel">
+
+    <Grid Margin="8" RowDefinitions="*, Auto">
+        <ListBox
+            Grid.Row="0"
+            ItemsSource="{Binding Layers}"
+            SelectedItem="{Binding Layer}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Button Command="{Binding ToggleVisibleCommand}" ToolTip.Tip="Toggle Visibility">
+                            <Panel>
+                                <materialIcons:MaterialIcon IsVisible="{Binding Visible}" Kind="EyeOutline" />
+                                <materialIcons:MaterialIcon IsVisible="{Binding !Visible}" Kind="EyeOffOutline" />
+                            </Panel>
+                        </Button>
+                        <Button Command="{Binding ToggleLockedCommand}" ToolTip.Tip="Toggle Lock State">
+                            <Panel>
+                                <materialIcons:MaterialIcon IsVisible="{Binding Locked}" Kind="LockOutline" />
+                                <materialIcons:MaterialIcon IsVisible="{Binding !Locked}" Kind="LockOpenVariantOutline" />
+                            </Panel>
+                        </Button>
+                        <TextBox Text="{Binding Name}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel
+            Grid.Row="1"
+            Margin="0,8,0,0"
+            Orientation="Horizontal"
+            Spacing="4">
+            <Button
+                Command="{Binding NewRasterLayerCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=CheckerboardPlus}"
+                ToolTip.Tip="New Raster Layer" />
+            <Button
+                Command="{Binding NewVectorLayerCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=LayersPlus}"
+                ToolTip.Tip="New Vector Layer" />
+            <Separator
+                Width="1"
+                Height="NaN"
+                Margin="4,0" />
+            <Button
+                Command="{Binding RemoveSelectedLayerCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=DeleteOutline}"
+                ToolTip.Tip="Remove Selected Layer" />
+        </StackPanel>
+    </Grid>
+
+</UserControl>

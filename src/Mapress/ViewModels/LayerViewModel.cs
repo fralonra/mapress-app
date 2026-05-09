@@ -1,0 +1,79 @@
+using System;
+using System.ComponentModel;
+using Mapress.Models;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
+
+namespace Mapress.ViewModels;
+
+public partial class LayerViewModel : ViewModelBase
+{
+    private readonly LayerModel _data;
+    public LayerModel Layer => _data;
+
+    [Reactive] private string _name = string.Empty;
+    [Reactive] private bool _visible;
+    [Reactive] private bool _locked;
+    [Reactive] private double _opacity;
+
+    public LayerViewModel(LayerModel data)
+    {
+        _data = data;
+        _data.PropChanged += PropChanged;
+
+        Name = _data.Name;
+        Visible = _data.Visible;
+        Locked = _data.Locked;
+        Opacity = _data.Opacity;
+
+        this.WhenAnyValue(x => x.Name)
+            .Subscribe(value =>
+            {
+                if (value.Trim() == string.Empty)
+                {
+                    _data.Name = $"Layer {_data.Id}";
+                }
+                else
+                {
+                    _data.Name = value;
+                }
+            });
+        this.WhenAnyValue(x => x.Visible)
+            .Subscribe(value => _data.Visible = value);
+        this.WhenAnyValue(x => x.Locked)
+            .Subscribe(value => _data.Locked = value);
+        this.WhenAnyValue(x => x.Opacity)
+            .Subscribe(value => _data.Opacity = value);
+    }
+
+    private void PropChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(LayerModel.Name):
+                Name = _data.Name;
+                break;
+            case nameof(LayerModel.Visible):
+                Visible = _data.Visible;
+                break;
+            case nameof(LayerModel.Locked):
+                Locked = _data.Locked;
+                break;
+            case nameof(LayerModel.Opacity):
+                Opacity = _data.Opacity;
+                break;
+        }
+    }
+
+    [ReactiveCommand]
+    private void ToggleLocked()
+    {
+        _data.Locked = !_data.Locked;
+    }
+
+    [ReactiveCommand]
+    private void ToggleVisible()
+    {
+        _data.Visible = !_data.Visible;
+    }
+}

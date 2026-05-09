@@ -1,0 +1,34 @@
+<UserControl
+    x:Class="Mapress.Views.MenuBar"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:MenuBarViewModel">
+
+    <Menu>
+        <MenuItem Header="_File">
+            <MenuItem Header="_New" InputGesture="Ctrl+N" />
+            <Separator />
+            <MenuItem Header="_Open" InputGesture="Ctrl+O" />
+            <Separator />
+            <MenuItem Header="_Save" InputGesture="Ctrl+S" />
+            <Separator />
+            <MenuItem Header="_Export" InputGesture="Ctrl+X" />
+            <Separator />
+            <MenuItem
+                Command="{Binding AppExit}"
+                Header="_Exit"
+                InputGesture="Ctrl+Q" />
+        </MenuItem>
+        <MenuItem Header="_Edit">
+            <MenuItem Header="_Preferences" />
+        </MenuItem>
+        <MenuItem Header="_Document" />
+        <MenuItem Header="_Layer" />
+        <MenuItem Header="_Plugins" />
+        <MenuItem Header="_Help">
+            <MenuItem Header="_About" />
+        </MenuItem>
+    </Menu>
+
+</UserControl>

@@ -1,0 +1,62 @@
+// using System.ComponentModel;
+// using Mapress.Models;
+
+// namespace Mapress.Services;
+
+// public sealed class LayerService(LayerModel layer)
+// {
+//     private readonly LayerModel _data = layer;
+//     public LayerModel Data => _data;
+
+//     public ulong Id => Data.Data.GetId();
+//     public string Name
+//     {
+//         get => Data.Data.GetName();
+//         set
+//         {
+//             if (Name != value)
+//             {
+//                 Data.Data.SetName(value);
+//                 PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+//             }
+//         }
+//     }
+//     public bool Visible
+//     {
+//         get => Data.Data.GetVisible();
+//         set
+//         {
+//             if (Data.Data.GetVisible() != value)
+//             {
+//                 Data.Data.SetVisible(value);
+//                 PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Visible)));
+//             }
+//         }
+//     }
+//     public bool Locked
+//     {
+//         get => Data.Data.GetLocked();
+//         set
+//         {
+//             if (Data.Data.GetLocked() != value)
+//             {
+//                 Data.Data.SetLocked(value);
+//                 PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Locked)));
+//             }
+//         }
+//     }
+//     public double Opacity
+//     {
+//         get => Data.Data.GetOpacity();
+//         set
+//         {
+//             if (Data.Data.GetOpacity() != value)
+//             {
+//                 Data.Data.SetOpacity(value);
+//                 PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Opacity)));
+//             }
+//         }
+//     }
+
+//     public event PropertyChangedEventHandler? PropChanged;
+// }

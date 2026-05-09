@@ -1,0 +1,72 @@
+<UserControl
+    x:Class="Mapress.Views.CanvasView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:CanvasViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="GridSplitter">
+            <Setter Property="MinHeight" Value="1" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="200" />
+            <ColumnDefinition Width="*" MinWidth="400" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition
+                Width="200"
+                MinWidth="200"
+                MaxWidth="400" />
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" RowDefinitions="*,*">
+            <v:ToolBox Grid.Row="0" />
+            <TextBlock
+                Grid.Row="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="16"
+                FontWeight="Bold"
+                Text="Properties" />
+        </Grid>
+
+        <v:DocumentCanvas Grid.Column="1" Focusable="True" />
+
+        <GridSplitter
+            Grid.Column="2"
+            Width="4"
+            Background="Gray">
+            <GridSplitter.Template>
+                <ControlTemplate>
+                    <Border
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="Black"
+                        BorderThickness="1">
+                        <Rectangle
+                            Width="2"
+                            Height="20"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Fill="White" />
+                    </Border>
+                </ControlTemplate>
+            </GridSplitter.Template>
+        </GridSplitter>
+
+        <Grid Grid.Column="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" MinHeight="200" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" MinHeight="200" />
+            </Grid.RowDefinitions>
+            <v:LayerPanel Grid.Row="0" />
+            <GridSplitter Grid.Row="1" Background="Gray" />
+            <v:LayersPanel Grid.Row="2" />
+        </Grid>
+    </Grid>
+
+</UserControl>

@@ -1,0 +1,14 @@
+<UserControl
+    x:Class="Mapress.Views.LayerPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:LayerViewModel">
+
+    <StackPanel Margin="8" Spacing="8">
+        <TextBlock Text="{Binding Name}" />
+    </StackPanel>
+
+</UserControl>
