@@ -55,10 +55,7 @@
                     Command="{Binding $parent[ItemsControl].((vm:ToolBoxViewModel)DataContext).ActivateToolCommand}"
                     CommandParameter="{Binding}"
                     ToolTip.Tip="{Binding ToolTip}">
-                    <Image
-                        Width="24"
-                        Height="24"
-                        Source="{Binding Icon}" />
+                    <materialIcons:MaterialIcon Kind="{Binding Icon}" />
                 </Button>
             </DataTemplate>
         </ItemsControl.ItemTemplate>

@@ -1,40 +1,30 @@
-using System;
 using Avalonia;
 using Avalonia.Input;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using ReactiveUI;
+using Material.Icons;
 
 namespace Mapress.Tools;
 
-public sealed class SelectTool : ReactiveObject, IMapressTool
+public sealed class SelectTool : ToolBase
 {
-    public string Name => "Select";
-
-    public string ToolTip => "Select and move objects";
-
-    public bool IsActivated { get; set; }
-
-    public Bitmap Icon { get; }
-
-    public ToolKind Kind => ToolKind.Common;
-
-    public SelectTool()
+    public SelectTool() : base(
+        "Select",
+        ToolKind.Common,
+        MaterialIconKind.CursorDefault,
+        "Select and move objects"
+    )
     {
-        var uri = new Uri("avares://Mapress/Assets/Tools/select.png");
-        Icon = new Bitmap(AssetLoader.Open(uri));
     }
 
-    public void OnActivated(Vector position)
+    public override void OnActivated(Vector position)
     {
         Serilog.Log.Information("SelectTool activated at {Position}", position);
     }
 
-    public void OnKeyDown(Key key, KeyModifiers modifiers)
+    public override void OnKeyDown(Key key, KeyModifiers modifiers)
     {
     }
 
-    public void OnMotion(Vector position)
+    public override void OnMotion(Vector position)
     {
         Serilog.Log.Information("SelectTool motion at {Position}", position);
     }

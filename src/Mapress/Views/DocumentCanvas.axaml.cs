@@ -3,14 +3,10 @@ using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Media;
 using Mapress.Common;
 using Mapress.Controls;
 using Mapress.Services;
-using Mapress.Settings;
 using Mapress.Tools;
-using Mapress.ViewModels;
-using ReactiveUI.SourceGenerators;
 
 namespace Mapress.Views;
 
@@ -41,10 +37,8 @@ public partial class DocumentCanvas : UserControl
             _height = document.Height;
 
             DrawingArea.SetPaperSize(_width, _height);
-            // DrawingArea.SetViewportBounds(Bounds);
 
             DrawingArea.BoundsChanged += BoundsChanged;
-            // DrawingArea.CursorChanged += CursorChanged;
             DrawingArea.ScaleChanged += ScaleChanged;
 
             _backend = new BackendService(_width, _height);
@@ -113,31 +107,30 @@ public partial class DocumentCanvas : UserControl
         SizeControl.Height = e.Value.Height;
     }
 
-    // private void CursorChanged(object? sender, ValueChangedEventArgs<Cursor> e)
-    // {
-    //     Serilog.Log.Debug("Cursor changed to {Cursor}", e.Value);
-    //     Cursor = e.Value;
-    // }
-
     private void ScaleChanged(object? sender, ValueChangedEventArgs<float> e)
     {
         SharedInfoService.Current.CanvasScale = e.Value;
     }
 
-    private void ToolPropChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void ToolPropChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(ToolService.Tool))
         {
-            Serilog.Log.Debug("Tool changed to {Tool}", ToolService.Current.Tool?.Name ?? "null");
-            if (ToolService.Current.Tool is IMapressTool tool)
+            if (ToolService.Current.Tool is ToolBase tool)
             {
-                DrawingArea.Cursor = CursorHelper.CreateFromIcon(tool.Icon, 32, PixelPoint.Origin);
+                var cursor = CursorService.Current.Get(tool.Name);
+                if (cursor is null)
+                {
+                    cursor = CursorService.CreateFromIcon(tool.Icon, 24, PixelPoint.Origin);
+                    CursorService.Current.Register(tool.Name, cursor);
+                }
+
+                DrawingArea.Cursor = cursor;
             }
             else
             {
                 DrawingArea.Cursor = Cursor.Default;
             }
-            // RaiseEvent(new ValueChangedEventArgs<Cursor>(CursorChangedEvent, Cursor));
         }
     }
 

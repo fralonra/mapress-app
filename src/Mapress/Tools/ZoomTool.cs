@@ -1,40 +1,30 @@
-using System;
 using Avalonia;
 using Avalonia.Input;
-using Avalonia.Media.Imaging;
-using Avalonia.Platform;
-using ReactiveUI;
+using Material.Icons;
 
 namespace Mapress.Tools;
 
-public sealed partial class ZoomTool : ReactiveObject, IMapressTool
+public sealed partial class ZoomTool : ToolBase
 {
-    public string Name => "Zoom";
-
-    public string ToolTip => "Zoom in and out";
-
-    public bool IsActivated { get; set; }
-
-    public Bitmap Icon { get; }
-
-    public ToolKind Kind => ToolKind.Common;
-
-    public ZoomTool()
+    public ZoomTool() : base(
+        "Zoom",
+        ToolKind.Common,
+        MaterialIconKind.Magnify,
+        "Zoom in and out"
+    )
     {
-        var uri = new Uri("avares://Mapress/Assets/Tools/zoom.png");
-        Icon = new Bitmap(AssetLoader.Open(uri));
     }
 
-    public void OnActivated(Vector position)
+    public override void OnActivated(Vector position)
     {
         Serilog.Log.Information("ZoomTool activated at {Position}", position);
     }
 
-    public void OnKeyDown(Key key, KeyModifiers modifiers)
+    public override void OnKeyDown(Key key, KeyModifiers modifiers)
     {
     }
 
-    public void OnMotion(Vector position)
+    public override void OnMotion(Vector position)
     {
         Serilog.Log.Information("ZoomTool motion at {Position}", position);
     }

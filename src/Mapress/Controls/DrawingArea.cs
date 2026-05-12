@@ -2,45 +2,16 @@ using System;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Mapress.Common;
-using Mapress.Services;
-using Mapress.Tools;
 
 namespace Mapress.Controls;
 
-public class DrawingArea : Control
+public sealed class DrawingArea : Control
 {
-    // public static readonly StyledProperty<ushort> PaperWidthProperty =
-    //     AvaloniaProperty.Register<DrawingArea, ushort>(nameof(PaperWidth), defaultValue: 0);
-
-    // public ushort PaperWidth
-    // {
-    //     get => GetValue(PaperWidthProperty);
-    //     set
-    //     {
-    //         SetValue(PaperWidthProperty, value);
-    //         SetPaperSize(value, PaperHeight);
-    //     }
-    // }
-
-    // public static readonly StyledProperty<ushort> PaperHeightProperty =
-    //     AvaloniaProperty.Register<DrawingArea, ushort>(nameof(PaperHeight), defaultValue: 0);
-
-    // public ushort PaperHeight
-    // {
-    //     get => GetValue(PaperHeightProperty);
-    //     set
-    //     {
-    //         SetValue(PaperHeightProperty, value);
-    //         SetPaperSize(PaperWidth, value);
-    //     }
-    // }
-
     public static readonly RoutedEvent<ValueChangedEventArgs<Rect>> BoundsChangedEvent =
         RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<Rect>>("BoundsChanged", RoutingStrategies.Bubble);
 
@@ -49,15 +20,6 @@ public class DrawingArea : Control
         add => AddHandler(BoundsChangedEvent, value);
         remove => RemoveHandler(BoundsChangedEvent, value);
     }
-
-    // public static readonly RoutedEvent<ValueChangedEventArgs<Cursor>> CursorChangedEvent =
-    //     RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<Cursor>>("CursorChanged", RoutingStrategies.Bubble);
-
-    // public event EventHandler<ValueChangedEventArgs<Cursor>> CursorChanged
-    // {
-    //     add => AddHandler(CursorChangedEvent, value);
-    //     remove => RemoveHandler(CursorChangedEvent, value);
-    // }
 
     public static readonly RoutedEvent<ValueChangedEventArgs<float>> ScaleChangedEvent =
         RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<float>>("ValueChanged", RoutingStrategies.Bubble);
@@ -82,7 +44,6 @@ public class DrawingArea : Control
 
     public DrawingArea()
     {
-        // ToolService.Current.PropChanged += ToolPropChanged;
     }
 
     public override void Render(DrawingContext context)
@@ -163,23 +124,6 @@ public class DrawingArea : Control
         _scale = Math.Clamp(scale, 0.1, 4);
         RaiseEvent(new ValueChangedEventArgs<float>(ScaleChangedEvent, (float)_scale));
     }
-
-    // private void ToolPropChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    // {
-    //     if (e.PropertyName == nameof(ToolService.Tool))
-    //     {
-    //         Serilog.Log.Debug("Tool changed to {Tool}", ToolService.Current.Tool?.Name ?? "null");
-    //         if (ToolService.Current.Tool is IMapressTool tool)
-    //         {
-    //             Cursor = CursorHelper.CreateFromIcon(tool.Icon, PixelPoint.Origin);
-    //         }
-    //         else
-    //         {
-    //             Cursor = Cursor.Default;
-    //         }
-    //         RaiseEvent(new ValueChangedEventArgs<Cursor>(CursorChangedEvent, Cursor));
-    //     }
-    // }
 
     private void AdjustCanvas()
     {

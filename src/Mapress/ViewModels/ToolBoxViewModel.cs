@@ -15,8 +15,8 @@ public partial class ToolBoxViewModel : ViewModelBase
 {
     private readonly ToolService _data = ToolService.Current;
 
-    private readonly ReadOnlyObservableCollection<IMapressTool> _tools;
-    public ReadOnlyObservableCollection<IMapressTool> Tools => _tools;
+    private readonly ReadOnlyObservableCollection<ToolBase> _tools;
+    public ReadOnlyObservableCollection<ToolBase> Tools => _tools;
 
     public ToolBoxViewModel()
     {
@@ -28,8 +28,8 @@ public partial class ToolBoxViewModel : ViewModelBase
 
         _data.Tools
             .ToObservableChangeSet()
-            .Filter(tool => tool is IMapressTool)
-            .Transform(tool => (IMapressTool)tool)
+            .Filter(tool => tool is ToolBase)
+            .Transform(tool => (ToolBase)tool)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _tools)
             .Subscribe();
@@ -40,27 +40,19 @@ public partial class ToolBoxViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void ActivateTool(IMapressTool tool)
+    private void ActivateTool(ToolBase tool)
     {
         if (tool.IsActivated)
         {
             return;
         }
 
-        if (_data.Tool is IMapressTool prevTool)
+        if (_data.Tool is ToolBase prevTool)
         {
             prevTool.IsActivated = false;
-            if (prevTool is ReactiveObject pt)
-            {
-                pt.RaisePropertyChanged(nameof(IMapressTool.IsActivated));
-            }
         }
 
         tool.IsActivated = true;
-        if (tool is ReactiveObject t)
-        {
-            t.RaisePropertyChanged(nameof(IMapressTool.IsActivated));
-        }
         _data.Tool = tool;
     }
 }
