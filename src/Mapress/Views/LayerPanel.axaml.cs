@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Mapress.Backend;
 using Mapress.Services;
 using Mapress.ViewModels;
-using Splat;
 
 namespace Mapress.Views;
 

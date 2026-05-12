@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Mapress.ViewModels;
-using Splat;
 
 namespace Mapress.Views;
 
@@ -10,6 +9,6 @@ public partial class ToolBox : UserControl
     {
         InitializeComponent();
 
-        DataContext = AppLocator.Current.GetService<ToolBoxViewModel>() ?? new ToolBoxViewModel();
+        DataContext = new ToolBoxViewModel();
     }
 }

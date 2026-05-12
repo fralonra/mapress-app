@@ -1,7 +1,6 @@
 using Avalonia;
-using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Mapress.Views;
+using Mapress.Services;
 
 namespace Mapress;
 
@@ -14,10 +13,7 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            desktop.MainWindow = new MainWindow();
-        }
+        LifetimeService.Current.Startup();
 
         base.OnFrameworkInitializationCompleted();
     }

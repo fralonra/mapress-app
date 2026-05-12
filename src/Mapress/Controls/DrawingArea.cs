@@ -15,31 +15,31 @@ namespace Mapress.Controls;
 
 public class DrawingArea : Control
 {
-    public static readonly StyledProperty<ushort> PaperWidthProperty =
-        AvaloniaProperty.Register<DrawingArea, ushort>(nameof(PaperWidth), defaultValue: 0);
+    // public static readonly StyledProperty<ushort> PaperWidthProperty =
+    //     AvaloniaProperty.Register<DrawingArea, ushort>(nameof(PaperWidth), defaultValue: 0);
 
-    public ushort PaperWidth
-    {
-        get => GetValue(PaperWidthProperty);
-        set
-        {
-            SetValue(PaperWidthProperty, value);
-            SetPaperSize(value, PaperHeight);
-        }
-    }
+    // public ushort PaperWidth
+    // {
+    //     get => GetValue(PaperWidthProperty);
+    //     set
+    //     {
+    //         SetValue(PaperWidthProperty, value);
+    //         SetPaperSize(value, PaperHeight);
+    //     }
+    // }
 
-    public static readonly StyledProperty<ushort> PaperHeightProperty =
-        AvaloniaProperty.Register<DrawingArea, ushort>(nameof(PaperHeight), defaultValue: 0);
+    // public static readonly StyledProperty<ushort> PaperHeightProperty =
+    //     AvaloniaProperty.Register<DrawingArea, ushort>(nameof(PaperHeight), defaultValue: 0);
 
-    public ushort PaperHeight
-    {
-        get => GetValue(PaperHeightProperty);
-        set
-        {
-            SetValue(PaperHeightProperty, value);
-            SetPaperSize(PaperWidth, value);
-        }
-    }
+    // public ushort PaperHeight
+    // {
+    //     get => GetValue(PaperHeightProperty);
+    //     set
+    //     {
+    //         SetValue(PaperHeightProperty, value);
+    //         SetPaperSize(PaperWidth, value);
+    //     }
+    // }
 
     public static readonly RoutedEvent<ValueChangedEventArgs<Rect>> BoundsChangedEvent =
         RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<Rect>>("BoundsChanged", RoutingStrategies.Bubble);
@@ -50,14 +50,14 @@ public class DrawingArea : Control
         remove => RemoveHandler(BoundsChangedEvent, value);
     }
 
-    public static readonly RoutedEvent<ValueChangedEventArgs<Cursor>> CursorChangedEvent =
-        RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<Cursor>>("CursorChanged", RoutingStrategies.Bubble);
+    // public static readonly RoutedEvent<ValueChangedEventArgs<Cursor>> CursorChangedEvent =
+    //     RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<Cursor>>("CursorChanged", RoutingStrategies.Bubble);
 
-    public event EventHandler<ValueChangedEventArgs<Cursor>> CursorChanged
-    {
-        add => AddHandler(CursorChangedEvent, value);
-        remove => RemoveHandler(CursorChangedEvent, value);
-    }
+    // public event EventHandler<ValueChangedEventArgs<Cursor>> CursorChanged
+    // {
+    //     add => AddHandler(CursorChangedEvent, value);
+    //     remove => RemoveHandler(CursorChangedEvent, value);
+    // }
 
     public static readonly RoutedEvent<ValueChangedEventArgs<float>> ScaleChangedEvent =
         RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<float>>("ValueChanged", RoutingStrategies.Bubble);
@@ -68,8 +68,7 @@ public class DrawingArea : Control
         remove => RemoveHandler(ScaleChangedEvent, value);
     }
 
-    private const double _translateMultiplier = 50;
-    private const double _paperMargin = 20;
+    private const double _translateMultiplier = 100;
 
     private WriteableBitmap? _bitmap;
     private Rect _paperBounds;
@@ -83,7 +82,7 @@ public class DrawingArea : Control
 
     public DrawingArea()
     {
-        ToolService.Current.PropChanged += ToolPropChanged;
+        // ToolService.Current.PropChanged += ToolPropChanged;
     }
 
     public override void Render(DrawingContext context)
@@ -124,6 +123,7 @@ public class DrawingArea : Control
             Math.Clamp(translate.X, _viewportBounds.Left - _paperBounds.Left * _scale, _viewportBounds.Right - _paperBounds.Right * _scale),
             Math.Clamp(translate.Y, _viewportBounds.Top - _paperBounds.Top * _scale, _viewportBounds.Bottom - _paperBounds.Bottom * _scale)
         );
+        Serilog.Log.Information($"draw pb {_paperBounds} vb {_viewportBounds} tx {translate}");
         _translate = translate;
     }
 
@@ -164,22 +164,22 @@ public class DrawingArea : Control
         RaiseEvent(new ValueChangedEventArgs<float>(ScaleChangedEvent, (float)_scale));
     }
 
-    private void ToolPropChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(ToolService.Tool))
-        {
-            Serilog.Log.Debug("Tool changed to {Tool}", ToolService.Current.Tool?.Name ?? "null");
-            if (ToolService.Current.Tool is IMapressTool tool)
-            {
-                Cursor = CursorHelper.CreateFromIcon(tool.Icon, PixelPoint.Origin);
-            }
-            else
-            {
-                Cursor = Cursor.Default;
-            }
-            RaiseEvent(new ValueChangedEventArgs<Cursor>(CursorChangedEvent, Cursor));
-        }
-    }
+    // private void ToolPropChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    // {
+    //     if (e.PropertyName == nameof(ToolService.Tool))
+    //     {
+    //         Serilog.Log.Debug("Tool changed to {Tool}", ToolService.Current.Tool?.Name ?? "null");
+    //         if (ToolService.Current.Tool is IMapressTool tool)
+    //         {
+    //             Cursor = CursorHelper.CreateFromIcon(tool.Icon, PixelPoint.Origin);
+    //         }
+    //         else
+    //         {
+    //             Cursor = Cursor.Default;
+    //         }
+    //         RaiseEvent(new ValueChangedEventArgs<Cursor>(CursorChangedEvent, Cursor));
+    //     }
+    // }
 
     private void AdjustCanvas()
     {

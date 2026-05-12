@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Mapress.ViewModels;
-using Splat;
 
 namespace Mapress.Views;
 
@@ -10,6 +9,6 @@ public partial class CanvasView : UserControl
     {
         InitializeComponent();
 
-        DataContext = AppLocator.Current.GetService<CanvasViewModel>() ?? new CanvasViewModel();
+        DataContext = new CanvasViewModel();
     }
 }

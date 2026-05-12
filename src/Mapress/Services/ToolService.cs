@@ -9,18 +9,16 @@ public sealed class ToolService
 {
     private readonly ToolSet _toolSet = new();
 
-    private ITool? _currentTool;
-
     public ReadOnlyObservableCollection<ITool> Tools => new(_toolSet.Tools);
 
     public ITool? Tool
     {
-        get => _currentTool;
+        get;
         set
         {
-            if (_currentTool != value)
+            if (field != value)
             {
-                _currentTool = value;
+                field = value;
                 PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Tool)));
             }
         }

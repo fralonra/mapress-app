@@ -1,50 +1,85 @@
-using System.Linq;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using Mapress.Models;
 
 namespace Mapress.Services;
 
-public static class DocumentService
+public class DocumentService() : StoreServiceBase<DocumentModel>
 {
-    public static void NewLayerRaster(DocumentModel data)
+    private readonly Dictionary<Guid, ObservableCollection<Guid>> _layerMap = [];
+    private readonly Dictionary<Guid, ulong> _layerIdMap = [];
+
+    public static DocumentService Current { get; } = new();
+
+    public new void Remove(Guid id)
     {
-        var id = data.Data.NewLayerRaster();
+        base.Remove(id);
+        _layerMap.Remove(id);
+    }
+
+    public ObservableCollection<Guid> GetLayers(Guid id)
+    {
+        if (!_layerMap.ContainsKey(id))
+        {
+            _layerMap.Add(id, []);
+        }
+        return _layerMap[id];
+    }
+
+    public Guid? NewLayerRaster(Guid documentId)
+    {
+        var document = Get(documentId)!;
+
+        var id = document.NewLayerRaster();
         if (id is ulong layerId)
         {
-            AddLayer(data, layerId);
+            return AddLayer(document, documentId, layerId);
         }
+
+        return null;
     }
 
-    public static void NewLayerVector(DocumentModel data)
+    public Guid? NewLayerVector(Guid documentId)
     {
-        var id = data.Data.NewLayerVector();
+        var document = Get(documentId)!;
+
+        var id = document.NewLayerVector();
         if (id is ulong layerId)
         {
-            AddLayer(data, layerId);
+            return AddLayer(document, documentId, layerId);
         }
+
+        return null;
     }
 
-    public static void RemoveLayer(DocumentModel data, int id)
+    public void RemoveLayer(Guid documentId, Guid layerId)
     {
-        if (data.Data.RemoveLayer((ulong)id))
-        {
-            var index = data.Layers.Select((layer, idx) => new { layer, idx })
-                .FirstOrDefault(x => x.layer.Id == (ulong)id)?.idx ?? -1;
-            if (index >= 0)
-            {
-                data.Layers.RemoveAt(index);
-            }
-        }
-    }
+        var document = Get(documentId)!;
 
-    private static void AddLayer(DocumentModel data, ulong id)
-    {
-        var layer = data.Data.GetLayer(id);
-        if (layer is null)
+        if (!document.RemoveLayer(_layerIdMap[layerId]))
         {
             return;
         }
 
-        layer.SetName($"Layer {id}");
-        data.Layers.Add(new LayerModel(layer));
+        _layerMap.GetValueOrDefault(documentId)!.Remove(layerId);
+        _layerIdMap.Remove(layerId);
+    }
+
+    private Guid AddLayer(DocumentModel document, Guid documentId, ulong layerId)
+    {
+        var layer = document.GetLayer(layerId)!;
+        layer.SetName($"Layer {layerId}");
+
+        var layerUId = LayerService.Current.Register(new LayerModel(layer));
+        if (!_layerMap.ContainsKey(documentId))
+        {
+            _layerMap.Add(documentId, []);
+        }
+
+        _layerMap.GetValueOrDefault(documentId)!.Add(layerUId);
+        _layerIdMap.Add(layerUId, layerId);
+
+        return layerUId;
     }
 }

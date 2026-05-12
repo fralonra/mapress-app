@@ -1,10 +1,13 @@
+using System;
 using Avalonia;
 using Avalonia.Input;
-using Material.Icons;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using ReactiveUI;
 
 namespace Mapress.Tools;
 
-public sealed class ZoomTool : IMapressTool
+public sealed partial class ZoomTool : ReactiveObject, IMapressTool
 {
     public string Name => "Zoom";
 
@@ -12,9 +15,15 @@ public sealed class ZoomTool : IMapressTool
 
     public bool IsActivated { get; set; }
 
-    public MaterialIconKind Icon => MaterialIconKind.Magnify;
+    public Bitmap Icon { get; }
 
     public ToolKind Kind => ToolKind.Common;
+
+    public ZoomTool()
+    {
+        var uri = new Uri("avares://Mapress/Assets/Tools/zoom.png");
+        Icon = new Bitmap(AssetLoader.Open(uri));
+    }
 
     public void OnActivated(Vector position)
     {
@@ -23,7 +32,6 @@ public sealed class ZoomTool : IMapressTool
 
     public void OnKeyDown(Key key, KeyModifiers modifiers)
     {
-
     }
 
     public void OnMotion(Vector position)

@@ -1,14 +1,19 @@
-using Avalonia.Controls.ApplicationLifetimes;
+using Mapress.Services;
+using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
 public partial class MenuBarViewModel : ViewModelBase
 {
-    public void AppExit()
+    [ReactiveCommand]
+    private void CloseEditor()
     {
-        if (Avalonia.Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            desktop.MainWindow?.Close();
-        }
+        LifetimeService.Current.CloseEditor();
+    }
+
+    [ReactiveCommand]
+    private void ExitApp()
+    {
+        LifetimeService.Current.Shutdown();
     }
 }

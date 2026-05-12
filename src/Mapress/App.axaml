@@ -10,6 +10,16 @@
         <local:ViewLocator />
     </Application.DataTemplates>
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- <ResourceInclude Source="/Resources/Icons/Tools.axaml" /> -->
+            </ResourceDictionary.MergedDictionaries>
+
+            <x:String x:Key="AppName">Mapress</x:String>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <FluentTheme />
         <materialIcons:MaterialIconStyles />

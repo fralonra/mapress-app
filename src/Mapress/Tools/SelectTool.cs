@@ -1,10 +1,13 @@
+using System;
 using Avalonia;
 using Avalonia.Input;
-using Material.Icons;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using ReactiveUI;
 
 namespace Mapress.Tools;
 
-public sealed class SelectTool : IMapressTool
+public sealed class SelectTool : ReactiveObject, IMapressTool
 {
     public string Name => "Select";
 
@@ -12,9 +15,15 @@ public sealed class SelectTool : IMapressTool
 
     public bool IsActivated { get; set; }
 
-    public MaterialIconKind Icon => MaterialIconKind.CursorDefault;
+    public Bitmap Icon { get; }
 
     public ToolKind Kind => ToolKind.Common;
+
+    public SelectTool()
+    {
+        var uri = new Uri("avares://Mapress/Assets/Tools/select.png");
+        Icon = new Bitmap(AssetLoader.Open(uri));
+    }
 
     public void OnActivated(Vector position)
     {
@@ -23,7 +32,6 @@ public sealed class SelectTool : IMapressTool
 
     public void OnKeyDown(Key key, KeyModifiers modifiers)
     {
-
     }
 
     public void OnMotion(Vector position)

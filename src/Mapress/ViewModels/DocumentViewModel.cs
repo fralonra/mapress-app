@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using Mapress.Models;
+using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -9,15 +10,18 @@ namespace Mapress.ViewModels;
 public partial class DocumentViewModel : ViewModelBase
 {
     private readonly DocumentModel _data;
-    public DocumentModel Document => _data;
+
+    public Guid Id { get; }
 
     [Reactive] private string _name;
     [Reactive] private ushort _width;
     [Reactive] private ushort _height;
 
-    public DocumentViewModel(DocumentModel data)
+    public DocumentViewModel(Guid id)
     {
-        _data = data;
+        Id = id;
+
+        _data = DocumentService.Current.Get(id)!;
         _data.PropChanged += PropChanged;
 
         Name = _data.Name;

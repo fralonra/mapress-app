@@ -16,7 +16,12 @@
             <MenuItem Header="_Export" InputGesture="Ctrl+X" />
             <Separator />
             <MenuItem
-                Command="{Binding AppExit}"
+                Command="{Binding CloseEditorCommand}"
+                Header="_Close"
+                InputGesture="Ctrl+W" />
+            <Separator />
+            <MenuItem
+                Command="{Binding ExitAppCommand}"
                 Header="_Exit"
                 InputGesture="Ctrl+Q" />
         </MenuItem>

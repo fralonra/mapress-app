@@ -9,7 +9,6 @@ using Mapress.Tools;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
-
 namespace Mapress.ViewModels;
 
 public partial class ToolBoxViewModel : ViewModelBase
@@ -43,11 +42,25 @@ public partial class ToolBoxViewModel : ViewModelBase
     [ReactiveCommand]
     private void ActivateTool(IMapressTool tool)
     {
+        if (tool.IsActivated)
+        {
+            return;
+        }
+
         if (_data.Tool is IMapressTool prevTool)
         {
             prevTool.IsActivated = false;
+            if (prevTool is ReactiveObject pt)
+            {
+                pt.RaisePropertyChanged(nameof(IMapressTool.IsActivated));
+            }
         }
+
         tool.IsActivated = true;
+        if (tool is ReactiveObject t)
+        {
+            t.RaisePropertyChanged(nameof(IMapressTool.IsActivated));
+        }
         _data.Tool = tool;
     }
 }

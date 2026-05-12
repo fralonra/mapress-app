@@ -1,5 +1,5 @@
+using System;
 using Mapress.Backend;
-using Mapress.Models;
 
 namespace Mapress.Services;
 
@@ -9,11 +9,18 @@ public sealed class BackendService(ushort width, ushort height)
 
     public byte[] Data()
     {
-        return _backend.Snapshot();
+        var bytes = _backend.Snapshot()!;
+        if (bytes is null)
+        {
+            Serilog.Log.Warning("Failed to get snapshot");
+            return [];
+        }
+
+        return bytes;
     }
 
-    public void RenderDocument(DocumentModel document)
+    public void RenderDocument(Guid id)
     {
-        _backend.RenderDocument(document.Data);
+        _backend.RenderDocument(DocumentService.Current.Get(id)!.Data);
     }
 }

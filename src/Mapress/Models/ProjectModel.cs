@@ -1,6 +1,5 @@
-using System.Collections.ObjectModel;
+using System;
 using System.ComponentModel;
-using System.Linq;
 using Mapress.Backend;
 
 namespace Mapress.Models;
@@ -9,10 +8,7 @@ public sealed class ProjectModel(Project data)
 {
     private readonly Project _data = data;
 
-    public Project Data => _data;
-    public readonly ObservableCollection<DocumentModel> Documents = new(data.GetDocuments().Select(document => new DocumentModel(document)));
-
-    public DocumentModel? Document
+    public Guid? Document
     {
         get;
         set
@@ -50,4 +46,19 @@ public sealed class ProjectModel(Project data)
     }
 
     public event PropertyChangedEventHandler? PropChanged;
+
+    public Document? GetDocument(uint index)
+    {
+        return _data.GetDocument(index);
+    }
+
+    public uint? NewDocument()
+    {
+        return _data.NewDocument();
+    }
+
+    public bool RemoveDocument(uint index)
+    {
+        return _data.RemoveDocument(index);
+    }
 }

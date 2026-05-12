@@ -4,16 +4,14 @@ namespace Mapress.Services;
 
 public sealed class SharedInfoService
 {
-    private float _canvasScale = 1;
-
     public float CanvasScale
     {
-        get => _canvasScale;
+        get;
         set
         {
-            if (_canvasScale != value)
+            if (field != value)
             {
-                _canvasScale = value;
+                field = value;
                 PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanvasScale)));
             }
         }

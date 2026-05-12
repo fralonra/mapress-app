@@ -1,6 +1,5 @@
-using System.Collections.ObjectModel;
+using System;
 using System.ComponentModel;
-using System.Linq;
 using Mapress.Backend;
 
 namespace Mapress.Models;
@@ -8,11 +7,9 @@ namespace Mapress.Models;
 public sealed class DocumentModel(Document data)
 {
     private readonly Document _data = data;
-
     public Document Data => _data;
-    public readonly ObservableCollection<LayerModel> Layers = new(data.GetLayers().Select(layer => new LayerModel(layer)));
 
-    public LayerModel? Layer
+    public Guid? Layer
     {
         get;
         set
@@ -62,4 +59,24 @@ public sealed class DocumentModel(Document data)
     }
 
     public event PropertyChangedEventHandler? PropChanged;
+
+    public Layer? GetLayer(ulong id)
+    {
+        return _data.GetLayer(id);
+    }
+
+    public ulong? NewLayerRaster()
+    {
+        return _data.NewLayerRaster();
+    }
+
+    public ulong? NewLayerVector()
+    {
+        return _data.NewLayerVector();
+    }
+
+    public bool RemoveLayer(ulong id)
+    {
+        return _data.RemoveLayer(id);
+    }
 }

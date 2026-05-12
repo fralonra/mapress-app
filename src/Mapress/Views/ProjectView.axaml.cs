@@ -1,8 +1,6 @@
 using Avalonia.Controls;
-using Mapress.Backend;
-using Mapress.Models;
+using Mapress.Services;
 using Mapress.ViewModels;
-using Splat;
 
 namespace Mapress.Views;
 
@@ -12,6 +10,7 @@ public partial class ProjectView : UserControl
     {
         InitializeComponent();
 
-        DataContext = AppLocator.Current.GetService<ProjectViewModel>() ?? new ProjectViewModel(new ProjectModel(new Project()));
+        var projectId = WorkspaceService.Current.GetCurrentProjectIdOrSetNew();
+        DataContext = new ProjectViewModel(projectId);
     }
 }

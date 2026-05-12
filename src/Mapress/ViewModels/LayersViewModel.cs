@@ -19,6 +19,8 @@ public partial class LayersViewModel : ViewModelBase
 {
     private readonly DocumentModel _document;
 
+    public Guid DocumentId { get; }
+
     [Reactive] private LayerViewModel? _layer;
 
     private readonly ReadOnlyObservableCollection<LayerViewModel> _layers;
@@ -26,7 +28,7 @@ public partial class LayersViewModel : ViewModelBase
 
     private readonly IObservable<bool> _hasLayerSelected;
 
-    public LayersViewModel(DocumentModel document)
+    public LayersViewModel(Guid documentId)
     {
         // ProjectService.Current.PropChanged += ProjectPropChanged;
 
@@ -36,12 +38,16 @@ public partial class LayersViewModel : ViewModelBase
         //     _layers = new ReadOnlyObservableCollection<LayerViewModel>([]);
         // }
 
-        _document = document;
+        DocumentId = documentId;
+
+        var service = DocumentService.Current;
+
+        _document = service.Get(documentId)!;
         _document.PropChanged += DocumentPropChanged;
 
-        _document.Layers
+        service.GetLayers(documentId)
             .ToObservableChangeSet()
-            .Transform(layer => new LayerViewModel(layer))
+            .Transform(id => new LayerViewModel(id))
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _layers)
             .Subscribe();
@@ -57,7 +63,7 @@ public partial class LayersViewModel : ViewModelBase
         switch (e.PropertyName)
         {
             case nameof(DocumentModel.Layer):
-                Layer = Layers.FirstOrDefault(x => x.Layer == _document.Layer);
+                Layer = Layers.FirstOrDefault(x => x.Id == _document.Layer);
                 break;
         }
     }
@@ -91,44 +97,37 @@ public partial class LayersViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(CanAddRasterLayer))]
     private void NewRasterLayer()
     {
-        DocumentService.NewLayerRaster(_document);
+        DocumentService.Current.NewLayerRaster(DocumentId);
     }
 
     private bool CanAddVectorLayer() => Layers.Count < 10;
     [ReactiveCommand(CanExecute = nameof(CanAddVectorLayer))]
     private void NewVectorLayer()
     {
-        DocumentService.NewLayerVector(_document);
+        DocumentService.Current.NewLayerVector(DocumentId);
     }
 
     [ReactiveCommand]
     private void RemoveLayer(LayerViewModel layer)
     {
-        DocumentService.RemoveLayer(_document, Layers.IndexOf(layer));
+        DocumentService.Current.RemoveLayer(DocumentId, layer.Id);
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasLayerSelected))]
-    private async Task RemoveSelectedLayerAsync()
+    private async Task RemoveSelectedLayer()
     {
         if (Layer is null)
         {
             return;
         }
 
-        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-            var window = desktop.MainWindow;
-            if (window is null)
-            {
-                return;
-            }
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ConfirmDialog("Are you sure you want to delete this layer: " + Layer.Name + " ?");
 
-            var dialog = new ConfirmDialog("Are you sure you want to delete this layer: " + Layer.Name + " ?");
-            bool? result = await dialog.ShowDialog<bool?>(window);
-            if (result == true)
-            {
-                DocumentService.RemoveLayer(_document, Layers.IndexOf(Layer));
-            }
+        bool? result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            DocumentService.Current.RemoveLayer(DocumentId, Layer.Id);
         }
     }
 }

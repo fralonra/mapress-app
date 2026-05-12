@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using Mapress.Models;
+using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -9,16 +10,19 @@ namespace Mapress.ViewModels;
 public partial class LayerViewModel : ViewModelBase
 {
     private readonly LayerModel _data;
-    public LayerModel Layer => _data;
+
+    public Guid Id { get; }
 
     [Reactive] private string _name = string.Empty;
     [Reactive] private bool _visible;
     [Reactive] private bool _locked;
     [Reactive] private double _opacity;
 
-    public LayerViewModel(LayerModel data)
+    public LayerViewModel(Guid id)
     {
-        _data = data;
+        Id = Id;
+
+        _data = LayerService.Current.Get(id)!;
         _data.PropChanged += PropChanged;
 
         Name = _data.Name;

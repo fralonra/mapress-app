@@ -2,7 +2,7 @@ using System;
 
 namespace Mapress.ViewModels;
 
-public class TabViewModel<I>(I id, string header, ViewModelBase vm) where I : IConvertible
+public class TabViewModel<I>(I id, string header, ViewModelBase vm)
 {
     public I Id { get; } = id;
     public string Header { get; } = header;

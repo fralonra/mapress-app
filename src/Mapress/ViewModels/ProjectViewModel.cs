@@ -15,15 +15,21 @@ public partial class ProjectViewModel : ViewModelBase
 {
     private readonly ProjectModel _data;
 
+    public Guid Id { get; }
+
     [Reactive] private string _author;
     [Reactive] private string _name;
 
     private readonly ReadOnlyObservableCollection<DocumentViewModel> _documents;
     public ReadOnlyObservableCollection<DocumentViewModel> Documents => _documents;
 
-    public ProjectViewModel(ProjectModel data)
+    public ProjectViewModel(Guid id)
     {
-        _data = data;
+        Id = id;
+
+        var service = ProjectService.Current;
+
+        _data = service.Get(id)!;
         _data.PropChanged += PropChanged;
 
         Author = _data.Author;
@@ -33,9 +39,10 @@ public partial class ProjectViewModel : ViewModelBase
             .Subscribe(value => _data.Author = value);
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value => _data.Name = value);
-        _data.Documents
+
+        service.GetDocuments(id)
             .ToObservableChangeSet()
-            .Transform(document => new DocumentViewModel(document))
+            .Transform(id => new DocumentViewModel(id)!)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _documents)
             .Subscribe();
@@ -57,19 +64,18 @@ public partial class ProjectViewModel : ViewModelBase
     [ReactiveCommand]
     private void EditDocument(DocumentViewModel document)
     {
-        _data.Document = document.Document;
-        NavigationService<ViewModelBase>.Current.NavigateTo(MainWindowTabId.Canvas);
+        _data.Document = document.Id;
     }
 
     [ReactiveCommand]
     private void NewDocument()
     {
-        ProjectService.NewDocument(_data);
+        ProjectService.Current.NewDocument(Id);
     }
 
     [ReactiveCommand]
     private void RemoveDocument(DocumentViewModel document)
     {
-        ProjectService.RemoveDocument(_data, Documents.IndexOf(document));
+        ProjectService.Current.RemoveDocument(Id, document.Id);
     }
 }

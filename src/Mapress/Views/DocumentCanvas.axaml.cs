@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -7,6 +8,7 @@ using Mapress.Common;
 using Mapress.Controls;
 using Mapress.Services;
 using Mapress.Settings;
+using Mapress.Tools;
 using Mapress.ViewModels;
 using ReactiveUI.SourceGenerators;
 
@@ -14,74 +16,83 @@ namespace Mapress.Views;
 
 public partial class DocumentCanvas : UserControl
 {
-    private Cursor Cursor = Cursor.Default;
+    private readonly BackendService? _backend;
+    private readonly Guid? _documentId;
+
+    private readonly ushort _width;
+    private readonly ushort _height;
 
     public DocumentCanvas()
     {
         InitializeComponent();
 
-        DataContext = new DocumentCanvasViewModel(null);
+        var projectId = WorkspaceService.Current.GetCurrentProjectIdOrSetNew();
+        var service = ProjectService.Current;
+        var project = service.Get(projectId)!;
+        var documentId = project.Document ?? service.NewDocumentAndSetCurrent(projectId);
 
-        // DrawingArea.BoundsChanged += BoundsChanged;
-        // DrawingArea.CursorChanged += CursorChanged;
-        // DrawingArea.ScaleChanged += ScaleChanged;
+        if (documentId is Guid id)
+        {
+            _documentId = id;
 
-        // var project = ProjectService.Current;
-        // project.PropChanged += ProjectPropChanged;
-        // if (project.Document is null)
-        // {
-        // }
-        // else
-        // {
-        //     SetDocument(project.Document);
-        // }
+            var document = DocumentService.Current.Get(id)!;
+
+            _width = document.Width;
+            _height = document.Height;
+
+            DrawingArea.SetPaperSize(_width, _height);
+            // DrawingArea.SetViewportBounds(Bounds);
+
+            DrawingArea.BoundsChanged += BoundsChanged;
+            // DrawingArea.CursorChanged += CursorChanged;
+            DrawingArea.ScaleChanged += ScaleChanged;
+
+            _backend = new BackendService(_width, _height);
+
+            Draw();
+        }
+
+        ToolService.Current.PropChanged += ToolPropChanged;
     }
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        var handled = false;
         switch (e.Key)
         {
             case Key.Left:
                 DrawingArea.TranslateX(-SettingService.Current.Settings.TranslateStep);
-                handled = true;
+                e.Handled = true;
                 break;
             case Key.Right:
                 DrawingArea.TranslateX(SettingService.Current.Settings.TranslateStep);
-                handled = true;
+                e.Handled = true;
                 break;
             case Key.Up:
                 DrawingArea.TranslateY(-SettingService.Current.Settings.TranslateStep);
-                handled = true;
+                e.Handled = true;
                 break;
             case Key.Down:
                 DrawingArea.TranslateY(SettingService.Current.Settings.TranslateStep);
-                handled = true;
+                e.Handled = true;
                 break;
             case Key.OemMinus:
                 DrawingArea.Zoom(-SettingService.Current.Settings.ZoomStep);
-                handled = true;
+                e.Handled = true;
                 break;
             case Key.OemPlus:
                 DrawingArea.Zoom(SettingService.Current.Settings.ZoomStep);
-                handled = true;
+                e.Handled = true;
                 break;
         }
 
-        if (handled)
+        if (e.Handled)
         {
             DrawingArea.RequestRedraw();
-            e.Handled = true;
         }
     }
 
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
-        if (DrawingArea is null)
-        {
-            return;
-        }
-
         if (e.Delta.Y != 0 && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             DrawingArea.Zoom(e.Delta.Y * SettingService.Current.Settings.ZoomStep);
@@ -93,13 +104,14 @@ public partial class DocumentCanvas : UserControl
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         DrawingArea.SetViewportBounds(Bounds);
+        DrawingArea.RequestRedraw();
     }
 
-    // private void BoundsChanged(object? sender, ValueChangedEventArgs<Rect> e)
-    // {
-    //     SizeControl.Width = e.Value.Width;
-    //     SizeControl.Height = e.Value.Height;
-    // }
+    private void BoundsChanged(object? sender, ValueChangedEventArgs<Rect> e)
+    {
+        SizeControl.Width = e.Value.Width;
+        SizeControl.Height = e.Value.Height;
+    }
 
     // private void CursorChanged(object? sender, ValueChangedEventArgs<Cursor> e)
     // {
@@ -107,19 +119,35 @@ public partial class DocumentCanvas : UserControl
     //     Cursor = e.Value;
     // }
 
+    private void ScaleChanged(object? sender, ValueChangedEventArgs<float> e)
+    {
+        SharedInfoService.Current.CanvasScale = e.Value;
+    }
 
-    // private void ScaleChanged(object? sender, ValueChangedEventArgs<float> e)
-    // {
-    //     SharedInfoService.Current.CanvasScale = e.Value;
-    // }
+    private void ToolPropChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ToolService.Tool))
+        {
+            Serilog.Log.Debug("Tool changed to {Tool}", ToolService.Current.Tool?.Name ?? "null");
+            if (ToolService.Current.Tool is IMapressTool tool)
+            {
+                DrawingArea.Cursor = CursorHelper.CreateFromIcon(tool.Icon, 32, PixelPoint.Origin);
+            }
+            else
+            {
+                DrawingArea.Cursor = Cursor.Default;
+            }
+            // RaiseEvent(new ValueChangedEventArgs<Cursor>(CursorChangedEvent, Cursor));
+        }
+    }
 
     private void Draw()
     {
-        // if (_document is not null && _backend is not null)
-        // {
-        //     _backend.RenderDocument(_document.Document);
-        //     DrawingArea.Update(_backend.Data(), _document.Width, _document.Height);
-        // }
-        // DrawingArea.RequestRedraw();
+        if (_backend is not null && _documentId is Guid id)
+        {
+            _backend.RenderDocument(id);
+            DrawingArea.Update(_backend.Data(), _width, _height);
+        }
+        DrawingArea.RequestRedraw();
     }
 }
