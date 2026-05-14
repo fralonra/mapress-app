@@ -7,14 +7,15 @@
     x:DataType="vm:StatusBarViewModel">
 
     <Border Padding="8">
-        <Grid ColumnDefinitions="*, *">
+        <Grid ColumnDefinitions="*, *, *">
             <StackPanel
                 Grid.Column="0"
                 HorizontalAlignment="Left"
                 Orientation="Horizontal"
                 Spacing="12" />
+            <TextBlock Grid.Column="1" Text="{Binding AppTips}" />
             <StackPanel
-                Grid.Column="1"
+                Grid.Column="2"
                 HorizontalAlignment="Right"
                 Orientation="Horizontal"
                 Spacing="12">

@@ -14,7 +14,7 @@ public abstract partial class ToolBase(
     string toolTip
 ) : ReactiveObject, ITool
 {
-    public MaterialIconKind Icon { get; } = icon;
+    public MaterialIconKind Icon { get; set; } = icon;
     public ToolKind Kind { get; } = kind;
     public string Name { get; } = name;
     public string ToolTip { get; } = toolTip;
@@ -22,9 +22,13 @@ public abstract partial class ToolBase(
     [Reactive]
     private bool _isActivated;
 
-    public virtual void OnActivated(Vector position) { }
+    public virtual void OnActivated() { }
 
     public virtual void OnKeyDown(Key key, KeyModifiers modifiers) { }
 
     public virtual void OnMotion(Vector position) { }
+
+    public virtual void OnPointerDown(Vector position) { }
+
+    public virtual void OnPointerUp(Vector position) { }
 }

@@ -32,18 +32,6 @@ public sealed class LayerModel(Layer data)
             }
         }
     }
-    public bool Locked
-    {
-        get => _data.GetLocked();
-        set
-        {
-            if (Locked != value)
-            {
-                _data.SetLocked(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Locked)));
-            }
-        }
-    }
     public double Opacity
     {
         get => _data.GetOpacity();
@@ -55,6 +43,23 @@ public sealed class LayerModel(Layer data)
                 PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Opacity)));
             }
         }
+    }
+    public bool Locked
+    {
+        get => field;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Locked)));
+            }
+        }
+    }
+
+    public VecRaw? RasterRaw()
+    {
+        return _data.GetRaster();
     }
 
     public event PropertyChangedEventHandler? PropChanged;

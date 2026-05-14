@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -12,8 +13,24 @@ namespace Mapress.Controls;
 
 public sealed class DrawingArea : Control
 {
+    public static readonly DirectProperty<DrawingArea, double> ScaleProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, double>(
+            nameof(Scale),
+            o => o.Scale,
+            (o, v) => o.Scale = v);
+    public static readonly DirectProperty<DrawingArea, Vector> TranslateProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, Vector>(
+            nameof(Translate),
+            o => o.Translate,
+            (o, v) => o.Translate = v);
+    public static readonly DirectProperty<DrawingArea, Rect> PaperProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, Rect>(
+            nameof(Paper),
+            o => o.Paper,
+            (o, v) => o.Paper = v);
+
     public static readonly RoutedEvent<ValueChangedEventArgs<Rect>> BoundsChangedEvent =
-        RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<Rect>>("BoundsChanged", RoutingStrategies.Bubble);
+        RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<Rect>>(nameof(BoundsChanged), RoutingStrategies.Bubble);
 
     public event EventHandler<ValueChangedEventArgs<Rect>> BoundsChanged
     {
@@ -21,26 +38,69 @@ public sealed class DrawingArea : Control
         remove => RemoveHandler(BoundsChangedEvent, value);
     }
 
-    public static readonly RoutedEvent<ValueChangedEventArgs<float>> ScaleChangedEvent =
-        RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<float>>("ValueChanged", RoutingStrategies.Bubble);
+    public static readonly RoutedEvent<PointerEventArgs> PointerDownEvent =
+        RoutedEvent.Register<DrawingArea, PointerEventArgs>(nameof(PointerDown), RoutingStrategies.Bubble);
 
-    public event EventHandler<ValueChangedEventArgs<float>> ScaleChanged
+    public event EventHandler<PointerEventArgs> PointerDown
     {
-        add => AddHandler(ScaleChangedEvent, value);
-        remove => RemoveHandler(ScaleChangedEvent, value);
+        add => AddHandler(PointerDownEvent, value);
+        remove => RemoveHandler(PointerDownEvent, value);
     }
 
-    private const double _translateMultiplier = 100;
+    // public static readonly RoutedEvent<ValueChangedEventArgs<double>> ScaleChangedEvent =
+    //     RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<double>>(nameof(ScaleChanged), RoutingStrategies.Bubble);
+
+    // public event EventHandler<ValueChangedEventArgs<double>> ScaleChanged
+    // {
+    //     add => AddHandler(ScaleChangedEvent, value);
+    //     remove => RemoveHandler(ScaleChangedEvent, value);
+    // }
 
     private WriteableBitmap? _bitmap;
-    private Rect _paperBounds;
-    private Rect _viewportBounds;
+    // private Rect _paperBounds;
+    // private Rect _viewportBounds;
 
-    private ushort _paperWidth = 0;
-    private ushort _paperHeight = 0;
+    // private ushort _paperWidth = 0;
+    // private ushort _paperHeight = 0;
 
     private double _scale = 1;
+    public double Scale
+    {
+        get => _scale;
+        set
+        {
+            if (SetAndRaise(ScaleProperty, ref _scale, value))
+            {
+                RequestRedraw();
+            }
+        }
+    }
+
+    private Rect _paper;
+    public Rect Paper
+    {
+        get => _paper;
+        set
+        {
+            if (SetAndRaise(PaperProperty, ref _paper, value))
+            {
+                RequestRedraw();
+            }
+        }
+    }
+
     private Vector _translate = Vector.Zero;
+    public Vector Translate
+    {
+        get => _translate;
+        set
+        {
+            if (SetAndRaise(TranslateProperty, ref _translate, value))
+            {
+                RequestRedraw();
+            }
+        }
+    }
 
     public DrawingArea()
     {
@@ -50,9 +110,9 @@ public sealed class DrawingArea : Control
     {
         RenderBackground(context);
         using (context.PushTransform(
-            Matrix.CreateScale(_scale, _scale) *
+            Matrix.CreateScale(Scale, Scale) *
             Matrix.CreateTranslation(Bounds.Width * 0.5, Bounds.Height * 0.5) *
-            Matrix.CreateTranslation(_translate.X, _translate.Y)
+            Matrix.CreateTranslation(Translate.X, Translate.Y)
         ))
         {
             RenderPaper(context);
@@ -62,41 +122,48 @@ public sealed class DrawingArea : Control
 
     public void RequestRedraw()
     {
-        AdjustCanvas();
+        // AdjustCanvas();
+        // Serilog.Log.Information($"draw pb {Paper} vb {Bounds} tx {Translate}");
         InvalidateVisual();
     }
 
-    public void SetPaperSize(ushort width, ushort height)
-    {
-        _paperWidth = width;
-        _paperHeight = height;
-        _paperBounds = new Rect(-_paperWidth * 0.5, -_paperHeight * 0.5, _paperWidth, _paperHeight);
-    }
+    // public void SetPaperSize(ushort width, ushort height)
+    // {
+    //     // _paperWidth = width;
+    //     // _paperHeight = height;
+    //     _paperBounds = new Rect(-width * 0.5, -height * 0.5, width, height);
+    // }
 
-    public void SetViewportBounds(Rect bounds)
-    {
-        _viewportBounds = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
-    }
+    // public void SetViewportBounds(Rect bounds)
+    // {
+    //     _viewportBounds = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
+    // }
 
-    public void Translate(Vector translate)
-    {
-        translate = new Vector(
-            Math.Clamp(translate.X, _viewportBounds.Left - _paperBounds.Left * _scale, _viewportBounds.Right - _paperBounds.Right * _scale),
-            Math.Clamp(translate.Y, _viewportBounds.Top - _paperBounds.Top * _scale, _viewportBounds.Bottom - _paperBounds.Bottom * _scale)
-        );
-        Serilog.Log.Information($"draw pb {_paperBounds} vb {_viewportBounds} tx {translate}");
-        _translate = translate;
-    }
+    // public void Translate(Vector translate)
+    // {
+    //     var halfPaperWidth = _paperWidth * _scale * 0.5;
+    //     var halfPaperHeight = _paperHeight * _scale * 0.5;
 
-    public void TranslateX(double x)
-    {
-        Translate(_translate.WithX(_translate.X + x * _translateMultiplier));
-    }
+    //     var maxHalfWidth = Math.Max(_viewportBounds.Width * 0.5, halfPaperWidth);
+    //     var maxHalfHeight = Math.Max(_viewportBounds.Height * 0.5, halfPaperHeight);
 
-    public void TranslateY(double y)
-    {
-        Translate(_translate.WithY(_translate.Y + y * _translateMultiplier));
-    }
+    //     translate = new Vector(
+    //         Math.Clamp(translate.X, -maxHalfWidth + halfPaperWidth, maxHalfWidth - halfPaperWidth),
+    //         Math.Clamp(translate.Y, -maxHalfHeight + halfPaperHeight, maxHalfHeight - halfPaperHeight)
+    //     );
+    //     Serilog.Log.Information($"draw pb {_paperBounds} vb {_viewportBounds} tx {translate}");
+    //     Translate = translate;
+    // }
+
+    // public void TranslateX(double x)
+    // {
+    //     Translate(Translate.WithX(Translate.X + x * TranslateMultiplier));
+    // }
+
+    // public void TranslateY(double y)
+    // {
+    //     Translate(Translate.WithY(Translate.Y + y * TranslateMultiplier));
+    // }
 
     public void Update(byte[] rgbaData, int width, int height)
     {
@@ -113,23 +180,23 @@ public sealed class DrawingArea : Control
         Marshal.Copy(rgbaData, 0, lockedBitmap.Address, rgbaData.Length);
     }
 
-    public void Zoom(double delta)
-    {
-        var step = _scale < 1 ? 0.5 : _scale > 2 ? 2 : 1;
-        ZoomTo(_scale + step * delta);
-    }
+    // public void Zoom(double delta)
+    // {
+    //     var step = _scale < 1 ? 0.5 : _scale > 2 ? 2 : 1;
+    //     ZoomTo(_scale + step * delta);
+    // }
 
-    public void ZoomTo(double scale)
-    {
-        _scale = Math.Clamp(scale, 0.1, 4);
-        RaiseEvent(new ValueChangedEventArgs<float>(ScaleChangedEvent, (float)_scale));
-    }
+    // public void ZoomTo(double scale)
+    // {
+    //     _scale = Math.Clamp(scale, 0.1, 4);
+    //     RaiseEvent(new ValueChangedEventArgs<double>(ScaleChangedEvent, (double)_scale));
+    // }
 
-    private void AdjustCanvas()
-    {
-        var bounds = _viewportBounds.Union(_paperBounds * _scale);
-        RaiseEvent(new ValueChangedEventArgs<Rect>(BoundsChangedEvent, bounds));
-    }
+    // private void AdjustCanvas()
+    // {
+    //     var bounds = _viewportBounds.Union(_paperBounds * _scale);
+    //     RaiseEvent(new ValueChangedEventArgs<Rect>(BoundsChangedEvent, bounds));
+    // }
 
     private void RenderBackground(DrawingContext context)
     {
@@ -140,12 +207,12 @@ public sealed class DrawingArea : Control
     {
         if (_bitmap != null)
         {
-            context.DrawImage(_bitmap, _paperBounds);
+            context.DrawImage(_bitmap, Paper);
         }
     }
 
     private void RenderPaper(DrawingContext context)
     {
-        context.DrawRectangle(Brushes.White, null, _paperBounds);
+        context.DrawRectangle(Brushes.White, null, Paper);
     }
 }

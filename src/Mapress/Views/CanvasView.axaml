@@ -34,7 +34,7 @@
                 Text="Properties" />
         </Grid>
 
-        <v:DocumentCanvas Grid.Column="1" Focusable="True" />
+        <v:DocumentCanvas Grid.Column="1" />
 
         <GridSplitter
             Grid.Column="2"

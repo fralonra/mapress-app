@@ -7,7 +7,7 @@ using Mapress.Settings;
 
 namespace Mapress.Services;
 
-public sealed class ProjectService() : StoreServiceBase<ProjectModel>
+public sealed class ProjectService : StoreServiceBase<ProjectModel>
 {
     private readonly Dictionary<Guid, ObservableCollection<Guid>> _documentMap = [];
 

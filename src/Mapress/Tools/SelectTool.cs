@@ -15,11 +15,6 @@ public sealed class SelectTool : ToolBase
     {
     }
 
-    public override void OnActivated(Vector position)
-    {
-        Serilog.Log.Information("SelectTool activated at {Position}", position);
-    }
-
     public override void OnKeyDown(Key key, KeyModifiers modifiers)
     {
     }

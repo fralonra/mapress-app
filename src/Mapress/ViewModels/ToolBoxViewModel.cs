@@ -35,10 +35,6 @@ public partial class ToolBoxViewModel : ViewModelBase
             .Subscribe();
     }
 
-    private void PropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-    }
-
     [ReactiveCommand]
     private void ActivateTool(ToolBase tool)
     {
@@ -53,6 +49,7 @@ public partial class ToolBoxViewModel : ViewModelBase
         }
 
         tool.IsActivated = true;
+        tool.OnActivated();
         _data.Tool = tool;
     }
 }

@@ -20,7 +20,7 @@ public sealed class ProjectModel(Project data)
             }
         }
     }
-    public string Author
+    public string? Author
     {
         get => _data.GetAuthor();
         set

@@ -1,16 +1,14 @@
 using System;
 using System.Collections.Generic;
 using Avalonia;
-using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Material.Icons;
-using Material.Icons.Avalonia;
 
 namespace Mapress.Services;
 
-public sealed class CursorService()
+public sealed class CursorService
 {
     private readonly Dictionary<string, Cursor> _cursorMap = [];
 

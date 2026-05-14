@@ -6,6 +6,7 @@ namespace Mapress.ViewModels;
 
 public partial class StatusBarViewModel : ViewModelBase
 {
+    [Reactive] private string? _appTips = string.Empty;
     [Reactive] private string _zoom = "100%";
     [Reactive] private string _cursor = "(0, 0)";
 
@@ -16,11 +17,14 @@ public partial class StatusBarViewModel : ViewModelBase
 
     private void SharedInfoPropChanged(object? sender, PropertyChangedEventArgs e)
     {
-        var shared_info = SharedInfoService.Current;
+        var sharedInfo = SharedInfoService.Current;
         switch (e.PropertyName)
         {
+            case nameof(SharedInfoService.AppTips):
+                AppTips = sharedInfo.AppTips;
+                break;
             case nameof(SharedInfoService.CanvasScale):
-                Zoom = $"{shared_info.CanvasScale * 100:0}%".ToString();
+                Zoom = $"{sharedInfo.CanvasScale * 100:0}%".ToString();
                 break;
         }
     }

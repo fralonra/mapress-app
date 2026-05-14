@@ -7,10 +7,12 @@ using Mapress.Common;
 using Mapress.Controls;
 using Mapress.Services;
 using Mapress.Tools;
+using Mapress.ViewModels;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class DocumentCanvas : UserControl
+public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewModel>
 {
     private readonly BackendService? _backend;
     private readonly Guid? _documentId;
@@ -30,16 +32,21 @@ public partial class DocumentCanvas : UserControl
         if (documentId is Guid id)
         {
             _documentId = id;
+            ViewModel = new DocumentCanvasViewModel(id);
 
             var document = DocumentService.Current.Get(id)!;
 
             _width = document.Width;
             _height = document.Height;
 
-            DrawingArea.SetPaperSize(_width, _height);
+            // ViewModel?.SetPaperSize(_width, _height);
 
-            DrawingArea.BoundsChanged += BoundsChanged;
-            DrawingArea.ScaleChanged += ScaleChanged;
+            // DrawingArea.BoundsChanged += DrawingAreaBoundsChanged;
+            // DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
+            DrawingArea.KeyDown += DrawingAreaKeyDown;
+            DrawingArea.PointerDown += DrawingAreaPointerDown;
+            DrawingArea.PointerReleased += DrawingAreaPointerReleased;
+            DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
 
             _backend = new BackendService(_width, _height);
 
@@ -49,68 +56,84 @@ public partial class DocumentCanvas : UserControl
         ToolService.Current.PropChanged += ToolPropChanged;
     }
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
-        switch (e.Key)
+        ViewModel?.SetViewport(Bounds);
+    }
+
+    // private void DrawingAreaBoundsChanged(object? sender, ValueChangedEventArgs<Rect> e)
+    // {
+    //     SizeControl.Width = e.Value.Width;
+    //     SizeControl.Height = e.Value.Height;
+    // }
+
+    private void DrawingAreaKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyModifiers.HasFlag(KeyModifiers.None))
         {
-            case Key.Left:
-                DrawingArea.TranslateX(-SettingService.Current.Settings.TranslateStep);
-                e.Handled = true;
-                break;
-            case Key.Right:
-                DrawingArea.TranslateX(SettingService.Current.Settings.TranslateStep);
-                e.Handled = true;
-                break;
-            case Key.Up:
-                DrawingArea.TranslateY(-SettingService.Current.Settings.TranslateStep);
-                e.Handled = true;
-                break;
-            case Key.Down:
-                DrawingArea.TranslateY(SettingService.Current.Settings.TranslateStep);
-                e.Handled = true;
-                break;
-            case Key.OemMinus:
-                DrawingArea.Zoom(-SettingService.Current.Settings.ZoomStep);
-                e.Handled = true;
-                break;
-            case Key.OemPlus:
-                DrawingArea.Zoom(SettingService.Current.Settings.ZoomStep);
-                e.Handled = true;
-                break;
+            switch (e.Key)
+            {
+                case Key.Left:
+                    ViewModel?.TranslateX(-SettingService.Current.Settings.TranslateStep);
+                    e.Handled = true;
+                    break;
+                case Key.Right:
+                    ViewModel?.TranslateX(SettingService.Current.Settings.TranslateStep);
+                    e.Handled = true;
+                    break;
+                case Key.Up:
+                    ViewModel?.TranslateY(-SettingService.Current.Settings.TranslateStep);
+                    e.Handled = true;
+                    break;
+                case Key.Down:
+                    ViewModel?.TranslateY(SettingService.Current.Settings.TranslateStep);
+                    e.Handled = true;
+                    break;
+                case Key.OemMinus:
+                    ViewModel?.Zoom(-SettingService.Current.Settings.ZoomStep);
+                    e.Handled = true;
+                    break;
+                case Key.OemPlus:
+                    ViewModel?.Zoom(SettingService.Current.Settings.ZoomStep);
+                    e.Handled = true;
+                    break;
+            }
         }
 
         if (e.Handled)
         {
-            DrawingArea.RequestRedraw();
+            return;
         }
-    }
 
-    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
-    {
-        if (e.Delta.Y != 0 && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (ToolService.Current.Tool is ToolBase tool)
         {
-            DrawingArea.Zoom(e.Delta.Y * SettingService.Current.Settings.ZoomStep);
-            DrawingArea.RequestRedraw();
+            tool.OnKeyDown(e.Key, e.KeyModifiers);
             e.Handled = true;
         }
     }
 
-    protected override void OnSizeChanged(SizeChangedEventArgs e)
+    private void DrawingAreaPointerDown(object? sender, PointerEventArgs e)
     {
-        DrawingArea.SetViewportBounds(Bounds);
-        DrawingArea.RequestRedraw();
+
     }
 
-    private void BoundsChanged(object? sender, ValueChangedEventArgs<Rect> e)
+    private void DrawingAreaPointerReleased(object? sender, PointerEventArgs e)
     {
-        SizeControl.Width = e.Value.Width;
-        SizeControl.Height = e.Value.Height;
     }
 
-    private void ScaleChanged(object? sender, ValueChangedEventArgs<float> e)
+    private void DrawingAreaPointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
-        SharedInfoService.Current.CanvasScale = e.Value;
+        if (e.Delta.Y != 0 && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            ViewModel?.Zoom(e.Delta.Y * SettingService.Current.Settings.ZoomStep);
+            e.Handled = true;
+        }
     }
+
+    // private void DrawingAreaScaleChanged(object? sender, ValueChangedEventArgs<double> e)
+    // {
+    //     SharedInfoService.Current.CanvasScale = e.Value;
+    // }
 
     private void ToolPropChanged(object? sender, PropertyChangedEventArgs e)
     {

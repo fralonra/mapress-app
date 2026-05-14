@@ -2,12 +2,22 @@
     x:Class="Mapress.Views.DocumentCanvas"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:c="using:Mapress.Controls">
+    xmlns:c="using:Mapress.Controls"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:DocumentCanvasViewModel">
 
     <ScrollViewer HorizontalScrollBarVisibility="Auto">
         <Panel>
-            <Border x:Name="SizeControl" />
-            <c:DrawingArea x:Name="DrawingArea" />
+            <Border
+                x:Name="SizeControl"
+                Width="{Binding CanvasSize.X}"
+                Height="{Binding CanvasSize.Y}" />
+            <c:DrawingArea
+                x:Name="DrawingArea"
+                Focusable="True"
+                Paper="{Binding Paper}"
+                Scale="{Binding Scale}"
+                Translate="{Binding Translate}" />
         </Panel>
     </ScrollViewer>
 

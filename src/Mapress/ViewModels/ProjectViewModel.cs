@@ -17,7 +17,7 @@ public partial class ProjectViewModel : ViewModelBase
 
     public Guid Id { get; }
 
-    [Reactive] private string _author;
+    [Reactive] private string? _author;
     [Reactive] private string _name;
 
     private readonly ReadOnlyObservableCollection<DocumentViewModel> _documents;

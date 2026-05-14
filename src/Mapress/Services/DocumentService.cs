@@ -5,7 +5,7 @@ using Mapress.Models;
 
 namespace Mapress.Services;
 
-public class DocumentService() : StoreServiceBase<DocumentModel>
+public class DocumentService : StoreServiceBase<DocumentModel>
 {
     private readonly Dictionary<Guid, ObservableCollection<Guid>> _layerMap = [];
     private readonly Dictionary<Guid, ulong> _layerIdMap = [];
