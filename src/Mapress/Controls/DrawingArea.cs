@@ -29,81 +29,106 @@ public sealed class DrawingArea : Control
             o => o.Paper,
             (o, v) => o.Paper = v);
 
-    public static readonly RoutedEvent<ValueChangedEventArgs<Rect>> BoundsChangedEvent =
-        RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<Rect>>(nameof(BoundsChanged), RoutingStrategies.Bubble);
-
-    public event EventHandler<ValueChangedEventArgs<Rect>> BoundsChanged
+    public static readonly RoutedEvent<PaperPointerEventArgs> PaperPointerDownEvent =
+        RoutedEvent.Register<DrawingArea, PaperPointerEventArgs>(nameof(PaperPointerDown), RoutingStrategies.Bubble);
+    public event EventHandler<PaperPointerEventArgs> PaperPointerDown
     {
-        add => AddHandler(BoundsChangedEvent, value);
-        remove => RemoveHandler(BoundsChangedEvent, value);
+        add => AddHandler(PaperPointerDownEvent, value);
+        remove => RemoveHandler(PaperPointerDownEvent, value);
     }
 
-    public static readonly RoutedEvent<PointerEventArgs> PointerDownEvent =
-        RoutedEvent.Register<DrawingArea, PointerEventArgs>(nameof(PointerDown), RoutingStrategies.Bubble);
-
-    public event EventHandler<PointerEventArgs> PointerDown
+    public static readonly RoutedEvent<PaperPointerEventArgs> PaperPointerMoveEvent =
+        RoutedEvent.Register<DrawingArea, PaperPointerEventArgs>(nameof(PaperPointerMove), RoutingStrategies.Bubble);
+    public event EventHandler<PaperPointerEventArgs> PaperPointerMove
     {
-        add => AddHandler(PointerDownEvent, value);
-        remove => RemoveHandler(PointerDownEvent, value);
+        add => AddHandler(PaperPointerMoveEvent, value);
+        remove => RemoveHandler(PaperPointerMoveEvent, value);
     }
 
-    // public static readonly RoutedEvent<ValueChangedEventArgs<double>> ScaleChangedEvent =
-    //     RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<double>>(nameof(ScaleChanged), RoutingStrategies.Bubble);
+    public static readonly RoutedEvent<PaperPointerEventArgs> PaperPointerUpEvent =
+        RoutedEvent.Register<DrawingArea, PaperPointerEventArgs>(nameof(PaperPointerUp), RoutingStrategies.Bubble);
+    public event EventHandler<PaperPointerEventArgs> PaperPointerUp
+    {
+        add => AddHandler(PaperPointerUpEvent, value);
+        remove => RemoveHandler(PaperPointerUpEvent, value);
+    }
 
-    // public event EventHandler<ValueChangedEventArgs<double>> ScaleChanged
-    // {
-    //     add => AddHandler(ScaleChangedEvent, value);
-    //     remove => RemoveHandler(ScaleChangedEvent, value);
-    // }
+    public static readonly RoutedEvent<ValueChangedEventArgs<double>> ScaleChangedEvent =
+    RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<double>>(nameof(ScaleChanged), RoutingStrategies.Bubble);
+    public event EventHandler<ValueChangedEventArgs<double>> ScaleChanged
+    {
+        add => AddHandler(ScaleChangedEvent, value);
+        remove => RemoveHandler(ScaleChangedEvent, value);
+    }
 
     private WriteableBitmap? _bitmap;
-    // private Rect _paperBounds;
-    // private Rect _viewportBounds;
+    private Point _cursorPosition;
+    private Point _cursorPositionInPaper;
 
-    // private ushort _paperWidth = 0;
-    // private ushort _paperHeight = 0;
-
-    private double _scale = 1;
     public double Scale
     {
-        get => _scale;
+        get;
         set
         {
-            if (SetAndRaise(ScaleProperty, ref _scale, value))
+            if (SetAndRaise(ScaleProperty, ref field, value))
             {
                 RequestRedraw();
+                SetCursorInPaperAndRaise(PaperPointerMoveEvent);
+                RaiseEvent(new ValueChangedEventArgs<double>(ScaleChangedEvent, value));
             }
         }
-    }
-
-    private Rect _paper;
+    } = 1;
     public Rect Paper
     {
-        get => _paper;
+        get;
         set
         {
-            if (SetAndRaise(PaperProperty, ref _paper, value))
+            if (SetAndRaise(PaperProperty, ref field, value))
             {
                 RequestRedraw();
+                SetCursorInPaperAndRaise(PaperPointerMoveEvent);
             }
         }
     }
-
-    private Vector _translate = Vector.Zero;
     public Vector Translate
     {
-        get => _translate;
+        get;
         set
         {
-            if (SetAndRaise(TranslateProperty, ref _translate, value))
+            if (SetAndRaise(TranslateProperty, ref field, value))
             {
                 RequestRedraw();
+                SetCursorInPaperAndRaise(PaperPointerMoveEvent);
             }
         }
     }
 
     public DrawingArea()
     {
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+
+        _cursorPosition = e.GetPosition(this);
+        SetCursorInPaperAndRaise(PaperPointerMoveEvent);
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+
+        _cursorPosition = e.GetPosition(this);
+        SetCursorInPaperAndRaise(PaperPointerDownEvent);
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+
+        _cursorPosition = e.GetPosition(this);
+        SetCursorInPaperAndRaise(PaperPointerUpEvent);
     }
 
     public override void Render(DrawingContext context)
@@ -120,50 +145,16 @@ public sealed class DrawingArea : Control
         }
     }
 
-    public void RequestRedraw()
+    public void SetCursorInPaperAndRaise(RoutedEvent routedEvent)
     {
-        // AdjustCanvas();
-        // Serilog.Log.Information($"draw pb {Paper} vb {Bounds} tx {Translate}");
-        InvalidateVisual();
+        _cursorPositionInPaper = ViewportToPaper(_cursorPosition);
+        RaiseEvent(new PaperPointerEventArgs(routedEvent, _cursorPositionInPaper));
     }
 
-    // public void SetPaperSize(ushort width, ushort height)
-    // {
-    //     // _paperWidth = width;
-    //     // _paperHeight = height;
-    //     _paperBounds = new Rect(-width * 0.5, -height * 0.5, width, height);
-    // }
-
-    // public void SetViewportBounds(Rect bounds)
-    // {
-    //     _viewportBounds = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
-    // }
-
-    // public void Translate(Vector translate)
-    // {
-    //     var halfPaperWidth = _paperWidth * _scale * 0.5;
-    //     var halfPaperHeight = _paperHeight * _scale * 0.5;
-
-    //     var maxHalfWidth = Math.Max(_viewportBounds.Width * 0.5, halfPaperWidth);
-    //     var maxHalfHeight = Math.Max(_viewportBounds.Height * 0.5, halfPaperHeight);
-
-    //     translate = new Vector(
-    //         Math.Clamp(translate.X, -maxHalfWidth + halfPaperWidth, maxHalfWidth - halfPaperWidth),
-    //         Math.Clamp(translate.Y, -maxHalfHeight + halfPaperHeight, maxHalfHeight - halfPaperHeight)
-    //     );
-    //     Serilog.Log.Information($"draw pb {_paperBounds} vb {_viewportBounds} tx {translate}");
-    //     Translate = translate;
-    // }
-
-    // public void TranslateX(double x)
-    // {
-    //     Translate(Translate.WithX(Translate.X + x * TranslateMultiplier));
-    // }
-
-    // public void TranslateY(double y)
-    // {
-    //     Translate(Translate.WithY(Translate.Y + y * TranslateMultiplier));
-    // }
+    public void RequestRedraw()
+    {
+        InvalidateVisual();
+    }
 
     public void Update(byte[] rgbaData, int width, int height)
     {
@@ -173,30 +164,13 @@ public sealed class DrawingArea : Control
                 new PixelSize(width, height),
                 new Vector(96, 96),
                 PixelFormat.Rgba8888,
-                AlphaFormat.Premul);
+                AlphaFormat.Premul
+            );
         }
 
         using var lockedBitmap = _bitmap.Lock();
         Marshal.Copy(rgbaData, 0, lockedBitmap.Address, rgbaData.Length);
     }
-
-    // public void Zoom(double delta)
-    // {
-    //     var step = _scale < 1 ? 0.5 : _scale > 2 ? 2 : 1;
-    //     ZoomTo(_scale + step * delta);
-    // }
-
-    // public void ZoomTo(double scale)
-    // {
-    //     _scale = Math.Clamp(scale, 0.1, 4);
-    //     RaiseEvent(new ValueChangedEventArgs<double>(ScaleChangedEvent, (double)_scale));
-    // }
-
-    // private void AdjustCanvas()
-    // {
-    //     var bounds = _viewportBounds.Union(_paperBounds * _scale);
-    //     RaiseEvent(new ValueChangedEventArgs<Rect>(BoundsChangedEvent, bounds));
-    // }
 
     private void RenderBackground(DrawingContext context)
     {
@@ -214,5 +188,13 @@ public sealed class DrawingArea : Control
     private void RenderPaper(DrawingContext context)
     {
         context.DrawRectangle(Brushes.White, null, Paper);
+    }
+
+    private Point ViewportToPaper(Point origin)
+    {
+        var x = (Bounds.Left - Bounds.Width * 0.5 + origin.X - Translate.X) / Scale - Paper.Left;
+        var y = (Bounds.Top - Bounds.Height * 0.5 + origin.Y - Translate.Y) / Scale - Paper.Top;
+
+        return new Point(x, y);
     }
 }

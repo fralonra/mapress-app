@@ -15,11 +15,11 @@ public sealed class SelectTool : ToolBase
     {
     }
 
-    public override void OnKeyDown(Key key, KeyModifiers modifiers)
+    public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
     }
 
-    public override void OnMotion(Vector position)
+    public override void OnMotion(Point position, ToolData data)
     {
         Serilog.Log.Information("SelectTool motion at {Position}", position);
     }

@@ -14,6 +14,7 @@
                 Height="{Binding CanvasSize.Y}" />
             <c:DrawingArea
                 x:Name="DrawingArea"
+                Cursor="{Binding Cursor}"
                 Focusable="True"
                 Paper="{Binding Paper}"
                 Scale="{Binding Scale}"

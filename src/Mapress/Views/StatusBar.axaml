@@ -19,8 +19,8 @@
                 HorizontalAlignment="Right"
                 Orientation="Horizontal"
                 Spacing="12">
-                <TextBlock Text="{Binding Zoom}" />
                 <TextBlock Text="{Binding Cursor}" />
+                <TextBlock Text="{Binding Zoom}" />
             </StackPanel>
         </Grid>
     </Border>

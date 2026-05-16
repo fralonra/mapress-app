@@ -1,6 +1,5 @@
 using System;
-using System.ComponentModel;
-using Avalonia;
+using System.Reactive.Disposables.Fluent;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Mapress.Common;
@@ -8,18 +7,13 @@ using Mapress.Controls;
 using Mapress.Services;
 using Mapress.Tools;
 using Mapress.ViewModels;
+using ReactiveUI;
 using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
 public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewModel>
 {
-    private readonly BackendService? _backend;
-    private readonly Guid? _documentId;
-
-    private readonly ushort _width;
-    private readonly ushort _height;
-
     public DocumentCanvas()
     {
         InitializeComponent();
@@ -31,41 +25,29 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
         if (documentId is Guid id)
         {
-            _documentId = id;
             ViewModel = new DocumentCanvasViewModel(id);
 
-            var document = DocumentService.Current.Get(id)!;
-
-            _width = document.Width;
-            _height = document.Height;
-
-            // ViewModel?.SetPaperSize(_width, _height);
-
-            // DrawingArea.BoundsChanged += DrawingAreaBoundsChanged;
-            // DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
             DrawingArea.KeyDown += DrawingAreaKeyDown;
-            DrawingArea.PointerDown += DrawingAreaPointerDown;
-            DrawingArea.PointerReleased += DrawingAreaPointerReleased;
+            DrawingArea.KeyUp += DrawingAreaKeyUp;
+            DrawingArea.PaperPointerDown += DrawingAreaPaperPointerDown;
+            DrawingArea.PaperPointerMove += DrawingAreaPaperPointerMove;
+            DrawingArea.PaperPointerUp += DrawingAreaPaperPointerUp;
             DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
+            DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
 
-            _backend = new BackendService(_width, _height);
-
-            Draw();
+            this.WhenActivated(disposables =>
+            {
+                this.WhenAnyValue(x => x.ViewModel!.RedrawFlag)
+                    .Subscribe(_ => Redraw())
+                    .DisposeWith(disposables);
+            });
         }
-
-        ToolService.Current.PropChanged += ToolPropChanged;
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         ViewModel?.SetViewport(Bounds);
     }
-
-    // private void DrawingAreaBoundsChanged(object? sender, ValueChangedEventArgs<Rect> e)
-    // {
-    //     SizeControl.Width = e.Value.Width;
-    //     SizeControl.Height = e.Value.Height;
-    // }
 
     private void DrawingAreaKeyDown(object? sender, KeyEventArgs e)
     {
@@ -105,20 +87,27 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             return;
         }
 
-        if (ToolService.Current.Tool is ToolBase tool)
-        {
-            tool.OnKeyDown(e.Key, e.KeyModifiers);
-            e.Handled = true;
-        }
+        ViewModel?.HandleKeyDown(e.Key, e.KeyModifiers);
     }
 
-    private void DrawingAreaPointerDown(object? sender, PointerEventArgs e)
+    private void DrawingAreaKeyUp(object? sender, KeyEventArgs e)
     {
-
+        ViewModel?.HandleKeyUp(e.Key, e.KeyModifiers);
     }
 
-    private void DrawingAreaPointerReleased(object? sender, PointerEventArgs e)
+    private void DrawingAreaPaperPointerDown(object? sender, PaperPointerEventArgs e)
     {
+        ViewModel?.HandlePaperPointerDown(e.Position);
+    }
+
+    private void DrawingAreaPaperPointerMove(object? sender, PaperPointerEventArgs e)
+    {
+        ViewModel?.HandlePaperPointerMove(e.Position);
+    }
+
+    private void DrawingAreaPaperPointerUp(object? sender, PaperPointerEventArgs e)
+    {
+        ViewModel?.HandlePaperPointerUp(e.Position);
     }
 
     private void DrawingAreaPointerWheelChanged(object? sender, PointerWheelEventArgs e)
@@ -130,40 +119,17 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         }
     }
 
-    // private void DrawingAreaScaleChanged(object? sender, ValueChangedEventArgs<double> e)
-    // {
-    //     SharedInfoService.Current.CanvasScale = e.Value;
-    // }
-
-    private void ToolPropChanged(object? sender, PropertyChangedEventArgs e)
+    private void DrawingAreaScaleChanged(object? sender, ValueChangedEventArgs<double> e)
     {
-        if (e.PropertyName == nameof(ToolService.Tool))
-        {
-            if (ToolService.Current.Tool is ToolBase tool)
-            {
-                var cursor = CursorService.Current.Get(tool.Name);
-                if (cursor is null)
-                {
-                    cursor = CursorService.CreateFromIcon(tool.Icon, 24, PixelPoint.Origin);
-                    CursorService.Current.Register(tool.Name, cursor);
-                }
-
-                DrawingArea.Cursor = cursor;
-            }
-            else
-            {
-                DrawingArea.Cursor = Cursor.Default;
-            }
-        }
+        SharedInfoService.Current.CanvasScale = e.Value;
     }
 
-    private void Draw()
+    private void Redraw()
     {
-        if (_backend is not null && _documentId is Guid id)
+        if (ViewModel is not null)
         {
-            _backend.RenderDocument(id);
-            DrawingArea.Update(_backend.Data(), _width, _height);
+            DrawingArea.Update(ViewModel.Render(), (int)ViewModel.Paper.Width, (int)ViewModel.Paper.Height);
+            DrawingArea.RequestRedraw();
         }
-        DrawingArea.RequestRedraw();
     }
 }

@@ -1,36 +1,114 @@
 using System;
+using System.ComponentModel;
 using Avalonia;
+using Avalonia.Input;
+using Mapress.Models;
 using Mapress.Services;
+using Mapress.Tools;
+using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
 public partial class DocumentCanvasViewModel : ViewModelBase
 {
-    private const double _translateMultiplier = 100;
-
     private readonly BackendService _backend;
+    private readonly CanvasModel _canvas = new();
 
     public Guid Id { get; }
 
+    public bool RedrawFlag { get; private set; } = false;
+
     [Reactive] private Vector _canvasSize;
+    [Reactive] private Cursor _cursor;
     [Reactive] private Rect _paper;
     [Reactive] private double _scale = 1;
-    [Reactive] private Vector _translate = Vector.Zero;
+    [Reactive] private Vector _translate;
     [Reactive] private Rect _viewport;
-    // [Reactive] private double _translateX = 1;
-    // [Reactive] private double _translateY = 1;
 
     public DocumentCanvasViewModel(Guid id)
     {
         Id = id;
 
         var data = DocumentService.Current.Get(id)!;
-        // PaperWidth = data.Width;
-        // PaperHeight = data.Height;
-        SetPaper(data.Width, data.Height);
-
         _backend = new BackendService(data.Width, data.Height);
+
+        Cursor = _canvas.Cursor;
+
+        _canvas.PropChanged += CanvasPropChanged;
+        ToolService.Current.PropChanged += ToolPropChanged;
+
+        this.WhenAnyValue(x => x.CanvasSize)
+            .Subscribe(value => _canvas.Size = value);
+        this.WhenAnyValue(x => x.Cursor)
+            .Subscribe(value => _canvas.Cursor = value);
+        this.WhenAnyValue(x => x.Paper)
+            .Subscribe(value => _canvas.Paper = value);
+        this.WhenAnyValue(x => x.Scale)
+            .Subscribe(value => _canvas.Scale = value);
+        this.WhenAnyValue(x => x.Translate)
+            .Subscribe(value => _canvas.Translate = value);
+        this.WhenAnyValue(x => x.Viewport)
+            .Subscribe(value => _canvas.Viewport = value);
+        this.WhenAnyValue(x => x.Paper, x => x.Scale)
+            .Subscribe(_ => AdjustCanvas());
+
+        SetPaper(data.Width, data.Height);
+        RequestRedraw();
+    }
+
+    public void HandleKeyDown(Key key, KeyModifiers modifiers)
+    {
+        if (ToolService.Current.Tool is ToolBase tool)
+        {
+            var data = new ToolData(_canvas);
+            tool.OnKeyDown(key, modifiers, data);
+        }
+    }
+
+    public void HandleKeyUp(Key key, KeyModifiers modifiers)
+    {
+        if (ToolService.Current.Tool is ToolBase tool)
+        {
+            var data = new ToolData(_canvas);
+            tool.OnKeyUp(key, modifiers, data);
+        }
+    }
+
+    public void HandlePaperPointerDown(Point position)
+    {
+        if (ToolService.Current.Tool is ToolBase tool)
+        {
+            var data = new ToolData(_canvas);
+            tool.OnPointerDown(position, data);
+        }
+    }
+
+    public void HandlePaperPointerMove(Point position)
+    {
+        if (_canvas.IsPointInsidePaper(position))
+        {
+            SharedInfoService.Current.CanvasPointerPosition = position;
+        }
+        else
+        {
+            SharedInfoService.Current.CanvasPointerPosition = null;
+        }
+
+        if (ToolService.Current.Tool is ToolBase tool)
+        {
+            var data = new ToolData(_canvas);
+            tool.OnMotion(position, data);
+        }
+    }
+
+    public void HandlePaperPointerUp(Point position)
+    {
+        if (ToolService.Current.Tool is ToolBase tool)
+        {
+            var data = new ToolData(_canvas);
+            tool.OnPointerUp(position, data);
+        }
     }
 
     public byte[] Render()
@@ -39,58 +117,88 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         return _backend.Data();
     }
 
+    public void RequestRedraw()
+    {
+        RedrawFlag = !RedrawFlag;
+    }
+
     public void SetPaper(ushort width, ushort height)
     {
-        // _paperWidth = width;
-        // _paperHeight = height;
         Paper = new Rect(-width * 0.5, -height * 0.5, width, height);
-        AdjustCanvas();
     }
 
     public void SetViewport(Rect bounds)
     {
         Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
-        // AdjustCanvas();
     }
 
     public void TranslateTo(Vector translate)
     {
-        var halfPaperWidth = Paper.Width * Scale * 0.5;
-        var halfPaperHeight = Paper.Height * Scale * 0.5;
-
-        var maxHalfWidth = Math.Max(Viewport.Width * 0.5, halfPaperWidth);
-        var maxHalfHeight = Math.Max(Viewport.Height * 0.5, halfPaperHeight);
-
-        translate = new Vector(
-            Math.Clamp(translate.X, -maxHalfWidth + halfPaperWidth, maxHalfWidth - halfPaperWidth),
-            Math.Clamp(translate.Y, -maxHalfHeight + halfPaperHeight, maxHalfHeight - halfPaperHeight)
-        );
-        Serilog.Log.Information($"draw pb {Paper} vb {Viewport} tx {translate}");
-        Translate = translate;
+        CanvasService.Current.TranslateTo(_canvas, translate);
     }
 
     public void TranslateX(double x)
     {
-        TranslateTo(Translate.WithX(Translate.X + x * _translateMultiplier));
+        CanvasService.Current.TranslateX(_canvas, x);
     }
 
     public void TranslateY(double y)
     {
-        TranslateTo(Translate.WithY(Translate.Y + y * _translateMultiplier));
+        CanvasService.Current.TranslateY(_canvas, y);
     }
 
     public void Zoom(double delta)
     {
-        var step = Scale < 1 ? 0.5 : Scale > 2 ? 2 : 1;
-        ZoomTo(Scale + step * delta);
+        CanvasService.Current.Zoom(_canvas, delta);
     }
 
     public void ZoomTo(double scale)
     {
-        Scale = Math.Clamp(scale, 0.1, 4);
-        AdjustCanvas();
+        CanvasService.Current.ZoomTo(_canvas, scale);
+    }
 
-        SharedInfoService.Current.CanvasScale = Scale;
+    private void CanvasPropChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(CanvasModel.Cursor):
+                Cursor = _canvas.Cursor;
+                break;
+            case nameof(CanvasModel.Paper):
+                Paper = _canvas.Paper;
+                break;
+            case nameof(CanvasModel.Size):
+                CanvasSize = _canvas.Size;
+                break;
+            case nameof(CanvasModel.Scale):
+                Scale = _canvas.Scale;
+                break;
+            case nameof(CanvasModel.Translate):
+                Translate = _canvas.Translate;
+                break;
+            case nameof(CanvasModel.Viewport):
+                Viewport = _canvas.Viewport;
+                break;
+        }
+    }
+
+    private void ToolPropChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(ToolService.Tool):
+                if (ToolService.Current.Tool is ToolBase tool)
+                {
+                    var cursor = CursorService.Current.GetOrCreate(tool.IconKey, tool.Icon, 24, PixelPoint.Origin);
+
+                    Cursor = cursor;
+                }
+                else
+                {
+                    Cursor = Cursor.Default;
+                }
+                break;
+        }
     }
 
     private void AdjustCanvas()

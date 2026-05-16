@@ -19,6 +19,19 @@ public sealed class CursorService
         return _cursorMap.GetValueOrDefault(key);
     }
 
+    public Cursor GetOrCreate(string key, MaterialIconKind kind, int size, PixelPoint hotSpot)
+    {
+        var cursor = Get(key);
+        if (cursor is not null)
+        {
+            return cursor;
+        }
+
+        cursor = CreateFromIcon(kind, size, hotSpot);
+        Register(key, cursor);
+        return Get(key)!;
+    }
+
     public Cursor GetOrRegister(string key, Cursor value)
     {
         var cursor = Get(key);

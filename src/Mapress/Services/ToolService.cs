@@ -2,16 +2,17 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using Mapress.Tool;
+using Mapress.Tools;
 
 namespace Mapress.Services;
 
 public sealed class ToolService
 {
-    private readonly ToolSet _toolSet = new();
+    private readonly ToolSet<ToolData> _toolSet = new();
 
-    public ReadOnlyObservableCollection<ITool> Tools => new(_toolSet.Tools);
+    public ReadOnlyObservableCollection<ITool<ToolData>> Tools => new(_toolSet.Tools);
 
-    public ITool? Tool
+    public ToolBase? Tool
     {
         get;
         set
@@ -28,7 +29,7 @@ public sealed class ToolService
 
     public static ToolService Current { get; } = new();
 
-    public void AddTools(IEnumerable<ITool> tools)
+    public void AddTools(IEnumerable<ToolBase> tools)
     {
         _toolSet.AddTools(tools);
     }

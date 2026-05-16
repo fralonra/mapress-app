@@ -21,7 +21,7 @@ public sealed partial class BrushTool : ToolBase
     {
     }
 
-    public override void OnKeyDown(Key key, KeyModifiers modifiers)
+    public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
         if (modifiers.HasFlag(KeyModifiers.Control))
         {
@@ -35,7 +35,7 @@ public sealed partial class BrushTool : ToolBase
         }
     }
 
-    public override void OnMotion(Vector position)
+    public override void OnMotion(Point position, ToolData data)
     {
         Serilog.Log.Information("BrushTool motion at {Position}", position);
     }

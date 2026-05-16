@@ -1,5 +1,7 @@
 using Avalonia;
 using Avalonia.Input;
+using Mapress.Models;
+using Mapress.Services;
 using Material.Icons;
 using ReactiveUI.SourceGenerators;
 
@@ -13,50 +15,67 @@ public enum ZoomMode
 
 public sealed partial class ZoomTool : ToolBase
 {
-    private bool _ctrlPressed = false;
+    public new string IconKey
+    {
+        get
+        {
+            var key = Mode == ZoomMode.In ? "In" : "Out";
+            return Name + key;
+        }
+    }
 
     [Reactive] private ZoomMode _mode = ZoomMode.In;
 
     public ZoomTool() : base(
         "Zoom",
         ToolKind.Common,
-        MaterialIconKind.Magnify,
+        MaterialIconKind.MagnifyPlusOutline,
         "Zoom in and out"
     )
     {
     }
 
-    public override void OnKeyDown(Key key, KeyModifiers modifiers)
+    public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
-        if ((!_ctrlPressed && modifiers.HasFlag(KeyModifiers.Control))
-            || (_ctrlPressed && !modifiers.HasFlag(KeyModifiers.Control)))
+        if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
         {
-            ChangeMode();
-            _ctrlPressed = !_ctrlPressed;
+            ChangeMode(data.Canvas);
         }
     }
 
-    public override void OnPointerDown(Vector position)
+    public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
+    {
+        if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
+        {
+            ChangeMode(data.Canvas);
+        }
+    }
+
+    public override void OnPointerDown(Point position, ToolData data)
     {
         if (Mode == ZoomMode.In)
         {
-
+            CanvasService.Current.Zoom(data.Canvas, SettingService.Current.Settings.ZoomStep);
         }
         else
         {
-
+            CanvasService.Current.Zoom(data.Canvas, -SettingService.Current.Settings.ZoomStep);
         }
     }
 
-    private void ChangeMode()
+    private void ChangeMode(CanvasModel canvas)
     {
         if (Mode == ZoomMode.In)
         {
             Mode = ZoomMode.Out;
+            Icon = MaterialIconKind.MagnifyMinusOutline;
         }
         else
         {
             Mode = ZoomMode.In;
+            Icon = MaterialIconKind.MagnifyPlusOutline;
         }
+
+        canvas.Cursor = CursorService.Current.GetOrCreate(IconKey, Icon, 24, PixelPoint.Origin);
     }
 }

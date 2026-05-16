@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia;
 
 namespace Mapress.Services;
 
@@ -13,6 +14,18 @@ public sealed class SharedInfoService
             {
                 field = value;
                 PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AppTips)));
+            }
+        }
+    }
+    public Point? CanvasPointerPosition
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanvasPointerPosition)));
             }
         }
     }
