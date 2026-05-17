@@ -46,7 +46,9 @@ public sealed class LifetimeService
     {
         // TODO: parse cli args
 
-        SwitchWindow(new StartupWindow());
+        // SwitchWindow(new StartupWindow());
+
+        OpenEditor();
     }
 
     private void SwitchWindow(Window window)

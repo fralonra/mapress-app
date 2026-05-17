@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Input;
 using Mapress.Tool;
+using Mapress.ViewModels;
 using Material.Icons;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -16,6 +17,7 @@ public abstract partial class ToolBase(
 {
     public MaterialIconKind Icon { get; set; } = icon;
     public ToolKind Kind { get; } = kind;
+
     public string Name { get; } = name;
     public string ToolTip { get; } = toolTip;
 
@@ -39,6 +41,8 @@ public abstract partial class ToolBase(
     public virtual void OnMotion(Point position, ToolData data) { }
 
     public virtual void OnPointerDown(Point position, ToolData data) { }
+
+    public virtual void OnPointerEnter(Point position, ToolData data) { }
 
     public virtual void OnPointerUp(Point position, ToolData data) { }
 }

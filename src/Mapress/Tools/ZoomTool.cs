@@ -1,8 +1,10 @@
+using System;
 using Avalonia;
 using Avalonia.Input;
 using Mapress.Models;
 using Mapress.Services;
 using Material.Icons;
+using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
 namespace Mapress.Tools;
@@ -15,6 +17,11 @@ public enum ZoomMode
 
 public sealed partial class ZoomTool : ToolBase
 {
+    public static string ToolKey = "Zoom";
+
+    private CanvasModel? _canvas;
+    private bool _pendingIcon = false;
+
     public new string IconKey
     {
         get
@@ -27,19 +34,35 @@ public sealed partial class ZoomTool : ToolBase
     [Reactive] private ZoomMode _mode = ZoomMode.In;
 
     public ZoomTool() : base(
-        "Zoom",
+        ToolKey,
         ToolKind.Common,
         MaterialIconKind.MagnifyPlusOutline,
         "Zoom in and out"
     )
     {
+        this.WhenAnyValue(x => x.Mode)
+            .Subscribe(value =>
+            {
+                if (Mode == ZoomMode.In)
+                {
+                    Icon = MaterialIconKind.MagnifyPlusOutline;
+                }
+                else
+                {
+                    Icon = MaterialIconKind.MagnifyMinusOutline;
+                }
+
+                SetCursor();
+            });
+        this.WhenAnyValue(x => x.Icon)
+            .Subscribe(value => SetCursor());
     }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
         if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
         {
-            ChangeMode(data.Canvas);
+            SwitchMode();
         }
     }
 
@@ -47,7 +70,7 @@ public sealed partial class ZoomTool : ToolBase
     {
         if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
         {
-            ChangeMode(data.Canvas);
+            SwitchMode();
         }
     }
 
@@ -63,19 +86,35 @@ public sealed partial class ZoomTool : ToolBase
         }
     }
 
-    private void ChangeMode(CanvasModel canvas)
+    public override void OnPointerEnter(Point position, ToolData data)
+    {
+        _canvas = data.Canvas;
+        if (_pendingIcon)
+        {
+            _canvas.Cursor = CursorService.Current.GetOrCreate(IconKey, Icon, 24, PixelPoint.Origin);
+        }
+    }
+
+    private void SetCursor()
+    {
+        if (_canvas is null)
+        {
+            _pendingIcon = true;
+            return;
+        }
+
+        _canvas.Cursor = CursorService.Current.GetOrCreate(IconKey, Icon, 24, PixelPoint.Origin);
+    }
+
+    private void SwitchMode()
     {
         if (Mode == ZoomMode.In)
         {
             Mode = ZoomMode.Out;
-            Icon = MaterialIconKind.MagnifyMinusOutline;
         }
         else
         {
             Mode = ZoomMode.In;
-            Icon = MaterialIconKind.MagnifyPlusOutline;
         }
-
-        canvas.Cursor = CursorService.Current.GetOrCreate(IconKey, Icon, 24, PixelPoint.Origin);
     }
 }

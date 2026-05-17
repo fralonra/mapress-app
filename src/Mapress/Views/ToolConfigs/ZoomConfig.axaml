@@ -1,0 +1,22 @@
+<UserControl
+    x:Class="Mapress.Views.ToolConfigs.ZoomConfig"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
+    x:DataType="vm:ZoomConfigViewModel">
+
+    <StackPanel Spacing="4">
+        <TextBlock FontWeight="Bold" Text="Direction (CTRL)" />
+
+        <RadioButton
+            Content="Zoom In"
+            GroupName="Mode"
+            IsChecked="{Binding ZoomIn}" />
+        <RadioButton
+            Content="Zoom Out"
+            GroupName="Mode"
+            IsChecked="{Binding !ZoomIn}" />
+    </StackPanel>
+
+</UserControl>

@@ -1,6 +1,19 @@
+using Mapress.Services;
+using Mapress.Tools;
+
 namespace Mapress.ViewModels.ToolConfigs;
 
-public class ToolConfigViewModelBase(string name) : ViewModelBase
+public abstract class ToolConfigViewModelBase<T> : ViewModelBase
+    where T : ToolBase
 {
-    protected string Name = name;
+    protected T? _tool;
+
+    public ToolConfigViewModelBase(string key)
+    {
+        var tool = ToolService.Current.GetTool(key);
+        if (tool is T t)
+        {
+            _tool = t;
+        }
+    }
 }

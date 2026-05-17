@@ -111,6 +111,15 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
     }
 
+    public void HandlePointerEntered(Point position)
+    {
+        if (ToolService.Current.Tool is ToolBase tool)
+        {
+            var data = new ToolData(_canvas);
+            tool.OnPointerEnter(position, data);
+        }
+    }
+
     public byte[] Render()
     {
         _backend.RenderDocument(Id);

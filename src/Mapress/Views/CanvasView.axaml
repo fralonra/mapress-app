@@ -25,13 +25,7 @@
 
         <Grid Grid.Column="0" RowDefinitions="*,*">
             <v:ToolBox Grid.Row="0" />
-            <TextBlock
-                Grid.Row="1"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                FontSize="16"
-                FontWeight="Bold"
-                Text="Properties" />
+            <v:ToolConfig Grid.Row="1" />
         </Grid>
 
         <v:DocumentCanvas Grid.Column="1" />

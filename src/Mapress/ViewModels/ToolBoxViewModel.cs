@@ -1,11 +1,15 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Reactive.Linq;
+using Avalonia.Controls;
+using Avalonia.Input;
 using DynamicData;
 using DynamicData.Binding;
 using Mapress.Services;
 using Mapress.Tools;
+using Mapress.ViewModels.ToolConfigs;
+using Mapress.Views.ToolConfigs;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -25,6 +29,16 @@ public partial class ToolBoxViewModel : ViewModelBase
             new SelectTool(),
             new ZoomTool(),
         ]);
+
+        var tools = new List<(string, UserControl)>
+        {
+            (ZoomTool.ToolKey, new ZoomConfig())
+        };
+
+        foreach (var (key, view) in tools)
+        {
+            _data.RegisterConfig(key, view);
+        }
 
         _data.Tools
             .ToObservableChangeSet()

@@ -32,6 +32,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             DrawingArea.PaperPointerDown += DrawingAreaPaperPointerDown;
             DrawingArea.PaperPointerMove += DrawingAreaPaperPointerMove;
             DrawingArea.PaperPointerUp += DrawingAreaPaperPointerUp;
+            DrawingArea.PointerEntered += DrawingAreaPointerEntered;
             DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
             DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
 
@@ -108,6 +109,11 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     private void DrawingAreaPaperPointerUp(object? sender, PaperPointerEventArgs e)
     {
         ViewModel?.HandlePaperPointerUp(e.Position);
+    }
+
+    private void DrawingAreaPointerEntered(object? sender, PointerEventArgs e)
+    {
+        ViewModel?.HandlePointerEntered(e.GetPosition(DrawingArea));
     }
 
     private void DrawingAreaPointerWheelChanged(object? sender, PointerWheelEventArgs e)

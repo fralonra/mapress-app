@@ -12,34 +12,9 @@
                 <Setter Property="Background" Value="Transparent" />
             </Style>
 
-            <Style Selector="Button:pointerover">
-                <Setter Property="Template">
-                    <ControlTemplate>
-                        <Border Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}">
-                            <ContentPresenter
-                                x:Name="PART_ContentPresenter"
-                                Padding="{TemplateBinding Padding}"
-                                Content="{TemplateBinding Content}" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter>
-            </Style>
-
             <Style Selector="Button.activated /template/ ContentPresenter">
-                <Setter Property="Background" Value="Gray" />
+                <Setter Property="Background" Value="{DynamicResource ButtonBackgroundPressed}" />
             </Style>
-            <!-- <Style Selector="Button.activated">
-                <Setter Property="Template">
-                    <ControlTemplate>
-                        <Border Background="{TemplateBinding Background}" BorderThickness="{TemplateBinding BorderThickness}">
-                            <ContentPresenter
-                                x:Name="PART_ContentPresenter"
-                                Padding="{TemplateBinding Padding}"
-                                Content="{TemplateBinding Content}" />
-                        </Border>
-                    </ControlTemplate>
-                </Setter>
-            </Style>-->
         </ItemsControl.Styles>
 
         <ItemsControl.ItemsPanel>
