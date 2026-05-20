@@ -1,0 +1,109 @@
+mod backend;
+mod color;
+mod document;
+mod layer;
+mod palette;
+mod project;
+mod raster_layer;
+mod vector_layer;
+
+use std::sync::Arc;
+
+use aict::Factory;
+use mapress_backend_skia::SkiaBackend;
+use mapress_cartographer::cartographer::Cartographer;
+use mapress_core::{
+    document::Document as CoreDocument,
+    layer::{
+        Layer as CoreLayer, LayerId, RasterLayer as CoreRasterLayer, VectorLayer as CoreVectorLayer,
+    },
+    project::Project as CoreProject,
+};
+use mapress_raster::palette::{Palette as CorePalette, PaletteStop as CorePaletteStop};
+use parking_lot::RwLock;
+
+#[derive(uniffi::Object)]
+struct Document {
+    inner: Arc<RwLock<CoreDocument>>,
+    layer_id_factory: Arc<RwLock<Factory<LayerId>>>,
+}
+
+#[derive(uniffi::Object)]
+struct Layer {
+    id: LayerId,
+    inner: Arc<RwLock<CoreLayer>>,
+}
+
+#[derive(uniffi::Record)]
+struct Color {
+    r: u8,
+    g: u8,
+    b: u8,
+    a: u8,
+}
+
+#[derive(uniffi::Object)]
+struct Palette {
+    inner: Arc<RwLock<CorePalette>>,
+}
+
+#[uniffi::export]
+impl Palette {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        Palette::from(CorePalette::default())
+    }
+}
+
+#[derive(uniffi::Object)]
+struct PaletteStop {
+    inner: Arc<RwLock<CorePaletteStop>>,
+}
+
+#[derive(uniffi::Object)]
+struct Project {
+    inner: Arc<RwLock<CoreProject>>,
+}
+
+#[uniffi::export]
+impl Project {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        Project::from(CoreProject::default())
+    }
+}
+
+#[derive(uniffi::Object)]
+struct RasterLayer {
+    inner: Arc<RwLock<CoreRasterLayer>>,
+}
+
+#[derive(uniffi::Object)]
+struct RustBackend {
+    inner: Arc<RwLock<Cartographer<SkiaBackend>>>,
+}
+
+#[uniffi::export]
+impl RustBackend {
+    #[uniffi::constructor]
+    fn new(width: i32, height: i32) -> Self {
+        let backend = SkiaBackend::new(width, height);
+        let inner = Cartographer::new(backend);
+        let inner = Arc::new(RwLock::new(inner));
+
+        RustBackend { inner }
+    }
+}
+
+#[derive(uniffi::Record)]
+struct VecRaw {
+    addr: u64,
+    len: u64,
+}
+
+#[derive(uniffi::Object)]
+struct VectorLayer {
+    inner: Arc<RwLock<CoreVectorLayer>>,
+}
+
+uniffi::setup_scaffolding!();

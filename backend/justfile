@@ -1,0 +1,13 @@
+lib_ext  := if os_family() == "windows" { "dll" } else { "so" }
+lib_name := "libbackend"
+out_dir  := "../src/Mapress.Backend"
+
+build:
+    cargo build --release
+    uniffi-bindgen-cs --library target/release/{{ lib_name }}.{{ lib_ext }} -o {{ out_dir }}
+    cp target/release/{{ lib_name }}.{{ lib_ext }} {{ out_dir }}
+
+build-debug:
+    cargo build --debug
+    uniffi-bindgen-cs --library target/debug/{{ lib_name }}.{{ lib_ext }} -o {{ out_dir }}
+    cp target/debug/{{ lib_name }}.{{ lib_ext }} {{ out_dir }}
