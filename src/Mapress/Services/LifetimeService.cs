@@ -46,6 +46,8 @@ public sealed class LifetimeService
     {
         // TODO: parse cli args
 
+        PaletteService.Current.LoadBuiltinResources();
+
         // SwitchWindow(new StartupWindow());
 
         OpenEditor();

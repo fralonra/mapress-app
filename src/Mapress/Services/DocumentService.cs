@@ -12,7 +12,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
 
     public static DocumentService Current { get; } = new();
 
-    public new void Remove(Guid id)
+    public override void Remove(Guid id)
     {
         base.Remove(id);
         _layerMap.Remove(id);
@@ -71,7 +71,16 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         var layer = document.GetLayer(layerId)!;
         layer.SetName($"Layer {layerId}");
 
-        var layerUId = LayerService.Current.Register(new LayerModel(layer));
+        Guid layerUId;
+        if (layer.IsRaster())
+        {
+            layerUId = LayerService.Current.Register(new RasterLayerModel(layer));
+        }
+        else
+        {
+            layerUId = LayerService.Current.Register(new VectorLayerModel(layer));
+        }
+
         if (!_layerMap.ContainsKey(documentId))
         {
             _layerMap.Add(documentId, []);

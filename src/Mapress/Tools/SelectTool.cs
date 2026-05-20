@@ -8,7 +8,8 @@ public sealed class SelectTool : ToolBase
 {
     public SelectTool() : base(
         "Select",
-        ToolKind.Common,
+        ToolKind.Vector,
+        RequestedData.None,
         MaterialIconKind.CursorDefault,
         "Select and move objects"
     )

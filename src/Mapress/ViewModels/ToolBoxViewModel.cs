@@ -1,14 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Reactive.Linq;
 using Avalonia.Controls;
-using Avalonia.Input;
 using DynamicData;
 using DynamicData.Binding;
+using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tools;
-using Mapress.ViewModels.ToolConfigs;
 using Mapress.Views.ToolConfigs;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -18,16 +18,29 @@ namespace Mapress.ViewModels;
 public partial class ToolBoxViewModel : ViewModelBase
 {
     private readonly ToolService _data = ToolService.Current;
+    private readonly DocumentModel _document;
+
+    public Guid DocumentId { get; }
+
+    [Reactive] private ToolKind _mode = ToolKind.Common;
 
     private readonly ReadOnlyObservableCollection<ToolBase> _tools;
     public ReadOnlyObservableCollection<ToolBase> Tools => _tools;
 
-    public ToolBoxViewModel()
+    public ToolBoxViewModel(Guid documentId)
     {
+        DocumentId = documentId;
+
+        var service = DocumentService.Current;
+
+        _document = service.Get(documentId)!;
+        _document.PropChanged += DocumentPropChanged;
+
         _data.AddTools(
         [
-            new SelectTool(),
             new ZoomTool(),
+            new SelectTool(),
+            new BrushTool(),
         ]);
 
         var tools = new List<(string, UserControl)>
@@ -47,6 +60,41 @@ public partial class ToolBoxViewModel : ViewModelBase
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _tools)
             .Subscribe();
+
+        this.WhenAnyValue(x => x.Mode)
+            .Subscribe(value =>
+            {
+                foreach (var tool in Tools)
+                {
+                    tool.IsVisible = tool.Kind.HasFlag(Mode);
+                }
+            });
+    }
+
+    private void DocumentPropChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(DocumentModel.Layer):
+                var layerId = _document.Layer;
+                if (layerId is Guid id)
+                {
+                    var layer = LayerService.Current.Get(id)!;
+                    if (layer.IsRaster())
+                    {
+                        Mode = ToolKind.Raster;
+                    }
+                    else
+                    {
+                        Mode = ToolKind.Vector;
+                    }
+                }
+                else
+                {
+                    Mode = ToolKind.Common;
+                }
+                break;
+        }
     }
 
     [ReactiveCommand]

@@ -13,7 +13,7 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
 
     public static ProjectService Current { get; } = new();
 
-    public new void Remove(Guid id)
+    public override void Remove(Guid id)
     {
         base.Remove(id);
         _documentMap.Remove(id);
@@ -47,7 +47,15 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
                 _documentMap.Add(projectId, []);
             }
 
-            service.NewLayerRaster(documentId);
+            var layerId = service.NewLayerRaster(documentId);
+            if (layerId is Guid id)
+            {
+                var layer = LayerService.Current.Get(id)!;
+                if (layer is RasterLayerModel model)
+                {
+                    model.SetPalette(PaletteService.Current.List().First().Value.Data);
+                }
+            }
             service.NewLayerVector(documentId);
 
             _documentMap.GetValueOrDefault(projectId)!.Add(documentId);

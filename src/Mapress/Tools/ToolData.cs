@@ -1,8 +1,10 @@
+using Mapress.Backend;
 using Mapress.Models;
 
 namespace Mapress.Tools;
 
-public sealed class ToolData(CanvasModel canvas)
+public sealed class ToolData
 {
-    public CanvasModel Canvas = canvas;
+    public CanvasModel? Canvas;
+    public VecRaw? RasterData;
 }

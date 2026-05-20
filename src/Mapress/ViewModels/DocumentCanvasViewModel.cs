@@ -61,8 +61,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            var data = new ToolData(_canvas);
-            tool.OnKeyDown(key, modifiers, data);
+            tool.OnKeyDown(key, modifiers, BatchToolData(tool));
         }
     }
 
@@ -70,8 +69,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            var data = new ToolData(_canvas);
-            tool.OnKeyUp(key, modifiers, data);
+            tool.OnKeyUp(key, modifiers, BatchToolData(tool));
         }
     }
 
@@ -79,8 +77,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            var data = new ToolData(_canvas);
-            tool.OnPointerDown(position, data);
+            tool.OnPointerDown(position, BatchToolData(tool));
         }
     }
 
@@ -97,8 +94,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            var data = new ToolData(_canvas);
-            tool.OnMotion(position, data);
+            tool.OnMotion(position, BatchToolData(tool));
         }
     }
 
@@ -106,8 +102,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            var data = new ToolData(_canvas);
-            tool.OnPointerUp(position, data);
+            tool.OnPointerUp(position, BatchToolData(tool));
         }
     }
 
@@ -115,8 +110,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            var data = new ToolData(_canvas);
-            tool.OnPointerEnter(position, data);
+            tool.OnPointerEnter(position, BatchToolData(tool));
         }
     }
 
@@ -214,5 +208,34 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         var bounds = Viewport.Union(Paper * Scale);
         CanvasSize = new Vector(bounds.Width, bounds.Height);
+    }
+
+    private ToolData BatchToolData(ToolBase tool)
+    {
+        var data = new ToolData();
+
+        if (tool.DataFlags.HasFlag(RequestedData.Canvas))
+        {
+            data.Canvas = _canvas;
+        }
+        if (tool.DataFlags.HasFlag(RequestedData.Raster))
+        {
+            var document = DocumentService.Current.Get(Id)!;
+            var layerId = document.Layer;
+            if (layerId is Guid id)
+            {
+                var layer = LayerService.Current.Get(id)!;
+                if (layer is RasterLayerModel model)
+                {
+                    var buffer = model.RasterRaw();
+                    if (buffer is not null)
+                    {
+                        data.RasterData = buffer;
+                    }
+                }
+            }
+        }
+
+        return data;
     }
 }

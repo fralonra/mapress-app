@@ -22,7 +22,7 @@ public sealed partial class ZoomTool : ToolBase
     private CanvasModel? _canvas;
     private bool _pendingIcon = false;
 
-    public new string IconKey
+    public override string IconKey
     {
         get
         {
@@ -35,7 +35,8 @@ public sealed partial class ZoomTool : ToolBase
 
     public ZoomTool() : base(
         ToolKey,
-        ToolKind.Common,
+        ToolKind.All,
+        RequestedData.Canvas,
         MaterialIconKind.MagnifyPlusOutline,
         "Zoom in and out"
     )
@@ -76,6 +77,11 @@ public sealed partial class ZoomTool : ToolBase
 
     public override void OnPointerDown(Point position, ToolData data)
     {
+        if (data.Canvas is null)
+        {
+            return;
+        }
+
         if (Mode == ZoomMode.In)
         {
             CanvasService.Current.Zoom(data.Canvas, SettingService.Current.Settings.ZoomStep);
@@ -91,7 +97,7 @@ public sealed partial class ZoomTool : ToolBase
         _canvas = data.Canvas;
         if (_pendingIcon)
         {
-            _canvas.Cursor = CursorService.Current.GetOrCreate(IconKey, Icon, 24, PixelPoint.Origin);
+            _canvas?.Cursor = CursorService.Current.GetOrCreate(IconKey, Icon, 24, PixelPoint.Origin);
         }
     }
 

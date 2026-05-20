@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Input;
 using Mapress.Tool;
-using Mapress.ViewModels;
 using Material.Icons;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -11,26 +10,22 @@ namespace Mapress.Tools;
 public abstract partial class ToolBase(
     string name,
     ToolKind kind,
+    RequestedData dataFlags,
     MaterialIconKind icon,
     string toolTip
 ) : ReactiveObject, ITool<ToolData>
 {
+    public RequestedData DataFlags { get; } = dataFlags;
     public MaterialIconKind Icon { get; set; } = icon;
     public ToolKind Kind { get; } = kind;
 
     public string Name { get; } = name;
     public string ToolTip { get; } = toolTip;
 
-    public string IconKey
-    {
-        get
-        {
-            return Name;
-        }
-    }
+    public virtual string IconKey => Name;
 
-    [Reactive]
-    private bool _isActivated;
+    [Reactive] private bool _isActivated;
+    [Reactive] public bool _isVisible;
 
     public virtual void OnActivated() { }
 

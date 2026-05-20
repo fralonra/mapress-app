@@ -44,17 +44,17 @@ public partial class LayersViewModel : ViewModelBase
         _document = service.Get(documentId)!;
         _document.PropChanged += DocumentPropChanged;
 
+        _hasLayerSelected = this.WhenAnyValue(x => x.Layer, (LayerViewModel? value) => value is not null);
+
+        this.WhenAnyValue(x => x.Layer)
+            .Subscribe(value => _document?.Layer = value?.Id);
+
         service.GetLayers(documentId)
             .ToObservableChangeSet()
             .Transform(id => new LayerViewModel(id))
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _layers)
             .Subscribe();
-
-        _hasLayerSelected = this.WhenAnyValue(x => x.Layer, (LayerViewModel? value) => value is not null);
-
-        // this.WhenAnyValue(x => x.Layer)
-        //     .Subscribe(value => _document?.Layer = value?.Layer);
     }
 
     private void DocumentPropChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -94,16 +94,30 @@ public partial class LayersViewModel : ViewModelBase
 
     private bool CanAddRasterLayer() => Layers.Count < 10;
     [ReactiveCommand(CanExecute = nameof(CanAddRasterLayer))]
-    private void NewRasterLayer()
+    private async Task NewRasterLayerAsync()
     {
-        DocumentService.Current.NewLayerRaster(DocumentId);
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new NewLayerDialog();
+
+        bool? result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            DocumentService.Current.NewLayerRaster(DocumentId);
+        }
     }
 
     private bool CanAddVectorLayer() => Layers.Count < 10;
     [ReactiveCommand(CanExecute = nameof(CanAddVectorLayer))]
-    private void NewVectorLayer()
+    private async Task NewVectorLayerAsync()
     {
-        DocumentService.Current.NewLayerVector(DocumentId);
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new NewLayerDialog();
+
+        bool? result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            DocumentService.Current.NewLayerVector(DocumentId);
+        }
     }
 
     [ReactiveCommand]
@@ -113,7 +127,7 @@ public partial class LayersViewModel : ViewModelBase
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasLayerSelected))]
-    private async Task RemoveSelectedLayer()
+    private async Task RemoveSelectedLayerAsync()
     {
         if (Layer is null)
         {

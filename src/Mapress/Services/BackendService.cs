@@ -9,7 +9,6 @@ public sealed class BackendService(ushort width, ushort height)
 
     public byte[] Data()
     {
-        _backend.Test();
         var bytes = _backend.Snapshot()!;
         if (bytes is null)
         {

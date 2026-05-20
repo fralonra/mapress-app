@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
+using DynamicData.Kernel;
 
 public abstract class StoreServiceBase<T>
 {
     protected readonly Dictionary<Guid, T> _store = [];
 
-    public T? Get(Guid id)
+    public virtual T? Get(Guid id)
     {
         if (!_store.ContainsKey(id))
         {
@@ -15,7 +16,12 @@ public abstract class StoreServiceBase<T>
         return _store.GetValueOrDefault(id);
     }
 
-    public Guid Register(T data)
+    public virtual List<KeyValuePair<Guid, T>> List()
+    {
+        return _store.AsList();
+    }
+
+    public virtual Guid Register(T data)
     {
         var id = Guid.NewGuid();
         while (_store.ContainsKey(id))
@@ -28,7 +34,7 @@ public abstract class StoreServiceBase<T>
         return id;
     }
 
-    public void Remove(Guid id)
+    public virtual void Remove(Guid id)
     {
         if (!_store.Remove(id))
         {

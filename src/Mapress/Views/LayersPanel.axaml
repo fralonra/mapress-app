@@ -15,6 +15,8 @@
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="4">
+                        <materialIcons:MaterialIcon IsVisible="{Binding IsVector}" Kind="Layers" />
+                        <materialIcons:MaterialIcon IsVisible="{Binding !IsVector}" Kind="Checkerboard" />
                         <Button Command="{Binding ToggleVisibleCommand}" ToolTip.Tip="Toggle Visibility">
                             <Panel>
                                 <materialIcons:MaterialIcon IsVisible="{Binding Visible}" Kind="EyeOutline" />

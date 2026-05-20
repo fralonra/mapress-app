@@ -29,6 +29,7 @@
                     Classes.activated="{Binding IsActivated}"
                     Command="{Binding $parent[ItemsControl].((vm:ToolBoxViewModel)DataContext).ActivateToolCommand}"
                     CommandParameter="{Binding}"
+                    IsVisible="{Binding IsVisible}"
                     ToolTip.Tip="{Binding ToolTip}">
                     <materialIcons:MaterialIcon Kind="{Binding Icon}" />
                 </Button>

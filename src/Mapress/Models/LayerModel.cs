@@ -3,9 +3,9 @@ using Mapress.Backend;
 
 namespace Mapress.Models;
 
-public sealed class LayerModel(Layer data)
+public abstract class LayerModel(Layer data)
 {
-    private readonly Layer _data = data;
+    protected readonly Layer _data = data;
 
     public ulong Id => _data.GetId();
     public string Name
@@ -57,10 +57,32 @@ public sealed class LayerModel(Layer data)
         }
     }
 
+    public bool IsRaster()
+    {
+        return _data.IsRaster();
+    }
+
+    public bool IsVector()
+    {
+        return _data.IsVector();
+    }
+
+    public event PropertyChangedEventHandler? PropChanged;
+}
+
+public sealed class RasterLayerModel(Layer data) : LayerModel(data)
+{
     public VecRaw? RasterRaw()
     {
         return _data.GetRaster();
     }
 
-    public event PropertyChangedEventHandler? PropChanged;
+    public void SetPalette(Palette palette)
+    {
+        _data.SetPalette(palette);
+    }
+}
+
+public sealed class VectorLayerModel(Layer data) : LayerModel(data)
+{
 }

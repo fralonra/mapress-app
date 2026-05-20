@@ -18,9 +18,11 @@ public partial class LayerViewModel : ViewModelBase
     [Reactive] private bool _locked;
     [Reactive] private double _opacity;
 
+    [Reactive] private bool _isVector;
+
     public LayerViewModel(Guid id)
     {
-        Id = Id;
+        Id = id;
 
         _data = LayerService.Current.Get(id)!;
         _data.PropChanged += PropChanged;
@@ -29,6 +31,8 @@ public partial class LayerViewModel : ViewModelBase
         Visible = _data.Visible;
         Locked = _data.Locked;
         Opacity = _data.Opacity;
+
+        IsVector = _data.IsVector();
 
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value =>
