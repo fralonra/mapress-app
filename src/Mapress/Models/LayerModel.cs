@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using Mapress.Backend;
 
@@ -72,6 +73,9 @@ public abstract class LayerModel(Layer data)
 
 public sealed class RasterLayerModel(Layer data) : LayerModel(data)
 {
+    public bool Rational { get; set; } = false;
+    // public Range Range { get; set; } = new Range(-1.0, 1.0);
+
     public VecRaw? RasterRaw()
     {
         return _data.GetRaster();

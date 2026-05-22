@@ -37,6 +37,15 @@ public sealed class LifetimeService
         SwitchWindow(new EditorWindow());
     }
 
+    public void OpenSubWindow(Window window)
+    {
+        if (MainWindow is null)
+        {
+            return;
+        }
+        window.Show(MainWindow);
+    }
+
     public void Shutdown()
     {
         _lifetime.Shutdown();
@@ -55,10 +64,10 @@ public sealed class LifetimeService
 
     private void SwitchWindow(Window window)
     {
-        var prevWindow = _lifetime.MainWindow;
+        var prevWindow = MainWindow;
 
         _lifetime.MainWindow = window;
-        _lifetime.MainWindow.Show();
+        MainWindow?.Show();
 
         prevWindow?.Close();
     }

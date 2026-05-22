@@ -2,20 +2,73 @@
     x:Class="Mapress.Views.Windows.PaletteManagerWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels.Windows"
     Title="Palette Manager"
+    Width="320"
+    Height="400"
     x:DataType="vm:PaletteManagerWindowViewModel"
     CanResize="False"
-    Icon="/Assets/avalonia-logo.ico"
-    SizeToContent="WidthAndHeight">
+    Icon="/Assets/avalonia-logo.ico">
 
-    <StackPanel Margin="16" Spacing="16">
-        <StackPanel
-            HorizontalAlignment="Right"
-            Orientation="Horizontal"
-            Spacing="8">
-            <!-- <Button Command="{Binding ConfirmCommand}" Content="OK" /> -->
-        </StackPanel>
-    </StackPanel>
+    <Border Padding="16">
+        <Grid RowDefinitions="*, Auto" RowSpacing="16">
+            <Grid
+                Grid.Row="0"
+                ColumnDefinitions="200, *"
+                ColumnSpacing="8">
+                <Grid
+                    Grid.Column="0"
+                    RowDefinitions="*, Auto"
+                    RowSpacing="8">
+                    <ListBox
+                        Grid.Row="0"
+                        ItemsSource="{Binding Palettes}"
+                        SelectedItem="{Binding SelectedPalette}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBox Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel
+                        Grid.Row="1"
+                        Orientation="Horizontal"
+                        Spacing="4">
+                        <Button
+                            Command="{Binding NewPaletteCommand}"
+                            Content="{materialIcons:MaterialIconExt Kind=Plus}"
+                            ToolTip.Tip="Create New Palette" />
+                        <Button
+                            Command="{Binding DuplicatePaletteCommand}"
+                            Content="{materialIcons:MaterialIconExt Kind=ContentDuplicate}"
+                            ToolTip.Tip="Duplicate Selected Palette" />
+                    </StackPanel>
+                </Grid>
+
+                <ScrollViewer Grid.Column="1">
+                    <ItemsControl ItemsSource="{Binding Stops}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="{Binding Max}" />
+                                    <ColorPicker Color="{Binding Color}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <StackPanel
+                Grid.Row="1"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button Command="{Binding CloseCommand}" Content="Close" />
+            </StackPanel>
+        </Grid>
+    </Border>
 
 </Window>

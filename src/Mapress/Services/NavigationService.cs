@@ -43,7 +43,7 @@ public sealed class NavigationService<T>()
 
 public class NavigationContext<T, I>(IEnumerable<NavigationTab<T, I>> tabs)
 {
-    public ObservableCollection<NavigationTab<T, I>> Tabs { get; } = new ObservableCollection<NavigationTab<T, I>>(tabs);
+    public ReadOnlyObservableCollection<NavigationTab<T, I>> Tabs { get; } = new(new(tabs));
 
     public NavigationTab<T, I>? CurrentTab
     {

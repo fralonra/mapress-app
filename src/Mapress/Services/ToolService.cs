@@ -13,7 +13,7 @@ public sealed class ToolService
     private readonly Dictionary<string, Control> _configs = [];
     private readonly ToolSet<ToolData> _toolSet = new();
 
-    public ReadOnlyObservableCollection<ITool<ToolData>> Tools => new(_toolSet.Tools);
+    public ReadOnlyObservableCollection<ITool<ToolData>> Tools => _toolSet.Tools;
 
     public ToolBase? Tool
     {

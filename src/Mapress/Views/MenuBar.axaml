@@ -27,6 +27,7 @@
         </MenuItem>
         <MenuItem Header="_Edit">
             <MenuItem Header="_Preferences" />
+            <MenuItem Command="{Binding OpenPaletteManagerCommand}" Header="Palette _Manager" />
         </MenuItem>
         <MenuItem Header="_Document" />
         <MenuItem Header="_Layer" />

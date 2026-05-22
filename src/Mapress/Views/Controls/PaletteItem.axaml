@@ -1,0 +1,12 @@
+<UserControl
+    x:Class="Mapress.Views.PaletteItem"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:PaletteViewModel">
+
+    <StackPanel Margin="8" Spacing="8">
+        <TextBlock Text="{Binding Name}" />
+    </StackPanel>
+
+</UserControl>

@@ -18,13 +18,13 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         _layerMap.Remove(id);
     }
 
-    public ObservableCollection<Guid> GetLayers(Guid id)
+    public ReadOnlyObservableCollection<Guid> GetLayers(Guid id)
     {
         if (!_layerMap.ContainsKey(id))
         {
             _layerMap.Add(id, []);
         }
-        return _layerMap[id];
+        return new(_layerMap[id]);
     }
 
     public Guid? NewLayerRaster(Guid documentId)

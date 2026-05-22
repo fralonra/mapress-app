@@ -17,11 +17,11 @@ public partial class ProjectViewModel : ViewModelBase
 
     public Guid Id { get; }
 
-    [Reactive] private string? _author;
-    [Reactive] private string _name;
-
     private readonly ReadOnlyObservableCollection<DocumentViewModel> _documents;
     public ReadOnlyObservableCollection<DocumentViewModel> Documents => _documents;
+
+    [Reactive] private string? _author;
+    [Reactive] private string _name;
 
     public ProjectViewModel(Guid id)
     {

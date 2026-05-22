@@ -19,13 +19,13 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
         _documentMap.Remove(id);
     }
 
-    public ObservableCollection<Guid> GetDocuments(Guid id)
+    public ReadOnlyObservableCollection<Guid> GetDocuments(Guid id)
     {
         if (!_documentMap.ContainsKey(id))
         {
             _documentMap.Add(id, []);
         }
-        return _documentMap[id];
+        return new(_documentMap[id]);
     }
 
     public Guid? NewDocument(Guid projectId)

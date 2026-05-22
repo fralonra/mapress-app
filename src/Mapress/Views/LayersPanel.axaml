@@ -3,11 +3,13 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-    xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LayersViewModel">
 
-    <Grid Margin="8" RowDefinitions="*, Auto">
+    <Grid
+        Margin="8"
+        RowDefinitions="*, Auto"
+        RowSpacing="8">
         <ListBox
             Grid.Row="0"
             ItemsSource="{Binding Layers}"
@@ -37,7 +39,6 @@
 
         <StackPanel
             Grid.Row="1"
-            Margin="0,8,0,0"
             Orientation="Horizontal"
             Spacing="4">
             <Button

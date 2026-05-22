@@ -22,10 +22,10 @@ public partial class ToolBoxViewModel : ViewModelBase
 
     public Guid DocumentId { get; }
 
-    [Reactive] private ToolKind _mode = ToolKind.Common;
-
     private readonly ReadOnlyObservableCollection<ToolBase> _tools;
     public ReadOnlyObservableCollection<ToolBase> Tools => _tools;
+
+    [Reactive] private ToolKind _mode = ToolKind.Common;
 
     public ToolBoxViewModel(Guid documentId)
     {

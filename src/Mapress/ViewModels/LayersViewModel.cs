@@ -8,6 +8,7 @@ using DynamicData;
 using DynamicData.Binding;
 using Mapress.Models;
 using Mapress.Services;
+using Mapress.ViewModels.Dialogs;
 using Mapress.Views.Dialogs;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -18,14 +19,14 @@ public partial class LayersViewModel : ViewModelBase
 {
     private readonly DocumentModel _document;
 
-    public Guid DocumentId { get; }
+    private readonly IObservable<bool> _hasItemSelected;
 
-    [Reactive] private LayerViewModel? _layer;
+    public Guid DocumentId { get; }
 
     private readonly ReadOnlyObservableCollection<LayerViewModel> _layers;
     public ReadOnlyObservableCollection<LayerViewModel> Layers => _layers;
 
-    private readonly IObservable<bool> _hasLayerSelected;
+    [Reactive] private LayerViewModel? _layer;
 
     public LayersViewModel(Guid documentId)
     {
@@ -44,7 +45,7 @@ public partial class LayersViewModel : ViewModelBase
         _document = service.Get(documentId)!;
         _document.PropChanged += DocumentPropChanged;
 
-        _hasLayerSelected = this.WhenAnyValue(x => x.Layer, (LayerViewModel? value) => value is not null);
+        _hasItemSelected = this.WhenAnyValue(x => x.Layer, (LayerViewModel? value) => value is not null);
 
         this.WhenAnyValue(x => x.Layer)
             .Subscribe(value => _document?.Layer = value?.Id);
@@ -102,7 +103,15 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            DocumentService.Current.NewLayerRaster(DocumentId);
+            var layerId = DocumentService.Current.NewLayerRaster(DocumentId);
+            if (layerId is Guid id)
+            {
+                var layer = LayerService.Current.Get(id)!;
+                if (layer is RasterLayerModel model && dialog.DataContext is NewLayerDialogViewModel vm)
+                {
+                    model.SetPalette(vm.SelectedPalette.Data);
+                }
+            }
         }
     }
 
@@ -126,7 +135,7 @@ public partial class LayersViewModel : ViewModelBase
         DocumentService.Current.RemoveLayer(DocumentId, layer.Id);
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasLayerSelected))]
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private async Task RemoveSelectedLayerAsync()
     {
         if (Layer is null)
