@@ -10,7 +10,7 @@ impl Project {
         self.inner.read().meta.author.clone()
     }
 
-    fn get_document(&self, index: u32) -> Option<Arc<Document>> {
+    fn get_document(&self, index: u64) -> Option<Arc<Document>> {
         self.inner
             .read()
             .documents
@@ -19,8 +19,8 @@ impl Project {
             .map(|document| Arc::new(Document::from(document.clone())))
     }
 
-    fn get_document_count(&self) -> u32 {
-        self.inner.read().documents.len() as u32
+    fn get_document_count(&self) -> u64 {
+        self.inner.read().documents.len() as u64
     }
 
     fn get_documents(&self) -> Vec<Arc<Document>> {
@@ -36,16 +36,16 @@ impl Project {
         self.inner.read().meta.name.clone()
     }
 
-    fn new_document(&self) -> Option<u32> {
+    fn new_document(&self) -> Option<u64> {
         let documents = &mut self.inner.write().documents;
-        if documents.len() >= u32::MAX as usize {
+        if documents.len() >= u64::MAX as usize {
             return None;
         }
         documents.push(CoreDocument::default());
-        Some((documents.len() - 1) as u32)
+        Some((documents.len() - 1) as u64)
     }
 
-    fn remove_document(&self, index: u32) -> bool {
+    fn remove_document(&self, index: u64) -> bool {
         let index = index as usize;
         let documents = &mut self.inner.write().documents;
         if index >= documents.len() {

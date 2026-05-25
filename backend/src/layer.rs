@@ -1,7 +1,4 @@
-use std::sync::Arc;
-
 use mapress_core::layer::{LayerData, LayerId};
-use parking_lot::RwLock;
 
 use crate::{CoreLayer, Layer, Palette, VecRaw};
 
@@ -12,62 +9,92 @@ impl Layer {
     }
 
     fn get_name(&self) -> String {
-        self.inner.read().name.clone()
+        unsafe {
+            let ptr = self.inner as *const CoreLayer;
+            (*ptr).name.clone()
+        }
     }
 
     fn get_opacity(&self) -> f64 {
-        self.inner.read().opacity
+        unsafe {
+            let ptr = self.inner as *const CoreLayer;
+            (*ptr).opacity
+        }
     }
 
     fn get_raster(&self) -> Option<VecRaw> {
-        let LayerData::Raster(data) = &self.inner.read().data else {
-            return None;
-        };
+        unsafe {
+            let ptr = self.inner as *const CoreLayer;
+            let LayerData::Raster(data) = &(*ptr).data else {
+                return None;
+            };
 
-        Some(VecRaw {
-            addr: data.data.as_ptr() as u64,
-            len: data.data.len() as u64,
-        })
+            Some(VecRaw {
+                addr: data.data.as_ptr() as u64,
+                len: data.data.len() as u64,
+            })
+        }
     }
 
     fn get_visible(&self) -> bool {
-        self.inner.read().visible
+        unsafe {
+            let ptr = self.inner as *const CoreLayer;
+            (*ptr).visible
+        }
     }
 
     fn is_raster(&self) -> bool {
-        self.inner.read().is_raster()
+        unsafe {
+            let ptr = self.inner as *const CoreLayer;
+            (*ptr).is_raster()
+        }
     }
 
     fn is_vector(&self) -> bool {
-        self.inner.read().is_vector()
+        unsafe {
+            let ptr = self.inner as *const CoreLayer;
+            (*ptr).is_vector()
+        }
     }
 
     fn set_name(&self, name: String) {
-        self.inner.write().name = name
+        unsafe {
+            let ptr = self.inner as *mut CoreLayer;
+            (*ptr).name = name;
+        }
     }
 
     fn set_opacity(&self, opacity: f64) {
-        self.inner.write().opacity = opacity
+        unsafe {
+            let ptr = self.inner as *mut CoreLayer;
+            (*ptr).opacity = opacity;
+        }
     }
 
     fn set_palette(&self, palette: &Palette) {
-        let LayerData::Raster(data) = &mut self.inner.write().data else {
-            return;
-        };
+        unsafe {
+            let ptr = self.inner as *mut CoreLayer;
+            let LayerData::Raster(data) = &mut (*ptr).data else {
+                return;
+            };
 
-        data.palette = palette.inner.read().clone();
+            data.palette = Some(palette.inner.read().id);
+        }
     }
 
     fn set_visible(&self, visible: bool) {
-        self.inner.write().visible = visible
+        unsafe {
+            let ptr = self.inner as *mut CoreLayer;
+            (*ptr).visible = visible;
+        }
     }
 }
 
-impl From<(LayerId, CoreLayer)> for Layer {
-    fn from((id, value): (LayerId, CoreLayer)) -> Self {
+impl From<(LayerId, &CoreLayer)> for Layer {
+    fn from((id, value): (LayerId, &CoreLayer)) -> Self {
         Layer {
             id,
-            inner: Arc::new(RwLock::new(value)),
+            inner: value as *const CoreLayer as u64,
         }
     }
 }

@@ -6,6 +6,10 @@ use crate::{Color, CorePalette, CorePaletteStop, Palette, PaletteStop};
 
 #[uniffi::export]
 impl Palette {
+    fn id(&self) -> String {
+        self.inner.read().id.to_string()
+    }
+
     fn get_stops(&self) -> Vec<Arc<PaletteStop>> {
         self.inner
             .read()
@@ -39,6 +43,14 @@ impl From<CorePalette> for Palette {
 
 #[uniffi::export]
 impl PaletteStop {
+    fn get_border(&self) -> Option<Color> {
+        self.inner.read().border.map(|border| border.into())
+    }
+
+    fn get_color(&self) -> Color {
+        Color::from(self.inner.read().color)
+    }
+
     fn get_max(&self) -> f64 {
         self.inner.read().max
     }

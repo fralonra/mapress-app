@@ -1,14 +1,13 @@
 use mapress_backend_skia::BackendTrait;
-use mapress_core::vector::symbol::SymbolCollection;
 
-use crate::{Document, RustBackend};
+use crate::{Document, Resources, RustBackend};
 
 #[uniffi::export]
 impl RustBackend {
-    fn render_document(&self, doc: &Document) {
+    fn render_document(&self, doc: &Document, resource: &Resources) {
         let mut catrographer = self.inner.write();
 
-        catrographer.draw(&doc.inner.read(), &SymbolCollection::default());
+        catrographer.draw(&doc.inner.read(), &resource.inner.read());
         catrographer.render();
     }
 

@@ -5,13 +5,14 @@ mod layer;
 mod palette;
 mod project;
 mod raster_layer;
+mod resources;
 mod vector_layer;
 
 use std::sync::Arc;
 
 use aict::Factory;
 use mapress_backend_skia::SkiaBackend;
-use mapress_cartographer::cartographer::Cartographer;
+use mapress_cartographer::{cartographer::Cartographer, resources::Resources as CoreResources};
 use mapress_core::{
     document::Document as CoreDocument,
     layer::{
@@ -31,7 +32,7 @@ struct Document {
 #[derive(uniffi::Object)]
 struct Layer {
     id: LayerId,
-    inner: Arc<RwLock<CoreLayer>>,
+    inner: u64,
 }
 
 #[derive(uniffi::Record)]
@@ -76,6 +77,19 @@ impl Project {
 #[derive(uniffi::Object)]
 struct RasterLayer {
     inner: Arc<RwLock<CoreRasterLayer>>,
+}
+
+#[derive(uniffi::Object)]
+struct Resources {
+    inner: Arc<RwLock<CoreResources>>,
+}
+
+#[uniffi::export]
+impl Resources {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        Resources::from(CoreResources::default())
+    }
 }
 
 #[derive(uniffi::Object)]

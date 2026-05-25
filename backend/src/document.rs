@@ -16,7 +16,7 @@ impl Document {
             .read()
             .layers
             .get(&id)
-            .map(|layer| Arc::new(Layer::from((id, layer.clone()))))
+            .map(|layer| Arc::new(Layer::from((id, layer))))
     }
 
     fn get_layers(&self) -> Vec<Arc<Layer>> {
@@ -24,7 +24,7 @@ impl Document {
             .read()
             .layers
             .iter()
-            .map(|(id, layer)| Arc::new(Layer::from((*id, layer.clone()))))
+            .map(|(id, layer)| Arc::new(Layer::from((*id, layer))))
             .collect::<Vec<Arc<Layer>>>()
     }
 

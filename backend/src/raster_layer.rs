@@ -1,17 +1,23 @@
 use std::sync::Arc;
 
 use parking_lot::RwLock;
+use uuid::Uuid;
 
-use crate::{CoreRasterLayer, Palette, RasterLayer};
+use crate::{CoreRasterLayer, RasterLayer};
 
 #[uniffi::export]
 impl RasterLayer {
-    fn get_palette(&self) -> Arc<Palette> {
-        Arc::new(Palette::from(self.inner.read().palette.clone()))
+    fn get_palette(&self) -> Option<String> {
+        self.inner.read().palette.map(|id| id.to_string())
     }
 
-    fn set_palette(&self, palette: Arc<Palette>) {
-        self.inner.write().palette = palette.inner.read().clone();
+    fn set_palette(&self, palette_id: String) -> bool {
+        let Ok(id) = Uuid::parse_str(&palette_id) else {
+            return false;
+        };
+
+        self.inner.write().palette = Some(id);
+        true
     }
 }
 
