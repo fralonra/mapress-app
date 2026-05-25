@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Linq;
 using Avalonia;
 using Avalonia.Input;
 using Mapress.Models;
@@ -32,6 +33,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         var data = DocumentService.Current.Get(id)!;
         _backend = new BackendService(data.Width, data.Height);
+
+        // TEST this is test
+        {
+            _backend.AddPalette(PaletteService.Current.List().First().Value);
+        }
 
         Cursor = _canvas.Cursor;
 
@@ -73,15 +79,16 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
     }
 
-    public void HandlePaperPointerDown(Point position)
+    public bool HandlePaperPointerDown(Point position)
     {
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            tool.OnPointerDown(position, BatchToolData(tool));
+            return tool.OnPointerDown(position, BatchToolData(tool));
         }
+        return false;
     }
 
-    public void HandlePaperPointerMove(Point position)
+    public bool HandlePaperPointerMove(Point position)
     {
         if (_canvas.IsPointInsidePaper(position))
         {
@@ -94,16 +101,18 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            tool.OnMotion(position, BatchToolData(tool));
+            return tool.OnMotion(position, BatchToolData(tool));
         }
+        return false;
     }
 
-    public void HandlePaperPointerUp(Point position)
+    public bool HandlePaperPointerUp(Point position)
     {
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            tool.OnPointerUp(position, BatchToolData(tool));
+            return tool.OnPointerUp(position, BatchToolData(tool));
         }
+        return false;
     }
 
     public void HandlePointerEntered(Point position)
@@ -192,7 +201,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             case nameof(ToolService.Tool):
                 if (ToolService.Current.Tool is ToolBase tool)
                 {
-                    var cursor = CursorService.Current.GetOrCreate(tool.IconKey, tool.Icon, 24, PixelPoint.Origin);
+                    var cursor = CursorService.Current.GetOrCreate(
+                        tool.CursorKey, tool.Cursor, tool.CursorSize, tool.CursorNeedReticle, tool.CursorOffset
+                    );
 
                     Cursor = cursor;
                 }

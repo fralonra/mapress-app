@@ -16,13 +16,19 @@ public abstract partial class ToolBase(
 ) : ReactiveObject, ITool<ToolData>
 {
     public RequestedData DataFlags { get; } = dataFlags;
-    public MaterialIconKind Icon { get; set; } = icon;
+
+    public MaterialIconKind Icon { get; protected set; } = icon;
+    public MaterialIconKind Cursor { get; protected set; } = icon;
+    public PixelPoint CursorOffset { get; protected set; } = new(12, 12);
+    public bool CursorNeedReticle { get; protected set; } = true;
+    public int CursorSize { get; protected set; } = 24;
+
     public ToolKind Kind { get; } = kind;
 
     public string Name { get; } = name;
     public string ToolTip { get; } = toolTip;
 
-    public virtual string IconKey => Name;
+    public virtual string CursorKey => Name;
 
     [Reactive] private bool _isActivated;
     [Reactive] public bool _isVisible;
@@ -33,11 +39,11 @@ public abstract partial class ToolBase(
 
     public virtual void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data) { }
 
-    public virtual void OnMotion(Point position, ToolData data) { }
+    public virtual bool OnMotion(Point position, ToolData data) { return false; }
 
-    public virtual void OnPointerDown(Point position, ToolData data) { }
+    public virtual bool OnPointerDown(Point position, ToolData data) { return false; }
 
     public virtual void OnPointerEnter(Point position, ToolData data) { }
 
-    public virtual void OnPointerUp(Point position, ToolData data) { }
+    public virtual bool OnPointerUp(Point position, ToolData data) { return false; }
 }

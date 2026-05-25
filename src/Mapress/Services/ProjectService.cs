@@ -33,7 +33,7 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
         var project = Get(projectId)!;
 
         var idx = project.NewDocument();
-        if (idx is uint index)
+        if (idx is ulong index)
         {
             var doc = project.GetDocument(index)!;
             doc.SetName("Untitled Document");
@@ -42,23 +42,13 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
 
             var service = DocumentService.Current;
             var documentId = service.Register(new DocumentModel(doc));
+
             if (!_documentMap.ContainsKey(projectId))
             {
                 _documentMap.Add(projectId, []);
             }
-
-            var layerId = service.NewLayerRaster(documentId);
-            if (layerId is Guid id)
-            {
-                var layer = LayerService.Current.Get(id)!;
-                if (layer is RasterLayerModel model)
-                {
-                    model.SetPalette(PaletteService.Current.List().First().Value.Data);
-                }
-            }
-            service.NewLayerVector(documentId);
-
             _documentMap.GetValueOrDefault(projectId)!.Add(documentId);
+
             return documentId;
         }
 
@@ -89,7 +79,7 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
             throw new ApplicationException($"Cannot find document with id {documentId}");
         }
 
-        if (!project.RemoveDocument((uint)index))
+        if (!project.RemoveDocument((ulong)index))
         {
             return;
         }

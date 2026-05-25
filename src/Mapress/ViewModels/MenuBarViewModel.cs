@@ -24,4 +24,11 @@ public partial class MenuBarViewModel : ViewModelBase
         var window = new PaletteManagerWindow();
         LifetimeService.Current.OpenSubWindow(window);
     }
+
+    [ReactiveCommand]
+    private void OpenProjectSettings()
+    {
+        var window = new ProjectSettingsWindow();
+        LifetimeService.Current.OpenSubWindow(window);
+    }
 }

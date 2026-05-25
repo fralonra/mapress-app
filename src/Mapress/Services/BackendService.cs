@@ -1,11 +1,20 @@
 using System;
 using Mapress.Backend;
+using Mapress.Models;
 
 namespace Mapress.Services;
 
 public sealed class BackendService(ushort width, ushort height)
 {
     private readonly RustBackend _backend = new(width, height);
+    private readonly Resources _resources = new();
+
+    public void AddPalette(PaletteModel palette)
+    {
+        _resources.AddPalette(palette.Data);
+    }
+
+    public void AddSymbolSet() { }
 
     public byte[] Data()
     {
@@ -21,6 +30,6 @@ public sealed class BackendService(ushort width, ushort height)
 
     public void RenderDocument(Guid id)
     {
-        _backend.RenderDocument(DocumentService.Current.Get(id)!.Data);
+        _backend.RenderDocument(DocumentService.Current.Get(id)!.Data, _resources);
     }
 }

@@ -1,7 +1,11 @@
 using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Mapress.Backend;
+using Mapress.Models;
+using Mapress.ResourcePacker;
 using Mapress.Views;
 using Mapress.Views.Windows;
 
@@ -55,7 +59,11 @@ public sealed class LifetimeService
     {
         // TODO: parse cli args
 
-        PaletteService.Current.LoadBuiltinResources();
+        // TODO: loading local resources
+
+        // TODO: loading resources from opened file if any
+
+        TestStartup();
 
         // SwitchWindow(new StartupWindow());
 
@@ -70,5 +78,48 @@ public sealed class LifetimeService
         MainWindow?.Show();
 
         prevWindow?.Close();
+    }
+
+    // TEST this is for test !!!
+    private void TestStartup()
+    {
+        {
+            var palette = new Palette();
+            palette.NewStop(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
+            palette.NewStop(0.25, new Color(0, 100, 0, 255), null);
+            palette.NewStop(0.5, new Color(139, 69, 19, 255), null);
+            palette.NewStop(1, new Color(128, 128, 128, 255), null);
+
+            var model = new PaletteModel(palette)
+            {
+                Name = "Default Terrain"
+            };
+            PaletteService.Current.Register(model);
+
+            Packer.WriteJsonAsync("palettes.json", palette);
+        }
+
+        {
+            var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
+            var documentId = ProjectService.Current.NewDocumentAndSetCurrent(projectId);
+
+            if (documentId is Guid docId)
+            {
+                var service = DocumentService.Current;
+                var layerId = service.NewLayerRaster(docId);
+                if (layerId is Guid id)
+                {
+                    var layer = LayerService.Current.Get(id)!;
+                    if (layer is RasterLayerModel model)
+                    {
+                        model.SetPalette(PaletteService.Current.List().First().Value.Data);
+                    }
+                }
+                service.NewLayerVector(docId);
+            }
+            else
+            {
+            }
+        }
     }
 }

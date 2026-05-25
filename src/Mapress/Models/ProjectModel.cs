@@ -47,17 +47,17 @@ public sealed class ProjectModel(Project data)
 
     public event PropertyChangedEventHandler? PropChanged;
 
-    public Document? GetDocument(uint index)
+    public Document? GetDocument(ulong index)
     {
         return _data.GetDocument(index);
     }
 
-    public uint? NewDocument()
+    public ulong? NewDocument()
     {
         return _data.NewDocument();
     }
 
-    public bool RemoveDocument(uint index)
+    public bool RemoveDocument(ulong index)
     {
         return _data.RemoveDocument(index);
     }

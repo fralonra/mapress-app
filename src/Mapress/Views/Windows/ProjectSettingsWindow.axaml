@@ -1,18 +1,22 @@
-<UserControl
-    x:Class="Mapress.Views.ProjectView"
+<Window
+    x:Class="Mapress.Views.Windows.ProjectSettingsWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Mapress.ViewModels"
-    x:DataType="vm:ProjectViewModel">
+    xmlns:vm="using:Mapress.ViewModels.Windows"
+    Title="Project Settings"
+    Width="480"
+    Height="400"
+    x:DataType="vm:ProjectSettingsWindowViewModel"
+    CanResize="False"
+    Icon="/Assets/avalonia-logo.ico">
 
-    <StackPanel Margin="20" Spacing="4">
+    <StackPanel Margin="16" Spacing="16">
         <StackPanel Spacing="4">
             <Label Content="Name" Target="NameBox" />
             <TextBox
                 x:Name="NameBox"
                 PlaceholderText="Project Title"
                 Text="{Binding Name}" />
-            <TextBlock Text="{Binding Name}" />
         </StackPanel>
         <StackPanel Spacing="4">
             <Label Content="Author" Target="AuthorBox" />
@@ -42,11 +46,11 @@
                             <TextBox PlaceholderText="Document Title" Text="{Binding Name}" />
                             <StackPanel Spacing="2">
                                 <Button
-                                    Command="{Binding $parent[ItemsControl].((vm:ProjectViewModel)DataContext).EditDocumentCommand}"
+                                    Command="{Binding $parent[ItemsControl].((vm:ProjectSettingsWindowViewModel)DataContext).EditDocumentCommand}"
                                     CommandParameter="{Binding}"
                                     Content="Edit" />
                                 <Button
-                                    Command="{Binding $parent[ItemsControl].((vm:ProjectViewModel)DataContext).RemoveDocumentCommand}"
+                                    Command="{Binding $parent[ItemsControl].((vm:ProjectSettingsWindowViewModel)DataContext).RemoveDocumentCommand}"
                                     CommandParameter="{Binding}"
                                     Content="Remove" />
                             </StackPanel>
@@ -55,6 +59,13 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <StackPanel
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="8">
+            <Button Command="{Binding ConfirmCommand}" Content="OK" />
+        </StackPanel>
     </StackPanel>
 
-</UserControl>
+</Window>

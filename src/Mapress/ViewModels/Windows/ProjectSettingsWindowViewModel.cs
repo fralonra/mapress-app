@@ -9,9 +9,9 @@ using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
-namespace Mapress.ViewModels;
+namespace Mapress.ViewModels.Windows;
 
-public partial class ProjectViewModel : ViewModelBase
+public partial class ProjectSettingsWindowViewModel : ViewModelBase
 {
     private readonly ProjectModel _data;
 
@@ -23,7 +23,7 @@ public partial class ProjectViewModel : ViewModelBase
     [Reactive] private string? _author;
     [Reactive] private string _name;
 
-    public ProjectViewModel(Guid id)
+    public ProjectSettingsWindowViewModel(Guid id)
     {
         Id = id;
 
@@ -59,6 +59,11 @@ public partial class ProjectViewModel : ViewModelBase
                 Name = _data.Name;
                 break;
         }
+    }
+
+    [ReactiveCommand]
+    private void Confirm()
+    {
     }
 
     [ReactiveCommand]

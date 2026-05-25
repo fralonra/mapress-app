@@ -20,9 +20,9 @@ public sealed partial class ZoomTool : ToolBase
     public static string ToolKey = "Zoom";
 
     private CanvasModel? _canvas;
-    private bool _pendingIcon = false;
+    private bool _pendingCursor = false;
 
-    public override string IconKey
+    public override string CursorKey
     {
         get
         {
@@ -41,21 +41,24 @@ public sealed partial class ZoomTool : ToolBase
         "Zoom in and out"
     )
     {
+        CursorNeedReticle = false;
+        CursorOffset = PixelPoint.Origin;
+
         this.WhenAnyValue(x => x.Mode)
             .Subscribe(value =>
             {
                 if (Mode == ZoomMode.In)
                 {
-                    Icon = MaterialIconKind.MagnifyPlusOutline;
+                    Cursor = MaterialIconKind.MagnifyPlusOutline;
                 }
                 else
                 {
-                    Icon = MaterialIconKind.MagnifyMinusOutline;
+                    Cursor = MaterialIconKind.MagnifyMinusOutline;
                 }
 
                 SetCursor();
             });
-        this.WhenAnyValue(x => x.Icon)
+        this.WhenAnyValue(x => x.Cursor)
             .Subscribe(value => SetCursor());
     }
 
@@ -75,11 +78,11 @@ public sealed partial class ZoomTool : ToolBase
         }
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override bool OnPointerDown(Point position, ToolData data)
     {
         if (data.Canvas is null)
         {
-            return;
+            return false;
         }
 
         if (Mode == ZoomMode.In)
@@ -90,14 +93,17 @@ public sealed partial class ZoomTool : ToolBase
         {
             CanvasService.Current.Zoom(data.Canvas, -SettingService.Current.Settings.ZoomStep);
         }
+        // CanvasService.Current.TranslateTo(data.Canvas, Vector.Zero);
+
+        return false;
     }
 
     public override void OnPointerEnter(Point position, ToolData data)
     {
         _canvas = data.Canvas;
-        if (_pendingIcon)
+        if (_pendingCursor)
         {
-            _canvas?.Cursor = CursorService.Current.GetOrCreate(IconKey, Icon, 24, PixelPoint.Origin);
+            SetCursor();
         }
     }
 
@@ -105,11 +111,14 @@ public sealed partial class ZoomTool : ToolBase
     {
         if (_canvas is null)
         {
-            _pendingIcon = true;
+            _pendingCursor = true;
             return;
         }
 
-        _canvas.Cursor = CursorService.Current.GetOrCreate(IconKey, Icon, 24, PixelPoint.Origin);
+        _canvas?.Cursor = CursorService.Current.GetOrCreate(
+            CursorKey, Cursor, CursorSize, CursorNeedReticle, CursorOffset
+        );
+        _pendingCursor = false;
     }
 
     private void SwitchMode()

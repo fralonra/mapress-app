@@ -14,14 +14,7 @@ public sealed class SelectTool : ToolBase
         "Select and move objects"
     )
     {
-    }
-
-    public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
-    {
-    }
-
-    public override void OnMotion(Point position, ToolData data)
-    {
-        Serilog.Log.Information("SelectTool motion at {Position}", position);
+        CursorNeedReticle = false;
+        CursorOffset = PixelPoint.Origin;
     }
 }
