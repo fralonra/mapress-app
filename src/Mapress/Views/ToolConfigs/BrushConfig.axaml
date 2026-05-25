@@ -1,0 +1,29 @@
+<UserControl
+    x:Class="Mapress.Views.ToolConfigs.BrushConfig"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
+    x:DataType="vm:BrushConfigViewModel">
+
+    <StackPanel Spacing="4">
+        <Label Content="Brush Size" Target="SizeSlider" />
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+            <Slider
+                x:Name="SizeSlider"
+                Grid.Column="0"
+                IsSnapToTickEnabled="True"
+                Maximum="{Binding SizeMax}"
+                Minimum="{Binding SizeMin}"
+                TickFrequency="1"
+                Value="{Binding Size}" />
+            <NumericUpDown
+                Grid.Column="1"
+                VerticalContentAlignment="Center"
+                Maximum="{Binding SizeMax}"
+                Minimum="{Binding SizeMin}"
+                Value="{Binding Size}" />
+        </Grid>
+    </StackPanel>
+
+</UserControl>

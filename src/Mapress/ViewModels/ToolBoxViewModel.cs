@@ -45,7 +45,8 @@ public partial class ToolBoxViewModel : ViewModelBase
 
         var tools = new List<(string, UserControl)>
         {
-            (ZoomTool.ToolKey, new ZoomConfig())
+            (ZoomTool.ToolKey, new ZoomConfig()),
+            (BrushTool.ToolKey, new BrushConfig())
         };
 
         foreach (var (key, view) in tools)
