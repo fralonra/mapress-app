@@ -13,7 +13,7 @@ public partial class ToolConfigViewModel : ViewModelBase
 
     public ToolConfigViewModel()
     {
-        ToolService.Current.PropChanged += ToolPropChanged;
+        ToolService.Current.PropertyChanged += ToolPropChanged;
     }
 
     private void ToolPropChanged(object? sender, PropertyChangedEventArgs e)

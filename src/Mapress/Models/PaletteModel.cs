@@ -1,14 +1,13 @@
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Linq;
 using Mapress.Backend;
+using Mapress.Common;
 
 namespace Mapress.Models;
 
-public sealed class PaletteModel(Palette data)
+public sealed class PaletteModel(Palette data) : NotifyPropChanged
 {
-    private readonly Palette _data = data;
-    public Palette Data => _data;
+    public Palette Data { get; } = data;
 
     public string Name
     {
@@ -18,7 +17,7 @@ public sealed class PaletteModel(Palette data)
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                OnPropChanged();
             }
         }
     } = string.Empty;
@@ -27,50 +26,46 @@ public sealed class PaletteModel(Palette data)
     {
         return [.. Data.GetStops().Select(x => new PaletteStopModel(x))];
     }
-
-    public event PropertyChangedEventHandler? PropChanged;
 }
 
-public sealed class PaletteStopModel(PaletteStop data)
+public sealed class PaletteStopModel(PaletteStop data) : NotifyPropChanged
 {
-    private readonly PaletteStop _data = data;
+    public PaletteStop Data { get; } = data;
 
     public Color? Border
     {
-        get => _data.GetBorder();
+        get => Data.GetBorder();
         set
         {
             if (Border != value)
             {
-                _data.SetBorder(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Border)));
+                Data.SetBorder(value);
+                OnPropChanged();
             }
         }
     }
-    public Color Color
+    public Color? Color
     {
-        get => _data.GetColor();
+        get => Data.GetColor();
         set
         {
-            if (Color != value)
+            if (Color != value && value != null)
             {
-                _data.SetColor(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Color)));
+                Data.SetColor(value);
+                OnPropChanged();
             }
         }
     }
     public double Max
     {
-        get => _data.GetMax();
+        get => Data.GetMax();
         set
         {
             if (Max != value)
             {
-                _data.SetMax(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Max)));
+                Data.SetMax(value);
+                OnPropChanged();
             }
         }
     }
-
-    public event PropertyChangedEventHandler? PropChanged;
 }

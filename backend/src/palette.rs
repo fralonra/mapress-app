@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use mapress_raster::{gradient::Gradient, palette::PaletteStopPattern};
 use parking_lot::RwLock;
 
-use crate::{Color, CorePalette, CorePaletteStop, Palette, PaletteStop};
+use crate::{Color, CorePalette, CorePaletteStop, Palette, PaletteStop, gradient::GradientFormula};
 
 #[uniffi::export]
 impl Palette {
@@ -19,10 +20,33 @@ impl Palette {
             .collect::<Vec<Arc<PaletteStop>>>()
     }
 
-    fn new_stop(&self, max: f64, color: Color, border: Option<Color>) {
+    fn new_stop_color(&self, max: f64, color: Color, border: Option<Color>) {
         let stop = CorePaletteStop {
             max,
-            color: color.into(),
+            pattern: PaletteStopPattern::Color(color.into()),
+            border: border.map(|border| border.into()),
+        };
+        self.inner.write().add_stop(stop);
+    }
+
+    fn new_stop_gradient(
+        &self,
+        max: f64,
+        min: f64,
+        from: Color,
+        to: Color,
+        formula: GradientFormula,
+        border: Option<Color>,
+    ) {
+        let stop = CorePaletteStop {
+            max,
+            pattern: PaletteStopPattern::Gradient(Gradient {
+                max,
+                min,
+                from: from.into(),
+                to: to.into(),
+                formula: formula.into(),
+            }),
             border: border.map(|border| border.into()),
         };
         self.inner.write().add_stop(stop);
@@ -47,8 +71,12 @@ impl PaletteStop {
         self.inner.read().border.map(|border| border.into())
     }
 
-    fn get_color(&self) -> Color {
-        Color::from(self.inner.read().color)
+    fn get_color(&self) -> Option<Color> {
+        let PaletteStopPattern::Color(color) = self.inner.read().pattern else {
+            return None;
+        };
+
+        Some(Color::from(color))
     }
 
     fn get_max(&self) -> f64 {
@@ -60,7 +88,11 @@ impl PaletteStop {
     }
 
     fn set_color(&self, color: Color) {
-        self.inner.write().color = color.into();
+        let PaletteStopPattern::Color(c) = &mut self.inner.write().pattern else {
+            return;
+        };
+
+        *c = color.into();
     }
 
     fn set_max(&self, max: f64) {

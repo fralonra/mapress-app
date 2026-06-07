@@ -1,14 +1,14 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq;
 using Avalonia.Controls;
+using Mapress.Common;
 using Mapress.Tool;
 using Mapress.Tools;
 
 namespace Mapress.Services;
 
-public sealed class ToolService
+public sealed class ToolService : NotifyPropChanged
 {
     private readonly Dictionary<string, Control> _configs = [];
     private readonly ToolSet<ToolData> _toolSet = new();
@@ -23,14 +23,14 @@ public sealed class ToolService
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Tool)));
+                OnPropChanged();
             }
         }
     }
 
-    public event PropertyChangedEventHandler? PropChanged;
-
     public static ToolService Current { get; } = new();
+
+    private ToolService() { }
 
     public void AddTool(ToolBase tool)
     {

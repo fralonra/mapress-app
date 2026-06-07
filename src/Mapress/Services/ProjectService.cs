@@ -13,6 +13,8 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
 
     public static ProjectService Current { get; } = new();
 
+    private ProjectService() { }
+
     public override void Remove(Guid id)
     {
         base.Remove(id);

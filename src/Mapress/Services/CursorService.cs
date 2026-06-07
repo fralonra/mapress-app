@@ -14,6 +14,8 @@ public sealed class CursorService
 
     public static CursorService Current { get; } = new();
 
+    private CursorService() { }
+
     public Cursor? Get(string key)
     {
         return _cursorMap.GetValueOrDefault(key);
@@ -22,7 +24,7 @@ public sealed class CursorService
     public Cursor GetOrCreate(string key, MaterialIconKind kind, int size, bool reticle, PixelPoint offset)
     {
         var cursor = Get(key);
-        if (cursor is not null)
+        if (cursor != null)
         {
             return cursor;
         }
@@ -35,7 +37,7 @@ public sealed class CursorService
     public Cursor GetOrRegister(string key, Cursor value)
     {
         var cursor = Get(key);
-        if (cursor is not null)
+        if (cursor != null)
         {
             return cursor;
         }

@@ -36,6 +36,8 @@
   <ItemGroup>
     <ProjectReference Include="..\Mapress.Algorithm\Mapress.Algorithm.csproj" />
     <ProjectReference Include="..\Mapress.Backend\Mapress.Backend.csproj" />
+    <ProjectReference Include="..\Mapress.Brush\Mapress.Brush.csproj" />
+    <ProjectReference Include="..\Mapress.Common\Mapress.Common.csproj" />
     <ProjectReference Include="..\Mapress.ResourcePacker\Mapress.ResourcePacker.csproj" />
     <ProjectReference Include="..\Mapress.Settings\Mapress.Settings.csproj" />
     <ProjectReference Include="..\Mapress.Tool\Mapress.Tool.csproj" />

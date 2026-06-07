@@ -134,6 +134,10 @@ public sealed class DrawingArea : Control
     public override void Render(DrawingContext context)
     {
         RenderBackground(context);
+
+        var renderOptions = new RenderOptions { EdgeMode = EdgeMode.Aliased };
+        context.PushRenderOptions(renderOptions);
+
         using (context.PushTransform(
             Matrix.CreateScale(Scale, Scale) *
             Matrix.CreateTranslation(Bounds.Width * 0.5, Bounds.Height * 0.5) *

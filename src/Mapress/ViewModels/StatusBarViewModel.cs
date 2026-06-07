@@ -15,7 +15,7 @@ public partial class StatusBarViewModel : ViewModelBase
 
     public StatusBarViewModel()
     {
-        SharedInfoService.Current.PropChanged += SharedInfoPropChanged;
+        SharedInfoService.Current.PropertyChanged += SharedInfoPropChanged;
     }
 
     private void SharedInfoPropChanged(object? sender, PropertyChangedEventArgs e)

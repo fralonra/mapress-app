@@ -8,7 +8,7 @@
     x:DataType="vm:EditorWindowViewModel"
     Icon="/Assets/avalonia-logo.ico">
 
-    <Grid RowDefinitions="Auto, *, Auto">
+    <Grid RowDefinitions="Auto, Auto, *, Auto">
         <Border
             Grid.Row="0"
             BorderBrush="Gray"
@@ -16,10 +16,24 @@
             <v:MenuBar />
         </Border>
 
-        <v:CanvasView Grid.Row="1" />
+        <Border
+            Grid.Row="1"
+            BorderBrush="Gray"
+            BorderThickness="0,0,0,1">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <v:ActionBar />
+                <Separator
+                    Width="1"
+                    Height="NaN"
+                    Margin="4,0" />
+                <v:ToolConfig />
+            </StackPanel>
+        </Border>
+
+        <v:CanvasView Grid.Row="2" />
 
         <Border
-            Grid.Row="2"
+            Grid.Row="3"
             BorderBrush="Gray"
             BorderThickness="0,1,0,0">
             <v:StatusBar />

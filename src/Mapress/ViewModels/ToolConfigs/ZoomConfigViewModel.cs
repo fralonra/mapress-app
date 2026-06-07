@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Tools;
 using ReactiveUI;
@@ -30,6 +31,7 @@ public partial class ZoomConfigViewModel : ToolConfigViewModelBase<ZoomTool>
                     _tool.Mode = ZoomMode.Out;
                 }
             });
+
         _tool.WhenAnyValue(x => x.Mode)
             .Subscribe(value =>
             {

@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Tools;
 using ReactiveUI;
@@ -26,6 +27,7 @@ public partial class BrushConfigViewModel : ToolConfigViewModelBase<BrushTool>
         this.WhenAnyValue(x => x.Value)
             .Skip(1)
             .Subscribe(value => _tool.Value = value);
+
         _tool.WhenAnyValue(x => x.Size)
             .Subscribe(value => Size = value);
         _tool.WhenAnyValue(x => x.Value)

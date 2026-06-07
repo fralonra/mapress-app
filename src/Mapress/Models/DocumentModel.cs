@@ -1,13 +1,12 @@
 using System;
-using System.ComponentModel;
 using Mapress.Backend;
+using Mapress.Common;
 
 namespace Mapress.Models;
 
-public sealed class DocumentModel(Document data)
+public sealed class DocumentModel(Document data) : NotifyPropChanged
 {
-    private readonly Document _data = data;
-    public Document Data => _data;
+    public Document Data { get; } = data;
 
     public Guid? Layer
     {
@@ -17,66 +16,64 @@ public sealed class DocumentModel(Document data)
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Layer)));
+                OnPropChanged();
             }
         }
     }
     public string Name
     {
-        get => _data.GetName();
+        get => Data.GetName();
         set
         {
             if (Name != value)
             {
-                _data.SetName(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                Data.SetName(value);
+                OnPropChanged();
             }
         }
     }
     public ushort Width
     {
-        get => _data.GetWidth();
+        get => Data.GetWidth();
         set
         {
             if (Width != value)
             {
-                _data.SetWidth(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Width)));
+                Data.SetWidth(value);
+                OnPropChanged();
             }
         }
     }
     public ushort Height
     {
-        get => _data.GetHeight();
+        get => Data.GetHeight();
         set
         {
             if (Height != value)
             {
-                _data.SetHeight(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Height)));
+                Data.SetHeight(value);
+                OnPropChanged();
             }
         }
     }
 
-    public event PropertyChangedEventHandler? PropChanged;
-
     public Layer? GetLayer(ulong id)
     {
-        return _data.GetLayer(id);
+        return Data.GetLayer(id);
     }
 
     public ulong? NewLayerRaster()
     {
-        return _data.NewLayerRaster();
+        return Data.NewLayerRaster();
     }
 
     public ulong? NewLayerVector()
     {
-        return _data.NewLayerVector();
+        return Data.NewLayerVector();
     }
 
     public bool RemoveLayer(ulong id)
     {
-        return _data.RemoveLayer(id);
+        return Data.RemoveLayer(id);
     }
 }

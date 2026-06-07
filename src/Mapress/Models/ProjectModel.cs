@@ -1,12 +1,12 @@
 using System;
-using System.ComponentModel;
 using Mapress.Backend;
+using Mapress.Common;
 
 namespace Mapress.Models;
 
-public sealed class ProjectModel(Project data)
+public sealed class ProjectModel(Project data) : NotifyPropChanged
 {
-    private readonly Project _data = data;
+    public Project Data { get; } = data;
 
     public Guid? Document
     {
@@ -16,49 +16,47 @@ public sealed class ProjectModel(Project data)
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Document)));
+                OnPropChanged();
             }
         }
     }
     public string? Author
     {
-        get => _data.GetAuthor();
+        get => Data.GetAuthor();
         set
         {
             if (Author != value)
             {
-                _data.SetAuthor(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Author)));
+                Data.SetAuthor(value);
+                OnPropChanged();
             }
         }
     }
     public string Name
     {
-        get => _data.GetName();
+        get => Data.GetName();
         set
         {
             if (Name != value)
             {
-                _data.SetName(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                Data.SetName(value);
+                OnPropChanged();
             }
         }
     }
 
-    public event PropertyChangedEventHandler? PropChanged;
-
     public Document? GetDocument(ulong index)
     {
-        return _data.GetDocument(index);
+        return Data.GetDocument(index);
     }
 
     public ulong? NewDocument()
     {
-        return _data.NewDocument();
+        return Data.NewDocument();
     }
 
     public bool RemoveDocument(ulong index)
     {
-        return _data.RemoveDocument(index);
+        return Data.RemoveDocument(index);
     }
 }

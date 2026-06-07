@@ -45,7 +45,7 @@ public sealed partial class ZoomTool : ToolBase
         CursorOffset = PixelPoint.Origin;
 
         this.WhenAnyValue(x => x.Mode)
-            .Subscribe(value =>
+            .Subscribe(_ =>
             {
                 if (Mode == ZoomMode.In)
                 {
@@ -59,7 +59,7 @@ public sealed partial class ZoomTool : ToolBase
                 SetCursor();
             });
         this.WhenAnyValue(x => x.Cursor)
-            .Subscribe(value => SetCursor());
+            .Subscribe(_ => SetCursor());
     }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)

@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -22,7 +23,7 @@ public partial class DocumentViewModel : ViewModelBase
         Id = id;
 
         _data = DocumentService.Current.Get(id)!;
-        _data.PropChanged += PropChanged;
+        _data.PropertyChanged += PropChanged;
 
         Name = _data.Name;
         Width = _data.Width;

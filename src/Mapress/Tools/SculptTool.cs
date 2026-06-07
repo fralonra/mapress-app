@@ -1,0 +1,93 @@
+using System;
+using Avalonia.Input;
+using Mapress.Actions;
+using Material.Icons;
+using ReactiveUI.SourceGenerators;
+
+namespace Mapress.Tools;
+
+public enum SculptMode
+{
+    Depress,
+    Elevate
+}
+
+public sealed partial class SculptTool : BrushToolBase<SculptAction>
+{
+    public static string ToolKey = "Sculpt";
+
+    [Reactive] private SculptMode _mode = SculptMode.Elevate;
+
+    [Reactive] private double _offset = 0.1;
+    [Reactive] private double? _max = 1;
+    [Reactive] private double? _min = -1;
+
+    public SculptTool() : base(
+        ToolKey,
+        ToolKind.Raster,
+        MaterialIconKind.SineWave,
+        "Depress or elevate topo data"
+    )
+    {
+        Brush.Hardness = 0.5;
+    }
+
+    public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
+    {
+        if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
+        {
+            SwitchMode();
+        }
+    }
+
+    public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
+    {
+        if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
+        {
+            SwitchMode();
+        }
+    }
+
+    protected override SculptAction NewAction(ToolData data)
+    {
+        return new SculptAction("Sculpt", data);
+    }
+
+    protected override double Plot(Span<double> buffer, int index, double force)
+    {
+        if (force == 0)
+        {
+            return 0;
+        }
+
+        double value;
+        if (Mode == SculptMode.Depress)
+        {
+            value = buffer[index] - Offset * force;
+        }
+        else
+        {
+            value = buffer[index] + Offset * force;
+        }
+
+        value = Math.Clamp(value, Min ?? double.MinValue, Max ?? double.MaxValue);
+        if (buffer[index] == value)
+        {
+            return 0;
+        }
+
+        return value - buffer[index];
+    }
+
+    private void SwitchMode()
+    {
+        if (Mode == SculptMode.Depress)
+        {
+            Mode = SculptMode.Elevate;
+        }
+        else
+        {
+            Mode = SculptMode.Depress;
+        }
+    }
+}

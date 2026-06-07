@@ -18,8 +18,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Guid Id { get; }
 
-    public bool RedrawFlag { get; private set; } = false;
-
     [Reactive] private Vector _canvasSize;
     [Reactive] private Cursor _cursor;
     [Reactive] private Rect _paper;
@@ -32,6 +30,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         Id = id;
 
         var data = DocumentService.Current.Get(id)!;
+        data.PropertyChanged += DocumentPropChanged;
+
         _backend = new BackendService(data.Width, data.Height);
 
         // TEST this is test
@@ -41,8 +41,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         Cursor = _canvas.Cursor;
 
-        _canvas.PropChanged += CanvasPropChanged;
-        ToolService.Current.PropChanged += ToolPropChanged;
+        _canvas.PropertyChanged += CanvasPropChanged;
+        ToolService.Current.PropertyChanged += ToolPropChanged;
 
         this.WhenAnyValue(x => x.CanvasSize)
             .Subscribe(value => _canvas.Size = value);
@@ -60,12 +60,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             .Subscribe(_ => AdjustCanvas());
 
         SetPaper(data.Width, data.Height);
-        RequestRedraw();
     }
 
     public void HandleKeyDown(Key key, KeyModifiers modifiers)
     {
-        if (ToolService.Current.Tool is ToolBase tool)
+        if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
             tool.OnKeyDown(key, modifiers, BatchToolData(tool));
         }
@@ -73,7 +72,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public void HandleKeyUp(Key key, KeyModifiers modifiers)
     {
-        if (ToolService.Current.Tool is ToolBase tool)
+        if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
             tool.OnKeyUp(key, modifiers, BatchToolData(tool));
         }
@@ -81,7 +80,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public bool HandlePaperPointerDown(Point position)
     {
-        if (ToolService.Current.Tool is ToolBase tool)
+        if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
             return tool.OnPointerDown(position, BatchToolData(tool));
         }
@@ -99,7 +98,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             SharedInfoService.Current.CanvasPointerPosition = null;
         }
 
-        if (ToolService.Current.Tool is ToolBase tool)
+        if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
             return tool.OnMotion(position, BatchToolData(tool));
         }
@@ -108,7 +107,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public bool HandlePaperPointerUp(Point position)
     {
-        if (ToolService.Current.Tool is ToolBase tool)
+        if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
             return tool.OnPointerUp(position, BatchToolData(tool));
         }
@@ -117,7 +116,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public void HandlePointerEntered(Point position)
     {
-        if (ToolService.Current.Tool is ToolBase tool)
+        if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
             tool.OnPointerEnter(position, BatchToolData(tool));
         }
@@ -127,11 +126,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         _backend.RenderDocument(Id);
         return _backend.Data();
-    }
-
-    public void RequestRedraw()
-    {
-        RedrawFlag = !RedrawFlag;
     }
 
     public void SetPaper(ushort width, ushort height)
@@ -194,23 +188,22 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
     }
 
+    private void DocumentPropChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(DocumentModel.Layer):
+                SetCursor();
+                break;
+        }
+    }
+
     private void ToolPropChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
             case nameof(ToolService.Tool):
-                if (ToolService.Current.Tool is ToolBase tool)
-                {
-                    var cursor = CursorService.Current.GetOrCreate(
-                        tool.CursorKey, tool.Cursor, tool.CursorSize, tool.CursorNeedReticle, tool.CursorOffset
-                    );
-
-                    Cursor = cursor;
-                }
-                else
-                {
-                    Cursor = Cursor.Default;
-                }
+                SetCursor();
                 break;
         }
     }
@@ -238,15 +231,35 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 var layer = LayerService.Current.Get(id)!;
                 if (layer is RasterLayerModel model)
                 {
-                    var buffer = model.RasterRaw();
-                    if (buffer is not null)
-                    {
-                        data.RasterData = buffer;
-                    }
+                    data.Raster = model;
                 }
             }
         }
 
         return data;
+    }
+
+    private void SetCursor()
+    {
+        if (ToolService.Current.Tool is ToolBase tool)
+        {
+            Cursor cursor;
+            if (tool.IsVisible)
+            {
+                cursor = CursorService.Current.GetOrCreate(
+                   tool.CursorKey, tool.Cursor, tool.CursorSize, tool.CursorNeedReticle, tool.CursorOffset
+               );
+            }
+            else
+            {
+                cursor = new Cursor(StandardCursorType.No);
+            }
+
+            Cursor = cursor;
+        }
+        else
+        {
+            Cursor = Cursor.Default;
+        }
     }
 }

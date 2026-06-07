@@ -1,16 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq;
+using Mapress.Common;
 
 namespace Mapress.Services;
 
-public sealed class NavigationService<T>()
+public sealed class NavigationService<T>
 {
     private readonly Dictionary<Type, object> _contexts = [];
 
     public static NavigationService<T> Current { get; } = new();
+
+    private NavigationService() { }
 
     public void NavigateTo<I>(I id)
     {
@@ -41,7 +43,7 @@ public sealed class NavigationService<T>()
     }
 }
 
-public class NavigationContext<T, I>(IEnumerable<NavigationTab<T, I>> tabs)
+public class NavigationContext<T, I>(IEnumerable<NavigationTab<T, I>> tabs) : NotifyPropChanged
 {
     public ReadOnlyObservableCollection<NavigationTab<T, I>> Tabs { get; } = new(new(tabs));
 
@@ -53,12 +55,10 @@ public class NavigationContext<T, I>(IEnumerable<NavigationTab<T, I>> tabs)
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentTab)));
+                OnPropChanged();
             }
         }
     }
-
-    public event PropertyChangedEventHandler? PropChanged;
 }
 
 public class NavigationTab<T, I>(I id, string header, T content)

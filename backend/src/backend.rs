@@ -7,6 +7,7 @@ impl RustBackend {
     fn render_document(&self, doc: &Document, resource: &Resources) {
         let mut catrographer = self.inner.write();
 
+        catrographer.backend().clear();
         catrographer.draw(&doc.inner.read(), &resource.inner.read());
         catrographer.render();
     }

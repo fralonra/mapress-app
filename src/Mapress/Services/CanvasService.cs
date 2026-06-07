@@ -10,6 +10,8 @@ public sealed class CanvasService
 
     public static CanvasService Current { get; } = new();
 
+    private CanvasService() { }
+
     public void TranslateTo(CanvasModel canvas, Vector translate)
     {
         var halfPaperWidth = canvas.Paper.Width * canvas.Scale * 0.5;

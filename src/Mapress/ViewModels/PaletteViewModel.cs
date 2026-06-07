@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Reactive.Disposables.Fluent;
 using Avalonia.Media;
 using Mapress.Models;
 using Mapress.Services;
@@ -26,7 +27,7 @@ public partial class PaletteViewModel : ViewModelBase
         Id = id;
 
         _data = PaletteService.Current.Get(id)!;
-        _data.PropChanged += PropChanged;
+        _data.PropertyChanged += PropChanged;
 
         Name = _data.Name;
 
@@ -63,10 +64,11 @@ public partial class PaletteStopViewModel : ViewModelBase
     public PaletteStopViewModel(PaletteStopModel data)
     {
         _data = data;
-        _data.PropChanged += PropChanged;
+        _data.PropertyChanged += PropChanged;
 
         var border = _data.Border;
         Border = border is null ? null : ToColor(border);
+        // TODO
         Color = ToColor(_data.Color);
         Max = _data.Max;
 
@@ -87,6 +89,7 @@ public partial class PaletteStopViewModel : ViewModelBase
                 Border = border is null ? null : ToColor(border);
                 break;
             case nameof(PaletteStopModel.Color):
+                // TODO
                 Color = ToColor(_data.Color);
                 break;
             case nameof(PaletteStopModel.Max):

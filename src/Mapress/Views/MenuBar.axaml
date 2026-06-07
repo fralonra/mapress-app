@@ -36,6 +36,7 @@
             <Separator />
             <MenuItem Header="_Preferences" />
         </MenuItem>
+        <MenuItem Header="_View" />
         <MenuItem Header="_Document" />
         <MenuItem Header="_Layer" />
         <MenuItem Header="_Plugins" />

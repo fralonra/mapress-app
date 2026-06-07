@@ -1,47 +1,46 @@
-using System;
-using System.ComponentModel;
 using Mapress.Backend;
+using Mapress.Common;
 
 namespace Mapress.Models;
 
-public abstract class LayerModel(Layer data)
+public abstract class LayerModel(Layer data) : NotifyPropChanged
 {
-    protected readonly Layer _data = data;
+    public Layer Data { get; } = data;
 
-    public ulong Id => _data.GetId();
+    public ulong Id => Data.GetId();
     public string Name
     {
-        get => _data.GetName();
+        get => Data.GetName();
         set
         {
             if (Name != value)
             {
-                _data.SetName(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                Data.SetName(value);
+                OnPropChanged();
             }
         }
     }
     public bool Visible
     {
-        get => _data.GetVisible();
+        get => Data.GetVisible();
         set
         {
             if (Visible != value)
             {
-                _data.SetVisible(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Visible)));
+                Data.SetVisible(value);
+                OnPropChanged();
             }
         }
     }
     public double Opacity
     {
-        get => _data.GetOpacity();
+        get => Data.GetOpacity();
         set
         {
             if (Opacity != value)
             {
-                _data.SetOpacity(value);
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Opacity)));
+                Data.SetOpacity(value);
+                OnPropChanged();
             }
         }
     }
@@ -53,37 +52,34 @@ public abstract class LayerModel(Layer data)
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Locked)));
+                OnPropChanged();
             }
         }
     }
 
     public bool IsRaster()
     {
-        return _data.IsRaster();
+        return Data.IsRaster();
     }
 
     public bool IsVector()
     {
-        return _data.IsVector();
+        return Data.IsVector();
     }
-
-    public event PropertyChangedEventHandler? PropChanged;
 }
 
 public sealed class RasterLayerModel(Layer data) : LayerModel(data)
 {
     public bool Rational { get; set; } = false;
-    // public Range Range { get; set; } = new Range(-1.0, 1.0);
 
     public VecRaw? RasterRaw()
     {
-        return _data.GetRaster();
+        return Data.GetRaster();
     }
 
     public void SetPalette(Palette palette)
     {
-        _data.SetPalette(palette);
+        Data.SetPalette(palette);
     }
 }
 

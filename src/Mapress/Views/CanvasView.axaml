@@ -14,7 +14,7 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" MaxWidth="200" />
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" MinWidth="400" />
             <ColumnDefinition Width="1" />
             <ColumnDefinition
@@ -23,10 +23,7 @@
                 MaxWidth="400" />
         </Grid.ColumnDefinitions>
 
-        <Grid Grid.Column="0" RowDefinitions="*,*">
-            <v:ToolBox Grid.Row="0" />
-            <v:ToolConfig Grid.Row="1" />
-        </Grid>
+        <v:ToolBox Grid.Row="0" />
 
         <v:DocumentCanvas Grid.Column="1" />
 

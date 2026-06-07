@@ -14,7 +14,7 @@ public partial class NewLayerDialog : ReactiveWindow<NewLayerDialogViewModel>
 
         ViewModel = new NewLayerDialogViewModel();
 
-        this.WhenActivated(disposables =>
+        this.WhenActivated(d =>
         {
             ViewModel?
                 .CloseInteraction
@@ -23,7 +23,7 @@ public partial class NewLayerDialog : ReactiveWindow<NewLayerDialogViewModel>
                     Close(interaction.Input);
                     interaction.SetOutput(Unit.Default);
                 })
-                .DisposeWith(disposables);
+                .DisposeWith(d);
         });
     }
 }

@@ -17,21 +17,14 @@
             </Style>
         </ItemsControl.Styles>
 
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <WrapPanel Margin="6" />
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
-
         <ItemsControl.ItemTemplate>
             <DataTemplate>
                 <Button
                     Classes.activated="{Binding IsActivated}"
                     Command="{Binding $parent[ItemsControl].((vm:ToolBoxViewModel)DataContext).ActivateToolCommand}"
                     CommandParameter="{Binding}"
-                    IsVisible="{Binding IsVisible}"
                     ToolTip.Tip="{Binding ToolTip}">
-                    <materialIcons:MaterialIcon Kind="{Binding Icon}" />
+                    <materialIcons:MaterialIcon Width="24" Kind="{Binding Icon}" />
                 </Button>
             </DataTemplate>
         </ItemsControl.ItemTemplate>

@@ -15,14 +15,14 @@ public partial class LayerPanel : UserControl
         // DataContext = new LayerViewModel(null);
 
         // var project = ProjectService.Current;
-        // project.PropChanged += ProjectPropChanged;
+        // project.PropertyChanged += ProjectPropChanged;
         // if (project.Document is null)
         // {
         // }
         // else
         // {
         //     var doc = ProjectService.Current.Document;
-        //     doc?.PropChanged += DocumentPropChanged;
+        //     doc?.PropertyChanged += DocumentPropChanged;
         //     DataContext = new LayerViewModel(doc?.Layer);
         // }
     }
@@ -43,7 +43,7 @@ public partial class LayerPanel : UserControl
     //     {
     //         case nameof(ProjectService.Document):
     //             var doc = ProjectService.Current.Document;
-    //             doc?.PropChanged += DocumentPropChanged;
+    //             doc?.PropertyChanged += DocumentPropChanged;
     //             DataContext = new LayerViewModel(doc?.Layer);
     //             break;
     //     }

@@ -9,14 +9,17 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
 {
     public static PaletteService Current { get; } = new();
 
+    private PaletteService() { }
+
     public Guid Duplicate(Guid otherId)
     {
         var other = Get(otherId)!;
 
         var palette = new Palette();
+        // TODO
         foreach (var stop in other.Stops())
         {
-            palette.NewStop(stop.Max, stop.Color, stop.Border);
+            palette.NewStopColor(stop.Max, stop.Color, stop.Border);
         }
 
         var model = new PaletteModel(palette);
@@ -30,7 +33,7 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
     public Guid New()
     {
         var palette = new Palette();
-        palette.NewStop(0, new Color(255, 255, 255, 255), null);
+        palette.NewStopColor(0, new Color(255, 255, 255, 255), null);
 
         var model = new PaletteModel(palette);
         var id = Register(model);

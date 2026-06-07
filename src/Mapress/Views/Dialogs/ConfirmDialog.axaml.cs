@@ -20,7 +20,7 @@ public partial class ConfirmDialog : ReactiveWindow<ConfirmDialogViewModel>
             Message = message
         };
 
-        this.WhenActivated(disposables =>
+        this.WhenActivated(d =>
         {
             ViewModel?
                 .CloseInteraction
@@ -29,7 +29,7 @@ public partial class ConfirmDialog : ReactiveWindow<ConfirmDialogViewModel>
                     Close(interaction.Input);
                     interaction.SetOutput(Unit.Default);
                 })
-                .DisposeWith(disposables);
+                .DisposeWith(d);
         });
     }
 }

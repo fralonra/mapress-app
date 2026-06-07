@@ -1,14 +1,27 @@
 using System;
 using Mapress.Backend;
+using Mapress.Common;
 using Mapress.Models;
 
 namespace Mapress.Services;
 
-public sealed class WorkspaceService
+public sealed class WorkspaceService : NotifyPropChanged
 {
-    public Guid? CurrentProjectId { get; private set; } = null;
+    public Guid? CurrentProjectId
+    {
+        get; private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    } = null;
 
     public static WorkspaceService Current { get; } = new();
+
+    private WorkspaceService() { }
 
     public Guid GetCurrentProjectIdOrSetNew()
     {

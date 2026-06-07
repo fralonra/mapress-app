@@ -1,6 +1,7 @@
 mod backend;
 mod color;
 mod document;
+mod gradient;
 mod layer;
 mod palette;
 mod project;
@@ -20,7 +21,10 @@ use mapress_core::{
     },
     project::Project as CoreProject,
 };
-use mapress_raster::palette::{Palette as CorePalette, PaletteStop as CorePaletteStop};
+use mapress_raster::{
+    gradient::Gradient as CoreGradient,
+    palette::{Palette as CorePalette, PaletteStop as CorePaletteStop},
+};
 use parking_lot::RwLock;
 
 #[derive(uniffi::Object)]
@@ -41,6 +45,11 @@ struct Color {
     g: u8,
     b: u8,
     a: u8,
+}
+
+#[derive(uniffi::Object)]
+struct Gradient {
+    inner: Arc<RwLock<CoreGradient>>,
 }
 
 #[derive(uniffi::Object)]

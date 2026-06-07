@@ -1,0 +1,40 @@
+<UserControl
+    x:Class="Mapress.Views.ActionBar"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:ActionBarViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button:disabled /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel
+        Margin="4"
+        Orientation="Horizontal"
+        Spacing="4">
+        <Button
+            Command="{Binding SaveCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
+            ToolTip.Tip="Save Project" />
+        <Separator
+            Width="1"
+            Height="NaN"
+            Margin="4,0" />
+        <Button
+            Command="{Binding UndoCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=Undo}"
+            ToolTip.Tip="Undo" />
+        <Button
+            Command="{Binding RedoCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=Redo}"
+            ToolTip.Tip="Redo" />
+    </StackPanel>
+
+</UserControl>

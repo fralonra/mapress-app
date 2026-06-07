@@ -5,25 +5,21 @@
     xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
     x:DataType="vm:BrushConfigViewModel">
 
-    <StackPanel Spacing="4">
-        <Label Content="Brush Size" Target="SizeSlider" />
-
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
-            <Slider
-                x:Name="SizeSlider"
-                Grid.Column="0"
-                IsSnapToTickEnabled="True"
-                Maximum="{Binding SizeMax}"
-                Minimum="{Binding SizeMin}"
-                TickFrequency="1"
-                Value="{Binding Size}" />
-            <NumericUpDown
-                Grid.Column="1"
-                VerticalContentAlignment="Center"
-                Maximum="{Binding SizeMax}"
-                Minimum="{Binding SizeMin}"
-                Value="{Binding Size}" />
-        </Grid>
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Label VerticalAlignment="Center" Content="Brush Size" />
+        <Slider
+            Width="96"
+            Height="48"
+            IsSnapToTickEnabled="True"
+            Maximum="{Binding SizeMax}"
+            Minimum="{Binding SizeMin}"
+            TickFrequency="1"
+            Value="{Binding Size}" />
+        <NumericUpDown
+            VerticalContentAlignment="Center"
+            Maximum="{Binding SizeMax}"
+            Minimum="{Binding SizeMin}"
+            Value="{Binding Size}" />
     </StackPanel>
 
 </UserControl>

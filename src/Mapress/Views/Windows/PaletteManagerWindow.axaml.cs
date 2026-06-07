@@ -14,7 +14,7 @@ public partial class PaletteManagerWindow : ReactiveWindow<PaletteManagerWindowV
 
         ViewModel = new PaletteManagerWindowViewModel();
 
-        this.WhenActivated(disposables =>
+        this.WhenActivated(d =>
         {
             ViewModel?
                 .CloseInteraction
@@ -23,7 +23,7 @@ public partial class PaletteManagerWindow : ReactiveWindow<PaletteManagerWindowV
                     Close(interaction.Input);
                     interaction.SetOutput(Unit.Default);
                 })
-                .DisposeWith(disposables);
+                .DisposeWith(d);
         });
     }
 }

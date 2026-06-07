@@ -35,11 +35,12 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
             DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
 
-            this.WhenActivated(disposables =>
+            this.WhenActivated(d =>
             {
-                this.WhenAnyValue(x => x.ViewModel!.RedrawFlag)
+                SharedInfoService.Current
+                    .WhenAnyValue(x => x.RedrawFlag)
                     .Subscribe(_ => Redraw())
-                    .DisposeWith(disposables);
+                    .DisposeWith(d);
             });
         }
     }
@@ -140,7 +141,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
     private void Redraw()
     {
-        if (ViewModel is not null)
+        if (ViewModel != null)
         {
             DrawingArea.Update(ViewModel.Render(), (int)ViewModel.Paper.Width, (int)ViewModel.Paper.Height);
             DrawingArea.RequestRedraw();

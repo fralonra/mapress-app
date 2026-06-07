@@ -1,6 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -30,35 +32,28 @@ public partial class LayersViewModel : ViewModelBase
 
     public LayersViewModel(Guid documentId)
     {
-        // ProjectService.Current.PropChanged += ProjectPropChanged;
-
-        // BindDocument(ProjectService.Current.Document);
-        // if (_document is null)
-        // {
-        //     _layers = new ReadOnlyObservableCollection<LayerViewModel>([]);
-        // }
-
         DocumentId = documentId;
 
         var service = DocumentService.Current;
 
         _document = service.Get(documentId)!;
-        _document.PropChanged += DocumentPropChanged;
+        _document.PropertyChanged += DocumentPropChanged;
 
-        _hasItemSelected = this.WhenAnyValue(x => x.Layer, (LayerViewModel? value) => value is not null);
+        _hasItemSelected = this.WhenAnyValue(x => x.Layer, (LayerViewModel? value) => value != null);
 
         this.WhenAnyValue(x => x.Layer)
             .Subscribe(value => _document?.Layer = value?.Id);
 
-        service.GetLayers(documentId)
+        var layersPipeline = service.GetLayers(documentId)
             .ToObservableChangeSet()
             .Transform(id => new LayerViewModel(id))
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _layers)
             .Subscribe();
+        this.WhenActivated(d => layersPipeline.DisposeWith(d));
     }
 
-    private void DocumentPropChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void DocumentPropChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
@@ -83,7 +78,7 @@ public partial class LayersViewModel : ViewModelBase
     //     Serilog.Log.Information("Binding to document: {Document}", document?.Name);
     //     Serilog.Log.Information("Current selected layer: {Layer}", Layer?.Layer.Name);
     //     _document = document;
-    //     _document?.PropChanged += DocumentPropChanged;
+    //     _document?.PropertyChanged += DocumentPropChanged;
 
     //     _document?.Layers
     //         .ToObservableChangeSet()
@@ -93,8 +88,7 @@ public partial class LayersViewModel : ViewModelBase
     //         .Subscribe();
     // }
 
-    private bool CanAddRasterLayer() => Layers.Count < 10;
-    [ReactiveCommand(CanExecute = nameof(CanAddRasterLayer))]
+    [ReactiveCommand]
     private async Task NewRasterLayerAsync()
     {
         var window = LifetimeService.Current.MainWindow!;
@@ -115,8 +109,7 @@ public partial class LayersViewModel : ViewModelBase
         }
     }
 
-    private bool CanAddVectorLayer() => Layers.Count < 10;
-    [ReactiveCommand(CanExecute = nameof(CanAddVectorLayer))]
+    [ReactiveCommand]
     private async Task NewVectorLayerAsync()
     {
         var window = LifetimeService.Current.MainWindow!;

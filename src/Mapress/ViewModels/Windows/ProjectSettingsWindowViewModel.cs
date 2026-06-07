@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
@@ -30,7 +31,7 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
         var service = ProjectService.Current;
 
         _data = service.Get(id)!;
-        _data.PropChanged += PropChanged;
+        _data.PropertyChanged += PropChanged;
 
         Author = _data.Author;
         Name = _data.Name;
@@ -40,12 +41,13 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value => _data.Name = value);
 
-        service.GetDocuments(id)
+        var documentsPipeline = service.GetDocuments(id)
             .ToObservableChangeSet()
             .Transform(id => new DocumentViewModel(id)!)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _documents)
             .Subscribe();
+        this.WhenActivated(d => documentsPipeline.DisposeWith(d));
     }
 
     private void PropChanged(object? sender, PropertyChangedEventArgs e)

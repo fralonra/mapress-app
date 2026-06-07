@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Controls;
 using DynamicData;
@@ -34,19 +35,21 @@ public partial class ToolBoxViewModel : ViewModelBase
         var service = DocumentService.Current;
 
         _document = service.Get(documentId)!;
-        _document.PropChanged += DocumentPropChanged;
+        _document.PropertyChanged += DocumentPropChanged;
 
         _data.AddTools(
         [
             new ZoomTool(),
             new SelectTool(),
             new BrushTool(),
+            new SculptTool()
         ]);
 
         var tools = new List<(string, UserControl)>
         {
             (ZoomTool.ToolKey, new ZoomConfig()),
-            (BrushTool.ToolKey, new BrushConfig())
+            (BrushTool.ToolKey, new BrushConfig()),
+            (SculptTool.ToolKey, new SculptConfig())
         };
 
         foreach (var (key, view) in tools)
@@ -63,7 +66,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             .Subscribe();
 
         this.WhenAnyValue(x => x.Mode)
-            .Subscribe(value =>
+            .Subscribe(_ =>
             {
                 foreach (var tool in Tools)
                 {

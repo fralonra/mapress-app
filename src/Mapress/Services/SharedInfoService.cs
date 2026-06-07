@@ -1,9 +1,9 @@
-using System.ComponentModel;
 using Avalonia;
+using Mapress.Common;
 
 namespace Mapress.Services;
 
-public sealed class SharedInfoService
+public sealed class SharedInfoService : NotifyPropChanged
 {
     public string? AppTips
     {
@@ -13,7 +13,7 @@ public sealed class SharedInfoService
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AppTips)));
+                OnPropChanged();
             }
         }
     }
@@ -25,7 +25,7 @@ public sealed class SharedInfoService
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanvasPointerPosition)));
+                OnPropChanged();
             }
         }
     }
@@ -37,12 +37,29 @@ public sealed class SharedInfoService
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanvasScale)));
+                OnPropChanged();
+            }
+        }
+    }
+    public bool RedrawFlag
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
             }
         }
     }
 
-    public event PropertyChangedEventHandler? PropChanged;
-
     public static SharedInfoService Current { get; } = new();
+
+    private SharedInfoService() { }
+
+    public void RequestRedraw()
+    {
+        RedrawFlag = !RedrawFlag;
+    }
 }

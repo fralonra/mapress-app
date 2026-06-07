@@ -863,6 +863,10 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -920,6 +924,14 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern void uniffi_backend_fn_method_document_set_width(IntPtr @ptr,ushort @width,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_clone_gradient(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_free_gradient(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -995,7 +1007,11 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern void uniffi_backend_fn_method_palette_new_stop(IntPtr @ptr,double @max,RustBuffer @color,RustBuffer @border,ref UniffiRustCallStatus _uniffi_out_err
+    public static extern void uniffi_backend_fn_method_palette_new_stop_color(IntPtr @ptr,double @max,RustBuffer @color,RustBuffer @border,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_palette_new_stop_gradient(IntPtr @ptr,double @max,double @min,RustBuffer @from,RustBuffer @to,RustBuffer @formula,RustBuffer @border,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1467,7 +1483,11 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern ushort uniffi_backend_checksum_method_palette_new_stop(
+    public static extern ushort uniffi_backend_checksum_method_palette_new_stop_color(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_palette_new_stop_gradient(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1733,9 +1753,15 @@ static class _UniFFILib {
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_new_stop();
-            if (checksum != 3514) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_new_stop` checksum `3514`, library returned `{checksum}`");
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_new_stop_color();
+            if (checksum != 19184) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_new_stop_color` checksum `19184`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_new_stop_gradient();
+            if (checksum != 39841) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_new_stop_gradient` checksum `39841`, library returned `{checksum}`");
             }
         }
         {
@@ -1752,8 +1778,8 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palettestop_get_color();
-            if (checksum != 28925) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palettestop_get_color` checksum `28925`, library returned `{checksum}`");
+            if (checksum != 64930) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palettestop_get_color` checksum `64930`, library returned `{checksum}`");
             }
         }
         {
@@ -2351,6 +2377,127 @@ class FfiConverterTypeDocument: FfiConverter<Document, IntPtr> {
 
 
 
+public interface IGradient {
+}
+public class Gradient : IGradient, IDisposable {
+    protected IntPtr pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public Gradient(IntPtr pointer) {
+        this.pointer = pointer;
+    }
+
+    ~Gradient() {
+        Destroy();
+    }
+
+    protected void FreeRustArcPtr() {
+        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            _UniFFILib.uniffi_backend_fn_free_gradient(this.pointer, ref status);
+        });
+    }
+
+    protected IntPtr CloneRustArcPtr() {
+        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            return _UniFFILib.uniffi_backend_fn_clone_gradient(this.pointer, ref status);
+        });
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter() 
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
+            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
+
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter() 
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0) {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<IntPtr> action)
+    {
+        IncrementCallCounter();
+        try {
+            action(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<IntPtr, T> func)
+    {   
+        IncrementCallCounter();
+        try {
+            return func(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    
+
+    
+}
+class FfiConverterTypeGradient: FfiConverter<Gradient, IntPtr> {
+    public static FfiConverterTypeGradient INSTANCE = new FfiConverterTypeGradient();
+
+
+    public override IntPtr Lower(Gradient value) {
+        return value.CallWithPointer(thisPtr => thisPtr);
+    }
+
+    public override Gradient Lift(IntPtr value) {
+        return new Gradient(value);
+    }
+
+    public override Gradient Read(BigEndianStream stream) {
+        return Lift(new IntPtr(stream.ReadLong()));
+    }
+
+    public override int AllocationSize(Gradient value) {
+        return 8;
+    }
+
+    public override void Write(Gradient value, BigEndianStream stream) {
+        stream.WriteLong(Lower(value).ToInt64());
+    }
+}
+
+
+
 public interface ILayer {
     ulong GetId();
     string GetName();
@@ -2578,7 +2725,8 @@ class FfiConverterTypeLayer: FfiConverter<Layer, IntPtr> {
 public interface IPalette {
     PaletteStop[] GetStops();
     string Id();
-    void NewStop(double @max, Color @color, Color? @border);
+    void NewStopColor(double @max, Color @color, Color? @border);
+    void NewStopGradient(double @max, double @min, Color @from, Color @to, GradientFormula @formula, Color? @border);
     void RemoveStop(PaletteStop @stop);
 }
 public class Palette : IPalette, IDisposable {
@@ -2691,10 +2839,19 @@ public class Palette : IPalette, IDisposable {
     }
     
     
-    public void NewStop(double @max, Color @color, Color? @border) {
+    public void NewStopColor(double @max, Color @color, Color? @border) {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_palette_new_stop(thisPtr, FfiConverterDouble.INSTANCE.Lower(@max), FfiConverterTypeColor.INSTANCE.Lower(@color), FfiConverterOptionalTypeColor.INSTANCE.Lower(@border), ref _status)
+    _UniFFILib.uniffi_backend_fn_method_palette_new_stop_color(thisPtr, FfiConverterDouble.INSTANCE.Lower(@max), FfiConverterTypeColor.INSTANCE.Lower(@color), FfiConverterOptionalTypeColor.INSTANCE.Lower(@border), ref _status)
+));
+    }
+    
+    
+    
+    public void NewStopGradient(double @max, double @min, Color @from, Color @to, GradientFormula @formula, Color? @border) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_palette_new_stop_gradient(thisPtr, FfiConverterDouble.INSTANCE.Lower(@max), FfiConverterDouble.INSTANCE.Lower(@min), FfiConverterTypeColor.INSTANCE.Lower(@from), FfiConverterTypeColor.INSTANCE.Lower(@to), FfiConverterTypeGradientFormula.INSTANCE.Lower(@formula), FfiConverterOptionalTypeColor.INSTANCE.Lower(@border), ref _status)
 ));
     }
     
@@ -2741,7 +2898,7 @@ class FfiConverterTypePalette: FfiConverter<Palette, IntPtr> {
 
 public interface IPaletteStop {
     Color? GetBorder();
-    Color GetColor();
+    Color? GetColor();
     double GetMax();
     void SetBorder(Color? @border);
     void SetColor(Color @color);
@@ -2844,8 +3001,8 @@ public class PaletteStop : IPaletteStop, IDisposable {
     }
     
     
-    public Color GetColor() {
-        return CallWithPointer(thisPtr => FfiConverterTypeColor.INSTANCE.Lift(
+    public Color? GetColor() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeColor.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_palettestop_get_color(thisPtr,  ref _status)
 )));
@@ -3742,6 +3899,38 @@ class FfiConverterTypeVecRaw: FfiConverterRustBuffer<VecRaw> {
             FfiConverterUInt64.INSTANCE.Write(value.@len, stream);
     }
 }
+
+
+
+
+
+public enum GradientFormula: int {
+    
+    Linear
+}
+
+class FfiConverterTypeGradientFormula: FfiConverterRustBuffer<GradientFormula> {
+    public static FfiConverterTypeGradientFormula INSTANCE = new FfiConverterTypeGradientFormula();
+
+    public override GradientFormula Read(BigEndianStream stream) {
+        var value = stream.ReadInt() - 1;
+        if (Enum.IsDefined(typeof(GradientFormula), value)) {
+            return (GradientFormula)value;
+        } else {
+            throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeGradientFormula.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(GradientFormula value) {
+        return 4;
+    }
+
+    public override void Write(GradientFormula value, BigEndianStream stream) {
+        stream.WriteInt((int)value + 1);
+    }
+}
+
+
 
 
 

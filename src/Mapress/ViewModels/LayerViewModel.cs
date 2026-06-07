@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -25,7 +26,7 @@ public partial class LayerViewModel : ViewModelBase
         Id = id;
 
         _data = LayerService.Current.Get(id)!;
-        _data.PropChanged += PropChanged;
+        _data.PropertyChanged += PropChanged;
 
         Name = _data.Name;
         Visible = _data.Visible;

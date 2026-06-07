@@ -5,11 +5,8 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:ToolConfigViewModel">
 
-    <Border Padding="8">
-        <StackPanel Spacing="8">
-            <TextBlock FontWeight="Bold" Text="{Binding Name}" />
-            <ContentControl Content="{Binding Content}" />
-        </StackPanel>
+    <Border Height="48" Padding="8">
+        <ContentControl Content="{Binding Content}" />
     </Border>
 
 </UserControl>

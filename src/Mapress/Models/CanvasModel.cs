@@ -1,10 +1,10 @@
-using System.ComponentModel;
 using Avalonia;
 using Avalonia.Input;
+using Mapress.Common;
 
 namespace Mapress.Models;
 
-public sealed class CanvasModel()
+public sealed class CanvasModel : NotifyPropChanged
 {
     public Cursor Cursor
     {
@@ -14,7 +14,7 @@ public sealed class CanvasModel()
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Cursor)));
+                OnPropChanged();
             }
         }
     } = Cursor.Default;
@@ -26,7 +26,7 @@ public sealed class CanvasModel()
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Paper)));
+                OnPropChanged();
             }
         }
     }
@@ -38,7 +38,7 @@ public sealed class CanvasModel()
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Size)));
+                OnPropChanged();
             }
         }
     }
@@ -50,7 +50,7 @@ public sealed class CanvasModel()
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Scale)));
+                OnPropChanged();
             }
         }
     }
@@ -62,7 +62,7 @@ public sealed class CanvasModel()
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Translate)));
+                OnPropChanged();
             }
         }
     }
@@ -74,12 +74,10 @@ public sealed class CanvasModel()
             if (field != value)
             {
                 field = value;
-                PropChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Viewport)));
+                OnPropChanged();
             }
         }
     }
-
-    public event PropertyChangedEventHandler? PropChanged;
 
     public bool IsPointInsidePaper(Point point)
     {

@@ -7,15 +7,28 @@ namespace Mapress.Services;
 
 public class DocumentService : StoreServiceBase<DocumentModel>
 {
+    private readonly Dictionary<Guid, ActionService> _actionsMap = [];
     private readonly Dictionary<Guid, ObservableCollection<Guid>> _layerMap = [];
     private readonly Dictionary<Guid, ulong> _layerIdMap = [];
 
     public static DocumentService Current { get; } = new();
 
+    private DocumentService() { }
+
     public override void Remove(Guid id)
     {
         base.Remove(id);
+        _actionsMap.Remove(id);
         _layerMap.Remove(id);
+    }
+
+    public ActionService GetActions(Guid id)
+    {
+        if (!_actionsMap.ContainsKey(id))
+        {
+            _actionsMap.Add(id, new());
+        }
+        return _actionsMap[id];
     }
 
     public ReadOnlyObservableCollection<Guid> GetLayers(Guid id)
