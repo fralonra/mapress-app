@@ -28,9 +28,14 @@ public partial class BrushConfigViewModel : ToolConfigViewModelBase<BrushTool>
             .Skip(1)
             .Subscribe(value => _tool.Value = value);
 
-        _tool.WhenAnyValue(x => x.Size)
+        var sizePipeline = _tool.WhenAnyValue(x => x.Size)
             .Subscribe(value => Size = value);
-        _tool.WhenAnyValue(x => x.Value)
+        var valuePipeline = _tool.WhenAnyValue(x => x.Value)
             .Subscribe(value => Value = value);
+        this.WhenActivated(d =>
+        {
+            sizePipeline.DisposeWith(d);
+            valuePipeline.DisposeWith(d);
+        });
     }
 }

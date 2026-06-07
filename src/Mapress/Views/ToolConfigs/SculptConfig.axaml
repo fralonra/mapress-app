@@ -6,11 +6,44 @@
     x:DataType="vm:SculptConfigViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock VerticalAlignment="Center" Text="Direction (CTRL)" />
+        <Label
+            VerticalAlignment="Center"
+            Content="Direction (CTRL)"
+            Target="Depress" />
         <ToggleSwitch
+            x:Name="Depress"
             IsChecked="{Binding Depress}"
             OffContent="Elevate"
             OnContent="Depress" />
+
+        <Label
+            VerticalAlignment="Center"
+            Content="Offset"
+            Target="Offset" />
+        <NumericUpDown
+            x:Name="Offset"
+            VerticalContentAlignment="Center"
+            Value="{Binding Offset}" />
+
+        <Label
+            VerticalAlignment="Center"
+            Content="Max"
+            Target="Max" />
+        <ToggleSwitch x:Name="Max" IsChecked="{Binding RestrictUpper}" />
+        <NumericUpDown
+            VerticalContentAlignment="Center"
+            IsVisible="{Binding RestrictUpper}"
+            Value="{Binding Max}" />
+
+        <Label
+            VerticalAlignment="Center"
+            Content="Min"
+            Target="Min" />
+        <ToggleSwitch x:Name="Min" IsChecked="{Binding RestrictLower}" />
+        <NumericUpDown
+            VerticalContentAlignment="Center"
+            IsVisible="{Binding RestrictLower}"
+            Value="{Binding Min}" />
     </StackPanel>
 
 </UserControl>

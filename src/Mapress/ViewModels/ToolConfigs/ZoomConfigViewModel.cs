@@ -32,7 +32,7 @@ public partial class ZoomConfigViewModel : ToolConfigViewModelBase<ZoomTool>
                 }
             });
 
-        _tool.WhenAnyValue(x => x.Mode)
+        var modePipeline = _tool.WhenAnyValue(x => x.Mode)
             .Subscribe(value =>
             {
                 switch (value)
@@ -45,5 +45,6 @@ public partial class ZoomConfigViewModel : ToolConfigViewModelBase<ZoomTool>
                         break;
                 }
             });
+        this.WhenActivated(d => modePipeline.DisposeWith(d));
     }
 }
