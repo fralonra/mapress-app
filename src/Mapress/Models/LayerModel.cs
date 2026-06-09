@@ -68,8 +68,15 @@ public abstract class LayerModel(Layer data) : NotifyPropChanged
     }
 }
 
-public sealed class RasterLayerModel(Layer data) : LayerModel(data)
+public sealed class RasterLayerModel(
+    ushort width,
+    ushort height,
+    Layer data
+) : LayerModel(data)
 {
+    public ushort Width { get; } = width;
+    public ushort Height { get; } = height;
+
     public bool Rational { get; set; } = false;
 
     public VecRaw? RasterRaw()

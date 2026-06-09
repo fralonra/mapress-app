@@ -7,6 +7,7 @@ using Mapress.Actions;
 using Mapress.Algorithm;
 using Mapress.Backend;
 using Mapress.Common;
+using Mapress.Models;
 using Mapress.Services;
 using Material.Icons;
 using ReactiveUI.SourceGenerators;
@@ -21,7 +22,7 @@ public abstract partial class BrushToolBase<T>(
 ) : ToolBase(
     name,
     kind,
-    RequestedData.Canvas | RequestedData.Raster,
+    RequestedData.Raster,
     icon,
     toolTip
 ) where T : BrushActionBase
@@ -69,7 +70,7 @@ public abstract partial class BrushToolBase<T>(
     {
         _data = data.Raster?.RasterRaw();
         _lastMousePosition = position;
-        if (_data is null || data.Canvas is null)
+        if (_data is null || data.Raster is null)
         {
             return false;
         }
@@ -77,7 +78,7 @@ public abstract partial class BrushToolBase<T>(
         _action = NewAction(data);
 
         var buffer = Utils.GenerateSpan(_data);
-        return Apply(position, data, buffer);
+        return Apply(position, data.Raster, buffer);
     }
 
     public override bool OnPointerUp(Point position, ToolData data)
@@ -93,13 +94,13 @@ public abstract partial class BrushToolBase<T>(
 
     public override bool OnMotion(Point position, ToolData data)
     {
-        if (_data is null || data.Canvas is null)
+        if (_data is null || data.Raster is null)
         {
             return false;
         }
 
         var buffer = Utils.GenerateSpan(_data);
-        var redrawn = Apply(position, data, buffer);
+        var redrawn = Apply(position, data.Raster, buffer);
 
         _lastMousePosition = position;
         return redrawn;
@@ -107,10 +108,10 @@ public abstract partial class BrushToolBase<T>(
 
     protected abstract double Plot(Span<double> buffer, int index, double force);
 
-    private bool Apply(Point position, ToolData data, Span<double> buffer)
+    private bool Apply(Point position, RasterLayerModel data, Span<double> buffer)
     {
         var modified = false;
-        if (data.Canvas is null || _action is null)
+        if (_action is null)
         {
             return modified;
         }
@@ -118,8 +119,8 @@ public abstract partial class BrushToolBase<T>(
         var lastPosition = (Point)_lastMousePosition!;
         var halfSize = Size * 0.5;
 
-        var width = data.Canvas.Paper.Width;
-        var height = data.Canvas.Paper.Height;
+        var width = data.Width;
+        var height = data.Height;
 
         var minX = (int)Math.Max(0, Math.Min(lastPosition.X, position.X) - halfSize);
         var maxX = (int)Math.Min(width, Math.Max(lastPosition.X, position.X) + halfSize);
@@ -152,7 +153,7 @@ public abstract partial class BrushToolBase<T>(
                 var relativePosition = new Vector2((float)(dx / Size), (float)(dy / Size)
                 );
                 var force = Brush.Force(relativePosition);
-                var index = (int)(y * width + x);
+                var index = y * width + x;
 
                 var diff = Plot(buffer, index, force);
                 if (diff == 0)

@@ -87,7 +87,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         Guid layerUId;
         if (layer.IsRaster())
         {
-            layerUId = LayerService.Current.Register(new RasterLayerModel(layer));
+            layerUId = LayerService.Current.Register(new RasterLayerModel(document.Width, document.Height, layer));
         }
         else
         {

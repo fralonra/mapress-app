@@ -1,0 +1,38 @@
+<UserControl
+    x:Class="Mapress.Views.ToolConfigs.BucketFillConfig"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
+    x:DataType="vm:BucketFillConfigViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Label
+            VerticalAlignment="Center"
+            Content="Value"
+            Target="Value" />
+        <NumericUpDown
+            x:Name="Value"
+            VerticalContentAlignment="Center"
+            Value="{Binding Value}" />
+
+        <Label
+            VerticalAlignment="Center"
+            Content="Threshold"
+            Target="Threshold" />
+        <Slider
+            x:Name="Threshold"
+            Width="96"
+            Height="48"
+            IsSnapToTickEnabled="True"
+            Maximum="{Binding ThresholdMax}"
+            Minimum="{Binding ThresholdMin}"
+            TickFrequency="0.1"
+            Value="{Binding Threshold}" />
+        <NumericUpDown
+            VerticalContentAlignment="Center"
+            Maximum="{Binding ThresholdMax}"
+            Minimum="{Binding ThresholdMin}"
+            Value="{Binding Threshold}" />
+    </StackPanel>
+
+</UserControl>

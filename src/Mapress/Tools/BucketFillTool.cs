@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using Avalonia;
+using Mapress.Actions;
+using Mapress.Common;
+using Mapress.Services;
+using Material.Icons;
+using ReactiveUI.SourceGenerators;
+
+namespace Mapress.Tools;
+
+public sealed partial class BucketFillTool : ToolBase
+{
+    public static string ToolKey = "BucketFill";
+
+    [Reactive] private double _threshole = 0.5;
+    [Reactive] private double _value = 0;
+
+    public BucketFillTool() : base(
+        ToolKey,
+        ToolKind.Raster,
+        RequestedData.Raster,
+        MaterialIconKind.FormatColorFill,
+        "Fill an entire area"
+    )
+    {
+    }
+
+    public override bool OnPointerDown(Point position, ToolData data)
+    {
+        var modified = false;
+        var raw = data.Raster?.RasterRaw();
+        if (raw is null || data.Raster is null)
+        {
+            return modified;
+        }
+
+        var action = new BucketFillAction("Brush", data);
+        var buffer = Utils.GenerateSpan(raw);
+
+        var points = new Queue<Point>([position]);
+        var visited = new HashSet<Point>();
+
+        var origin = buffer[(int)position.Y * data.Raster.Width + (int)position.X];
+
+        while (points.Count > 0)
+        {
+            var point = points.Dequeue();
+            if (visited.Contains(point))
+            {
+                continue;
+            }
+
+            visited.Add(point);
+
+            var index = (int)point.Y * data.Raster.Width + (int)point.X;
+            var value = buffer[index];
+            if (Math.Abs(value - origin) <= Threshole)
+            {
+                var diff = Value - value;
+                if (diff != 0)
+                {
+                    action.SetDiff(index, diff);
+                    modified = true;
+                }
+
+                if (point.X > 0)
+                {
+                    var nextPoint = new Point(point.X - 1, point.Y);
+                    points.Enqueue(nextPoint);
+                }
+                if (point.Y > 0)
+                {
+                    var nextPoint = new Point(point.X, point.Y - 1);
+                    points.Enqueue(nextPoint);
+                }
+                if (point.X < data.Raster.Width - 1)
+                {
+                    var nextPoint = new Point(point.X + 1, point.Y);
+                    points.Enqueue(nextPoint);
+                }
+                if (point.Y < data.Raster.Height - 1)
+                {
+                    var nextPoint = new Point(point.X, point.Y + 1);
+                    points.Enqueue(nextPoint);
+                }
+            }
+        }
+
+        if (modified)
+        {
+            ActionService.Current?.ExecuteCommand(action);
+        }
+
+        return modified;
+    }
+}
+
