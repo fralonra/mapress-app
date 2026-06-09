@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using Avalonia;
 using Mapress.Common;
 using Mapress.Models;
 

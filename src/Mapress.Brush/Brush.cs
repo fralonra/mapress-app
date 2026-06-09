@@ -175,14 +175,8 @@ public sealed class Brush : NotifyPropChanged
             return 0;
         }
 
-        var hardness = Hardness * 0.5;
-        // if (distance < hardness)
-        // {
-        //     return Opacity;
-        // }
-
-        var lengthRatio = Math.Max(dx, dy) / 0.5;
-        var intensity = (1 - hardness) * lengthRatio;
+        var lengthRatio = distance / 0.5;
+        var intensity = 1 - Hardness * lengthRatio;
         return Opacity * intensity;
     }
 }

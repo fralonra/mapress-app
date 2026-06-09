@@ -7,39 +7,60 @@
 
     <Menu>
         <MenuItem Header="_File">
-            <MenuItem Header="_New" InputGesture="Ctrl+N" />
-            <MenuItem Header="_Open" InputGesture="Ctrl+O" />
-            <MenuItem Header="_Open Recent" />
+            <!-- <MenuItem
+                Command="{Binding Cmds.NewCB.Action}"
+                Header="{Binding Cmds.NewCB.Header}"
+                InputGesture="{Binding Cmds.NewCB.Hotkey}" />
+            <MenuItem
+                Command="{Binding Cmds.OpenCB.Action}"
+                Header="{Binding Cmds.OpenCB.Header}"
+                InputGesture="{Binding Cmds.OpenCB.Hotkey}" />-->
+            <MenuItem Header="Open _Recent" />
             <Separator />
-            <MenuItem Header="_Save" InputGesture="Ctrl+S" />
-            <MenuItem Header="_Save As" InputGesture="Ctrl+Shift+S" />
+            <MenuItem
+                Command="{Binding Cmds.SaveCB.Action}"
+                Header="{Binding Cmds.SaveCB.Header}"
+                InputGesture="{Binding Cmds.SaveCB.Hotkey}" />
+            <!-- <MenuItem Header="Save _As" InputGesture="{Binding Cmds.SaveAsCB.Hotkey}" /> -->
             <Separator />
-            <MenuItem Header="_Export" InputGesture="Ctrl+X" />
+            <!-- <MenuItem Header="_Export" InputGesture="{Binding Cmds.ExportCB.Hotkey}" /> -->
             <Separator />
             <MenuItem Command="{Binding OpenProjectSettingsCommand}" Header="_Project Settings" />
             <Separator />
             <MenuItem Command="{Binding OpenPaletteManagerCommand}" Header="Palette _Manager" />
-            <MenuItem Header="_Symbol Set Manager" />
+            <MenuItem Header="S_ymbol Set Manager" />
             <Separator />
             <MenuItem
-                Command="{Binding CloseEditorCommand}"
-                Header="_Close"
-                InputGesture="Ctrl+W" />
+                Command="{Binding Cmds.CloseEditorCB.Action}"
+                Header="{Binding Cmds.CloseEditorCB.Header}"
+                InputGesture="{Binding Cmds.CloseEditorCB.Hotkey}" />
             <MenuItem
-                Command="{Binding ExitAppCommand}"
-                Header="_Exit"
-                InputGesture="Ctrl+Q" />
+                Command="{Binding Cmds.ExitAppCB.Action}"
+                Header="{Binding Cmds.ExitAppCB.Header}"
+                InputGesture="{Binding Cmds.ExitAppCB.Hotkey}" />
         </MenuItem>
+
         <MenuItem Header="_Edit">
-            <MenuItem Header="_Undo" InputGesture="Ctrl+Z" />
-            <MenuItem Header="_Redo" InputGesture="Ctrl+Y" />
+            <MenuItem
+                Command="{Binding Cmds.UndoCB.Action}"
+                Header="{Binding Cmds.UndoCB.Header}"
+                InputGesture="{Binding Cmds.UndoCB.Hotkey}" />
+            <MenuItem
+                Command="{Binding Cmds.RedoCB.Action}"
+                Header="{Binding Cmds.RedoCB.Header}"
+                InputGesture="{Binding Cmds.RedoCB.Hotkey}" />
             <Separator />
             <MenuItem Header="_Preferences" />
         </MenuItem>
+
         <MenuItem Header="_View" />
+
         <MenuItem Header="_Document" />
+
         <MenuItem Header="_Layer" />
+
         <MenuItem Header="_Plugins" />
+
         <MenuItem Header="_Help">
             <MenuItem Header="_About" />
         </MenuItem>

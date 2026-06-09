@@ -20,7 +20,7 @@
         Orientation="Horizontal"
         Spacing="4">
         <Button
-            Command="{Binding SaveCommand}"
+            Command="{Binding Cmds.SaveCommand}"
             Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
             ToolTip.Tip="Save Project" />
         <Separator
@@ -28,11 +28,11 @@
             Height="NaN"
             Margin="4,0" />
         <Button
-            Command="{Binding UndoCommand}"
+            Command="{Binding Cmds.UndoCommand}"
             Content="{materialIcons:MaterialIconExt Kind=Undo}"
             ToolTip.Tip="Undo" />
         <Button
-            Command="{Binding RedoCommand}"
+            Command="{Binding Cmds.RedoCommand}"
             Content="{materialIcons:MaterialIconExt Kind=Redo}"
             ToolTip.Tip="Redo" />
     </StackPanel>
