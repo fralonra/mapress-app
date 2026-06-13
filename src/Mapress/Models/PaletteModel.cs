@@ -11,16 +11,16 @@ public sealed class PaletteModel(Palette data) : NotifyPropChanged
 
     public string Name
     {
-        get;
+        get => Data.GetName();
         set
         {
-            if (field != value)
+            if (Name != value)
             {
-                field = value;
+                Data.SetName(value);
                 OnPropChanged();
             }
         }
-    } = string.Empty;
+    }
 
     public List<PaletteStopModel> Stops()
     {

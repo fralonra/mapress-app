@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use mapress_mpp::write_to_file;
 use parking_lot::RwLock;
 
-use crate::{CoreDocument, CoreProject, Document, Project};
+use crate::{CoreDocument, CoreProject, Document, Project, errors::Error};
 
 #[uniffi::export]
 impl Project {
@@ -16,7 +17,7 @@ impl Project {
             .documents
             .iter()
             .nth(index as usize)
-            .map(|document| Arc::new(Document::from(document.clone())))
+            .map(|document| Arc::new(Document::from(document)))
     }
 
     fn get_document_count(&self) -> u64 {
@@ -28,7 +29,7 @@ impl Project {
             .read()
             .documents
             .iter()
-            .map(|document| Arc::new(Document::from(document.clone())))
+            .map(|document| Arc::new(Document::from(document)))
             .collect::<Vec<Arc<Document>>>()
     }
 
@@ -53,6 +54,10 @@ impl Project {
         }
         documents.remove(index);
         true
+    }
+
+    fn save(&self, path: String) -> Result<(), Error> {
+        write_to_file(&*self.inner.read(), &path).map_err(|err| Error::from(err))
     }
 
     fn set_author(&self, author: Option<String>) {

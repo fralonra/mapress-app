@@ -15,19 +15,49 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
 
     private ProjectService() { }
 
+    public override void Clear()
+    {
+        foreach (var id in _store.Keys)
+        {
+            Remove(id);
+        }
+        base.Clear();
+    }
+
+    public override Guid Register(ProjectModel data)
+    {
+        var id = base.Register(data);
+
+        var docs = new ObservableCollection<Guid>([]);
+        foreach (var doc in data.GetDocuments())
+        {
+            var documentId = DocumentService.Current.Register(new(doc));
+            docs.Add(documentId);
+        }
+        _documentMap.Add(id, docs);
+
+        return id;
+    }
+
     public override void Remove(Guid id)
     {
-        base.Remove(id);
+        foreach (var documentId in _documentMap[id])
+        {
+            DocumentService.Current.Remove(documentId);
+        }
         _documentMap.Remove(id);
+
+        base.Remove(id);
     }
 
     public ReadOnlyObservableCollection<Guid> GetDocuments(Guid id)
     {
-        if (!_documentMap.ContainsKey(id))
-        {
-            _documentMap.Add(id, []);
-        }
         return new(_documentMap[id]);
+    }
+
+    public Guid GetDocumentIdOfIndex(Guid id, ulong index)
+    {
+        return _documentMap[id][(int)index];
     }
 
     public Guid? NewDocument(Guid projectId)
@@ -42,29 +72,13 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
             doc.SetWidth(DefaultValues.DocumentWidth);
             doc.SetHeight(DefaultValues.DocumentHeight);
 
-            var service = DocumentService.Current;
-            var documentId = service.Register(new DocumentModel(doc));
-
-            if (!_documentMap.ContainsKey(projectId))
-            {
-                _documentMap.Add(projectId, []);
-            }
+            var documentId = DocumentService.Current.Register(new(doc));
             _documentMap.GetValueOrDefault(projectId)!.Add(documentId);
 
             return documentId;
         }
 
         return null;
-    }
-
-    public Guid? NewDocumentAndSetCurrent(Guid projectId)
-    {
-        var project = Get(projectId)!;
-
-        var documentId = NewDocument(projectId);
-        project.Document = documentId;
-
-        return documentId;
     }
 
     public void RemoveDocument(Guid projectId, Guid documentId)

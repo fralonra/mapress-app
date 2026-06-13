@@ -1,11 +1,11 @@
 using System;
+using System.IO;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Mapress.Backend;
 using Mapress.Models;
-using Mapress.ResourcePacker;
 using Mapress.Views;
 using Mapress.Views.Windows;
 
@@ -83,6 +83,11 @@ public sealed class LifetimeService
     // TEST this is for test !!!
     private void TestStartup()
     {
+        // CreatePalettes();
+        LoadPalettes();
+        CreateProject();
+
+        static void CreatePalettes()
         {
             var palette = new Palette();
             palette.NewStopColor(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
@@ -104,12 +109,14 @@ public sealed class LifetimeService
             };
             PaletteService.Current.Register(model);
 
-            Packer.WriteJsonAsync("palettes.json", palette);
+            palette.Save("palettes.json");
         }
 
+        static void CreateProject()
         {
             var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
-            var documentId = ProjectService.Current.NewDocumentAndSetCurrent(projectId);
+            var documentId = ProjectService.Current.NewDocument(projectId);
+            ProjectService.Current.Get(projectId)!.Document = documentId;
 
             if (documentId is Guid docId)
             {
@@ -127,6 +134,20 @@ public sealed class LifetimeService
             }
             else
             {
+            }
+        }
+
+        static void LoadPalettes()
+        {
+            foreach (string file in Directory.EnumerateFiles(".", "*.json"))
+            {
+                try
+                {
+                    var palette = BackendMethods.LoadPalette(file);
+                    var model = new PaletteModel(palette);
+                    PaletteService.Current.Register(model);
+                }
+                catch (Backend.Exception) { }
             }
         }
     }

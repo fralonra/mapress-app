@@ -1,14 +1,22 @@
 use std::sync::Arc;
 
+use mapress_mpp::write_to_file;
 use mapress_raster::{gradient::Gradient, palette::PaletteStopPattern};
 use parking_lot::RwLock;
 
-use crate::{Color, CorePalette, CorePaletteStop, Palette, PaletteStop, gradient::GradientFormula};
+use crate::{
+    Color, CorePalette, CorePaletteStop, Palette, PaletteStop, errors::Error,
+    gradient::GradientFormula,
+};
 
 #[uniffi::export]
 impl Palette {
     fn id(&self) -> String {
         self.inner.read().id.to_string()
+    }
+
+    fn get_name(&self) -> String {
+        self.inner.read().name.clone()
     }
 
     fn get_stops(&self) -> Vec<Arc<PaletteStop>> {
@@ -54,6 +62,14 @@ impl Palette {
 
     fn remove_stop(&self, stop: &PaletteStop) {
         self.inner.write().remove_stop(&stop.inner.read());
+    }
+
+    fn save(&self, path: String) -> Result<(), Error> {
+        write_to_file(&*self.inner.read(), &path).map_err(|err| Error::from(err))
+    }
+
+    fn set_name(&self, name: String) {
+        self.inner.write().name = name;
     }
 }
 

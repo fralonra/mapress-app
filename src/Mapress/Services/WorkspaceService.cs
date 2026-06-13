@@ -49,14 +49,6 @@ public sealed class WorkspaceService : NotifyPropChanged
 
     public static void RemoveProject(Guid id)
     {
-        var service = ProjectService.Current;
-        var documents = service.GetDocuments(id);
-
-        foreach (var documentId in documents)
-        {
-            DocumentService.Current.Remove(documentId);
-        }
-
-        service.Remove(id);
+        ProjectService.Current.Remove(id);
     }
 }

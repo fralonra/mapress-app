@@ -867,6 +867,18 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -999,6 +1011,10 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_palette_get_name(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern RustBuffer uniffi_backend_fn_method_palette_get_stops(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1016,6 +1032,14 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern void uniffi_backend_fn_method_palette_remove_stop(IntPtr @ptr,IntPtr @stop,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_palette_save(IntPtr @ptr,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_palette_set_name(IntPtr @ptr,RustBuffer @name,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1091,6 +1115,10 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_project_save(IntPtr @ptr,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern void uniffi_backend_fn_method_project_set_author(IntPtr @ptr,RustBuffer @author,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1160,6 +1188,14 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern void uniffi_backend_fn_free_vectorlayer(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_func_load_palette(RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_func_load_project(RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1387,6 +1423,14 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_func_load_palette(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_func_load_project(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_document_get_height(
     );
 
@@ -1475,6 +1519,10 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_palette_get_name(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_palette_get_stops(
     );
 
@@ -1492,6 +1540,14 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_palette_remove_stop(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_palette_save(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_palette_set_name(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1544,6 +1600,10 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_project_remove_document(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_project_save(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1608,6 +1668,18 @@ static class _UniFFILib {
     }
 
     static void uniffiCheckApiChecksums() {
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_func_load_palette();
+            if (checksum != 21675) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_func_load_palette` checksum `21675`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_func_load_project();
+            if (checksum != 48942) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_func_load_project` checksum `48942`, library returned `{checksum}`");
+            }
+        }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_get_height();
             if (checksum != 56576) {
@@ -1741,6 +1813,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_name();
+            if (checksum != 22536) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_name` checksum `22536`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_stops();
             if (checksum != 42091) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_stops` checksum `42091`, library returned `{checksum}`");
@@ -1768,6 +1846,18 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_remove_stop();
             if (checksum != 5009) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_remove_stop` checksum `5009`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_save();
+            if (checksum != 57726) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_save` checksum `57726`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_set_name();
+            if (checksum != 58375) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_set_name` checksum `58375`, library returned `{checksum}`");
             }
         }
         {
@@ -1846,6 +1936,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_project_remove_document();
             if (checksum != 44642) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_project_remove_document` checksum `44642`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_project_save();
+            if (checksum != 37194) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_project_save` checksum `37194`, library returned `{checksum}`");
             }
         }
         {
@@ -2723,11 +2819,15 @@ class FfiConverterTypeLayer: FfiConverter<Layer, IntPtr> {
 
 
 public interface IPalette {
+    string GetName();
     PaletteStop[] GetStops();
     string Id();
     void NewStopColor(double @max, Color @color, Color? @border);
     void NewStopGradient(double @max, double @min, Color @from, Color @to, GradientFormula @formula, Color? @border);
     void RemoveStop(PaletteStop @stop);
+    /// <exception cref="Exception"></exception>
+    void Save(string @path);
+    void SetName(string @name);
 }
 public class Palette : IPalette, IDisposable {
     protected IntPtr pointer;
@@ -2823,6 +2923,14 @@ public class Palette : IPalette, IDisposable {
     }
 
     
+    public string GetName() {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_palette_get_name(thisPtr,  ref _status)
+)));
+    }
+    
+    
     public PaletteStop[] GetStops() {
         return CallWithPointer(thisPtr => FfiConverterSequenceTypePaletteStop.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
@@ -2861,6 +2969,25 @@ public class Palette : IPalette, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_palette_remove_stop(thisPtr, FfiConverterTypePaletteStop.INSTANCE.Lower(@stop), ref _status)
+));
+    }
+    
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void Save(string @path) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_palette_save(thisPtr, FfiConverterString.INSTANCE.Lower(@path), ref _status)
+));
+    }
+    
+    
+    
+    public void SetName(string @name) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_palette_set_name(thisPtr, FfiConverterString.INSTANCE.Lower(@name), ref _status)
 ));
     }
     
@@ -3082,6 +3209,8 @@ public interface IProject {
     string GetName();
     ulong? NewDocument();
     bool RemoveDocument(ulong @index);
+    /// <exception cref="Exception"></exception>
+    void Save(string @path);
     void SetAuthor(string? @author);
     void SetName(string @name);
 }
@@ -3233,6 +3362,16 @@ public class Project : IProject, IDisposable {
     _UniFFILib.uniffi_backend_fn_method_project_remove_document(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), ref _status)
 )));
     }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void Save(string @path) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_project_save(thisPtr, FfiConverterString.INSTANCE.Lower(@path), ref _status)
+));
+    }
+    
     
     
     public void SetAuthor(string? @author) {
@@ -3904,6 +4043,71 @@ class FfiConverterTypeVecRaw: FfiConverterRustBuffer<VecRaw> {
 
 
 
+public class Exception: UniffiException {
+    Exception() : base() {}
+    Exception(String @Message) : base(@Message) {}
+
+    // Each variant is a nested class
+    
+    
+    public class Io : Exception {
+        // Members
+        public string @v1;
+
+        // Constructor
+        public Io(
+                string @v1) : base(
+                "@v1" + "=" + @v1) {
+
+            this.@v1 = @v1;
+        }
+    }
+    
+
+    
+}
+
+class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusErrorHandler<Exception> {
+    public static FfiConverterTypeError INSTANCE = new FfiConverterTypeError();
+
+    public override Exception Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1:
+                return new Exception.Io(
+                    FfiConverterString.INSTANCE.Read(stream));
+            default:
+                throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(Exception value) {
+        switch (value) {
+
+            case Exception.Io variant_value:
+                return 4
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v1);
+            default:
+                throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.AllocationSize()", value));
+        }
+    }
+
+    public override void Write(Exception value, BigEndianStream stream) {
+        switch (value) {
+            case Exception.Io variant_value:
+                stream.WriteInt(1);
+                FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
+                break;
+            default:
+                throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.Write()", value));
+        }
+    }
+}
+
+
+
+
+
 public enum GradientFormula: int {
     
     Linear
@@ -4288,5 +4492,23 @@ class FfiConverterSequenceTypePaletteStop: FfiConverterRustBuffer<PaletteStop[]>
 }
 #pragma warning restore 8625
 public static class BackendMethods {
+    /// <exception cref="Exception"></exception>
+    public static Palette LoadPalette(string @path) {
+        return FfiConverterTypePalette.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_func_load_palette(FfiConverterString.INSTANCE.Lower(@path), ref _status)
+));
+    }
+
+
+    /// <exception cref="Exception"></exception>
+    public static Project LoadProject(string @path) {
+        return FfiConverterTypeProject.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_func_load_project(FfiConverterString.INSTANCE.Lower(@path), ref _status)
+));
+    }
+
+
 }
 

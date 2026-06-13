@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Reactive.Disposables.Fluent;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -17,37 +18,44 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         InitializeComponent();
 
-        var projectId = WorkspaceService.Current.GetCurrentProjectIdOrSetNew();
-        var service = ProjectService.Current;
-        var project = service.Get(projectId)!;
-        var documentId = project.Document ?? service.NewDocumentAndSetCurrent(projectId);
+        // DataNotifierService.Current.PropertyChanged += DataChanged;
 
-        if (documentId is Guid id)
+        SetProject(WorkspaceService.Current.GetCurrentProjectIdOrSetNew());
+
+        this.WhenActivated(d =>
         {
-            ViewModel = new DocumentCanvasViewModel(id);
-
-            DrawingArea.KeyDown += DrawingAreaKeyDown;
-            DrawingArea.KeyUp += DrawingAreaKeyUp;
-            DrawingArea.PaperPointerDown += DrawingAreaPaperPointerDown;
-            DrawingArea.PaperPointerMove += DrawingAreaPaperPointerMove;
-            DrawingArea.PaperPointerUp += DrawingAreaPaperPointerUp;
-            DrawingArea.PointerEntered += DrawingAreaPointerEntered;
-            DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
-            DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
-
-            this.WhenActivated(d =>
-            {
-                SharedInfoService.Current
-                    .WhenAnyValue(x => x.RedrawFlag)
-                    .Subscribe(_ => Redraw())
-                    .DisposeWith(d);
-            });
-        }
+            DataNotifierService.Current
+                .WhenAnyValue(x => x.CurrentDocumentId)
+                .Subscribe(value => SetDocument(value))
+                .DisposeWith(d);
+            DataNotifierService.Current
+                .WhenAnyValue(x => x.CurrentProject)
+                .Subscribe(_ => SetProject(WorkspaceService.Current.GetCurrentProjectIdOrSetNew()))
+                .DisposeWith(d);
+            SharedInfoService.Current
+                .WhenAnyValue(x => x.RedrawFlag)
+                .Subscribe(_ => Redraw())
+                .DisposeWith(d);
+        });
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         ViewModel?.SetViewport(Bounds);
+    }
+
+    private void DataChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        var service = DataNotifierService.Current;
+        switch (e.PropertyName)
+        {
+            case nameof(DataNotifierService.CurrentDocumentId):
+                SetDocument(service.CurrentDocumentId);
+                break;
+            case nameof(DataNotifierService.CurrentProject):
+                SetProject(WorkspaceService.Current.GetCurrentProjectIdOrSetNew());
+                break;
+        }
     }
 
     private void DrawingAreaKeyDown(object? sender, KeyEventArgs e)
@@ -146,5 +154,59 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             DrawingArea.Update(ViewModel.Render(), (int)ViewModel.Paper.Width, (int)ViewModel.Paper.Height);
             DrawingArea.RequestRedraw();
         }
+    }
+
+    private void SetDocument(Guid? documentId)
+    {
+        if (documentId is Guid id)
+        {
+            ViewModel?.Dispose();
+
+            ViewModel = new DocumentCanvasViewModel(id);
+
+            DrawingArea.KeyDown += DrawingAreaKeyDown;
+            DrawingArea.KeyUp += DrawingAreaKeyUp;
+            DrawingArea.PaperPointerDown += DrawingAreaPaperPointerDown;
+            DrawingArea.PaperPointerMove += DrawingAreaPaperPointerMove;
+            DrawingArea.PaperPointerUp += DrawingAreaPaperPointerUp;
+            DrawingArea.PointerEntered += DrawingAreaPointerEntered;
+            DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
+            DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
+
+            Redraw();
+        }
+        else { }
+    }
+
+    private void SetProject(Guid? projectId)
+    {
+        if (projectId is Guid id)
+        {
+            var service = ProjectService.Current;
+            var project = service.Get(id);
+            if (project is null)
+            {
+                return;
+            }
+
+            var documentId = project.Document;
+            if (documentId is null)
+            {
+                var docCount = project.GetDocumentCount();
+                if (docCount == 0)
+                {
+                    documentId = service.NewDocument(id);
+                    project.Document = documentId;
+                }
+                else
+                {
+                    documentId = service.GetDocumentIdOfIndex(id, 0);
+                    project.Document = documentId;
+                }
+            }
+
+            SetDocument(documentId);
+        }
+        else { }
     }
 }

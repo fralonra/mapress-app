@@ -11,12 +11,12 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class DocumentCanvasViewModel : ViewModelBase
+public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
 {
     private readonly BackendService _backend;
     private readonly CanvasModel _canvas = new();
 
-    public Guid Id { get; }
+    public Guid Id { get; private set; }
 
     [Reactive] private Vector _canvasSize;
     [Reactive] private Cursor _cursor;
@@ -28,11 +28,13 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     public DocumentCanvasViewModel(Guid id)
     {
         Id = id;
+        Serilog.Log.Debug($"new doc {id}");
 
         var data = DocumentService.Current.Get(id)!;
         data.PropertyChanged += DocumentPropChanged;
 
         _backend = new BackendService(data.Width, data.Height);
+        SetPaper(data.Width, data.Height);
 
         // TEST this is test
         {
@@ -58,8 +60,12 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             .Subscribe(value => _canvas.Viewport = value);
         this.WhenAnyValue(x => x.Paper, x => x.Scale)
             .Subscribe(_ => AdjustCanvas());
+    }
 
-        SetPaper(data.Width, data.Height);
+    public void Dispose()
+    {
+        _canvas.PropertyChanged -= CanvasPropChanged;
+        ToolService.Current.PropertyChanged -= ToolPropChanged;
     }
 
     public void HandleKeyDown(Key key, KeyModifiers modifiers)
@@ -128,6 +134,25 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         return _backend.Data();
     }
 
+    public void SetData(Guid id)
+    {
+        {
+            var data = DocumentService.Current.Get(Id)!;
+            data.PropertyChanged -= DocumentPropChanged;
+        }
+
+        Serilog.Log.Debug($"doc {id}");
+        Id = id;
+
+        {
+            var data = DocumentService.Current.Get(id)!;
+            data.PropertyChanged += DocumentPropChanged;
+
+            _backend.Resize(data.Width, data.Height);
+            SetPaper(data.Width, data.Height);
+        }
+    }
+
     public void SetPaper(ushort width, ushort height)
     {
         Paper = new Rect(-width * 0.5, -height * 0.5, width, height);
@@ -193,6 +218,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         switch (e.PropertyName)
         {
             case nameof(DocumentModel.Layer):
+                Serilog.Log.Debug("layer changed");
                 SetCursor();
                 break;
         }
@@ -203,6 +229,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         switch (e.PropertyName)
         {
             case nameof(ToolService.Tool):
+                Serilog.Log.Debug("tool changed");
                 SetCursor();
                 break;
         }
@@ -246,12 +273,14 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             Cursor cursor;
             if (tool.IsVisible)
             {
+                Serilog.Log.Debug("is vi");
                 cursor = CursorService.Current.GetOrCreate(
                    tool.CursorKey, tool.Cursor, tool.CursorSize, tool.CursorNeedReticle, tool.CursorOffset
                );
             }
             else
             {
+                Serilog.Log.Debug("not vi");
                 cursor = new Cursor(StandardCursorType.No);
             }
 

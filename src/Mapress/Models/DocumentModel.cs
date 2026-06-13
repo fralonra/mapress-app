@@ -62,6 +62,11 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
         return Data.GetLayer(id);
     }
 
+    public Layer[] GetLayers()
+    {
+        return Data.GetLayers();
+    }
+
     public ulong? NewLayerRaster()
     {
         return Data.NewLayerRaster();

@@ -9,8 +9,8 @@
     Icon="/Assets/avalonia-logo.ico">
 
     <Window.KeyBindings>
-        <!-- <KeyBinding Gesture="Ctrl+N" />
-        <KeyBinding Gesture="Ctrl+O" />-->
+        <KeyBinding Command="{Binding Cmds.NewProjectCB.Action}" Gesture="{Binding Cmds.NewProjectCB.Hotkey}" />
+        <KeyBinding Command="{Binding Cmds.OpenCB.Action}" Gesture="{Binding Cmds.OpenCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.SaveCB.Action}" Gesture="{Binding Cmds.SaveCB.Hotkey}" />
         <!-- <KeyBinding Gesture="Ctrl+Shift+S" />
         <KeyBinding Gesture="Ctrl+X" />-->

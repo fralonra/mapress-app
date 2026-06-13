@@ -1,1 +1,40 @@
-{}
+id: 4c810e28-d0e9-4686-9784-ffc34832cc65
+name: "Default Terrain"
+desc: ""
+stops:
+- max: 0.0
+  pattern:
+    Color:
+    - 30
+    - 144
+    - 255
+    - 255
+  border:
+  - 30
+  - 90
+  - 255
+  - 255
+- max: 0.25
+  pattern:
+    Color:
+    - 0
+    - 100
+    - 0
+    - 255
+  border: null
+- max: 0.5
+  pattern:
+    Color:
+    - 139
+    - 69
+    - 19
+    - 255
+  border: null
+- max: 1.0
+  pattern:
+    Color:
+    - 128
+    - 128
+    - 128
+    - 255
+  border: null

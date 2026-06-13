@@ -1,7 +1,13 @@
 using System;
+using System.Linq;
 using System.Reactive.Disposables.Fluent;
+using System.Reactive.Joins;
+using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
+using Mapress.Backend;
 using Mapress.Common;
+using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -17,6 +23,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
     [Reactive] public CommandBinding _closeEditorCB;
     [Reactive] public CommandBinding _exitAppCB;
+    [Reactive] public CommandBinding _newProjectCB;
+    [Reactive] public CommandBinding _openCB;
     [Reactive] public CommandBinding _redoCB;
     [Reactive] public CommandBinding _saveCB;
     [Reactive] public CommandBinding _undoCB;
@@ -53,6 +61,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
+        NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
+        OpenCB = new("_Open", new(Key.O, KeyModifiers.Control), OpenCommand);
         RedoCB = new("_Redo", new(Key.Y, KeyModifiers.Control), RedoCommand);
         SaveCB = new("_Save", new(Key.S, KeyModifiers.Control), SaveCommand);
         UndoCB = new("_Undo", new(Key.Z, KeyModifiers.Control), UndoCommand);
@@ -70,6 +80,49 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         LifetimeService.Current.Shutdown();
     }
 
+    [ReactiveCommand]
+    private void NewProject()
+    {
+    }
+
+    [ReactiveCommand]
+    private async void Open()
+    {
+        var storage = LifetimeService.Current.MainWindow?.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Open a Project",
+            FileTypeFilter = [new FilePickerFileType("Mapress Files") { Patterns = ["*.mpp"] }],
+        });
+
+        if (files is not null)
+        {
+            var path = files.FirstOrDefault()?.Path.AbsolutePath.ToString();
+            if (path is not null)
+            {
+                try
+                {
+                    var project = BackendMethods.LoadProject(path);
+                    var model = new ProjectModel(project);
+                    var id = ProjectService.Current.Register(model);
+                    // TODO close current
+                    WorkspaceService.Current.SetCurrentProject(id);
+
+                    Serilog.Log.Information($"Loaded project from {path}");
+                }
+                catch (Backend.Exception ex)
+                {
+                    Serilog.Log.Error($"Failed to load project from {path}: {ex}");
+                }
+            }
+        }
+    }
+
     [ReactiveCommand(CanExecute = nameof(_canRedo))]
     private void Redo()
     {
@@ -81,8 +134,42 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void Save()
+    private async void Save()
     {
+        var storage = LifetimeService.Current.MainWindow?.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+
+        var project = DataNotifierService.Current.CurrentProject;
+        if (project is null)
+        {
+            return;
+        }
+
+        var folder = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents);
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save Project",
+            FileTypeChoices = [new FilePickerFileType("Mapress Files") { Patterns = ["*.mpp"] }],
+            SuggestedFileName = project.Name,
+            SuggestedStartLocation = folder,
+        });
+
+        if (file is not null)
+        {
+            var path = file.Path.AbsolutePath.ToString();
+            try
+            {
+                project.Save(path);
+                Serilog.Log.Information($"Saved project to {path}");
+            }
+            catch (Backend.Exception ex)
+            {
+                Serilog.Log.Error($"Failed to save project to {path}: {ex}");
+            }
+        }
     }
 
     [ReactiveCommand(CanExecute = nameof(_canUndo))]

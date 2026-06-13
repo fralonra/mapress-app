@@ -8,32 +8,45 @@ use crate::{CoreDocument, CoreLayer, Document, Layer};
 #[uniffi::export]
 impl Document {
     fn get_height(&self) -> u16 {
-        self.inner.read().size.1
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr).size.1
+        }
     }
 
     fn get_layer(&self, id: u64) -> Option<Arc<Layer>> {
-        self.inner
-            .read()
-            .layers
-            .get(&id)
-            .map(|layer| Arc::new(Layer::from((id, layer))))
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr)
+                .layers
+                .get(&id)
+                .map(|layer| Arc::new(Layer::from((id, layer))))
+        }
     }
 
     fn get_layers(&self) -> Vec<Arc<Layer>> {
-        self.inner
-            .read()
-            .layers
-            .iter()
-            .map(|(id, layer)| Arc::new(Layer::from((*id, layer))))
-            .collect::<Vec<Arc<Layer>>>()
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr)
+                .layers
+                .iter()
+                .map(|(id, layer)| Arc::new(Layer::from((*id, layer))))
+                .collect::<Vec<Arc<Layer>>>()
+        }
     }
 
     fn get_name(&self) -> String {
-        self.inner.read().name.clone()
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr).name.clone()
+        }
     }
 
     fn get_width(&self) -> u16 {
-        self.inner.read().size.0
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr).size.0
+        }
     }
 
     fn new_layer_raster(&self) -> Option<u64> {
@@ -46,30 +59,43 @@ impl Document {
 
     fn remove_layer(&self, id: u64) -> bool {
         self.layer_id_factory.write().remove(id);
-        self.inner.write().layers.swap_remove(&id).is_some()
+
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr).layers.swap_remove(&id).is_some()
+        }
     }
 
     fn set_height(&self, height: u16) {
-        self.inner.write().size.1 = height;
-        // TODO: resize raster layers
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr).size.1 = height;
+            // TODO: resize raster layers
+        }
     }
 
     fn set_name(&self, name: String) {
-        self.inner.write().name = name
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr).name = name;
+        }
     }
 
     fn set_width(&self, width: u16) {
-        self.inner.write().size.0 = width;
-        // TODO: resize raster layers
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr).size.0 = width;
+            // TODO: resize raster layers
+        }
     }
 }
 
-impl From<CoreDocument> for Document {
-    fn from(value: CoreDocument) -> Self {
+impl From<&CoreDocument> for Document {
+    fn from(value: &CoreDocument) -> Self {
         let layer_id_factory = FactoryBuilder::new().rewind(true).build();
 
         Document {
-            inner: Arc::new(RwLock::new(value)),
+            inner: value as *const CoreDocument as u64,
             layer_id_factory: Arc::new(RwLock::new(layer_id_factory)),
         }
     }
@@ -77,8 +103,11 @@ impl From<CoreDocument> for Document {
 
 impl Document {
     fn new_layer(&self, is_raster: bool) -> Option<u64> {
-        if self.inner.read().layers.len() >= u64::MAX as usize {
-            return None;
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            if (*ptr).layers.len() >= u64::MAX as usize {
+                return None;
+            }
         }
 
         let Ok(id) = self.layer_id_factory.write().next() else {
@@ -90,7 +119,11 @@ impl Document {
         } else {
             CoreLayer::new_vector(id)
         };
-        self.inner.write().layers.insert(id, layer);
+
+        unsafe {
+            let ptr = self.inner as *mut CoreDocument;
+            (*ptr).layers.insert(id, layer);
+        }
         Some(id)
     }
 }

@@ -54,6 +54,6 @@ public sealed class ToolService : NotifyPropChanged
 
     public void RegisterConfig(string key, Control config)
     {
-        _configs.Add(key, config);
+        _configs[key] = config;
     }
 }

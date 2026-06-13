@@ -6,6 +6,11 @@ public abstract class StoreServiceBase<T>
 {
     protected readonly Dictionary<Guid, T> _store = [];
 
+    public virtual void Clear()
+    {
+        _store.Clear();
+    }
+
     public virtual T? Get(Guid id)
     {
         if (!_store.ContainsKey(id))

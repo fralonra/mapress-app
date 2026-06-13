@@ -50,6 +50,16 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
         return Data.GetDocument(index);
     }
 
+    public ulong GetDocumentCount()
+    {
+        return Data.GetDocumentCount();
+    }
+
+    public Document[] GetDocuments()
+    {
+        return Data.GetDocuments();
+    }
+
     public ulong? NewDocument()
     {
         return Data.NewDocument();
@@ -58,5 +68,10 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
     public bool RemoveDocument(ulong index)
     {
         return Data.RemoveDocument(index);
+    }
+
+    public void Save(string path)
+    {
+        Data.Save(path);
     }
 }

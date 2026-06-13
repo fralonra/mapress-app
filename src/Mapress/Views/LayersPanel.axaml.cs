@@ -1,24 +1,39 @@
 using System;
-using Avalonia.Controls;
+using System.Reactive.Disposables.Fluent;
 using Mapress.Services;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class LayersPanel : UserControl
+public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
 {
     public LayersPanel()
     {
         InitializeComponent();
 
-        var projectId = WorkspaceService.Current.GetCurrentProjectIdOrSetNew();
-        var service = ProjectService.Current;
-        var project = service.Get(projectId)!;
-        var documentId = project.Document ?? service.NewDocumentAndSetCurrent(projectId);
-
-        if (documentId is Guid id)
+        if (DataNotifierService.Current.CurrentDocumentId is Guid id)
         {
-            DataContext = new LayersViewModel(id);
+            ViewModel = new LayersViewModel(id);
         }
+
+        this.WhenActivated(d =>
+        {
+            DataNotifierService.Current
+                .WhenAnyValue(x => x.CurrentDocumentId)
+                .Subscribe(value =>
+                {
+                    if (value is Guid id)
+                    {
+                        ViewModel = new LayersViewModel(id);
+                    }
+                    else
+                    {
+                        ViewModel = null;
+                    }
+                })
+                .DisposeWith(d);
+        });
     }
 }

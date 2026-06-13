@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;

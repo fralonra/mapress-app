@@ -1,6 +1,7 @@
 mod backend;
 mod color;
 mod document;
+mod errors;
 mod gradient;
 mod layer;
 mod palette;
@@ -21,15 +22,18 @@ use mapress_core::{
     },
     project::Project as CoreProject,
 };
+use mapress_mpp::read_from_file;
 use mapress_raster::{
     gradient::Gradient as CoreGradient,
     palette::{Palette as CorePalette, PaletteStop as CorePaletteStop},
 };
 use parking_lot::RwLock;
 
+use crate::errors::Error;
+
 #[derive(uniffi::Object)]
 struct Document {
-    inner: Arc<RwLock<CoreDocument>>,
+    inner: u64,
     layer_id_factory: Arc<RwLock<Factory<LayerId>>>,
 }
 
@@ -127,6 +131,22 @@ struct VecRaw {
 #[derive(uniffi::Object)]
 struct VectorLayer {
     inner: Arc<RwLock<CoreVectorLayer>>,
+}
+
+#[uniffi::export]
+fn load_palette(path: String) -> Result<Palette, Error> {
+    match read_from_file::<_, CorePalette>(&path) {
+        Ok(data) => Ok(Palette::from(data)),
+        Err(err) => Err(Error::from(err)),
+    }
+}
+
+#[uniffi::export]
+fn load_project(path: String) -> Result<Project, Error> {
+    match read_from_file::<_, CoreProject>(&path) {
+        Ok(data) => Ok(Project::from(data)),
+        Err(err) => Err(Error::from(err)),
+    }
 }
 
 uniffi::setup_scaffolding!();

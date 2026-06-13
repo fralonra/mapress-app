@@ -7,14 +7,14 @@
 
     <Menu>
         <MenuItem Header="_File">
-            <!-- <MenuItem
-                Command="{Binding Cmds.NewCB.Action}"
-                Header="{Binding Cmds.NewCB.Header}"
-                InputGesture="{Binding Cmds.NewCB.Hotkey}" />
+            <MenuItem
+                Command="{Binding Cmds.NewProjectCB.Action}"
+                Header="{Binding Cmds.NewProjectCB.Header}"
+                InputGesture="{Binding Cmds.NewProjectCB.Hotkey}" />
             <MenuItem
                 Command="{Binding Cmds.OpenCB.Action}"
                 Header="{Binding Cmds.OpenCB.Header}"
-                InputGesture="{Binding Cmds.OpenCB.Hotkey}" />-->
+                InputGesture="{Binding Cmds.OpenCB.Hotkey}" />
             <MenuItem Header="Open _Recent" />
             <Separator />
             <MenuItem

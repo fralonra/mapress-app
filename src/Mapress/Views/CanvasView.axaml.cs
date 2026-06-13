@@ -1,14 +1,24 @@
-using Avalonia.Controls;
+using Mapress.Services;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class CanvasView : UserControl
+public partial class CanvasView : ReactiveUserControl<CanvasViewModel>
 {
     public CanvasView()
     {
         InitializeComponent();
 
-        DataContext = new CanvasViewModel();
+        ViewModel = new CanvasViewModel();
+
+        //     this.WhenActivated(d =>
+        //     {
+        //     DataNotifierService.Current
+        //         .WhenAnyValue(x => x.CurrentDocument)
+        //         .Subscribe(_ => ViewModel = new CanvasViewModel();)
+        //             .DisposeWith(d);
+        // });
     }
 }

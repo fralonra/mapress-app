@@ -48,7 +48,7 @@ public sealed class CursorService
 
     public void Register(string key, Cursor value)
     {
-        _cursorMap.Add(key, value);
+        _cursorMap[key] = value;
     }
 
     public static Cursor CreateFromIcon(MaterialIconKind kind, int size, bool reticle, PixelPoint offset)
