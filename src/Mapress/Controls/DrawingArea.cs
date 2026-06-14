@@ -135,7 +135,10 @@ public sealed class DrawingArea : Control
     {
         RenderBackground(context);
 
-        var renderOptions = new RenderOptions { EdgeMode = EdgeMode.Aliased };
+        var renderOptions = new RenderOptions
+        {
+            BitmapInterpolationMode = BitmapInterpolationMode.None,
+        };
         context.PushRenderOptions(renderOptions);
 
         using (context.PushTransform(
