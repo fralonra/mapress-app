@@ -13,27 +13,19 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
     {
         InitializeComponent();
 
-        if (DataNotifierService.Current.CurrentDocumentId is Guid id)
-        {
-            ViewModel = new LayersViewModel(id);
-        }
-
-        this.WhenActivated(d =>
-        {
-            DataNotifierService.Current
-                .WhenAnyValue(x => x.CurrentDocumentId)
-                .Subscribe(value =>
+        var pipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentDocumentId)
+            .Subscribe(value =>
+            {
+                if (value is Guid id)
                 {
-                    if (value is Guid id)
-                    {
-                        ViewModel = new LayersViewModel(id);
-                    }
-                    else
-                    {
-                        ViewModel = null;
-                    }
-                })
-                .DisposeWith(d);
-        });
+                    ViewModel = new LayersViewModel(id);
+                }
+                else
+                {
+                    ViewModel = null;
+                }
+            });
+        this.WhenActivated(d => pipeline.DisposeWith(d));
     }
 }

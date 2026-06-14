@@ -13,28 +13,19 @@ public partial class ToolBox : ReactiveUserControl<ToolBoxViewModel>
     {
         InitializeComponent();
 
-        if (DataNotifierService.Current.CurrentDocumentId is Guid id)
-        {
-            ViewModel = new ToolBoxViewModel(id);
-        }
-
-        this.WhenActivated(d =>
-        {
-            DataNotifierService.Current
-                .WhenAnyValue(x => x.CurrentDocumentId)
-                .Subscribe(value =>
+        var pipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentDocumentId)
+            .Subscribe(value =>
+            {
+                if (value is Guid id)
                 {
-                    Serilog.Log.Debug($"id {value}");
-                    if (value is Guid id)
-                    {
-                        ViewModel = new ToolBoxViewModel(id);
-                    }
-                    else
-                    {
-                        ViewModel = null;
-                    }
-                })
-                .DisposeWith(d);
-        });
+                    ViewModel = new ToolBoxViewModel(id);
+                }
+                else
+                {
+                    ViewModel = null;
+                }
+            });
+        this.WhenActivated(d => pipeline.DisposeWith(d));
     }
 }

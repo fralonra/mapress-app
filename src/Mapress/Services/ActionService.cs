@@ -18,9 +18,7 @@ public sealed class ActionService : NotifyPropChanged
     {
         get
         {
-            var project = DataNotifierService.Current.CurrentProject;
-            var documentId = project?.Document;
-            if (documentId is Guid id)
+            if (WorkspaceService.Current.CurrentDocumentId is Guid id)
             {
                 return DocumentService.Current.GetActions(id);
             }

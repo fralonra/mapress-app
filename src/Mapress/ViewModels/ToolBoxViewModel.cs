@@ -69,7 +69,6 @@ public partial class ToolBoxViewModel : ViewModelBase
         this.WhenAnyValue(x => x.Mode)
             .Subscribe(_ =>
             {
-                Serilog.Log.Debug("mode watcher");
                 foreach (var tool in Tools)
                 {
                     tool.IsVisible = tool.Kind.HasFlag(Mode);
@@ -83,7 +82,6 @@ public partial class ToolBoxViewModel : ViewModelBase
         {
             case nameof(DocumentModel.Layer):
                 var layerId = _document.Layer;
-                Serilog.Log.Debug($"mode before changed {Mode}");
                 if (layerId is Guid id)
                 {
                     var layer = LayerService.Current.Get(id)!;
@@ -95,7 +93,6 @@ public partial class ToolBoxViewModel : ViewModelBase
                     {
                         Mode = ToolKind.Vector;
                     }
-                    Serilog.Log.Debug($"mode after changed {Mode}");
                 }
                 else
                 {

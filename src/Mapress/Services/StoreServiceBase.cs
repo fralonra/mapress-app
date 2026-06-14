@@ -45,5 +45,9 @@ public abstract class StoreServiceBase<T>
         {
             Serilog.Log.Warning($"Remove: {typeof(T)} {id} not found");
         }
+        else
+        {
+            Serilog.Log.Information($"Remove: {typeof(T)} {id}");
+        }
     }
 }

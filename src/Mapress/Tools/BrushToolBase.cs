@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using Avalonia;
 using Avalonia.Input;
@@ -123,9 +124,9 @@ public abstract partial class BrushToolBase<T>(
         var height = data.Height;
 
         var minX = (int)Math.Max(0, Math.Min(lastPosition.X, position.X) - halfSize);
-        var maxX = (int)Math.Min(width, Math.Max(lastPosition.X, position.X) + halfSize);
+        var maxX = (int)Math.Min(width - 1, Math.Max(lastPosition.X, position.X) + halfSize);
         var minY = (int)Math.Max(0, Math.Min(lastPosition.Y, position.Y) - halfSize);
-        var maxY = (int)Math.Min(height, Math.Max(lastPosition.Y, position.Y) + halfSize);
+        var maxY = (int)Math.Min(height - 1, Math.Max(lastPosition.Y, position.Y) + halfSize);
 
         var segmentA = new Vector2((float)lastPosition.X, (float)lastPosition.Y);
         var segmentB = new Vector2((float)position.X, (float)position.Y);

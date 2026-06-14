@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Reactive.Disposables.Fluent;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -18,44 +17,26 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         InitializeComponent();
 
-        // DataNotifierService.Current.PropertyChanged += DataChanged;
-
-        SetProject(WorkspaceService.Current.GetCurrentProjectIdOrSetNew());
-
+        var documentPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentDocumentId)
+            .Subscribe(SetDocument);
+        var projectPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentProjectId)
+            .Subscribe(SetProject);
+        var redrawPipeline = SharedInfoService.Current
+            .WhenAnyValue(x => x.RedrawFlag)
+            .Subscribe(_ => Redraw());
         this.WhenActivated(d =>
         {
-            DataNotifierService.Current
-                .WhenAnyValue(x => x.CurrentDocumentId)
-                .Subscribe(value => SetDocument(value))
-                .DisposeWith(d);
-            DataNotifierService.Current
-                .WhenAnyValue(x => x.CurrentProject)
-                .Subscribe(_ => SetProject(WorkspaceService.Current.GetCurrentProjectIdOrSetNew()))
-                .DisposeWith(d);
-            SharedInfoService.Current
-                .WhenAnyValue(x => x.RedrawFlag)
-                .Subscribe(_ => Redraw())
-                .DisposeWith(d);
+            documentPipeline.DisposeWith(d);
+            projectPipeline.DisposeWith(d);
+            redrawPipeline.DisposeWith(d);
         });
     }
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         ViewModel?.SetViewport(Bounds);
-    }
-
-    private void DataChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        var service = DataNotifierService.Current;
-        switch (e.PropertyName)
-        {
-            case nameof(DataNotifierService.CurrentDocumentId):
-                SetDocument(service.CurrentDocumentId);
-                break;
-            case nameof(DataNotifierService.CurrentProject):
-                SetProject(WorkspaceService.Current.GetCurrentProjectIdOrSetNew());
-                break;
-        }
     }
 
     private void DrawingAreaKeyDown(object? sender, KeyEventArgs e)

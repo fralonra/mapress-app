@@ -28,7 +28,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
     public DocumentCanvasViewModel(Guid id)
     {
         Id = id;
-        Serilog.Log.Debug($"new doc {id}");
 
         var data = DocumentService.Current.Get(id)!;
         data.PropertyChanged += DocumentPropChanged;
@@ -141,7 +140,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
             data.PropertyChanged -= DocumentPropChanged;
         }
 
-        Serilog.Log.Debug($"doc {id}");
         Id = id;
 
         {
@@ -218,7 +216,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
         switch (e.PropertyName)
         {
             case nameof(DocumentModel.Layer):
-                Serilog.Log.Debug("layer changed");
                 SetCursor();
                 break;
         }
@@ -229,7 +226,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
         switch (e.PropertyName)
         {
             case nameof(ToolService.Tool):
-                Serilog.Log.Debug("tool changed");
                 SetCursor();
                 break;
         }
@@ -273,14 +269,12 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
             Cursor cursor;
             if (tool.IsVisible)
             {
-                Serilog.Log.Debug("is vi");
                 cursor = CursorService.Current.GetOrCreate(
                    tool.CursorKey, tool.Cursor, tool.CursorSize, tool.CursorNeedReticle, tool.CursorOffset
                );
             }
             else
             {
-                Serilog.Log.Debug("not vi");
                 cursor = new Cursor(StandardCursorType.No);
             }
 

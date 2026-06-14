@@ -1,8 +1,6 @@
 using System;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
-using System.Reactive.Joins;
-using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Mapress.Backend;
@@ -44,19 +42,19 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             (service, canUndo) => service != null && canUndo
         );
 
-        var actionsPipeline = DataNotifierService.Current
-            .WhenAnyValue(x => x.CurrentDocumentId)
-            .Subscribe(value =>
-            {
-                if (value is Guid id)
-                {
-                    _actions = DocumentService.Current.GetActions(id);
-                }
-                else
-                {
-                    _actions = null;
-                }
-            });
+        var actionsPipeline = WorkspaceService.Current
+               .WhenAnyValue(x => x.CurrentDocumentId)
+               .Subscribe(value =>
+               {
+                   if (value is Guid id)
+                   {
+                       _actions = DocumentService.Current.GetActions(id);
+                   }
+                   else
+                   {
+                       _actions = null;
+                   }
+               });
         this.WhenActivated(d => actionsPipeline.DisposeWith(d));
 
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
@@ -107,11 +105,15 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             {
                 try
                 {
+                    var workspace = WorkspaceService.Current;
                     var project = BackendMethods.LoadProject(path);
                     var model = new ProjectModel(project);
                     var id = ProjectService.Current.Register(model);
-                    // TODO close current
-                    WorkspaceService.Current.SetCurrentProject(id);
+                    if (workspace.CurrentProjectId is Guid prevId)
+                    {
+                        workspace.RemoveProject(prevId);
+                    }
+                    workspace.SetCurrentProject(id);
 
                     Serilog.Log.Information($"Loaded project from {path}");
                 }
@@ -142,7 +144,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             return;
         }
 
-        var project = DataNotifierService.Current.CurrentProject;
+        var project = WorkspaceService.Current.CurrentProject;
         if (project is null)
         {
             return;
