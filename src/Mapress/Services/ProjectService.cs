@@ -72,12 +72,12 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
         var idx = project.NewDocument();
         if (idx is ulong index)
         {
-            var doc = project.GetDocument(index)!;
-            doc.SetName("Untitled Document");
-            doc.SetWidth(DefaultValues.DocumentWidth);
-            doc.SetHeight(DefaultValues.DocumentHeight);
+            var document = project.GetDocument(index)!;
+            document.SetName("Untitled Document");
+            document.SetWidth(DefaultValues.DocumentWidth);
+            document.SetHeight(DefaultValues.DocumentHeight);
 
-            var documentId = DocumentService.Current.Register(new(doc));
+            var documentId = DocumentService.Current.Register(new(document));
             _documentMap.GetValueOrDefault(projectId)!.Add(documentId);
 
             return documentId;

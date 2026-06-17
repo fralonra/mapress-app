@@ -217,6 +217,25 @@ public sealed class WorkspaceService : NotifyPropChanged
             CloseProject(prevId);
         }
 
+        foreach (var documentId in ProjectService.Current.GetDocuments(id))
+        {
+            foreach (var layerId in DocumentService.Current.GetLayers(documentId))
+            {
+                var layer = LayerService.Current.Get(layerId)!;
+                if (layer is RasterLayerModel model)
+                {
+                    if (model.PaletteId is Guid paletteId)
+                    {
+                        if (PaletteService.Current.Get(paletteId) is null)
+                        {
+                            Serilog.Log.Warning($"Palette {paletteId} not found");
+                        }
+                    }
+                }
+                // TODO: check symbol set
+            }
+        }
+
         CurrentProjectId = id;
     }
 }

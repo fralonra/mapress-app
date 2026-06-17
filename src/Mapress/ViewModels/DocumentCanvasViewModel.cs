@@ -35,9 +35,10 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         _backend = new BackendService(data.Width, data.Height);
         SetPaper(data.Width, data.Height);
 
-        // TEST this is test
+        // TODO: dynamically add/remove palette
+        foreach (var (_, palette) in PaletteService.Current.List())
         {
-            _backend.AddPalette(PaletteService.Current.List().First().Value);
+            _backend.AddPalette(palette);
         }
 
         Cursor = _canvas.Cursor;
