@@ -8,6 +8,7 @@ using Mapress.ViewModels;
 
 namespace Mapress.Services;
 
+// Support single project, multiple documents
 public sealed class WorkspaceService : NotifyPropChanged
 {
     private readonly Dictionary<Guid, DocumentCanvasViewModel> _docVmMap = [];
@@ -177,8 +178,9 @@ public sealed class WorkspaceService : NotifyPropChanged
 
     public Guid NewProjectAndSetCurrent()
     {
-        var id = NewProject();
-        SetCurrentProject(id);
+        var project = new ProjectModel(new Project());
+        var id = ProjectService.Current.Register(project);
+        OpenProject(id);
         return id;
     }
 
@@ -208,15 +210,13 @@ public sealed class WorkspaceService : NotifyPropChanged
         return vm;
     }
 
-    public void SetCurrentProject(Guid? id)
+    public void OpenProject(Guid id)
     {
-        CurrentProjectId = id;
-    }
+        if (CurrentProjectId is Guid prevId)
+        {
+            CloseProject(prevId);
+        }
 
-    public static Guid NewProject()
-    {
-        var project = new ProjectModel(new Project());
-        var id = ProjectService.Current.Register(project);
-        return id;
+        CurrentProjectId = id;
     }
 }

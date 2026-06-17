@@ -109,11 +109,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                     var project = BackendMethods.LoadProject(path);
                     var model = new ProjectModel(project);
                     var id = ProjectService.Current.Register(model);
-                    if (workspace.CurrentProjectId is Guid prevId)
-                    {
-                        workspace.CloseProject(prevId);
-                    }
-                    workspace.SetCurrentProject(id);
+                    workspace.OpenProject(id);
 
                     Serilog.Log.Information($"Loaded project from {path}");
                 }
