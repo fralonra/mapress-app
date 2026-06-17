@@ -1,0 +1,41 @@
+using System;
+using System.Reactive.Disposables.Fluent;
+using Mapress.Services;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
+
+namespace Mapress.ViewModels;
+
+public partial class LayerPanelViewModel : ViewModelBase
+{
+    [Reactive] private LayerViewModel? _subViewModel;
+
+    public LayerPanelViewModel()
+    {
+        var pipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentLayerId)
+            .Subscribe(value =>
+            {
+                if (value is Guid id)
+                {
+                    if (LayerService.Current.IsRaster(id))
+                    {
+                        SubViewModel = new RasterLayerViewModel(id);
+                    }
+                    else if (LayerService.Current.IsVector(id))
+                    {
+                        SubViewModel = new VectorLayerViewModel(id);
+                    }
+                    else
+                    {
+                        SubViewModel = null;
+                    }
+                }
+                else
+                {
+                    SubViewModel = null;
+                }
+            });
+        this.WhenActivated(d => pipeline.DisposeWith(d));
+    }
+}

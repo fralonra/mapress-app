@@ -1,3 +1,4 @@
+using System;
 using Mapress.Backend;
 using Mapress.Common;
 
@@ -77,6 +78,20 @@ public sealed class RasterLayerModel(
     public ushort Width { get; } = width;
     public ushort Height { get; } = height;
 
+    public Guid? PaletteId
+    {
+        get
+        {
+            var rawId = Data.GetPalette();
+            if (Guid.TryParse(rawId, out Guid id))
+            {
+                return id;
+            }
+
+            Serilog.Log.Warning($"Failed to parse Guid from string: {rawId}");
+            return null;
+        }
+    }
     public bool Rational { get; set; } = false;
 
     public VecRaw? RasterRaw()

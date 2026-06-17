@@ -1,0 +1,48 @@
+id: 7f38f388-fd5b-49af-aa54-b6e773629def
+name: Default Terrain 2
+desc: ""
+stops:
+- max: 0.0
+  pattern:
+    Color:
+    - 182
+    - 227
+    - 219
+    - 255
+  border:
+  - 30
+  - 90
+  - 255
+  - 255
+- max: 0.25
+  pattern:
+    Color:
+    - 181
+    - 186
+    - 97
+    - 255
+  border: null
+- max: 0.5
+  pattern:
+    Color:
+    - 114
+    - 84
+    - 40
+    - 255
+  border: null
+- max: 0.75
+  pattern:
+    Color:
+    - 124
+    - 141
+    - 76
+    - 255
+  border: null
+- max: 1.0
+  pattern:
+    Color:
+    - 229
+    - 217
+    - 194
+    - 255
+  border: null

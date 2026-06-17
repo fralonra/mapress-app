@@ -89,34 +89,45 @@ public sealed class LifetimeService
 
         static void CreatePalettes()
         {
-            var palette = new Palette();
-            palette.NewStopColor(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
-            // palette.NewStopGradient(
-            //     1,
-            //     0,
-            //     new Color(255, 255, 255, 255),
-            //     new Color(0, 0, 0, 255),
-            //     GradientFormula.Linear,
-            //     null
-            // );
-            palette.NewStopColor(0.25, new Color(0, 100, 0, 255), null);
-            palette.NewStopColor(0.5, new Color(139, 69, 19, 255), null);
-            palette.NewStopColor(1, new Color(128, 128, 128, 255), null);
-
-            var model = new PaletteModel(palette)
             {
-                Name = "Default Terrain"
-            };
-            PaletteService.Current.Register(model);
+                var palette = new Palette();
+                palette.SetName("Default Terrain");
 
-            palette.Save("palettes.json");
+                palette.NewStopColor(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
+                // palette.NewStopGradient(
+                //     1,
+                //     0,
+                //     new Color(255, 255, 255, 255),
+                //     new Color(0, 0, 0, 255),
+                //     GradientFormula.Linear,
+                //     null
+                // );
+                palette.NewStopColor(0.25, new Color(0, 100, 0, 255), null);
+                palette.NewStopColor(0.5, new Color(139, 69, 19, 255), null);
+                palette.NewStopColor(1, new Color(128, 128, 128, 255), null);
+
+                palette.Save("palette0.json");
+            }
+
+            {
+                var palette = new Palette();
+                palette.SetName("Default Terrain 2");
+
+                palette.NewStopColor(0, new Color(182, 227, 219, 255), new Color(30, 90, 255, 255));
+                palette.NewStopColor(0.25, new Color(181, 186, 97, 255), null);
+                palette.NewStopColor(0.5, new Color(114, 84, 40, 255), null);
+                palette.NewStopColor(0.75, new Color(124, 141, 76, 255), null);
+                palette.NewStopColor(1, new Color(229, 217, 194, 255), null);
+
+                palette.Save("palette1.json");
+            }
         }
 
         static void CreateProject()
         {
             var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
             var documentId = ProjectService.Current.NewDocument(projectId);
-            ProjectService.Current.Get(projectId)!.Document = documentId;
+            // ProjectService.Current.Get(projectId)!.Document = documentId;
 
             if (documentId is Guid docId)
             {
@@ -131,6 +142,8 @@ public sealed class LifetimeService
                     }
                 }
                 service.NewLayerVector(docId);
+
+                WorkspaceService.Current.OpenDocument(docId);
             }
             else
             {

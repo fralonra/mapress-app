@@ -879,6 +879,14 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -967,6 +975,10 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_layer_get_palette(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern RustBuffer uniffi_backend_fn_method_layer_get_raster(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1011,15 +1023,15 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_palette_get_id(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern RustBuffer uniffi_backend_fn_method_palette_get_name(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern RustBuffer uniffi_backend_fn_method_palette_get_stops(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern RustBuffer uniffi_backend_fn_method_palette_id(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1127,22 +1139,6 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr uniffi_backend_fn_clone_rasterlayer(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern void uniffi_backend_fn_free_rasterlayer(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern RustBuffer uniffi_backend_fn_method_rasterlayer_get_palette(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern sbyte uniffi_backend_fn_method_rasterlayer_set_palette(IntPtr @ptr,RustBuffer @paletteId,ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern IntPtr uniffi_backend_fn_clone_resources(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1156,6 +1152,10 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern void uniffi_backend_fn_method_resources_add_palette(IntPtr @ptr,IntPtr @palette,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_resources_add_symbol_set(IntPtr @ptr,IntPtr @symbolSet,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1183,11 +1183,31 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern IntPtr uniffi_backend_fn_clone_vectorlayer(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    public static extern IntPtr uniffi_backend_fn_clone_symbolset(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern void uniffi_backend_fn_free_vectorlayer(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    public static extern void uniffi_backend_fn_free_symbolset(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_constructor_symbolset_new(ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_get_name(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_id(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_symbolset_save(IntPtr @ptr,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_symbolset_set_name(IntPtr @ptr,RustBuffer @name,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1487,6 +1507,10 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_layer_get_palette(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_layer_get_raster(
     );
 
@@ -1519,15 +1543,15 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_palette_get_id(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_palette_get_name(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_palette_get_stops(
-    );
-
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern ushort uniffi_backend_checksum_method_palette_id(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1615,15 +1639,11 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern ushort uniffi_backend_checksum_method_rasterlayer_get_palette(
-    );
-
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern ushort uniffi_backend_checksum_method_rasterlayer_set_palette(
-    );
-
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_resources_add_palette(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_resources_add_symbol_set(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1636,6 +1656,22 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_rustbackend_test(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_get_name(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_id(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_save(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_set_name(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1652,6 +1688,10 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_constructor_rustbackend_new(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_constructor_symbolset_new(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1765,6 +1805,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_layer_get_palette();
+            if (checksum != 62959) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_get_palette` checksum `62959`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_layer_get_raster();
             if (checksum != 55160) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_get_raster` checksum `55160`, library returned `{checksum}`");
@@ -1813,6 +1859,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_id();
+            if (checksum != 60568) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_id` checksum `60568`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_name();
             if (checksum != 22536) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_name` checksum `22536`, library returned `{checksum}`");
@@ -1822,12 +1874,6 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_stops();
             if (checksum != 42091) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_stops` checksum `42091`, library returned `{checksum}`");
-            }
-        }
-        {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_id();
-            if (checksum != 48289) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_id` checksum `48289`, library returned `{checksum}`");
             }
         }
         {
@@ -1957,21 +2003,15 @@ static class _UniFFILib {
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_rasterlayer_get_palette();
-            if (checksum != 11069) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rasterlayer_get_palette` checksum `11069`, library returned `{checksum}`");
-            }
-        }
-        {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_rasterlayer_set_palette();
-            if (checksum != 28479) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rasterlayer_set_palette` checksum `28479`, library returned `{checksum}`");
-            }
-        }
-        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_resources_add_palette();
             if (checksum != 56757) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_resources_add_palette` checksum `56757`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_resources_add_symbol_set();
+            if (checksum != 3274) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_resources_add_symbol_set` checksum `3274`, library returned `{checksum}`");
             }
         }
         {
@@ -1990,6 +2030,30 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_test();
             if (checksum != 20683) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_test` checksum `20683`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_get_name();
+            if (checksum != 11360) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_get_name` checksum `11360`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_id();
+            if (checksum != 36156) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_id` checksum `36156`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_save();
+            if (checksum != 41097) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_save` checksum `41097`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_set_name();
+            if (checksum != 61492) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_set_name` checksum `61492`, library returned `{checksum}`");
             }
         }
         {
@@ -2014,6 +2078,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_constructor_rustbackend_new();
             if (checksum != 41987) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_constructor_rustbackend_new` checksum `41987`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_constructor_symbolset_new();
+            if (checksum != 11748) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_constructor_symbolset_new` checksum `11748`, library returned `{checksum}`");
             }
         }
     }
@@ -2598,6 +2668,7 @@ public interface ILayer {
     ulong GetId();
     string GetName();
     double GetOpacity();
+    string? GetPalette();
     VecRaw? GetRaster();
     bool GetVisible();
     bool IsRaster();
@@ -2720,6 +2791,14 @@ public class Layer : ILayer, IDisposable {
     }
     
     
+    public string? GetPalette() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_layer_get_palette(thisPtr,  ref _status)
+)));
+    }
+    
+    
     public VecRaw? GetRaster() {
         return CallWithPointer(thisPtr => FfiConverterOptionalTypeVecRaw.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
@@ -2819,9 +2898,9 @@ class FfiConverterTypeLayer: FfiConverter<Layer, IntPtr> {
 
 
 public interface IPalette {
+    string GetId();
     string GetName();
     PaletteStop[] GetStops();
-    string Id();
     void NewStopColor(double @max, Color @color, Color? @border);
     void NewStopGradient(double @max, double @min, Color @from, Color @to, GradientFormula @formula, Color? @border);
     void RemoveStop(PaletteStop @stop);
@@ -2923,6 +3002,14 @@ public class Palette : IPalette, IDisposable {
     }
 
     
+    public string GetId() {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_palette_get_id(thisPtr,  ref _status)
+)));
+    }
+    
+    
     public string GetName() {
         return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
@@ -2935,14 +3022,6 @@ public class Palette : IPalette, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterSequenceTypePaletteStop.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_palette_get_stops(thisPtr,  ref _status)
-)));
-    }
-    
-    
-    public string Id() {
-        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
-    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_palette_id(thisPtr,  ref _status)
 )));
     }
     
@@ -3422,147 +3501,9 @@ class FfiConverterTypeProject: FfiConverter<Project, IntPtr> {
 
 
 
-public interface IRasterLayer {
-    string? GetPalette();
-    bool SetPalette(string @paletteId);
-}
-public class RasterLayer : IRasterLayer, IDisposable {
-    protected IntPtr pointer;
-    private int _wasDestroyed = 0;
-    private long _callCounter = 1;
-
-    public RasterLayer(IntPtr pointer) {
-        this.pointer = pointer;
-    }
-
-    ~RasterLayer() {
-        Destroy();
-    }
-
-    protected void FreeRustArcPtr() {
-        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
-            _UniFFILib.uniffi_backend_fn_free_rasterlayer(this.pointer, ref status);
-        });
-    }
-
-    protected IntPtr CloneRustArcPtr() {
-        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
-            return _UniFFILib.uniffi_backend_fn_clone_rasterlayer(this.pointer, ref status);
-        });
-    }
-
-    public void Destroy()
-    {
-        // Only allow a single call to this method.
-        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
-        {
-            // This decrement always matches the initial count of 1 given at creation time.
-            if (Interlocked.Decrement(ref _callCounter) == 0)
-            {
-                FreeRustArcPtr();
-            }
-        }
-    }
-
-    public void Dispose()
-    {
-        Destroy();
-        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
-    }
-
-    private void IncrementCallCounter() 
-    {
-        // Check and increment the call counter, to keep the object alive.
-        // This needs a compare-and-set retry loop in case of concurrent updates.
-        long count;
-        do
-        {
-            count = Interlocked.Read(ref _callCounter);
-            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
-            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
-
-        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
-    }
-
-    private void DecrementCallCounter() 
-    {
-        // This decrement always matches the increment we performed above.
-        if (Interlocked.Decrement(ref _callCounter) == 0) {
-            FreeRustArcPtr();
-        }
-    }
-
-    internal void CallWithPointer(Action<IntPtr> action)
-    {
-        IncrementCallCounter();
-        try {
-            action(CloneRustArcPtr());
-        }
-        finally {
-            DecrementCallCounter();
-        }
-    }
-
-    internal T CallWithPointer<T>(Func<IntPtr, T> func)
-    {   
-        IncrementCallCounter();
-        try {
-            return func(CloneRustArcPtr());
-        }
-        finally {
-            DecrementCallCounter();
-        }
-    }
-
-    
-    public string? GetPalette() {
-        return CallWithPointer(thisPtr => FfiConverterOptionalString.INSTANCE.Lift(
-    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_rasterlayer_get_palette(thisPtr,  ref _status)
-)));
-    }
-    
-    
-    public bool SetPalette(string @paletteId) {
-        return CallWithPointer(thisPtr => FfiConverterBoolean.INSTANCE.Lift(
-    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_rasterlayer_set_palette(thisPtr, FfiConverterString.INSTANCE.Lower(@paletteId), ref _status)
-)));
-    }
-    
-    
-
-    
-}
-class FfiConverterTypeRasterLayer: FfiConverter<RasterLayer, IntPtr> {
-    public static FfiConverterTypeRasterLayer INSTANCE = new FfiConverterTypeRasterLayer();
-
-
-    public override IntPtr Lower(RasterLayer value) {
-        return value.CallWithPointer(thisPtr => thisPtr);
-    }
-
-    public override RasterLayer Lift(IntPtr value) {
-        return new RasterLayer(value);
-    }
-
-    public override RasterLayer Read(BigEndianStream stream) {
-        return Lift(new IntPtr(stream.ReadLong()));
-    }
-
-    public override int AllocationSize(RasterLayer value) {
-        return 8;
-    }
-
-    public override void Write(RasterLayer value, BigEndianStream stream) {
-        stream.WriteLong(Lower(value).ToInt64());
-    }
-}
-
-
-
 public interface IResources {
     void AddPalette(Palette @palette);
+    void AddSymbolSet(SymbolSet @symbolSet);
 }
 public class Resources : IResources, IDisposable {
     protected IntPtr pointer;
@@ -3662,6 +3603,15 @@ public class Resources : IResources, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_resources_add_palette(thisPtr, FfiConverterTypePalette.INSTANCE.Lower(@palette), ref _status)
+));
+    }
+    
+    
+    
+    public void AddSymbolSet(SymbolSet @symbolSet) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_resources_add_symbol_set(thisPtr, FfiConverterTypeSymbolSet.INSTANCE.Lower(@symbolSet), ref _status)
 ));
     }
     
@@ -3852,30 +3802,40 @@ class FfiConverterTypeRustBackend: FfiConverter<RustBackend, IntPtr> {
 
 
 
-public interface IVectorLayer {
+public interface ISymbolSet {
+    string GetName();
+    string Id();
+    /// <exception cref="Exception"></exception>
+    void Save(string @path);
+    void SetName(string @name);
 }
-public class VectorLayer : IVectorLayer, IDisposable {
+public class SymbolSet : ISymbolSet, IDisposable {
     protected IntPtr pointer;
     private int _wasDestroyed = 0;
     private long _callCounter = 1;
 
-    public VectorLayer(IntPtr pointer) {
+    public SymbolSet(IntPtr pointer) {
         this.pointer = pointer;
     }
 
-    ~VectorLayer() {
+    ~SymbolSet() {
         Destroy();
     }
+    public SymbolSet() :
+        this(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_constructor_symbolset_new( ref _status)
+)) {}
 
     protected void FreeRustArcPtr() {
         _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
-            _UniFFILib.uniffi_backend_fn_free_vectorlayer(this.pointer, ref status);
+            _UniFFILib.uniffi_backend_fn_free_symbolset(this.pointer, ref status);
         });
     }
 
     protected IntPtr CloneRustArcPtr() {
         return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
-            return _UniFFILib.uniffi_backend_fn_clone_vectorlayer(this.pointer, ref status);
+            return _UniFFILib.uniffi_backend_fn_clone_symbolset(this.pointer, ref status);
         });
     }
 
@@ -3943,30 +3903,65 @@ public class VectorLayer : IVectorLayer, IDisposable {
     }
 
     
+    public string GetName() {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_get_name(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public string Id() {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_id(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void Save(string @path) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_save(thisPtr, FfiConverterString.INSTANCE.Lower(@path), ref _status)
+));
+    }
+    
+    
+    
+    public void SetName(string @name) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_set_name(thisPtr, FfiConverterString.INSTANCE.Lower(@name), ref _status)
+));
+    }
+    
+    
+    
 
     
 }
-class FfiConverterTypeVectorLayer: FfiConverter<VectorLayer, IntPtr> {
-    public static FfiConverterTypeVectorLayer INSTANCE = new FfiConverterTypeVectorLayer();
+class FfiConverterTypeSymbolSet: FfiConverter<SymbolSet, IntPtr> {
+    public static FfiConverterTypeSymbolSet INSTANCE = new FfiConverterTypeSymbolSet();
 
 
-    public override IntPtr Lower(VectorLayer value) {
+    public override IntPtr Lower(SymbolSet value) {
         return value.CallWithPointer(thisPtr => thisPtr);
     }
 
-    public override VectorLayer Lift(IntPtr value) {
-        return new VectorLayer(value);
+    public override SymbolSet Lift(IntPtr value) {
+        return new SymbolSet(value);
     }
 
-    public override VectorLayer Read(BigEndianStream stream) {
+    public override SymbolSet Read(BigEndianStream stream) {
         return Lift(new IntPtr(stream.ReadLong()));
     }
 
-    public override int AllocationSize(VectorLayer value) {
+    public override int AllocationSize(SymbolSet value) {
         return 8;
     }
 
-    public override void Write(VectorLayer value, BigEndianStream stream) {
+    public override void Write(SymbolSet value, BigEndianStream stream) {
         stream.WriteLong(Lower(value).ToInt64());
     }
 }

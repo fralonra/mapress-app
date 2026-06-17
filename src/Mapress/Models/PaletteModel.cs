@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mapress.Backend;
@@ -5,9 +6,10 @@ using Mapress.Common;
 
 namespace Mapress.Models;
 
-public sealed class PaletteModel(Palette data) : NotifyPropChanged
+public sealed class PaletteModel : NotifyPropChanged
 {
-    public Palette Data { get; } = data;
+    public Palette Data { get; }
+    public Guid Id { get; }
 
     public string Name
     {
@@ -19,6 +21,21 @@ public sealed class PaletteModel(Palette data) : NotifyPropChanged
                 Data.SetName(value);
                 OnPropChanged();
             }
+        }
+    }
+
+    public PaletteModel(Palette data)
+    {
+        Data = data;
+
+        var rawId = Data.GetId();
+        if (Guid.TryParse(rawId, out Guid id))
+        {
+            Id = id;
+        }
+        else
+        {
+            throw new ApplicationException($"Failed to parse Guid from string: {rawId}");
         }
     }
 

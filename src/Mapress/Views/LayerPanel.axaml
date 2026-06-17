@@ -2,11 +2,20 @@
     x:Class="Mapress.Views.LayerPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
-    x:DataType="vm:LayerViewModel">
+    x:DataType="vm:LayerPanelViewModel">
 
-    <StackPanel Margin="8" Spacing="8">
-        <TextBlock Text="{Binding Name}" />
-    </StackPanel>
+    <ContentControl Content="{Binding SubViewModel}">
+        <ContentControl.DataTemplates>
+            <DataTemplate DataType="vm:RasterLayerViewModel">
+                <v:RasterLayerPanel />
+            </DataTemplate>
+
+            <DataTemplate DataType="vm:VectorLayerViewModel">
+                <v:VectorLayerPanel />
+            </DataTemplate>
+        </ContentControl.DataTemplates>
+    </ContentControl>
 
 </UserControl>

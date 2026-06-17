@@ -60,6 +60,11 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
         return _documentMap[id][(int)index];
     }
 
+    public bool HasDocument(Guid projectId, Guid documentId)
+    {
+        return _documentMap[projectId].Contains(documentId);
+    }
+
     public Guid? NewDocument(Guid projectId)
     {
         var project = Get(projectId)!;

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
@@ -35,58 +34,36 @@ public partial class LayersViewModel : ViewModelBase
         DocumentId = documentId;
 
         var service = DocumentService.Current;
-
         _document = service.Get(documentId)!;
-        _document.PropertyChanged += DocumentPropChanged;
 
         _hasItemSelected = this.WhenAnyValue(x => x.Layer, (LayerViewModel? value) => value != null);
 
         this.WhenAnyValue(x => x.Layer)
-            .Subscribe(value => _document?.Layer = value?.Id);
+            .Subscribe(value => _document.Layer = value?.Id);
 
         var layersPipeline = service.GetLayers(documentId)
             .ToObservableChangeSet()
-            .Transform(id => new LayerViewModel(id))
+            .Transform(id =>
+            {
+                if (LayerService.Current.IsRaster(id))
+                {
+                    return (LayerViewModel)new RasterLayerViewModel(id);
+                }
+
+                return new VectorLayerViewModel(id);
+            })
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _layers)
             .Subscribe();
-        this.WhenActivated(d => layersPipeline.DisposeWith(d));
-    }
-
-    private void DocumentPropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
+        var layerPipeline = _document
+            .WhenAnyValue(x => x.Layer)
+            .Subscribe(value => Layer = Layers.FirstOrDefault(x => x.Id == value));
+        this.WhenActivated(d =>
         {
-            case nameof(DocumentModel.Layer):
-                Layer = Layers.FirstOrDefault(x => x.Id == _document.Layer);
-                break;
-        }
+            layerPipeline.DisposeWith(d);
+            layersPipeline.DisposeWith(d);
+        });
     }
-
-    // private void ProjectPropChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    // {
-    //     switch (e.PropertyName)
-    //     {
-    //         case nameof(ProjectService.Document):
-    //             BindDocument(ProjectService.Current.Document);
-    //             break;
-    //     }
-    // }
-
-    // private void BindDocument(DocumentService? document)
-    // {
-    //     Serilog.Log.Information("Binding to document: {Document}", document?.Name);
-    //     Serilog.Log.Information("Current selected layer: {Layer}", Layer?.Layer.Name);
-    //     _document = document;
-    //     _document?.PropertyChanged += DocumentPropChanged;
-
-    //     _document?.Layers
-    //         .ToObservableChangeSet()
-    //         .Transform(document => new LayerViewModel(document))
-    //         .ObserveOn(RxApp.MainThreadScheduler)
-    //         .Bind(out _layers)
-    //         .Subscribe();
-    // }
 
     [ReactiveCommand]
     private async Task NewRasterLayerAsync()

@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Controls;
 using DynamicData;
 using DynamicData.Binding;
-using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tools;
 using Mapress.Views.ToolConfigs;
@@ -18,24 +17,14 @@ namespace Mapress.ViewModels;
 public partial class ToolBoxViewModel : ViewModelBase
 {
     private readonly ToolService _data = ToolService.Current;
-    private readonly DocumentModel _document;
-
-    public Guid DocumentId { get; }
 
     private readonly ReadOnlyObservableCollection<ToolBase> _tools;
     public ReadOnlyObservableCollection<ToolBase> Tools => _tools;
 
     [Reactive] private ToolKind _mode = ToolKind.Common;
 
-    public ToolBoxViewModel(Guid documentId)
+    public ToolBoxViewModel()
     {
-        DocumentId = documentId;
-
-        var service = DocumentService.Current;
-
-        _document = service.Get(documentId)!;
-        _document.PropertyChanged += DocumentPropChanged;
-
         _data.AddTools(
         [
             new ZoomTool(),
@@ -74,31 +63,29 @@ public partial class ToolBoxViewModel : ViewModelBase
                     tool.IsVisible = tool.Kind.HasFlag(Mode);
                 }
             });
+
+        var layerPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentLayerId)
+            .Subscribe(_ => SetMode());
+        this.WhenActivated(d => layerPipeline.DisposeWith(d));
     }
 
-    private void DocumentPropChanged(object? sender, PropertyChangedEventArgs e)
+    private void SetMode()
     {
-        switch (e.PropertyName)
+        if (WorkspaceService.Current.CurrentLayerId is Guid id)
         {
-            case nameof(DocumentModel.Layer):
-                var layerId = _document.Layer;
-                if (layerId is Guid id)
-                {
-                    var layer = LayerService.Current.Get(id)!;
-                    if (layer.IsRaster())
-                    {
-                        Mode = ToolKind.Raster;
-                    }
-                    else
-                    {
-                        Mode = ToolKind.Vector;
-                    }
-                }
-                else
-                {
-                    Mode = ToolKind.Common;
-                }
-                break;
+            if (LayerService.Current.IsRaster(id))
+            {
+                Mode = ToolKind.Raster;
+            }
+            else if (LayerService.Current.IsVector(id))
+            {
+                Mode = ToolKind.Vector;
+            }
+        }
+        else
+        {
+            Mode = ToolKind.Common;
         }
     }
 

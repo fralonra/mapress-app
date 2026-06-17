@@ -1,13 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using Mapress.Backend;
 using Mapress.Common;
 using Mapress.Models;
+using Mapress.ViewModels;
 
 namespace Mapress.Services;
 
 public sealed class WorkspaceService : NotifyPropChanged
 {
+    private readonly Dictionary<Guid, DocumentCanvasViewModel> _docVmMap = [];
+
     public DocumentModel? CurrentDocument
     {
         get;
@@ -139,6 +143,33 @@ public sealed class WorkspaceService : NotifyPropChanged
         }
     }
 
+    public void CloseDocument(Guid id)
+    {
+        if (CurrentDocumentId == id)
+        {
+            // TODO: set to another doc if any
+            CurrentDocumentId = null;
+        }
+
+        _docVmMap.Remove(id);
+    }
+
+    public void CloseProject(Guid id)
+    {
+        if (CurrentProjectId == id)
+        {
+            // TODO: set to another project if any
+            CurrentProjectId = null;
+        }
+
+        var service = ProjectService.Current;
+        foreach (var documentId in service.GetDocuments(id))
+        {
+            CloseDocument(documentId);
+        }
+        service.Remove(id);
+    }
+
     public Guid GetCurrentProjectIdOrSetNew()
     {
         return CurrentProjectId ?? NewProjectAndSetCurrent();
@@ -151,13 +182,30 @@ public sealed class WorkspaceService : NotifyPropChanged
         return id;
     }
 
-    public void RemoveProject(Guid id)
+    public DocumentCanvasViewModel OpenDocument(Guid id)
     {
-        if (CurrentProjectId == id)
+        if (CurrentProjectId is null)
         {
-            CurrentProjectId = null;
+            throw new ApplicationException($"No actived project found");
         }
-        ProjectService.Current.Remove(id);
+
+        if (!ProjectService.Current.HasDocument((Guid)CurrentProjectId, id))
+        {
+            // TODO: set current project???
+            throw new ApplicationException($"Document {id} not found in project {CurrentProjectId}");
+        }
+
+        CurrentDocumentId = id;
+        CurrentProject!.Document = id;
+
+        if (_docVmMap.ContainsKey(id))
+        {
+            return _docVmMap[id];
+        }
+
+        var vm = new DocumentCanvasViewModel(id);
+        _docVmMap.Add(id, vm);
+        return vm;
     }
 
     public void SetCurrentProject(Guid? id)

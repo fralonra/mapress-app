@@ -41,25 +41,8 @@ public sealed class SharedInfoService : NotifyPropChanged
             }
         }
     }
-    public bool RedrawFlag
-    {
-        get;
-        private set
-        {
-            if (field != value)
-            {
-                field = value;
-                OnPropChanged();
-            }
-        }
-    }
 
     public static SharedInfoService Current { get; } = new();
 
     private SharedInfoService() { }
-
-    public void RequestRedraw()
-    {
-        RedrawFlag = !RedrawFlag;
-    }
 }

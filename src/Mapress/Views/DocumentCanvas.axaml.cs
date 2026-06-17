@@ -17,13 +17,22 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         InitializeComponent();
 
+        DrawingArea.KeyDown += DrawingAreaKeyDown;
+        DrawingArea.KeyUp += DrawingAreaKeyUp;
+        DrawingArea.PaperPointerDown += DrawingAreaPaperPointerDown;
+        DrawingArea.PaperPointerMove += DrawingAreaPaperPointerMove;
+        DrawingArea.PaperPointerUp += DrawingAreaPaperPointerUp;
+        DrawingArea.PointerEntered += DrawingAreaPointerEntered;
+        DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
+        DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
+
         var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(SetDocument);
         var projectPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentProjectId)
             .Subscribe(SetProject);
-        var redrawPipeline = SharedInfoService.Current
+        var redrawPipeline = CanvasService.Current
             .WhenAnyValue(x => x.RedrawFlag)
             .Subscribe(_ => Redraw());
         this.WhenActivated(d =>
@@ -141,18 +150,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         if (documentId is Guid id)
         {
-            ViewModel?.Dispose();
-
-            ViewModel = new DocumentCanvasViewModel(id);
-
-            DrawingArea.KeyDown += DrawingAreaKeyDown;
-            DrawingArea.KeyUp += DrawingAreaKeyUp;
-            DrawingArea.PaperPointerDown += DrawingAreaPaperPointerDown;
-            DrawingArea.PaperPointerMove += DrawingAreaPaperPointerMove;
-            DrawingArea.PaperPointerUp += DrawingAreaPaperPointerUp;
-            DrawingArea.PointerEntered += DrawingAreaPointerEntered;
-            DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
-            DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
+            ViewModel = WorkspaceService.Current.OpenDocument(id);
 
             Redraw();
         }
@@ -177,13 +175,12 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                 if (docCount == 0)
                 {
                     documentId = service.NewDocument(id);
-                    project.Document = documentId;
                 }
                 else
                 {
                     documentId = service.GetDocumentIdOfIndex(id, 0);
-                    project.Document = documentId;
                 }
+                WorkspaceService.Current.OpenDocument((Guid)documentId!);
             }
 
             SetDocument(documentId);

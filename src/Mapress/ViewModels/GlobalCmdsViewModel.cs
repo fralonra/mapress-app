@@ -111,7 +111,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                     var id = ProjectService.Current.Register(model);
                     if (workspace.CurrentProjectId is Guid prevId)
                     {
-                        workspace.RemoveProject(prevId);
+                        workspace.CloseProject(prevId);
                     }
                     workspace.SetCurrentProject(id);
 
@@ -131,7 +131,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         if (ActionService.Current is ActionService service)
         {
             service.Redo();
-            SharedInfoService.Current.RequestRedraw();
+            CanvasService.Current.RequestRedraw();
         }
     }
 
@@ -180,7 +180,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         if (ActionService.Current is ActionService service)
         {
             service.Undo();
-            SharedInfoService.Current.RequestRedraw();
+            CanvasService.Current.RequestRedraw();
         }
     }
 }

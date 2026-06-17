@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Linq;
+using System.Reactive.Disposables.Fluent;
 using Avalonia;
 using Avalonia.Input;
 using Mapress.Models;
@@ -11,12 +12,12 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
+public partial class DocumentCanvasViewModel : ViewModelBase
 {
     private readonly BackendService _backend;
     private readonly CanvasModel _canvas = new();
 
-    public Guid Id { get; private set; }
+    public Guid Id { get; }
 
     [Reactive] private Vector _canvasSize;
     [Reactive] private Cursor _cursor;
@@ -30,7 +31,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
         Id = id;
 
         var data = DocumentService.Current.Get(id)!;
-        data.PropertyChanged += DocumentPropChanged;
 
         _backend = new BackendService(data.Width, data.Height);
         SetPaper(data.Width, data.Height);
@@ -43,7 +43,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
         Cursor = _canvas.Cursor;
 
         _canvas.PropertyChanged += CanvasPropChanged;
-        ToolService.Current.PropertyChanged += ToolPropChanged;
 
         this.WhenAnyValue(x => x.CanvasSize)
             .Subscribe(value => _canvas.Size = value);
@@ -59,12 +58,18 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
             .Subscribe(value => _canvas.Viewport = value);
         this.WhenAnyValue(x => x.Paper, x => x.Scale)
             .Subscribe(_ => AdjustCanvas());
-    }
 
-    public void Dispose()
-    {
-        _canvas.PropertyChanged -= CanvasPropChanged;
-        ToolService.Current.PropertyChanged -= ToolPropChanged;
+        var layerPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentLayerId)
+            .Subscribe(_ => SetCursor());
+        var toolPipeline = ToolService.Current
+           .WhenAnyValue(x => x.Tool)
+           .Subscribe(_ => SetCursor());
+        this.WhenActivated(d =>
+        {
+            layerPipeline.DisposeWith(d);
+            toolPipeline.DisposeWith(d);
+        });
     }
 
     public void HandleKeyDown(Key key, KeyModifiers modifiers)
@@ -133,24 +138,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
         return _backend.Data();
     }
 
-    public void SetData(Guid id)
-    {
-        {
-            var data = DocumentService.Current.Get(Id)!;
-            data.PropertyChanged -= DocumentPropChanged;
-        }
-
-        Id = id;
-
-        {
-            var data = DocumentService.Current.Get(id)!;
-            data.PropertyChanged += DocumentPropChanged;
-
-            _backend.Resize(data.Width, data.Height);
-            SetPaper(data.Width, data.Height);
-        }
-    }
-
     public void SetPaper(ushort width, ushort height)
     {
         Paper = new Rect(-width * 0.5, -height * 0.5, width, height);
@@ -211,26 +198,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private void DocumentPropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(DocumentModel.Layer):
-                SetCursor();
-                break;
-        }
-    }
-
-    private void ToolPropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(ToolService.Tool):
-                SetCursor();
-                break;
-        }
-    }
-
     private void AdjustCanvas()
     {
         var bounds = Viewport.Union(Paper * Scale);
@@ -264,10 +231,18 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IDisposable
 
     private void SetCursor()
     {
+        var layer = WorkspaceService.Current.CurrentLayer;
+        if (layer is null)
+        {
+            Cursor = Cursor.Default;
+            return;
+        }
+
         if (ToolService.Current.Tool is ToolBase tool)
         {
             Cursor cursor;
-            if (tool.IsVisible)
+            if ((tool.Kind.HasFlag(ToolKind.Raster) && layer.IsRaster()) ||
+                (tool.Kind.HasFlag(ToolKind.Vector) && layer.IsVector()))
             {
                 cursor = CursorService.Current.GetOrCreate(
                    tool.CursorKey, tool.Cursor, tool.CursorSize, tool.CursorNeedReticle, tool.CursorOffset

@@ -1,16 +1,35 @@
 using System;
 using Avalonia;
+using Mapress.Common;
 using Mapress.Models;
 
 namespace Mapress.Services;
 
-public sealed class CanvasService
+public sealed class CanvasService : NotifyPropChanged
 {
     private const double _translateMultiplier = 100;
+
+    public bool RedrawFlag
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
 
     public static CanvasService Current { get; } = new();
 
     private CanvasService() { }
+
+    public void RequestRedraw()
+    {
+        RedrawFlag = !RedrawFlag;
+    }
 
     public void TranslateTo(CanvasModel canvas, Vector translate)
     {
@@ -50,6 +69,6 @@ public sealed class CanvasService
 
     public void ZoomTo(CanvasModel canvas, double scale)
     {
-        canvas.Scale = Math.Clamp(scale, 0.1, 4);
+        canvas.Scale = Math.Clamp(scale, 0.1, 10);
     }
 }

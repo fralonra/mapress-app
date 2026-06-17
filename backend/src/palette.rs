@@ -11,7 +11,7 @@ use crate::{
 
 #[uniffi::export]
 impl Palette {
-    fn id(&self) -> String {
+    fn get_id(&self) -> String {
         self.inner.read().id.to_string()
     }
 

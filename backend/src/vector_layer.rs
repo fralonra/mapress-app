@@ -4,8 +4,8 @@ use parking_lot::RwLock;
 
 use crate::{CoreVectorLayer, VectorLayer};
 
-#[uniffi::export]
-impl VectorLayer {}
+// #[uniffi::export]
+// impl VectorLayer {}
 
 impl From<CoreVectorLayer> for VectorLayer {
     fn from(value: CoreVectorLayer) -> Self {

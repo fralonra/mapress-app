@@ -1,0 +1,22 @@
+<UserControl
+    x:Class="Mapress.Views.RasterLayerPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:RasterLayerViewModel">
+
+    <StackPanel Margin="8" Spacing="8">
+        <TextBlock Text="{Binding Name}" />
+        <ComboBox
+            ItemsSource="{Binding Palettes}"
+            PlaceholderText="Select a palette"
+            SelectedItem="{Binding SelectedPalette}"> 
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PaletteViewModel">
+                    <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+    </StackPanel>
+
+</UserControl>

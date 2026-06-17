@@ -1,6 +1,8 @@
 using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Reactive.Disposables.Fluent;
+using System.Diagnostics;
+using System.Linq;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -8,9 +10,9 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class LayerViewModel : ViewModelBase
+public abstract partial class LayerViewModel : ViewModelBase
 {
-    private readonly LayerModel _data;
+    protected readonly LayerModel _data;
 
     public Guid Id { get; }
 
@@ -86,3 +88,38 @@ public partial class LayerViewModel : ViewModelBase
         _data.Visible = !_data.Visible;
     }
 }
+
+public sealed partial class RasterLayerViewModel : LayerViewModel
+{
+    private readonly ObservableCollection<PaletteViewModel> _palettes;
+    public ReadOnlyObservableCollection<PaletteViewModel> Palettes { get; }
+
+    [Reactive] private PaletteViewModel? _selectedPalette;
+
+    public RasterLayerViewModel(Guid id) : base(id)
+    {
+        _palettes = new ObservableCollection<PaletteViewModel>(
+            PaletteService.Current.List().Select(x => new PaletteViewModel(x.Key))
+        );
+        Palettes = new(_palettes);
+
+        Trace.Assert(Palettes.Count > 0, "No usable palettes found");
+
+        if (_data is RasterLayerModel data)
+        {
+            SelectedPalette = Palettes.FirstOrDefault(x => x.Id == data.PaletteId);
+        }
+
+        this.WhenAnyValue(x => x.SelectedPalette)
+            .Subscribe(value =>
+            {
+                if (_data is RasterLayerModel data && value is not null)
+                {
+                    data.SetPalette(PaletteService.Current.Get(value.Id)!.Data);
+                    CanvasService.Current.RequestRedraw();
+                }
+            });
+    }
+}
+
+public sealed class VectorLayerViewModel(Guid id) : LayerViewModel(id) { }

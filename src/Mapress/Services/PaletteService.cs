@@ -10,6 +10,18 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
 
     private PaletteService() { }
 
+    public override Guid Register(PaletteModel data)
+    {
+        if (_store.ContainsKey(data.Id))
+        {
+            Serilog.Log.Warning($"Register palette failed: {typeof(PaletteModel)} {data.Id} already existed");
+            return default;
+        }
+        _store.Add(data.Id, data);
+
+        return data.Id;
+    }
+
     public Guid Duplicate(Guid otherId)
     {
         var other = Get(otherId)!;

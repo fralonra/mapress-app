@@ -22,6 +22,17 @@ impl Layer {
         }
     }
 
+    fn get_palette(&self) -> Option<String> {
+        unsafe {
+            let ptr = self.inner as *const CoreLayer;
+            let LayerData::Raster(data) = &(*ptr).data else {
+                return None;
+            };
+
+            data.palette.map(|id| id.to_string())
+        }
+    }
+
     fn get_raster(&self) -> Option<VecRaw> {
         unsafe {
             let ptr = self.inner as *const CoreLayer;

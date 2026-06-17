@@ -71,7 +71,8 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
     [ReactiveCommand]
     private void EditDocument(DocumentViewModel document)
     {
-        _data.Document = document.Id;
+        // _data.Document = document.Id;
+        WorkspaceService.Current.OpenDocument(document.Id);
     }
 
     [ReactiveCommand]

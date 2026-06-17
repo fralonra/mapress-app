@@ -6,9 +6,10 @@ mod gradient;
 mod layer;
 mod palette;
 mod project;
-mod raster_layer;
+// mod raster_layer;
 mod resources;
-mod vector_layer;
+mod symbol_set;
+// mod vector_layer;
 
 use std::sync::Arc;
 
@@ -21,6 +22,7 @@ use mapress_core::{
         Layer as CoreLayer, LayerId, RasterLayer as CoreRasterLayer, VectorLayer as CoreVectorLayer,
     },
     project::Project as CoreProject,
+    vector::symbol::SymbolSet as CoreSymbolSet,
 };
 use mapress_mpp::read_from_file;
 use mapress_raster::{
@@ -87,10 +89,10 @@ impl Project {
     }
 }
 
-#[derive(uniffi::Object)]
-struct RasterLayer {
-    inner: Arc<RwLock<CoreRasterLayer>>,
-}
+// #[derive(uniffi::Object)]
+// struct RasterLayer {
+//     inner: Arc<RwLock<CoreRasterLayer>>,
+// }
 
 #[derive(uniffi::Object)]
 struct Resources {
@@ -122,16 +124,29 @@ impl RustBackend {
     }
 }
 
+#[derive(uniffi::Object)]
+struct SymbolSet {
+    inner: Arc<RwLock<CoreSymbolSet>>,
+}
+
+#[uniffi::export]
+impl SymbolSet {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        SymbolSet::from(CoreSymbolSet::default())
+    }
+}
+
 #[derive(uniffi::Record)]
 struct VecRaw {
     addr: u64,
     len: u64,
 }
 
-#[derive(uniffi::Object)]
-struct VectorLayer {
-    inner: Arc<RwLock<CoreVectorLayer>>,
-}
+// #[derive(uniffi::Object)]
+// struct VectorLayer {
+//     inner: Arc<RwLock<CoreVectorLayer>>,
+// }
 
 #[uniffi::export]
 fn load_palette(path: String) -> Result<Palette, Error> {
