@@ -10,7 +10,9 @@ crate-type = ["cdylib"]
 aict = "0.2.0"
 mapress_backend_skia = { path = "../../../rust/mapress/crates/backend_skia" }
 mapress_cartographer = { path = "../../../rust/mapress/crates/cartographer" }
-mapress_core = { path = "../../../rust/mapress/crates/core" }
+mapress_core = { path = "../../../rust/mapress/crates/core", features = [
+    "heap_alloc",
+] }
 mapress_raster = { path = "../../../rust/mapress/crates/raster" }
 mapress_mpp = { path = "../../../rust/mapress/crates/mpp" }
 parking_lot = "0.12.5"

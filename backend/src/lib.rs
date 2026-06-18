@@ -18,9 +18,7 @@ use mapress_backend_skia::SkiaBackend;
 use mapress_cartographer::{cartographer::Cartographer, resources::Resources as CoreResources};
 use mapress_core::{
     document::Document as CoreDocument,
-    layer::{
-        Layer as CoreLayer, LayerId, RasterLayer as CoreRasterLayer, VectorLayer as CoreVectorLayer,
-    },
+    layer::{Layer as CoreLayer, LayerId},
     project::Project as CoreProject,
     vector::symbol::SymbolSet as CoreSymbolSet,
 };
@@ -35,14 +33,14 @@ use crate::errors::Error;
 
 #[derive(uniffi::Object)]
 struct Document {
-    inner: u64,
+    inner: Arc<RwLock<Box<CoreDocument>>>,
     layer_id_factory: Arc<RwLock<Factory<LayerId>>>,
 }
 
 #[derive(uniffi::Object)]
 struct Layer {
     id: LayerId,
-    inner: u64,
+    inner: Arc<RwLock<Box<CoreLayer>>>,
 }
 
 #[derive(uniffi::Record)]

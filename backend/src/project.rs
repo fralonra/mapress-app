@@ -17,7 +17,7 @@ impl Project {
             .documents
             .iter()
             .nth(index as usize)
-            .map(|document| Arc::new(Document::from(document)))
+            .map(|document| Arc::new(Document::from(document.clone())))
     }
 
     fn get_document_count(&self) -> u64 {
@@ -29,7 +29,7 @@ impl Project {
             .read()
             .documents
             .iter()
-            .map(|document| Arc::new(Document::from(document)))
+            .map(|document| Arc::new(Document::from(document.clone())))
             .collect::<Vec<Arc<Document>>>()
     }
 
@@ -42,7 +42,7 @@ impl Project {
         if documents.len() >= u64::MAX as usize {
             return None;
         }
-        documents.push(CoreDocument::default());
+        documents.push(Box::new(CoreDocument::default()));
         Some((documents.len() - 1) as u64)
     }
 

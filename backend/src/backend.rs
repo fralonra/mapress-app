@@ -1,6 +1,6 @@
 use mapress_backend_skia::BackendTrait;
 
-use crate::{CoreDocument, Document, Resources, RustBackend};
+use crate::{Document, Resources, RustBackend};
 
 #[uniffi::export]
 impl RustBackend {
@@ -9,10 +9,7 @@ impl RustBackend {
 
         catrographer.backend().clear();
 
-        unsafe {
-            let ptr = doc.inner as *mut CoreDocument;
-            catrographer.draw(&(*ptr), &resource.inner.read());
-        }
+        catrographer.draw(&doc.inner.read(), &resource.inner.read());
         catrographer.render();
     }
 
