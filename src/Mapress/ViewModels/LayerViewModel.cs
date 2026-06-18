@@ -50,11 +50,19 @@ public abstract partial class LayerViewModel : ViewModelBase
                 }
             });
         this.WhenAnyValue(x => x.Visible)
-            .Subscribe(value => _data.Visible = value);
+            .Subscribe(value =>
+            {
+                _data.Visible = value;
+                CanvasService.Current.RequestRedraw();
+            });
         this.WhenAnyValue(x => x.Locked)
             .Subscribe(value => _data.Locked = value);
         this.WhenAnyValue(x => x.Opacity)
-            .Subscribe(value => _data.Opacity = value);
+            .Subscribe(value =>
+            {
+                _data.Opacity = value;
+                CanvasService.Current.RequestRedraw();
+            });
     }
 
     private void PropChanged(object? sender, PropertyChangedEventArgs e)
