@@ -8,7 +8,10 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
 {
     public static PaletteService Current { get; } = new();
 
-    private PaletteService() { }
+    private PaletteService()
+    {
+        LoadBuiltinResources();
+    }
 
     public override Guid Register(PaletteModel data)
     {
@@ -54,7 +57,39 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
         return id;
     }
 
-    public void LoadBuiltinResources()
+    private void LoadBuiltinResources()
     {
+        {
+            var palette = new Palette();
+            palette.SetName("Default Terrain");
+
+            palette.NewStopColor(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
+            palette.NewStopColor(0.25, new Color(0, 100, 0, 255), null);
+            palette.NewStopColor(0.5, new Color(139, 69, 19, 255), null);
+            palette.NewStopColor(1, new Color(128, 128, 128, 255), null);
+
+            var model = new PaletteModel(palette)
+            {
+                IsBuiltin = true
+            };
+            Register(model);
+        }
+
+        {
+            var palette = new Palette();
+            palette.SetName("Default Terrain 2");
+
+            palette.NewStopColor(0, new Color(182, 227, 219, 255), new Color(30, 90, 255, 255));
+            palette.NewStopColor(0.25, new Color(181, 186, 97, 255), null);
+            palette.NewStopColor(0.5, new Color(114, 84, 40, 255), null);
+            palette.NewStopColor(0.75, new Color(124, 141, 76, 255), null);
+            palette.NewStopColor(1, new Color(229, 217, 194, 255), null);
+
+            var model = new PaletteModel(palette)
+            {
+                IsBuiltin = true
+            };
+            Register(model);
+        }
     }
 }

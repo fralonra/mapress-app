@@ -84,7 +84,7 @@ public sealed class LifetimeService
     private void TestStartup()
     {
         // CreatePalettes();
-        LoadPalettes();
+        // LoadPalettes();
         CreateProject();
 
         static void CreatePalettes()
@@ -94,14 +94,6 @@ public sealed class LifetimeService
                 palette.SetName("Default Terrain");
 
                 palette.NewStopColor(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
-                // palette.NewStopGradient(
-                //     1,
-                //     0,
-                //     new Color(255, 255, 255, 255),
-                //     new Color(0, 0, 0, 255),
-                //     GradientFormula.Linear,
-                //     null
-                // );
                 palette.NewStopColor(0.25, new Color(0, 100, 0, 255), null);
                 palette.NewStopColor(0.5, new Color(139, 69, 19, 255), null);
                 palette.NewStopColor(1, new Color(128, 128, 128, 255), null);
@@ -127,8 +119,6 @@ public sealed class LifetimeService
         {
             var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
             var documentId = ProjectService.Current.NewDocument(projectId);
-            // ProjectService.Current.Get(projectId)!.Document = documentId;
-
             if (documentId is Guid docId)
             {
                 var service = DocumentService.Current;

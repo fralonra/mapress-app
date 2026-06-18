@@ -10,6 +10,7 @@ public sealed class PaletteModel : NotifyPropChanged
 {
     public Palette Data { get; }
     public Guid Id { get; }
+    public bool IsBuiltin { get; set; }
 
     public string Name
     {
