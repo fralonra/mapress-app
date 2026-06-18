@@ -887,6 +887,14 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1183,6 +1191,14 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_clone_symbol(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_free_symbol(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern IntPtr uniffi_backend_fn_clone_symbolset(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1195,11 +1211,23 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_get_id(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern RustBuffer uniffi_backend_fn_method_symbolset_get_name(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern RustBuffer uniffi_backend_fn_method_symbolset_id(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_new_block(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_new_line(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_new_point(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1659,11 +1687,23 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_get_id(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_symbolset_get_name(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern ushort uniffi_backend_checksum_method_symbolset_id(
+    public static extern ushort uniffi_backend_checksum_method_symbolset_new_block(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_new_line(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_new_point(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -2033,15 +2073,33 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_get_id();
+            if (checksum != 40881) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_get_id` checksum `40881`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_get_name();
             if (checksum != 11360) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_get_name` checksum `11360`, library returned `{checksum}`");
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_id();
-            if (checksum != 36156) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_id` checksum `36156`, library returned `{checksum}`");
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_new_block();
+            if (checksum != 43822) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_new_block` checksum `43822`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_new_line();
+            if (checksum != 28781) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_new_line` checksum `28781`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_new_point();
+            if (checksum != 60490) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_new_point` checksum `60490`, library returned `{checksum}`");
             }
         }
         {
@@ -3802,9 +3860,133 @@ class FfiConverterTypeRustBackend: FfiConverter<RustBackend, IntPtr> {
 
 
 
+public interface ISymbol {
+}
+public class Symbol : ISymbol, IDisposable {
+    protected IntPtr pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public Symbol(IntPtr pointer) {
+        this.pointer = pointer;
+    }
+
+    ~Symbol() {
+        Destroy();
+    }
+
+    protected void FreeRustArcPtr() {
+        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            _UniFFILib.uniffi_backend_fn_free_symbol(this.pointer, ref status);
+        });
+    }
+
+    protected IntPtr CloneRustArcPtr() {
+        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            return _UniFFILib.uniffi_backend_fn_clone_symbol(this.pointer, ref status);
+        });
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter() 
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
+            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
+
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter() 
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0) {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<IntPtr> action)
+    {
+        IncrementCallCounter();
+        try {
+            action(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<IntPtr, T> func)
+    {   
+        IncrementCallCounter();
+        try {
+            return func(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    
+
+    
+}
+class FfiConverterTypeSymbol: FfiConverter<Symbol, IntPtr> {
+    public static FfiConverterTypeSymbol INSTANCE = new FfiConverterTypeSymbol();
+
+
+    public override IntPtr Lower(Symbol value) {
+        return value.CallWithPointer(thisPtr => thisPtr);
+    }
+
+    public override Symbol Lift(IntPtr value) {
+        return new Symbol(value);
+    }
+
+    public override Symbol Read(BigEndianStream stream) {
+        return Lift(new IntPtr(stream.ReadLong()));
+    }
+
+    public override int AllocationSize(Symbol value) {
+        return 8;
+    }
+
+    public override void Write(Symbol value, BigEndianStream stream) {
+        stream.WriteLong(Lower(value).ToInt64());
+    }
+}
+
+
+
 public interface ISymbolSet {
+    string GetId();
     string GetName();
-    string Id();
+    ulong? NewBlock();
+    ulong? NewLine();
+    ulong? NewPoint();
     /// <exception cref="Exception"></exception>
     void Save(string @path);
     void SetName(string @name);
@@ -3903,6 +4085,14 @@ public class SymbolSet : ISymbolSet, IDisposable {
     }
 
     
+    public string GetId() {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_get_id(thisPtr,  ref _status)
+)));
+    }
+    
+    
     public string GetName() {
         return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
@@ -3911,10 +4101,26 @@ public class SymbolSet : ISymbolSet, IDisposable {
     }
     
     
-    public string Id() {
-        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    public ulong? NewBlock() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalUInt64.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_symbolset_id(thisPtr,  ref _status)
+    _UniFFILib.uniffi_backend_fn_method_symbolset_new_block(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public ulong? NewLine() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_new_line(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public ulong? NewPoint() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_new_point(thisPtr,  ref _status)
 )));
     }
     

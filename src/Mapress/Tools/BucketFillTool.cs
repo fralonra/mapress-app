@@ -19,7 +19,7 @@ public sealed partial class BucketFillTool : ToolBase
     public BucketFillTool() : base(
         ToolKey,
         ToolKind.Raster,
-        RequestedData.Raster,
+        RequestedData.RasterW,
         MaterialIconKind.FormatColorFill,
         "Fill an entire area"
     )

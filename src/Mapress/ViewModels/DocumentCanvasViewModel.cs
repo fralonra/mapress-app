@@ -16,6 +16,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 {
     private readonly BackendService _backend;
     private readonly CanvasModel _canvas = new();
+    private readonly DocumentModel _data;
 
     public Guid Id { get; }
 
@@ -30,10 +31,10 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         Id = id;
 
-        var data = DocumentService.Current.Get(id)!;
+        _data = DocumentService.Current.Get(id)!;
 
-        _backend = new BackendService(data.Width, data.Height);
-        SetPaper(data.Width, data.Height);
+        _backend = new BackendService(_data.Width, _data.Height);
+        SetPaper(_data.Width, _data.Height);
 
         // TODO: dynamically add/remove palette
         foreach (var (_, palette) in PaletteService.Current.List())
@@ -60,14 +61,18 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         this.WhenAnyValue(x => x.Paper, x => x.Scale)
             .Subscribe(_ => AdjustCanvas());
 
-        var layerPipeline = WorkspaceService.Current
-            .WhenAnyValue(x => x.CurrentLayerId)
+        var cursorPipeline = CanvasService.Current
+            .WhenAnyValue(x => x.CursorFlag)
+            .Subscribe(_ => SetCursor());
+        var layerPipeline = _data
+            .WhenAnyValue(x => x.Layer)
             .Subscribe(_ => SetCursor());
         var toolPipeline = ToolService.Current
            .WhenAnyValue(x => x.Tool)
            .Subscribe(_ => SetCursor());
         this.WhenActivated(d =>
         {
+            cursorPipeline.DisposeWith(d);
             layerPipeline.DisposeWith(d);
             toolPipeline.DisposeWith(d);
         });
@@ -213,48 +218,78 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         {
             data.Canvas = _canvas;
         }
-        if (tool.DataFlags.HasFlag(RequestedData.Raster))
+
+        BatchLayerData(tool, data, _data);
+
+        return data;
+
+        static void BatchLayerData(ToolBase tool, ToolData data, DocumentModel document)
         {
-            var document = DocumentService.Current.Get(Id)!;
-            var layerId = document.Layer;
-            if (layerId is Guid id)
+            var requestRaster = (tool.DataFlags & RequestedData.Raster) != RequestedData.None;
+            var requestVector = (tool.DataFlags & RequestedData.Vector) != RequestedData.None;
+            if (!requestRaster && !requestVector)
             {
-                var layer = LayerService.Current.Get(id)!;
+                return;
+            }
+
+            var layerId = document.Layer;
+            if (layerId is null)
+            {
+                return;
+            }
+
+            var layer = LayerService.Current.Get((Guid)layerId)!;
+            if (requestRaster && layer.IsRaster())
+            {
+                if (layer.Locked && !tool.DataFlags.HasFlag(RequestedData.RasterR))
+                {
+                    return;
+                }
+
                 if (layer is RasterLayerModel model)
                 {
                     data.Raster = model;
                 }
             }
+            else if (requestVector && layer.IsVector())
+            {
+                if (layer.Locked && !tool.DataFlags.HasFlag(RequestedData.VectorR))
+                {
+                    return;
+                }
+            }
         }
-
-        return data;
     }
 
     private void SetCursor()
     {
-        var layer = WorkspaceService.Current.CurrentLayer;
-        if (layer is null)
+        var layerId = _data.Layer;
+        if (layerId is null)
         {
             Cursor = Cursor.Default;
             return;
         }
 
+        var layer = LayerService.Current.Get((Guid)layerId)!;
+        if (layer.Locked)
+        {
+            Cursor = new Cursor(StandardCursorType.No);
+            return;
+        }
+
         if (ToolService.Current.Tool is ToolBase tool)
         {
-            Cursor cursor;
             if ((tool.Kind.HasFlag(ToolKind.Raster) && layer.IsRaster()) ||
                 (tool.Kind.HasFlag(ToolKind.Vector) && layer.IsVector()))
             {
-                cursor = CursorService.Current.GetOrCreate(
+                Cursor = CursorService.Current.GetOrCreate(
                    tool.CursorKey, tool.Cursor, tool.CursorSize, tool.CursorNeedReticle, tool.CursorOffset
                );
             }
             else
             {
-                cursor = new Cursor(StandardCursorType.No);
+                Cursor = new Cursor(StandardCursorType.No);
             }
-
-            Cursor = cursor;
         }
         else
         {

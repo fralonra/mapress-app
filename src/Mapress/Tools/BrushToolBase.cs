@@ -23,7 +23,7 @@ public abstract partial class BrushToolBase<T>(
 ) : ToolBase(
     name,
     kind,
-    RequestedData.Raster,
+    RequestedData.RasterW,
     icon,
     toolTip
 ) where T : BrushActionBase

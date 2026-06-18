@@ -56,7 +56,11 @@ public abstract partial class LayerViewModel : ViewModelBase
                 CanvasService.Current.RequestRedraw();
             });
         this.WhenAnyValue(x => x.Locked)
-            .Subscribe(value => _data.Locked = value);
+            .Subscribe(value =>
+            {
+                _data.Locked = value;
+                CanvasService.Current.RequestCursorChange();
+            });
         this.WhenAnyValue(x => x.Opacity)
             .Subscribe(value =>
             {

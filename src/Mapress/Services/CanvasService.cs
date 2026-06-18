@@ -9,6 +9,18 @@ public sealed class CanvasService : NotifyPropChanged
 {
     private const double _translateMultiplier = 100;
 
+    public bool CursorFlag
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
     public bool RedrawFlag
     {
         get;
@@ -25,6 +37,11 @@ public sealed class CanvasService : NotifyPropChanged
     public static CanvasService Current { get; } = new();
 
     private CanvasService() { }
+
+    public void RequestCursorChange()
+    {
+        CursorFlag = !CursorFlag;
+    }
 
     public void RequestRedraw()
     {
