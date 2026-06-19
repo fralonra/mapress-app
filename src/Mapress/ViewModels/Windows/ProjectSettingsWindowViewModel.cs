@@ -1,6 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using DynamicData;
@@ -28,10 +27,7 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
     {
         Id = id;
 
-        var service = ProjectService.Current;
-
-        _data = service.Get(id)!;
-        _data.PropertyChanged += PropChanged;
+        _data = ProjectService.Current.Get(id)!;
 
         Author = _data.Author;
         Name = _data.Name;
@@ -41,26 +37,24 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value => _data.Name = value);
 
-        var documentsPipeline = service.GetDocuments(id)
+        var authorPipeline = _data
+            .WhenAnyValue(x => x.Author)
+            .Subscribe(value => Author = value);
+        var documentsPipeline = ProjectService.Current.GetDocuments(id)
             .ToObservableChangeSet()
             .Transform(id => new DocumentViewModel(id)!)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _documents)
             .Subscribe();
-        this.WhenActivated(d => documentsPipeline.DisposeWith(d));
-    }
-
-    private void PropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
+        var namePipeline = _data
+            .WhenAnyValue(x => x.Name)
+            .Subscribe(value => Name = value);
+        this.WhenActivated(d =>
         {
-            case nameof(ProjectModel.Author):
-                Author = _data.Author;
-                break;
-            case nameof(ProjectModel.Name):
-                Name = _data.Name;
-                break;
-        }
+            authorPipeline.DisposeWith(d);
+            documentsPipeline.DisposeWith(d);
+            namePipeline.DisposeWith(d);
+        });
     }
 
     [ReactiveCommand]

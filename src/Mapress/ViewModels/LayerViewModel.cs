@@ -1,8 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -28,7 +28,6 @@ public abstract partial class LayerViewModel : ViewModelBase
         Id = id;
 
         _data = LayerService.Current.Get(id)!;
-        _data.PropertyChanged += PropChanged;
 
         Name = _data.Name;
         Visible = _data.Visible;
@@ -67,25 +66,26 @@ public abstract partial class LayerViewModel : ViewModelBase
                 _data.Opacity = value;
                 CanvasService.Current.RequestRedraw();
             });
-    }
 
-    private void PropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
+        var namePipeline = _data
+            .WhenAnyValue(x => x.Name)
+            .Subscribe(value => Name = value);
+        var lockedPipeline = _data
+            .WhenAnyValue(x => x.Locked)
+            .Subscribe(value => Locked = value);
+        var opacityPipeline = _data
+            .WhenAnyValue(x => x.Opacity)
+            .Subscribe(value => Opacity = value);
+        var visiblePipeline = _data
+            .WhenAnyValue(x => x.Visible)
+            .Subscribe(value => Visible = value);
+        this.WhenActivated(d =>
         {
-            case nameof(LayerModel.Name):
-                Name = _data.Name;
-                break;
-            case nameof(LayerModel.Visible):
-                Visible = _data.Visible;
-                break;
-            case nameof(LayerModel.Locked):
-                Locked = _data.Locked;
-                break;
-            case nameof(LayerModel.Opacity):
-                Opacity = _data.Opacity;
-                break;
-        }
+            namePipeline.DisposeWith(d);
+            lockedPipeline.DisposeWith(d);
+            opacityPipeline.DisposeWith(d);
+            visiblePipeline.DisposeWith(d);
+        });
     }
 
     [ReactiveCommand]

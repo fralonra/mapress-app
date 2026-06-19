@@ -1,5 +1,5 @@
 using System;
-using System.ComponentModel;
+using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -22,7 +22,6 @@ public partial class DocumentViewModel : ViewModelBase
         Id = id;
 
         _data = DocumentService.Current.Get(id)!;
-        _data.PropertyChanged += PropChanged;
 
         Name = _data.Name;
         Width = _data.Width;
@@ -34,15 +33,10 @@ public partial class DocumentViewModel : ViewModelBase
             .Subscribe(value => _data.Width = value);
         this.WhenAnyValue(x => x.Height)
             .Subscribe(value => _data.Height = value);
-    }
 
-    private void PropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(DocumentModel.Name):
-                Name = _data.Name;
-                break;
-        }
+        var namePipeline = _data
+            .WhenAnyValue(x => x.Name)
+            .Subscribe(value => Name = value);
+        this.WhenActivated(d => namePipeline.DisposeWith(d));
     }
 }

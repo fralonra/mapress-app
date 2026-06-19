@@ -13,7 +13,7 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
     {
         InitializeComponent();
 
-        var pipeline = WorkspaceService.Current
+        var vmPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
             {
@@ -26,6 +26,6 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
                     ViewModel = null;
                 }
             });
-        this.WhenActivated(d => pipeline.DisposeWith(d));
+        this.WhenActivated(d => vmPipeline.DisposeWith(d));
     }
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using Avalonia.Media;
@@ -27,7 +26,6 @@ public partial class PaletteViewModel : ViewModelBase
         Id = id;
 
         _data = PaletteService.Current.Get(id)!;
-        _data.PropertyChanged += PropChanged;
 
         Name = _data.Name;
 
@@ -40,16 +38,11 @@ public partial class PaletteViewModel : ViewModelBase
             .Subscribe(value => _data.Name = value);
         this.WhenAnyValue(x => x._stops)
             .Subscribe(value => Stops = new(value));
-    }
 
-    private void PropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(PaletteModel.Name):
-                Name = _data.Name;
-                break;
-        }
+        var namePipeline = _data
+            .WhenAnyValue(x => x.Name)
+            .Subscribe(value => Name = value);
+        this.WhenActivated(d => namePipeline.DisposeWith(d));
     }
 }
 
@@ -64,7 +57,6 @@ public partial class PaletteStopViewModel : ViewModelBase
     public PaletteStopViewModel(PaletteStopModel data)
     {
         _data = data;
-        _data.PropertyChanged += PropChanged;
 
         var border = _data.Border;
         Border = border is null ? null : ToColor(border);
@@ -78,24 +70,23 @@ public partial class PaletteStopViewModel : ViewModelBase
             .Subscribe(value => _data.Color = ToBackendColor(value));
         this.WhenAnyValue(x => x.Max)
             .Subscribe(value => _data.Max = value);
-    }
 
-    private void PropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
+        var borderPipeline = _data
+            .WhenAnyValue(x => x.Border)
+            .Subscribe(value => Border = border is null ? null : ToColor(border));
+        var colorPipeline = _data
+            .WhenAnyValue(x => x.Color)
+            // TODO
+            .Subscribe(value => Color = ToColor(value));
+        var maxPipeline = _data
+            .WhenAnyValue(x => x.Max)
+            .Subscribe(value => Max = value);
+        this.WhenActivated(d =>
         {
-            case nameof(PaletteStopModel.Border):
-                var border = _data.Border;
-                Border = border is null ? null : ToColor(border);
-                break;
-            case nameof(PaletteStopModel.Color):
-                // TODO
-                Color = ToColor(_data.Color);
-                break;
-            case nameof(PaletteStopModel.Max):
-                Max = _data.Max;
-                break;
-        }
+            borderPipeline.DisposeWith(d);
+            colorPipeline.DisposeWith(d);
+            maxPipeline.DisposeWith(d);
+        });
     }
 
     public static Backend.Color ToBackendColor(Color color)

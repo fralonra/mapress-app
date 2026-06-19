@@ -1,7 +1,8 @@
 using System;
-using System.ComponentModel;
+using System.Reactive.Disposables.Fluent;
 using Avalonia;
 using Mapress.Services;
+using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
@@ -15,19 +16,11 @@ public partial class StatusBarViewModel : ViewModelBase
 
     public StatusBarViewModel()
     {
-        SharedInfoService.Current.PropertyChanged += SharedInfoPropChanged;
-    }
-
-    private void SharedInfoPropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        var sharedInfo = SharedInfoService.Current;
-        switch (e.PropertyName)
-        {
-            case nameof(SharedInfoService.AppTips):
-                AppTips = sharedInfo.AppTips;
-                break;
-            case nameof(SharedInfoService.CanvasPointerPosition):
-                if (sharedInfo.CanvasPointerPosition is Point position)
+        var cursorPipeline = SharedInfoService.Current
+            .WhenAnyValue(x => x.CanvasPointerPosition)
+            .Subscribe(value =>
+            {
+                if (value is Point position)
                 {
                     var x = Math.Round(position.X);
                     var y = Math.Round(position.Y);
@@ -37,10 +30,18 @@ public partial class StatusBarViewModel : ViewModelBase
                 {
                     Cursor = string.Empty;
                 }
-                break;
-            case nameof(SharedInfoService.CanvasScale):
-                Zoom = $"{sharedInfo.CanvasScale * 100:0}%".ToString();
-                break;
-        }
+            });
+        var tipsPipeline = SharedInfoService.Current
+            .WhenAnyValue(x => x.AppTips)
+            .Subscribe(value => AppTips = value);
+        var zoomPipeline = SharedInfoService.Current
+            .WhenAnyValue(x => x.CanvasScale)
+            .Subscribe(value => Zoom = $"{value * 100:0}%".ToString());
+        this.WhenActivated(d =>
+       {
+           cursorPipeline.DisposeWith(d);
+           tipsPipeline.DisposeWith(d);
+           zoomPipeline.DisposeWith(d);
+       });
     }
 }

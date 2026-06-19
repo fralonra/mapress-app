@@ -12,7 +12,7 @@ public partial class LayerPanelViewModel : ViewModelBase
 
     public LayerPanelViewModel()
     {
-        var pipeline = WorkspaceService.Current
+        var vmPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentLayerId)
             .Subscribe(value =>
             {
@@ -36,6 +36,6 @@ public partial class LayerPanelViewModel : ViewModelBase
                     SubViewModel = null;
                 }
             });
-        this.WhenActivated(d => pipeline.DisposeWith(d));
+        this.WhenActivated(d => vmPipeline.DisposeWith(d));
     }
 }

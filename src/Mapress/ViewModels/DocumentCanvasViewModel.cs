@@ -1,6 +1,4 @@
 using System;
-using System.ComponentModel;
-using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using Avalonia;
 using Avalonia.Input;
@@ -44,8 +42,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         Cursor = _canvas.Cursor;
 
-        _canvas.PropertyChanged += CanvasPropChanged;
-
         this.WhenAnyValue(x => x.CanvasSize)
             .Subscribe(value => _canvas.Size = value);
         this.WhenAnyValue(x => x.Cursor)
@@ -60,6 +56,19 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             .Subscribe(value => _canvas.Viewport = value);
         this.WhenAnyValue(x => x.Paper, x => x.Scale)
             .Subscribe(_ => AdjustCanvas());
+
+        _canvas.WhenAnyValue(x => x.Cursor)
+            .Subscribe(value => Cursor = value);
+        _canvas.WhenAnyValue(x => x.Paper)
+            .Subscribe(value => Paper = value);
+        _canvas.WhenAnyValue(x => x.Size)
+            .Subscribe(value => CanvasSize = value);
+        _canvas.WhenAnyValue(x => x.Scale)
+            .Subscribe(value => Scale = value);
+        _canvas.WhenAnyValue(x => x.Translate)
+            .Subscribe(value => Translate = value);
+        _canvas.WhenAnyValue(x => x.Viewport)
+            .Subscribe(value => Viewport = value);
 
         var cursorPipeline = CanvasService.Current
             .WhenAnyValue(x => x.CursorFlag)
@@ -177,31 +186,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     public void ZoomTo(double scale)
     {
         CanvasService.Current.ZoomTo(_canvas, scale);
-    }
-
-    private void CanvasPropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(CanvasModel.Cursor):
-                Cursor = _canvas.Cursor;
-                break;
-            case nameof(CanvasModel.Paper):
-                Paper = _canvas.Paper;
-                break;
-            case nameof(CanvasModel.Size):
-                CanvasSize = _canvas.Size;
-                break;
-            case nameof(CanvasModel.Scale):
-                Scale = _canvas.Scale;
-                break;
-            case nameof(CanvasModel.Translate):
-                Translate = _canvas.Translate;
-                break;
-            case nameof(CanvasModel.Viewport):
-                Viewport = _canvas.Viewport;
-                break;
-        }
     }
 
     private void AdjustCanvas()

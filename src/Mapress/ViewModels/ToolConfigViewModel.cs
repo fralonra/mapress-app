@@ -1,7 +1,9 @@
-using System.ComponentModel;
+using System;
+using System.Reactive.Disposables.Fluent;
 using Avalonia.Controls;
 using Mapress.Services;
 using Mapress.Tools;
+using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
@@ -13,26 +15,21 @@ public partial class ToolConfigViewModel : ViewModelBase
 
     public ToolConfigViewModel()
     {
-        ToolService.Current.PropertyChanged += ToolPropChanged;
-    }
-
-    private void ToolPropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        var service = ToolService.Current;
-        switch (e.PropertyName)
-        {
-            case nameof(ToolService.Tool):
-                if (service.Tool is ToolBase tool)
+        var toolPipeline = ToolService.Current
+            .WhenAnyValue(x => x.Tool)
+            .Subscribe(value =>
+            {
+                if (value is ToolBase tool)
                 {
                     Name = tool.Name;
-                    Content = service.GetConfig(tool.Name);
+                    Content = ToolService.Current.GetConfig(tool.Name);
                 }
                 else
                 {
                     Name = string.Empty;
                     Content = null;
                 }
-                break;
-        }
+            });
+        this.WhenActivated(d => toolPipeline.DisposeWith(d));
     }
 }
