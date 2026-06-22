@@ -64,12 +64,12 @@ public partial class PaletteStopViewModel : ViewModelBase
         Color = ToColor(_data.Color);
         Max = _data.Max;
 
-        this.WhenAnyValue(x => x.Border)
-            .Subscribe(value => _data.Border = value is null ? null : ToBackendColor((Color)value));
-        this.WhenAnyValue(x => x.Color)
-            .Subscribe(value => _data.Color = ToBackendColor(value));
-        this.WhenAnyValue(x => x.Max)
-            .Subscribe(value => _data.Max = value);
+        // this.WhenAnyValue(x => x.Border)
+        //     .Subscribe(value => _data.Border = value is null ? null : ToBackendColor((Color)value));
+        // this.WhenAnyValue(x => x.Color)
+        //     .Subscribe(value => _data.Color = ToBackendColor(value));
+        // this.WhenAnyValue(x => x.Max)
+        //     .Subscribe(value => _data.Max = value);
 
         var borderPipeline = _data
             .WhenAnyValue(x => x.Border)

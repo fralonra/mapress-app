@@ -6,10 +6,9 @@ mod gradient;
 mod layer;
 mod palette;
 mod project;
-// mod raster_layer;
 mod resources;
+mod symbol;
 mod symbol_set;
-// mod vector_layer;
 
 use std::sync::Arc;
 
@@ -20,27 +19,27 @@ use mapress_core::{
     document::Document as CoreDocument,
     layer::{Layer as CoreLayer, LayerId},
     project::Project as CoreProject,
-    vector::symbol::SymbolSet as CoreSymbolSet,
+    raster::{
+        gradient::Gradient as CoreGradient,
+        palette::{Palette as CorePalette, PaletteStop as CorePaletteStop},
+    },
+    vector::symbol::{Symbol as CoreSymbol, SymbolSet as CoreSymbolSet},
 };
 use mapress_mpp::read_from_file;
-use mapress_raster::{
-    gradient::Gradient as CoreGradient,
-    palette::{Palette as CorePalette, PaletteStop as CorePaletteStop},
-};
 use parking_lot::RwLock;
 
 use crate::errors::Error;
 
 #[derive(uniffi::Object)]
 struct Document {
-    inner: Arc<RwLock<Box<CoreDocument>>>,
+    inner: Arc<RwLock<CoreDocument>>,
     layer_id_factory: Arc<RwLock<Factory<LayerId>>>,
 }
 
 #[derive(uniffi::Object)]
 struct Layer {
     id: LayerId,
-    inner: Arc<RwLock<Box<CoreLayer>>>,
+    inner: Arc<RwLock<CoreLayer>>,
 }
 
 #[derive(uniffi::Record)]
@@ -71,7 +70,7 @@ impl Palette {
 
 #[derive(uniffi::Object)]
 struct PaletteStop {
-    inner: Arc<RwLock<CorePaletteStop>>,
+    inner: Arc<CorePaletteStop>,
 }
 
 #[derive(uniffi::Object)]
@@ -86,11 +85,6 @@ impl Project {
         Project::from(CoreProject::default())
     }
 }
-
-// #[derive(uniffi::Object)]
-// struct RasterLayer {
-//     inner: Arc<RwLock<CoreRasterLayer>>,
-// }
 
 #[derive(uniffi::Object)]
 struct Resources {
@@ -123,6 +117,11 @@ impl RustBackend {
 }
 
 #[derive(uniffi::Object)]
+struct Symbol {
+    inner: Arc<RwLock<CoreSymbol>>,
+}
+
+#[derive(uniffi::Object)]
 struct SymbolSet {
     inner: Arc<RwLock<CoreSymbolSet>>,
 }
@@ -140,11 +139,6 @@ struct VecRaw {
     addr: u64,
     len: u64,
 }
-
-// #[derive(uniffi::Object)]
-// struct VectorLayer {
-//     inner: Arc<RwLock<CoreVectorLayer>>,
-// }
 
 #[uniffi::export]
 fn load_palette(path: String) -> Result<Palette, Error> {

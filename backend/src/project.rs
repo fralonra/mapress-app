@@ -42,7 +42,7 @@ impl Project {
         if documents.len() >= u64::MAX as usize {
             return None;
         }
-        documents.push(Box::new(CoreDocument::default()));
+        documents.push(Arc::new(RwLock::new(CoreDocument::default())));
         Some((documents.len() - 1) as u64)
     }
 

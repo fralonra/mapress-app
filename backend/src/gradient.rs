@@ -1,4 +1,4 @@
-use mapress_raster::gradient::GradientFormula as CoreGradientFormula;
+use mapress_core::raster::gradient::GradientFormula as CoreGradientFormula;
 
 #[derive(uniffi::Enum)]
 pub enum GradientFormula {

@@ -65,12 +65,23 @@ impl Document {
     }
 }
 
-impl From<Box<CoreDocument>> for Document {
-    fn from(value: Box<CoreDocument>) -> Self {
+impl From<CoreDocument> for Document {
+    fn from(value: CoreDocument) -> Self {
         let layer_id_factory = FactoryBuilder::new().rewind(true).build();
 
         Document {
             inner: Arc::new(RwLock::new(value)),
+            layer_id_factory: Arc::new(RwLock::new(layer_id_factory)),
+        }
+    }
+}
+
+impl From<Arc<RwLock<CoreDocument>>> for Document {
+    fn from(value: Arc<RwLock<CoreDocument>>) -> Self {
+        let layer_id_factory = FactoryBuilder::new().rewind(true).build();
+
+        Document {
+            inner: value,
             layer_id_factory: Arc::new(RwLock::new(layer_id_factory)),
         }
     }
@@ -92,7 +103,10 @@ impl Document {
             CoreLayer::new_vector(id)
         };
 
-        self.inner.write().layers.insert(id, Box::new(layer));
+        self.inner
+            .write()
+            .layers
+            .insert(id, Arc::new(RwLock::new(layer)));
 
         Some(id)
     }

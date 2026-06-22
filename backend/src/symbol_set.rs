@@ -7,7 +7,7 @@ use crate::{CoreSymbolSet, SymbolSet, errors::Error};
 
 #[uniffi::export]
 impl SymbolSet {
-    fn id(&self) -> String {
+    fn get_id(&self) -> String {
         self.inner.read().id.to_string()
     }
 
@@ -16,7 +16,7 @@ impl SymbolSet {
     }
 
     fn save(&self, path: String) -> Result<(), Error> {
-        write_to_file(&*self.inner.read(), &path).map_err(|err| Error::from(err))
+        write_to_file::<_, CoreSymbolSet>(&self.inner.read(), &path).map_err(|err| Error::from(err))
     }
 
     fn set_name(&self, name: String) {

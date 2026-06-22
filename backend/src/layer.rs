@@ -71,11 +71,17 @@ impl Layer {
     }
 }
 
-impl From<(LayerId, Box<CoreLayer>)> for Layer {
-    fn from((id, value): (LayerId, Box<CoreLayer>)) -> Self {
+impl From<(LayerId, CoreLayer)> for Layer {
+    fn from((id, value): (LayerId, CoreLayer)) -> Self {
         Layer {
             id,
             inner: Arc::new(RwLock::new(value)),
         }
+    }
+}
+
+impl From<(LayerId, Arc<RwLock<CoreLayer>>)> for Layer {
+    fn from((id, value): (LayerId, Arc<RwLock<CoreLayer>>)) -> Self {
+        Layer { id, inner: value }
     }
 }

@@ -158,7 +158,6 @@ dependencies = [
  "mapress_cartographer",
  "mapress_core",
  "mapress_mpp",
- "mapress_raster",
  "parking_lot",
  "thiserror",
  "uniffi",
@@ -796,6 +795,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"
 dependencies = [
  "scopeguard",
+ "serde",
 ]
 
 [[package]]
@@ -832,6 +832,7 @@ dependencies = [
  "log",
  "lru",
  "mapress_core",
+ "parking_lot",
 ]
 
 [[package]]
@@ -844,6 +845,7 @@ dependencies = [
  "mapress_raster",
  "mapress_styles",
  "mapress_vector",
+ "parking_lot",
  "serde",
 ]
 
@@ -890,6 +892,7 @@ dependencies = [
  "defaulted",
  "mapress_primitives",
  "mapress_styles",
+ "parking_lot",
  "semver",
  "serde",
  "uuid",

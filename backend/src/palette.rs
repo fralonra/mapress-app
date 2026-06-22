@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
+use mapress_core::raster::{gradient::Gradient, palette::PaletteStopPattern};
 use mapress_mpp::write_to_file;
-use mapress_raster::{gradient::Gradient, palette::PaletteStopPattern};
 use parking_lot::RwLock;
 
 use crate::{
@@ -61,7 +61,7 @@ impl Palette {
     }
 
     fn remove_stop(&self, stop: &PaletteStop) {
-        self.inner.write().remove_stop(&stop.inner.read());
+        self.inner.write().remove_stop(&stop.inner);
     }
 
     fn save(&self, path: String) -> Result<(), Error> {
@@ -81,14 +81,20 @@ impl From<CorePalette> for Palette {
     }
 }
 
+impl From<Arc<RwLock<CorePalette>>> for Palette {
+    fn from(value: Arc<RwLock<CorePalette>>) -> Self {
+        Palette { inner: value }
+    }
+}
+
 #[uniffi::export]
 impl PaletteStop {
     fn get_border(&self) -> Option<Color> {
-        self.inner.read().border.map(|border| border.into())
+        self.inner.border.map(|border| border.into())
     }
 
     fn get_color(&self) -> Option<Color> {
-        let PaletteStopPattern::Color(color) = self.inner.read().pattern else {
+        let PaletteStopPattern::Color(color) = self.inner.pattern else {
             return None;
         };
 
@@ -96,30 +102,12 @@ impl PaletteStop {
     }
 
     fn get_max(&self) -> f64 {
-        self.inner.read().max
-    }
-
-    fn set_border(&self, border: Option<Color>) {
-        self.inner.write().border = border.map(|border| border.into());
-    }
-
-    fn set_color(&self, color: Color) {
-        let PaletteStopPattern::Color(c) = &mut self.inner.write().pattern else {
-            return;
-        };
-
-        *c = color.into();
-    }
-
-    fn set_max(&self, max: f64) {
-        self.inner.write().max = max;
+        self.inner.max
     }
 }
 
-impl From<CorePaletteStop> for PaletteStop {
-    fn from(value: CorePaletteStop) -> Self {
-        PaletteStop {
-            inner: Arc::new(RwLock::new(value)),
-        }
+impl From<Arc<CorePaletteStop>> for PaletteStop {
+    fn from(value: Arc<CorePaletteStop>) -> Self {
+        PaletteStop { inner: value }
     }
 }
