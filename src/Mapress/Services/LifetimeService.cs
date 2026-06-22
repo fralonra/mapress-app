@@ -59,7 +59,11 @@ public sealed class LifetimeService
     {
         // TODO: parse cli args
 
-        // TODO: loading local resources
+        CheckEnv();
+
+        // loading local resources
+        // PaletteService.LoadBuiltinResources();
+        // SymbolSetService.LoadBuiltinResources();
 
         // TODO: loading resources from opened file if any
 
@@ -68,6 +72,12 @@ public sealed class LifetimeService
         // SwitchWindow(new StartupWindow());
 
         OpenEditor();
+    }
+
+    private void CheckEnv()
+    {
+        Directory.CreateDirectory(SettingService.Current.SystemSettings.PaletteFolder);
+        Directory.CreateDirectory(SettingService.Current.SystemSettings.SymbolSetFolder);
     }
 
     private void SwitchWindow(Window window)
@@ -83,8 +93,8 @@ public sealed class LifetimeService
     // TEST this is for test !!!
     private void TestStartup()
     {
-        // CreatePalettes();
-        // LoadPalettes();
+        CreatePalettes();
+        LoadPalettes();
         CreateProject();
 
         static void CreatePalettes()
@@ -98,7 +108,9 @@ public sealed class LifetimeService
                 palette.NewStopColor(0.5, new Color(139, 69, 19, 255), null);
                 palette.NewStopColor(1, new Color(128, 128, 128, 255), null);
 
-                palette.Save("palette0.json");
+                palette.Save(Path.Join(
+                    SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}, .json")
+                );
             }
 
             {
@@ -111,7 +123,9 @@ public sealed class LifetimeService
                 palette.NewStopColor(0.75, new Color(124, 141, 76, 255), null);
                 palette.NewStopColor(1, new Color(229, 217, 194, 255), null);
 
-                palette.Save("palette1.json");
+                palette.Save(Path.Join(
+                    SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}, .json")
+                );
             }
         }
 
@@ -142,7 +156,7 @@ public sealed class LifetimeService
 
         static void LoadPalettes()
         {
-            foreach (string file in Directory.EnumerateFiles(".", "*.json"))
+            foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.PaletteFolder, "*.json"))
             {
                 try
                 {

@@ -55,27 +55,27 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             switch (e.Key)
             {
                 case Key.Left:
-                    ViewModel?.TranslateX(-SettingService.Current.Settings.TranslateStep);
+                    ViewModel?.TranslateX(-SettingService.Current.AppSettings.TranslateStep);
                     e.Handled = true;
                     break;
                 case Key.Right:
-                    ViewModel?.TranslateX(SettingService.Current.Settings.TranslateStep);
+                    ViewModel?.TranslateX(SettingService.Current.AppSettings.TranslateStep);
                     e.Handled = true;
                     break;
                 case Key.Up:
-                    ViewModel?.TranslateY(-SettingService.Current.Settings.TranslateStep);
+                    ViewModel?.TranslateY(-SettingService.Current.AppSettings.TranslateStep);
                     e.Handled = true;
                     break;
                 case Key.Down:
-                    ViewModel?.TranslateY(SettingService.Current.Settings.TranslateStep);
+                    ViewModel?.TranslateY(SettingService.Current.AppSettings.TranslateStep);
                     e.Handled = true;
                     break;
                 case Key.OemMinus:
-                    ViewModel?.Zoom(-SettingService.Current.Settings.ZoomStep);
+                    ViewModel?.Zoom(-SettingService.Current.AppSettings.ZoomStep);
                     e.Handled = true;
                     break;
                 case Key.OemPlus:
-                    ViewModel?.Zoom(SettingService.Current.Settings.ZoomStep);
+                    ViewModel?.Zoom(SettingService.Current.AppSettings.ZoomStep);
                     e.Handled = true;
                     break;
             }
@@ -127,7 +127,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         if (e.Delta.Y != 0 && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
-            ViewModel?.Zoom(e.Delta.Y * SettingService.Current.Settings.ZoomStep);
+            ViewModel?.Zoom(e.Delta.Y * SettingService.Current.AppSettings.ZoomStep);
             e.Handled = true;
         }
     }

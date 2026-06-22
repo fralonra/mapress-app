@@ -4,7 +4,8 @@ namespace Mapress.Services;
 
 public sealed class SettingService
 {
-    public readonly AppSettings Settings = AppSettings.Default;
+    public readonly AppSettings AppSettings = new();
+    public readonly SystemSettings SystemSettings = new();
 
     public static SettingService Current { get; } = new();
 

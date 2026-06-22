@@ -10,7 +10,6 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
 
     private PaletteService()
     {
-        LoadBuiltinResources();
     }
 
     public override Guid Register(PaletteModel data)
@@ -20,7 +19,9 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
             Serilog.Log.Warning($"Register palette failed: {typeof(PaletteModel)} {data.Id} already existed");
             return default;
         }
+
         _store.Add(data.Id, data);
+        Serilog.Log.Information($"Register: {typeof(PaletteModel)} {data.Id}");
 
         return data.Id;
     }
@@ -57,7 +58,7 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
         return id;
     }
 
-    private void LoadBuiltinResources()
+    public static void LoadBuiltinResources()
     {
         {
             var palette = new Palette();
@@ -72,7 +73,7 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
             {
                 IsBuiltin = true
             };
-            Register(model);
+            Current.Register(model);
         }
 
         {
@@ -89,7 +90,7 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
             {
                 IsBuiltin = true
             };
-            Register(model);
+            Current.Register(model);
         }
     }
 }

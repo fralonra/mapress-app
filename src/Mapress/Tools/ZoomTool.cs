@@ -87,11 +87,11 @@ public sealed partial class ZoomTool : ToolBase
 
         if (Mode == ZoomMode.In)
         {
-            CanvasService.Current.Zoom(data.Canvas, SettingService.Current.Settings.ZoomStep);
+            CanvasService.Current.Zoom(data.Canvas, SettingService.Current.AppSettings.ZoomStep);
         }
         else
         {
-            CanvasService.Current.Zoom(data.Canvas, -SettingService.Current.Settings.ZoomStep);
+            CanvasService.Current.Zoom(data.Canvas, -SettingService.Current.AppSettings.ZoomStep);
         }
         // CanvasService.Current.TranslateTo(data.Canvas, Vector.Zero);
 
