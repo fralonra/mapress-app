@@ -67,7 +67,10 @@ impl Document {
 
 impl From<CoreDocument> for Document {
     fn from(value: CoreDocument) -> Self {
-        let layer_id_factory = FactoryBuilder::new().rewind(true).build();
+        let mut layer_id_factory = FactoryBuilder::new().rewind(true).build();
+        layer_id_factory
+            .consume(value.layers.keys().map(|id| *id))
+            .expect("This should never panic");
 
         Document {
             inner: Arc::new(RwLock::new(value)),
@@ -78,7 +81,10 @@ impl From<CoreDocument> for Document {
 
 impl From<Arc<RwLock<CoreDocument>>> for Document {
     fn from(value: Arc<RwLock<CoreDocument>>) -> Self {
-        let layer_id_factory = FactoryBuilder::new().rewind(true).build();
+        let mut layer_id_factory = FactoryBuilder::new().rewind(true).build();
+        layer_id_factory
+            .consume(value.read().layers.keys().map(|id| *id))
+            .expect("This should never panic");
 
         Document {
             inner: value,

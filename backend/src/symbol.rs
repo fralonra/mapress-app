@@ -1,9 +1,71 @@
-use crate::{CoreSymbol, Symbol};
+use std::sync::Arc;
+
+use mapress_core::vector::symbol::{SymbolId, SymbolStyle};
+use parking_lot::RwLock;
+
+use crate::{
+    BlockElement, CoreBlockElement, CoreLineElement, CorePointElement, CoreSymbol, LineElement,
+    PointElement, Symbol,
+};
 
 #[uniffi::export]
 impl Symbol {
+    fn add_block_element(&self) {
+        let SymbolStyle::Block { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.push(Arc::new(RwLock::new(CoreBlockElement::default())));
+    }
+
+    fn add_line_element(&self) {
+        let SymbolStyle::Line { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.push(Arc::new(RwLock::new(CoreLineElement::default())));
+    }
+
+    fn add_point_element(&self) {
+        let SymbolStyle::Point { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.push(Arc::new(RwLock::new(CorePointElement::default())));
+    }
+
+    fn get_block_element(&self, index: u64) -> Option<Arc<BlockElement>> {
+        let SymbolStyle::Block { elements } = &self.inner.read().style else {
+            return None;
+        };
+
+        elements
+            .get(index as usize)
+            .map(|element| Arc::new(BlockElement::from(element.clone())))
+    }
+
     fn get_id(&self) -> String {
         self.inner.read().id.to_string()
+    }
+
+    fn get_line_element(&self, index: u64) -> Option<Arc<LineElement>> {
+        let SymbolStyle::Line { elements } = &self.inner.read().style else {
+            return None;
+        };
+
+        elements
+            .get(index as usize)
+            .map(|element| Arc::new(LineElement::from(element.clone())))
+    }
+
+    fn get_point_element(&self, index: u64) -> Option<Arc<PointElement>> {
+        let SymbolStyle::Point { elements } = &self.inner.read().style else {
+            return None;
+        };
+
+        elements
+            .get(index as usize)
+            .map(|element| Arc::new(PointElement::from(element.clone())))
     }
 
     fn is_block(&self) -> bool {
@@ -16,5 +78,28 @@ impl Symbol {
 
     fn is_point(&self) -> bool {
         self.inner.read().is_point()
+    }
+
+    fn remove_block_element(&self, index: u64) {
+        let SymbolStyle::Block { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.remove(index as usize);
+    }
+}
+
+impl From<(SymbolId, CoreSymbol)> for Symbol {
+    fn from((id, value): (SymbolId, CoreSymbol)) -> Self {
+        Symbol {
+            id,
+            inner: Arc::new(RwLock::new(value)),
+        }
+    }
+}
+
+impl From<(SymbolId, Arc<RwLock<CoreSymbol>>)> for Symbol {
+    fn from((id, value): (SymbolId, Arc<RwLock<CoreSymbol>>)) -> Self {
+        Symbol { id, inner: value }
     }
 }

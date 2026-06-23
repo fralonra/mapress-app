@@ -891,12 +891,114 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
         _UniFFILib.uniffiCheckApiChecksums();
         
         }
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_clone_blockelement(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_free_blockelement(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_constructor_blockelement_new(ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_blockelement_get_extend_rule(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_blockelement_get_fill(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_blockelement_set_extend_rule(IntPtr @ptr,RustBuffer @rule,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_blockelement_set_fill(IntPtr @ptr,RustBuffer @fill,ref UniffiRustCallStatus _uniffi_out_err
+    );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern IntPtr uniffi_backend_fn_clone_document(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
@@ -1015,6 +1117,66 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_clone_lineelement(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_free_lineelement(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_constructor_lineelement_new(ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_lineelement_get_dash_array(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern double uniffi_backend_fn_method_lineelement_get_dash_offset(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_lineelement_get_fill(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_lineelement_get_stroke(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern double uniffi_backend_fn_method_lineelement_get_stroke_width(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern double uniffi_backend_fn_method_lineelement_get_width(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_lineelement_set_dash_array(IntPtr @ptr,RustBuffer @dashArray,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_lineelement_set_dash_offset(IntPtr @ptr,double @dashOffset,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_lineelement_set_fill(IntPtr @ptr,RustBuffer @fill,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_lineelement_set_stroke(IntPtr @ptr,RustBuffer @stroke,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_lineelement_set_stroke_width(IntPtr @ptr,double @strokeWidth,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_lineelement_set_width(IntPtr @ptr,double @width,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern IntPtr uniffi_backend_fn_clone_palette(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1076,6 +1238,26 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern double uniffi_backend_fn_method_palettestop_get_max(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_clone_pointelement(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_free_pointelement(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_constructor_pointelement_new(ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_pointelement_get_pattern(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_pointelement_set_pattern(IntPtr @ptr,RustBuffer @pattern,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1183,7 +1365,31 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_symbol_add_block_element(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_symbol_add_line_element(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_symbol_add_point_element(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbol_get_block_element(IntPtr @ptr,ulong @index,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern RustBuffer uniffi_backend_fn_method_symbol_get_id(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbol_get_line_element(IntPtr @ptr,ulong @index,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbol_get_point_element(IntPtr @ptr,ulong @index,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1196,6 +1402,10 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern sbyte uniffi_backend_fn_method_symbol_is_point(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern void uniffi_backend_fn_method_symbol_remove_block_element(IntPtr @ptr,ulong @index,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1219,6 +1429,26 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_get_symbol(IntPtr @ptr,ulong @id,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_get_symbols(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_new_block(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_new_line(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern RustBuffer uniffi_backend_fn_method_symbolset_new_point(IntPtr @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern void uniffi_backend_fn_method_symbolset_save(IntPtr @ptr,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1232,6 +1462,10 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern IntPtr uniffi_backend_fn_func_load_project(RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern IntPtr uniffi_backend_fn_func_load_symbol_set(RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1467,6 +1701,26 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_func_load_symbol_set(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_blockelement_get_extend_rule(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_blockelement_get_fill(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_blockelement_set_extend_rule(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_blockelement_set_fill(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_document_get_height(
     );
 
@@ -1559,6 +1813,54 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_get_dash_array(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_get_dash_offset(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_get_fill(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_get_stroke(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_get_stroke_width(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_get_width(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_set_dash_array(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_set_dash_offset(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_set_fill(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_set_stroke(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_set_stroke_width(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_lineelement_set_width(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_palette_get_id(
     );
 
@@ -1600,6 +1902,14 @@ static class _UniFFILib {
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_palettestop_get_max(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_pointelement_get_pattern(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_pointelement_set_pattern(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1663,7 +1973,31 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbol_add_block_element(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbol_add_line_element(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbol_add_point_element(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbol_get_block_element(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_symbol_get_id(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbol_get_line_element(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbol_get_point_element(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1679,11 +2013,35 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbol_remove_block_element(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_symbolset_get_id(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_method_symbolset_get_name(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_get_symbol(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_get_symbols(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_new_block(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_new_line(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_method_symbolset_new_point(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1695,7 +2053,19 @@ static class _UniFFILib {
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_constructor_blockelement_new(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_constructor_lineelement_new(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern ushort uniffi_backend_checksum_constructor_palette_new(
+    );
+
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern ushort uniffi_backend_checksum_constructor_pointelement_new(
     );
 
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
@@ -1738,6 +2108,36 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_func_load_project();
             if (checksum != 48942) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_func_load_project` checksum `48942`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_func_load_symbol_set();
+            if (checksum != 53091) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_func_load_symbol_set` checksum `53091`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_get_extend_rule();
+            if (checksum != 24512) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_get_extend_rule` checksum `24512`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_get_fill();
+            if (checksum != 44897) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_get_fill` checksum `44897`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_set_extend_rule();
+            if (checksum != 56962) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_set_extend_rule` checksum `56962`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_set_fill();
+            if (checksum != 41930) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_set_fill` checksum `41930`, library returned `{checksum}`");
             }
         }
         {
@@ -1879,6 +2279,78 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_dash_array();
+            if (checksum != 29051) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_get_dash_array` checksum `29051`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_dash_offset();
+            if (checksum != 37491) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_get_dash_offset` checksum `37491`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_fill();
+            if (checksum != 1984) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_get_fill` checksum `1984`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_stroke();
+            if (checksum != 37185) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_get_stroke` checksum `37185`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_stroke_width();
+            if (checksum != 63392) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_get_stroke_width` checksum `63392`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_width();
+            if (checksum != 8770) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_get_width` checksum `8770`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_set_dash_array();
+            if (checksum != 56913) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_dash_array` checksum `56913`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_set_dash_offset();
+            if (checksum != 27519) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_dash_offset` checksum `27519`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_set_fill();
+            if (checksum != 14743) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_fill` checksum `14743`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_set_stroke();
+            if (checksum != 22881) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_stroke` checksum `22881`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_set_stroke_width();
+            if (checksum != 5154) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_stroke_width` checksum `5154`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_set_width();
+            if (checksum != 33557) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_width` checksum `33557`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_id();
             if (checksum != 60568) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_id` checksum `60568`, library returned `{checksum}`");
@@ -1942,6 +2414,18 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palettestop_get_max();
             if (checksum != 15042) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palettestop_get_max` checksum `15042`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_pointelement_get_pattern();
+            if (checksum != 2529) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_pointelement_get_pattern` checksum `2529`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_pointelement_set_pattern();
+            if (checksum != 47565) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_pointelement_set_pattern` checksum `47565`, library returned `{checksum}`");
             }
         }
         {
@@ -2035,9 +2519,45 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_add_block_element();
+            if (checksum != 6641) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_add_block_element` checksum `6641`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_add_line_element();
+            if (checksum != 34978) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_add_line_element` checksum `34978`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_add_point_element();
+            if (checksum != 60894) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_add_point_element` checksum `60894`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_get_block_element();
+            if (checksum != 62994) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_get_block_element` checksum `62994`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_get_id();
             if (checksum != 14439) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_get_id` checksum `14439`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_get_line_element();
+            if (checksum != 27923) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_get_line_element` checksum `27923`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_get_point_element();
+            if (checksum != 54408) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_get_point_element` checksum `54408`, library returned `{checksum}`");
             }
         }
         {
@@ -2059,6 +2579,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_remove_block_element();
+            if (checksum != 27764) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_remove_block_element` checksum `27764`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_get_id();
             if (checksum != 40881) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_get_id` checksum `40881`, library returned `{checksum}`");
@@ -2068,6 +2594,36 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_get_name();
             if (checksum != 11360) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_get_name` checksum `11360`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_get_symbol();
+            if (checksum != 50697) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_get_symbol` checksum `50697`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_get_symbols();
+            if (checksum != 7015) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_get_symbols` checksum `7015`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_new_block();
+            if (checksum != 43822) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_new_block` checksum `43822`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_new_line();
+            if (checksum != 28781) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_new_line` checksum `28781`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbolset_new_point();
+            if (checksum != 60490) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbolset_new_point` checksum `60490`, library returned `{checksum}`");
             }
         }
         {
@@ -2083,9 +2639,27 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_constructor_blockelement_new();
+            if (checksum != 58314) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_constructor_blockelement_new` checksum `58314`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_constructor_lineelement_new();
+            if (checksum != 50703) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_constructor_lineelement_new` checksum `50703`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_constructor_palette_new();
             if (checksum != 63856) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_constructor_palette_new` checksum `63856`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_constructor_pointelement_new();
+            if (checksum != 17757) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_constructor_pointelement_new` checksum `17757`, library returned `{checksum}`");
             }
         }
         {
@@ -2341,6 +2915,170 @@ class FfiConverterByteArray: FfiConverterRustBuffer<byte[]> {
     public override void Write(byte[] value, BigEndianStream stream) {
         stream.WriteInt(value.Length);
         stream.WriteBytes(value);
+    }
+}
+
+
+
+public interface IBlockElement {
+    PatternExtendRule GetExtendRule();
+    Fill? GetFill();
+    void SetExtendRule(PatternExtendRule @rule);
+    void SetFill(Fill? @fill);
+}
+public class BlockElement : IBlockElement, IDisposable {
+    protected IntPtr pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public BlockElement(IntPtr pointer) {
+        this.pointer = pointer;
+    }
+
+    ~BlockElement() {
+        Destroy();
+    }
+    public BlockElement() :
+        this(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_constructor_blockelement_new( ref _status)
+)) {}
+
+    protected void FreeRustArcPtr() {
+        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            _UniFFILib.uniffi_backend_fn_free_blockelement(this.pointer, ref status);
+        });
+    }
+
+    protected IntPtr CloneRustArcPtr() {
+        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            return _UniFFILib.uniffi_backend_fn_clone_blockelement(this.pointer, ref status);
+        });
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter() 
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
+            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
+
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter() 
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0) {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<IntPtr> action)
+    {
+        IncrementCallCounter();
+        try {
+            action(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<IntPtr, T> func)
+    {   
+        IncrementCallCounter();
+        try {
+            return func(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    
+    public PatternExtendRule GetExtendRule() {
+        return CallWithPointer(thisPtr => FfiConverterTypePatternExtendRule.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_blockelement_get_extend_rule(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public Fill? GetFill() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeFill.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_blockelement_get_fill(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public void SetExtendRule(PatternExtendRule @rule) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_blockelement_set_extend_rule(thisPtr, FfiConverterTypePatternExtendRule.INSTANCE.Lower(@rule), ref _status)
+));
+    }
+    
+    
+    
+    public void SetFill(Fill? @fill) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_blockelement_set_fill(thisPtr, FfiConverterOptionalTypeFill.INSTANCE.Lower(@fill), ref _status)
+));
+    }
+    
+    
+    
+
+    
+}
+class FfiConverterTypeBlockElement: FfiConverter<BlockElement, IntPtr> {
+    public static FfiConverterTypeBlockElement INSTANCE = new FfiConverterTypeBlockElement();
+
+
+    public override IntPtr Lower(BlockElement value) {
+        return value.CallWithPointer(thisPtr => thisPtr);
+    }
+
+    public override BlockElement Lift(IntPtr value) {
+        return new BlockElement(value);
+    }
+
+    public override BlockElement Read(BigEndianStream stream) {
+        return Lift(new IntPtr(stream.ReadLong()));
+    }
+
+    public override int AllocationSize(BlockElement value) {
+        return 8;
+    }
+
+    public override void Write(BlockElement value, BigEndianStream stream) {
+        stream.WriteLong(Lower(value).ToInt64());
     }
 }
 
@@ -2923,6 +3661,246 @@ class FfiConverterTypeLayer: FfiConverter<Layer, IntPtr> {
 
 
 
+public interface ILineElement {
+    double[] GetDashArray();
+    double GetDashOffset();
+    Fill? GetFill();
+    Stroke? GetStroke();
+    double GetStrokeWidth();
+    double GetWidth();
+    void SetDashArray(double[] @dashArray);
+    void SetDashOffset(double @dashOffset);
+    void SetFill(Fill? @fill);
+    void SetStroke(Stroke? @stroke);
+    void SetStrokeWidth(double @strokeWidth);
+    void SetWidth(double @width);
+}
+public class LineElement : ILineElement, IDisposable {
+    protected IntPtr pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public LineElement(IntPtr pointer) {
+        this.pointer = pointer;
+    }
+
+    ~LineElement() {
+        Destroy();
+    }
+    public LineElement() :
+        this(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_constructor_lineelement_new( ref _status)
+)) {}
+
+    protected void FreeRustArcPtr() {
+        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            _UniFFILib.uniffi_backend_fn_free_lineelement(this.pointer, ref status);
+        });
+    }
+
+    protected IntPtr CloneRustArcPtr() {
+        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            return _UniFFILib.uniffi_backend_fn_clone_lineelement(this.pointer, ref status);
+        });
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter() 
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
+            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
+
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter() 
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0) {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<IntPtr> action)
+    {
+        IncrementCallCounter();
+        try {
+            action(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<IntPtr, T> func)
+    {   
+        IncrementCallCounter();
+        try {
+            return func(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    
+    public double[] GetDashArray() {
+        return CallWithPointer(thisPtr => FfiConverterSequenceDouble.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_get_dash_array(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public double GetDashOffset() {
+        return CallWithPointer(thisPtr => FfiConverterDouble.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_get_dash_offset(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public Fill? GetFill() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeFill.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_get_fill(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public Stroke? GetStroke() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeStroke.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_get_stroke(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public double GetStrokeWidth() {
+        return CallWithPointer(thisPtr => FfiConverterDouble.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_get_stroke_width(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public double GetWidth() {
+        return CallWithPointer(thisPtr => FfiConverterDouble.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_get_width(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public void SetDashArray(double[] @dashArray) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_set_dash_array(thisPtr, FfiConverterSequenceDouble.INSTANCE.Lower(@dashArray), ref _status)
+));
+    }
+    
+    
+    
+    public void SetDashOffset(double @dashOffset) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_set_dash_offset(thisPtr, FfiConverterDouble.INSTANCE.Lower(@dashOffset), ref _status)
+));
+    }
+    
+    
+    
+    public void SetFill(Fill? @fill) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_set_fill(thisPtr, FfiConverterOptionalTypeFill.INSTANCE.Lower(@fill), ref _status)
+));
+    }
+    
+    
+    
+    public void SetStroke(Stroke? @stroke) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_set_stroke(thisPtr, FfiConverterOptionalTypeStroke.INSTANCE.Lower(@stroke), ref _status)
+));
+    }
+    
+    
+    
+    public void SetStrokeWidth(double @strokeWidth) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_set_stroke_width(thisPtr, FfiConverterDouble.INSTANCE.Lower(@strokeWidth), ref _status)
+));
+    }
+    
+    
+    
+    public void SetWidth(double @width) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_lineelement_set_width(thisPtr, FfiConverterDouble.INSTANCE.Lower(@width), ref _status)
+));
+    }
+    
+    
+    
+
+    
+}
+class FfiConverterTypeLineElement: FfiConverter<LineElement, IntPtr> {
+    public static FfiConverterTypeLineElement INSTANCE = new FfiConverterTypeLineElement();
+
+
+    public override IntPtr Lower(LineElement value) {
+        return value.CallWithPointer(thisPtr => thisPtr);
+    }
+
+    public override LineElement Lift(IntPtr value) {
+        return new LineElement(value);
+    }
+
+    public override LineElement Read(BigEndianStream stream) {
+        return Lift(new IntPtr(stream.ReadLong()));
+    }
+
+    public override int AllocationSize(LineElement value) {
+        return 8;
+    }
+
+    public override void Write(LineElement value, BigEndianStream stream) {
+        stream.WriteLong(Lower(value).ToInt64());
+    }
+}
+
+
+
 public interface IPalette {
     string GetId();
     string GetName();
@@ -3270,6 +4248,151 @@ class FfiConverterTypePaletteStop: FfiConverter<PaletteStop, IntPtr> {
     }
 
     public override void Write(PaletteStop value, BigEndianStream stream) {
+        stream.WriteLong(Lower(value).ToInt64());
+    }
+}
+
+
+
+public interface IPointElement {
+    Pattern GetPattern();
+    void SetPattern(Pattern @pattern);
+}
+public class PointElement : IPointElement, IDisposable {
+    protected IntPtr pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public PointElement(IntPtr pointer) {
+        this.pointer = pointer;
+    }
+
+    ~PointElement() {
+        Destroy();
+    }
+    public PointElement() :
+        this(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_constructor_pointelement_new( ref _status)
+)) {}
+
+    protected void FreeRustArcPtr() {
+        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            _UniFFILib.uniffi_backend_fn_free_pointelement(this.pointer, ref status);
+        });
+    }
+
+    protected IntPtr CloneRustArcPtr() {
+        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            return _UniFFILib.uniffi_backend_fn_clone_pointelement(this.pointer, ref status);
+        });
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter() 
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
+            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
+
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter() 
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0) {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<IntPtr> action)
+    {
+        IncrementCallCounter();
+        try {
+            action(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<IntPtr, T> func)
+    {   
+        IncrementCallCounter();
+        try {
+            return func(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    
+    public Pattern GetPattern() {
+        return CallWithPointer(thisPtr => FfiConverterTypePattern.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_pointelement_get_pattern(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public void SetPattern(Pattern @pattern) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_pointelement_set_pattern(thisPtr, FfiConverterTypePattern.INSTANCE.Lower(@pattern), ref _status)
+));
+    }
+    
+    
+    
+
+    
+}
+class FfiConverterTypePointElement: FfiConverter<PointElement, IntPtr> {
+    public static FfiConverterTypePointElement INSTANCE = new FfiConverterTypePointElement();
+
+
+    public override IntPtr Lower(PointElement value) {
+        return value.CallWithPointer(thisPtr => thisPtr);
+    }
+
+    public override PointElement Lift(IntPtr value) {
+        return new PointElement(value);
+    }
+
+    public override PointElement Read(BigEndianStream stream) {
+        return Lift(new IntPtr(stream.ReadLong()));
+    }
+
+    public override int AllocationSize(PointElement value) {
+        return 8;
+    }
+
+    public override void Write(PointElement value, BigEndianStream stream) {
         stream.WriteLong(Lower(value).ToInt64());
     }
 }
@@ -3799,10 +4922,17 @@ class FfiConverterTypeRustBackend: FfiConverter<RustBackend, IntPtr> {
 
 
 public interface ISymbol {
+    void AddBlockElement();
+    void AddLineElement();
+    void AddPointElement();
+    BlockElement? GetBlockElement(ulong @index);
     string GetId();
+    LineElement? GetLineElement(ulong @index);
+    PointElement? GetPointElement(ulong @index);
     bool IsBlock();
     bool IsLine();
     bool IsPoint();
+    void RemoveBlockElement(ulong @index);
 }
 public class Symbol : ISymbol, IDisposable {
     protected IntPtr pointer;
@@ -3893,10 +5023,61 @@ public class Symbol : ISymbol, IDisposable {
     }
 
     
+    public void AddBlockElement() {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_add_block_element(thisPtr,  ref _status)
+));
+    }
+    
+    
+    
+    public void AddLineElement() {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_add_line_element(thisPtr,  ref _status)
+));
+    }
+    
+    
+    
+    public void AddPointElement() {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_add_point_element(thisPtr,  ref _status)
+));
+    }
+    
+    
+    
+    public BlockElement? GetBlockElement(ulong @index) {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeBlockElement.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_get_block_element(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), ref _status)
+)));
+    }
+    
+    
     public string GetId() {
         return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_symbol_get_id(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public LineElement? GetLineElement(ulong @index) {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeLineElement.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_get_line_element(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), ref _status)
+)));
+    }
+    
+    
+    public PointElement? GetPointElement(ulong @index) {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypePointElement.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_get_point_element(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), ref _status)
 )));
     }
     
@@ -3923,6 +5104,15 @@ public class Symbol : ISymbol, IDisposable {
     _UniFFILib.uniffi_backend_fn_method_symbol_is_point(thisPtr,  ref _status)
 )));
     }
+    
+    
+    public void RemoveBlockElement(ulong @index) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_remove_block_element(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), ref _status)
+));
+    }
+    
     
     
 
@@ -3958,6 +5148,11 @@ class FfiConverterTypeSymbol: FfiConverter<Symbol, IntPtr> {
 public interface ISymbolSet {
     string GetId();
     string GetName();
+    Symbol? GetSymbol(ulong @id);
+    Symbol[] GetSymbols();
+    ulong? NewBlock();
+    ulong? NewLine();
+    ulong? NewPoint();
     /// <exception cref="Exception"></exception>
     void Save(string @path);
     void SetName(string @name);
@@ -4068,6 +5263,46 @@ public class SymbolSet : ISymbolSet, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_symbolset_get_name(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public Symbol? GetSymbol(ulong @id) {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeSymbol.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_get_symbol(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@id), ref _status)
+)));
+    }
+    
+    
+    public Symbol[] GetSymbols() {
+        return CallWithPointer(thisPtr => FfiConverterSequenceTypeSymbol.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_get_symbols(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public ulong? NewBlock() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_new_block(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public ulong? NewLine() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_new_line(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public ulong? NewPoint() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbolset_new_point(thisPtr,  ref _status)
 )));
     }
     
@@ -4256,6 +5491,74 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
 
 
 
+public record Fill {
+    
+    public record Color (
+        Mapress.Backend.Color @v1
+    ) : Fill {}
+    
+    public record Pattern (
+        Mapress.Backend.Pattern @v1
+    ) : Fill {}
+    
+
+    
+}
+
+class FfiConverterTypeFill : FfiConverterRustBuffer<Fill>{
+    public static FfiConverterRustBuffer<Fill> INSTANCE = new FfiConverterTypeFill();
+
+    public override Fill Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1:
+                return new Fill.Color(
+                    FfiConverterTypeColor.INSTANCE.Read(stream)
+                );
+            case 2:
+                return new Fill.Pattern(
+                    FfiConverterTypePattern.INSTANCE.Read(stream)
+                );
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeFill.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(Fill value) {
+        switch (value) {
+            case Fill.Color variant_value:
+                return 4
+                    + FfiConverterTypeColor.INSTANCE.AllocationSize(variant_value.@v1);
+            case Fill.Pattern variant_value:
+                return 4
+                    + FfiConverterTypePattern.INSTANCE.AllocationSize(variant_value.@v1);
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeFill.AllocationSize()", value));
+        }
+    }
+
+    public override void Write(Fill value, BigEndianStream stream) {
+        switch (value) {
+            case Fill.Color variant_value:
+                stream.WriteInt(1);
+                FfiConverterTypeColor.INSTANCE.Write(variant_value.@v1, stream);
+                break;
+            case Fill.Pattern variant_value:
+                stream.WriteInt(2);
+                FfiConverterTypePattern.INSTANCE.Write(variant_value.@v1, stream);
+                break;
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeFill.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
 public enum GradientFormula: int {
     
     Linear
@@ -4279,6 +5582,180 @@ class FfiConverterTypeGradientFormula: FfiConverterRustBuffer<GradientFormula> {
 
     public override void Write(GradientFormula value, BigEndianStream stream) {
         stream.WriteInt((int)value + 1);
+    }
+}
+
+
+
+
+
+
+
+public record Pattern {
+    
+    public record Circle (
+        double @radius,
+        Color @color
+    ) : Pattern {}
+    
+    public record Svg (
+        string @source,
+        double @x,
+        double @y,
+        double @width,
+        double @height
+    ) : Pattern {}
+    
+
+    
+}
+
+class FfiConverterTypePattern : FfiConverterRustBuffer<Pattern>{
+    public static FfiConverterRustBuffer<Pattern> INSTANCE = new FfiConverterTypePattern();
+
+    public override Pattern Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1:
+                return new Pattern.Circle(
+                    FfiConverterDouble.INSTANCE.Read(stream),
+                    FfiConverterTypeColor.INSTANCE.Read(stream)
+                );
+            case 2:
+                return new Pattern.Svg(
+                    FfiConverterString.INSTANCE.Read(stream),
+                    FfiConverterDouble.INSTANCE.Read(stream),
+                    FfiConverterDouble.INSTANCE.Read(stream),
+                    FfiConverterDouble.INSTANCE.Read(stream),
+                    FfiConverterDouble.INSTANCE.Read(stream)
+                );
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypePattern.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(Pattern value) {
+        switch (value) {
+            case Pattern.Circle variant_value:
+                return 4
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.@radius)
+                    + FfiConverterTypeColor.INSTANCE.AllocationSize(variant_value.@color);
+            case Pattern.Svg variant_value:
+                return 4
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@source)
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.@x)
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.@y)
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.@width)
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.@height);
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypePattern.AllocationSize()", value));
+        }
+    }
+
+    public override void Write(Pattern value, BigEndianStream stream) {
+        switch (value) {
+            case Pattern.Circle variant_value:
+                stream.WriteInt(1);
+                FfiConverterDouble.INSTANCE.Write(variant_value.@radius, stream);
+                FfiConverterTypeColor.INSTANCE.Write(variant_value.@color, stream);
+                break;
+            case Pattern.Svg variant_value:
+                stream.WriteInt(2);
+                FfiConverterString.INSTANCE.Write(variant_value.@source, stream);
+                FfiConverterDouble.INSTANCE.Write(variant_value.@x, stream);
+                FfiConverterDouble.INSTANCE.Write(variant_value.@y, stream);
+                FfiConverterDouble.INSTANCE.Write(variant_value.@width, stream);
+                FfiConverterDouble.INSTANCE.Write(variant_value.@height, stream);
+                break;
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypePattern.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
+public enum PatternExtendRule: int {
+    
+    Repeat,
+    Static
+}
+
+class FfiConverterTypePatternExtendRule: FfiConverterRustBuffer<PatternExtendRule> {
+    public static FfiConverterTypePatternExtendRule INSTANCE = new FfiConverterTypePatternExtendRule();
+
+    public override PatternExtendRule Read(BigEndianStream stream) {
+        var value = stream.ReadInt() - 1;
+        if (Enum.IsDefined(typeof(PatternExtendRule), value)) {
+            return (PatternExtendRule)value;
+        } else {
+            throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypePatternExtendRule.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(PatternExtendRule value) {
+        return 4;
+    }
+
+    public override void Write(PatternExtendRule value, BigEndianStream stream) {
+        stream.WriteInt((int)value + 1);
+    }
+}
+
+
+
+
+
+
+
+public record Stroke {
+    
+    public record Color (
+        Mapress.Backend.Color @v1
+    ) : Stroke {}
+    
+
+    
+}
+
+class FfiConverterTypeStroke : FfiConverterRustBuffer<Stroke>{
+    public static FfiConverterRustBuffer<Stroke> INSTANCE = new FfiConverterTypeStroke();
+
+    public override Stroke Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1:
+                return new Stroke.Color(
+                    FfiConverterTypeColor.INSTANCE.Read(stream)
+                );
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeStroke.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(Stroke value) {
+        switch (value) {
+            case Stroke.Color variant_value:
+                return 4
+                    + FfiConverterTypeColor.INSTANCE.AllocationSize(variant_value.@v1);
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeStroke.AllocationSize()", value));
+        }
+    }
+
+    public override void Write(Stroke value, BigEndianStream stream) {
+        switch (value) {
+            case Stroke.Color variant_value:
+                stream.WriteInt(1);
+                FfiConverterTypeColor.INSTANCE.Write(variant_value.@v1, stream);
+                break;
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeStroke.Write()", value));
+        }
     }
 }
 
@@ -4380,6 +5857,37 @@ class FfiConverterOptionalByteArray: FfiConverterRustBuffer<byte[]?> {
 
 
 
+class FfiConverterOptionalTypeBlockElement: FfiConverterRustBuffer<BlockElement?> {
+    public static FfiConverterOptionalTypeBlockElement INSTANCE = new FfiConverterOptionalTypeBlockElement();
+
+    public override BlockElement? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeBlockElement.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(BlockElement? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeBlockElement.INSTANCE.AllocationSize((BlockElement)value);
+        }
+    }
+
+    public override void Write(BlockElement? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeBlockElement.INSTANCE.Write((BlockElement)value, stream);
+        }
+    }
+}
+
+
+
+
 class FfiConverterOptionalTypeDocument: FfiConverterRustBuffer<Document?> {
     public static FfiConverterOptionalTypeDocument INSTANCE = new FfiConverterOptionalTypeDocument();
 
@@ -4435,6 +5943,99 @@ class FfiConverterOptionalTypeLayer: FfiConverterRustBuffer<Layer?> {
         } else {
             stream.WriteByte(1);
             FfiConverterTypeLayer.INSTANCE.Write((Layer)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypeLineElement: FfiConverterRustBuffer<LineElement?> {
+    public static FfiConverterOptionalTypeLineElement INSTANCE = new FfiConverterOptionalTypeLineElement();
+
+    public override LineElement? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeLineElement.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(LineElement? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeLineElement.INSTANCE.AllocationSize((LineElement)value);
+        }
+    }
+
+    public override void Write(LineElement? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeLineElement.INSTANCE.Write((LineElement)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypePointElement: FfiConverterRustBuffer<PointElement?> {
+    public static FfiConverterOptionalTypePointElement INSTANCE = new FfiConverterOptionalTypePointElement();
+
+    public override PointElement? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypePointElement.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(PointElement? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypePointElement.INSTANCE.AllocationSize((PointElement)value);
+        }
+    }
+
+    public override void Write(PointElement? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypePointElement.INSTANCE.Write((PointElement)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypeSymbol: FfiConverterRustBuffer<Symbol?> {
+    public static FfiConverterOptionalTypeSymbol INSTANCE = new FfiConverterOptionalTypeSymbol();
+
+    public override Symbol? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeSymbol.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(Symbol? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeSymbol.INSTANCE.AllocationSize((Symbol)value);
+        }
+    }
+
+    public override void Write(Symbol? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeSymbol.INSTANCE.Write((Symbol)value, stream);
         }
     }
 }
@@ -4498,6 +6099,114 @@ class FfiConverterOptionalTypeVecRaw: FfiConverterRustBuffer<VecRaw?> {
             stream.WriteByte(1);
             FfiConverterTypeVecRaw.INSTANCE.Write((VecRaw)value, stream);
         }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypeFill: FfiConverterRustBuffer<Fill?> {
+    public static FfiConverterOptionalTypeFill INSTANCE = new FfiConverterOptionalTypeFill();
+
+    public override Fill? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeFill.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(Fill? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeFill.INSTANCE.AllocationSize((Fill)value);
+        }
+    }
+
+    public override void Write(Fill? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeFill.INSTANCE.Write((Fill)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypeStroke: FfiConverterRustBuffer<Stroke?> {
+    public static FfiConverterOptionalTypeStroke INSTANCE = new FfiConverterOptionalTypeStroke();
+
+    public override Stroke? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeStroke.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(Stroke? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeStroke.INSTANCE.AllocationSize((Stroke)value);
+        }
+    }
+
+    public override void Write(Stroke? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeStroke.INSTANCE.Write((Stroke)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterSequenceDouble: FfiConverterRustBuffer<double[]> {
+    public static FfiConverterSequenceDouble INSTANCE = new FfiConverterSequenceDouble();
+
+    public override double[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new double[(length)];
+        var readFn = FfiConverterDouble.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(double[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterDouble.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(double[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterDouble.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
     }
 }
 
@@ -4638,6 +6347,52 @@ class FfiConverterSequenceTypePaletteStop: FfiConverterRustBuffer<PaletteStop[]>
         value.ForEach(item => writerFn(item, stream));
     }
 }
+
+
+
+
+class FfiConverterSequenceTypeSymbol: FfiConverterRustBuffer<Symbol[]> {
+    public static FfiConverterSequenceTypeSymbol INSTANCE = new FfiConverterSequenceTypeSymbol();
+
+    public override Symbol[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new Symbol[(length)];
+        var readFn = FfiConverterTypeSymbol.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(Symbol[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeSymbol.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(Symbol[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeSymbol.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
 #pragma warning restore 8625
 public static class BackendMethods {
     /// <exception cref="Exception"></exception>
@@ -4654,6 +6409,15 @@ public static class BackendMethods {
         return FfiConverterTypeProject.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_func_load_project(FfiConverterString.INSTANCE.Lower(@path), ref _status)
+));
+    }
+
+
+    /// <exception cref="Exception"></exception>
+    public static SymbolSet LoadSymbolSet(string @path) {
+        return FfiConverterTypeSymbolSet.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_func_load_symbol_set(FfiConverterString.INSTANCE.Lower(@path), ref _status)
 ));
     }
 

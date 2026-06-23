@@ -1,12 +1,16 @@
 mod backend;
 mod color;
 mod document;
+mod element;
 mod errors;
+mod fill;
 mod gradient;
 mod layer;
 mod palette;
+mod pattern;
 mod project;
 mod resources;
+mod stroke;
 mod symbol;
 mod symbol_set;
 
@@ -23,7 +27,11 @@ use mapress_core::{
         gradient::Gradient as CoreGradient,
         palette::{Palette as CorePalette, PaletteStop as CorePaletteStop},
     },
-    vector::symbol::{Symbol as CoreSymbol, SymbolSet as CoreSymbolSet},
+    vector::symbol::{
+        BlockElement as CoreBlockElement, LineElement as CoreLineElement,
+        PointElement as CorePointElement, Symbol as CoreSymbol, SymbolId,
+        SymbolSet as CoreSymbolSet,
+    },
 };
 use mapress_mpp::read_from_file;
 use parking_lot::RwLock;
@@ -31,15 +39,16 @@ use parking_lot::RwLock;
 use crate::errors::Error;
 
 #[derive(uniffi::Object)]
-struct Document {
-    inner: Arc<RwLock<CoreDocument>>,
-    layer_id_factory: Arc<RwLock<Factory<LayerId>>>,
+struct BlockElement {
+    inner: Arc<RwLock<CoreBlockElement>>,
 }
 
-#[derive(uniffi::Object)]
-struct Layer {
-    id: LayerId,
-    inner: Arc<RwLock<CoreLayer>>,
+#[uniffi::export]
+impl BlockElement {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        BlockElement::from(CoreBlockElement::default())
+    }
 }
 
 #[derive(uniffi::Record)]
@@ -51,8 +60,33 @@ struct Color {
 }
 
 #[derive(uniffi::Object)]
+struct Document {
+    inner: Arc<RwLock<CoreDocument>>,
+    layer_id_factory: Arc<RwLock<Factory<LayerId>>>,
+}
+
+#[derive(uniffi::Object)]
 struct Gradient {
     inner: Arc<RwLock<CoreGradient>>,
+}
+
+#[derive(uniffi::Object)]
+struct Layer {
+    id: LayerId,
+    inner: Arc<RwLock<CoreLayer>>,
+}
+
+#[derive(uniffi::Object)]
+struct LineElement {
+    inner: Arc<RwLock<CoreLineElement>>,
+}
+
+#[uniffi::export]
+impl LineElement {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        LineElement::from(CoreLineElement::default())
+    }
 }
 
 #[derive(uniffi::Object)]
@@ -71,6 +105,19 @@ impl Palette {
 #[derive(uniffi::Object)]
 struct PaletteStop {
     inner: Arc<CorePaletteStop>,
+}
+
+#[derive(uniffi::Object)]
+struct PointElement {
+    inner: Arc<RwLock<CorePointElement>>,
+}
+
+#[uniffi::export]
+impl PointElement {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        PointElement::from(CorePointElement::default())
+    }
 }
 
 #[derive(uniffi::Object)]
@@ -118,12 +165,14 @@ impl RustBackend {
 
 #[derive(uniffi::Object)]
 struct Symbol {
+    id: SymbolId,
     inner: Arc<RwLock<CoreSymbol>>,
 }
 
 #[derive(uniffi::Object)]
 struct SymbolSet {
     inner: Arc<RwLock<CoreSymbolSet>>,
+    symbol_id_factory: Arc<RwLock<Factory<SymbolId>>>,
 }
 
 #[uniffi::export]
@@ -152,6 +201,14 @@ fn load_palette(path: String) -> Result<Palette, Error> {
 fn load_project(path: String) -> Result<Project, Error> {
     match read_from_file::<_, CoreProject>(&path) {
         Ok(data) => Ok(Project::from(data)),
+        Err(err) => Err(Error::from(err)),
+    }
+}
+
+#[uniffi::export]
+fn load_symbol_set(path: String) -> Result<SymbolSet, Error> {
+    match read_from_file::<_, CoreSymbolSet>(&path) {
+        Ok(data) => Ok(SymbolSet::from(data)),
         Err(err) => Err(Error::from(err)),
     }
 }

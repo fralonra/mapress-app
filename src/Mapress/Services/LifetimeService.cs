@@ -93,8 +93,10 @@ public sealed class LifetimeService
     // TEST this is for test !!!
     private void TestStartup()
     {
-        CreatePalettes();
+        // CreatePalettes();
+        // CreateSymbolSets();
         LoadPalettes();
+        LoadSymbolSets();
         CreateProject();
 
         static void CreatePalettes()
@@ -109,7 +111,7 @@ public sealed class LifetimeService
                 palette.NewStopColor(1, new Color(128, 128, 128, 255), null);
 
                 palette.Save(Path.Join(
-                    SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}, .json")
+                    SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}.yaml")
                 );
             }
 
@@ -124,7 +126,56 @@ public sealed class LifetimeService
                 palette.NewStopColor(1, new Color(229, 217, 194, 255), null);
 
                 palette.Save(Path.Join(
-                    SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}, .json")
+                    SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}.yaml")
+                );
+            }
+        }
+
+        static void CreateSymbolSets()
+        {
+            {
+                var symbolSet = new SymbolSet();
+                symbolSet.SetName("Default");
+
+                {
+                    var symbolId = symbolSet.NewBlock();
+                    if (symbolId is ulong id)
+                    {
+                        var symbol = symbolSet.GetSymbol(id);
+                        symbol?.AddBlockElement();
+                        var element = symbol?.GetBlockElement(0);
+                        element?.SetFill(new Fill.Color(new Color(255, 255, 0, 0)));
+                    }
+                }
+
+                {
+                    var symbolId = symbolSet.NewLine();
+                    if (symbolId is ulong id)
+                    {
+                        var symbol = symbolSet.GetSymbol(id);
+                        symbol?.AddLineElement();
+                        var element = symbol?.GetLineElement(0);
+                        element?.SetFill(new Fill.Color(new Color(255, 255, 255, 255)));
+                        element?.SetStroke(new Stroke.Color(new Color(0, 0, 0, 0)));
+                        element?.SetStrokeWidth(2);
+                    }
+                }
+
+                {
+                    var symbolId = symbolSet.NewPoint();
+                    if (symbolId is ulong id)
+                    {
+                        var symbol = symbolSet.GetSymbol(id);
+                        symbol?.AddPointElement();
+                        var element = symbol?.GetPointElement(0);
+                        element?.SetPattern(new Pattern.Svg(
+                            """<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" version="1.1" viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:2"/></svg>"""
+                        , 24, 24, 48, 48));
+                    }
+                }
+
+                symbolSet.Save(Path.Join(
+                    SettingService.Current.SystemSettings.SymbolSetFolder, $"{symbolSet.GetId()}.yaml")
                 );
             }
         }
@@ -156,13 +207,27 @@ public sealed class LifetimeService
 
         static void LoadPalettes()
         {
-            foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.PaletteFolder, "*.json"))
+            foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.PaletteFolder, "*.yaml"))
             {
                 try
                 {
                     var palette = BackendMethods.LoadPalette(file);
                     var model = new PaletteModel(palette);
                     PaletteService.Current.Register(model);
+                }
+                catch (Backend.Exception) { }
+            }
+        }
+
+        static void LoadSymbolSets()
+        {
+            foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.SymbolSetFolder, "*.yaml"))
+            {
+                try
+                {
+                    var symbolSet = BackendMethods.LoadSymbolSet(file);
+                    var model = new SymbolSetModel(symbolSet);
+                    SymbolSetService.Current.Register(model);
                 }
                 catch (Backend.Exception) { }
             }
