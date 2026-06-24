@@ -5,6 +5,7 @@ mod element;
 mod errors;
 mod fill;
 mod gradient;
+mod io;
 mod layer;
 mod palette;
 mod pattern;
@@ -36,7 +37,7 @@ use mapress_core::{
 use mapress_mpp::read_from_file;
 use parking_lot::RwLock;
 
-use crate::errors::Error;
+use crate::{errors::Error, io::read_from_yaml};
 
 #[derive(uniffi::Object)]
 struct BlockElement {
@@ -191,7 +192,7 @@ struct VecRaw {
 
 #[uniffi::export]
 fn load_palette(path: String) -> Result<Palette, Error> {
-    match read_from_file::<_, CorePalette>(&path) {
+    match read_from_yaml::<_, CorePalette>(&path) {
         Ok(data) => Ok(Palette::from(data)),
         Err(err) => Err(Error::from(err)),
     }
@@ -207,7 +208,7 @@ fn load_project(path: String) -> Result<Project, Error> {
 
 #[uniffi::export]
 fn load_symbol_set(path: String) -> Result<SymbolSet, Error> {
-    match read_from_file::<_, CoreSymbolSet>(&path) {
+    match read_from_yaml::<_, CoreSymbolSet>(&path) {
         Ok(data) => Ok(SymbolSet::from(data)),
         Err(err) => Err(Error::from(err)),
     }

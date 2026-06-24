@@ -5,6 +5,12 @@ pub enum Error {
     Io(String),
 }
 
+impl From<std::io::Error> for Error {
+    fn from(value: std::io::Error) -> Self {
+        Error::Io(value.to_string())
+    }
+}
+
 impl From<mapress_mpp::Error> for Error {
     fn from(value: mapress_mpp::Error) -> Self {
         match value {
@@ -12,9 +18,21 @@ impl From<mapress_mpp::Error> for Error {
                 Error::Io(format!("Invalid file name: {path}"))
             }
             mapress_mpp::Error::Io(error) => Error::Io(error.to_string()),
-            mapress_mpp::Error::Ser(error) => Error::Io(error.to_string()),
-            mapress_mpp::Error::Yaml(error) => Error::Io(error.to_string()),
+            mapress_mpp::Error::RmpEncode(error) => Error::Io(error.to_string()),
+            mapress_mpp::Error::RmpDecode(error) => Error::Io(error.to_string()),
         }
+    }
+}
+
+impl From<serde_saphyr::Error> for Error {
+    fn from(value: serde_saphyr::Error) -> Self {
+        Error::Io(value.to_string())
+    }
+}
+
+impl From<serde_saphyr::ser::Error> for Error {
+    fn from(value: serde_saphyr::ser::Error) -> Self {
+        Error::Io(value.to_string())
     }
 }
 

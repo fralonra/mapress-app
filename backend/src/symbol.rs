@@ -44,8 +44,12 @@ impl Symbol {
             .map(|element| Arc::new(BlockElement::from(element.clone())))
     }
 
-    fn get_id(&self) -> String {
-        self.inner.read().id.to_string()
+    fn get_desc(&self) -> String {
+        self.inner.read().desc.clone()
+    }
+
+    fn get_id(&self) -> u64 {
+        self.id
     }
 
     fn get_line_element(&self, index: u64) -> Option<Arc<LineElement>> {
@@ -86,6 +90,10 @@ impl Symbol {
         };
 
         elements.remove(index as usize);
+    }
+
+    fn set_desc(&self, desc: String) {
+        self.inner.write().desc = desc;
     }
 }
 

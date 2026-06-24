@@ -1,12 +1,11 @@
 use std::sync::Arc;
 
 use mapress_core::raster::{gradient::Gradient, palette::PaletteStopPattern};
-use mapress_mpp::write_to_file;
 use parking_lot::RwLock;
 
 use crate::{
     Color, CorePalette, CorePaletteStop, Palette, PaletteStop, errors::Error,
-    gradient::GradientFormula,
+    gradient::GradientFormula, io::write_to_yaml,
 };
 
 #[uniffi::export]
@@ -65,7 +64,7 @@ impl Palette {
     }
 
     fn save(&self, path: String) -> Result<(), Error> {
-        write_to_file(&*self.inner.read(), &path).map_err(|err| Error::from(err))
+        write_to_yaml(&*self.inner.read(), &path).map_err(|err| Error::from(err))
     }
 
     fn set_name(&self, name: String) {
