@@ -48,7 +48,7 @@ public sealed class CanvasService : NotifyPropChanged
         RedrawFlag = !RedrawFlag;
     }
 
-    public void TranslateTo(CanvasModel canvas, Vector translate)
+    public static void TranslateTo(CanvasModel canvas, Vector translate)
     {
         var halfPaperWidth = canvas.Paper.Width * canvas.Scale * 0.5;
         var halfPaperHeight = canvas.Paper.Height * canvas.Scale * 0.5;
@@ -68,23 +68,23 @@ public sealed class CanvasService : NotifyPropChanged
         canvas.Translate = translate;
     }
 
-    public void TranslateX(CanvasModel canvas, double x)
+    public static void TranslateX(CanvasModel canvas, double x)
     {
         TranslateTo(canvas, canvas.Translate.WithX(canvas.Translate.X + x * _translateMultiplier));
     }
 
-    public void TranslateY(CanvasModel canvas, double y)
+    public static void TranslateY(CanvasModel canvas, double y)
     {
         TranslateTo(canvas, canvas.Translate.WithY(canvas.Translate.Y + y * _translateMultiplier));
     }
 
-    public void Zoom(CanvasModel canvas, double delta)
+    public static void Zoom(CanvasModel canvas, double delta)
     {
         var step = canvas.Scale < 1 ? 0.5 : canvas.Scale > 2 ? 2 : 1;
         ZoomTo(canvas, canvas.Scale + step * delta);
     }
 
-    public void ZoomTo(CanvasModel canvas, double scale)
+    public static void ZoomTo(CanvasModel canvas, double scale)
     {
         canvas.Scale = Math.Clamp(scale, 0.1, 10);
     }

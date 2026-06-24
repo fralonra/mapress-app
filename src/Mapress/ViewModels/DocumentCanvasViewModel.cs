@@ -165,27 +165,27 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public void TranslateTo(Vector translate)
     {
-        CanvasService.Current.TranslateTo(_canvas, translate);
+        CanvasService.TranslateTo(_canvas, translate);
     }
 
     public void TranslateX(double x)
     {
-        CanvasService.Current.TranslateX(_canvas, x);
+        CanvasService.TranslateX(_canvas, x);
     }
 
     public void TranslateY(double y)
     {
-        CanvasService.Current.TranslateY(_canvas, y);
+        CanvasService.TranslateY(_canvas, y);
     }
 
     public void Zoom(double delta)
     {
-        CanvasService.Current.Zoom(_canvas, delta);
+        CanvasService.Zoom(_canvas, delta);
     }
 
     public void ZoomTo(double scale)
     {
-        CanvasService.Current.ZoomTo(_canvas, scale);
+        CanvasService.ZoomTo(_canvas, scale);
     }
 
     private void AdjustCanvas()
