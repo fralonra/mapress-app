@@ -31,6 +31,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             new SelectTool(),
             new BrushTool(),
             new SculptTool(),
+            new BulldozerTool(),
             new BucketFillTool()
         ]);
 
@@ -39,6 +40,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             (ZoomTool.ToolKey, new ZoomConfig()),
             (BrushTool.ToolKey, new BrushConfig()),
             (SculptTool.ToolKey, new SculptConfig()),
+            (BulldozerTool.ToolKey, new BulldozerConfig()),
             (BucketFillTool.ToolKey, new BucketFillConfig()),
         };
 

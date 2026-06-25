@@ -1,5 +1,5 @@
 using System;
-using Avalonia.Input;
+using Avalonia;
 using Mapress.Actions;
 using Material.Icons;
 using ReactiveUI.SourceGenerators;
@@ -8,7 +8,10 @@ namespace Mapress.Tools;
 
 public sealed partial class BulldozerTool : BrushToolBase<BulldozerAction>
 {
-    public static string ToolKey = "Bulldozer";
+    public const string ToolKey = "Bulldozer";
+
+    private double _sum = 0;
+    private double _computePixelCount = 0;
 
     [Reactive] private double _force = 0.1;
 
@@ -20,6 +23,8 @@ public sealed partial class BulldozerTool : BrushToolBase<BulldozerAction>
     )
     {
         Brush.Hardness = 0.5;
+
+        _preCompute = true;
     }
 
     protected override BulldozerAction NewAction(ToolData data)
@@ -34,23 +39,22 @@ public sealed partial class BulldozerTool : BrushToolBase<BulldozerAction>
             return 0;
         }
 
-        // double value;
-        // if (Mode == BulldozerMode.Depress)
-        // {
-        //     value = buffer[index] - Offset * force;
-        // }
-        // else
-        // {
-        //     value = buffer[index] + Offset * force;
-        // }
+        return (_sum / _computePixelCount - buffer[index]) * force;
+    }
 
-        // value = Math.Clamp(value, Min ?? double.MinValue, Max ?? double.MaxValue);
-        // if (buffer[index] == value)
-        // {
-        //     return 0;
-        // }
+    protected override void PreCompute(Span<double> buffer, int index)
+    {
+        _sum += buffer[index];
+        _computePixelCount += 1;
+    }
 
-        // return value - buffer[index];
-        return 0;
+    public override bool OnPointerUp(Point position, ToolData data)
+    {
+        base.OnPointerUp(position, data);
+
+        _sum = 0;
+        _computePixelCount = 0;
+
+        return false;
     }
 }

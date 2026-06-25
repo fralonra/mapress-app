@@ -14,7 +14,7 @@ public enum SculptMode
 
 public sealed partial class SculptTool : BrushToolBase<SculptAction>
 {
-    public static string ToolKey = "Sculpt";
+    public const string ToolKey = "Sculpt";
 
     [Reactive] private SculptMode _mode = SculptMode.Elevate;
 

@@ -11,7 +11,7 @@ namespace Mapress.Tools;
 
 public sealed partial class BucketFillTool : ToolBase
 {
-    public static string ToolKey = "BucketFill";
+    public const string ToolKey = "BucketFill";
 
     [Reactive] private double _threshole = 0.5;
     [Reactive] private double _value = 0;

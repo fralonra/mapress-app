@@ -7,7 +7,7 @@ namespace Mapress.Tools;
 
 public sealed partial class BrushTool : BrushToolBase<BrushAction>
 {
-    public static string ToolKey = "Brush";
+    public const string ToolKey = "Brush";
 
     [Reactive] private double _value = 0;
 

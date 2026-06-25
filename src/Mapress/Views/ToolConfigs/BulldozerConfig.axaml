@@ -1,0 +1,29 @@
+<UserControl
+    x:Class="Mapress.Views.ToolConfigs.BulldozerConfig"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
+    x:DataType="vm:BulldozerConfigViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Label
+            VerticalAlignment="Center"
+            Content="Brush Size"
+            Target="Size" />
+        <Slider
+            x:Name="Size"
+            Width="96"
+            Height="48"
+            IsSnapToTickEnabled="True"
+            Maximum="{Binding SizeMax}"
+            Minimum="{Binding SizeMin}"
+            TickFrequency="1"
+            Value="{Binding Size}" />
+        <NumericUpDown
+            VerticalContentAlignment="Center"
+            Maximum="{Binding SizeMax}"
+            Minimum="{Binding SizeMin}"
+            Value="{Binding Size}" />
+    </StackPanel>
+
+</UserControl>

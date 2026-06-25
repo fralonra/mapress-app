@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Numerics;
 using Avalonia;
 using Avalonia.Input;
@@ -33,6 +32,7 @@ public abstract partial class BrushToolBase<T>(
     private HashSet<Point> _visitedPoints = [];
 
     protected T? _action;
+    protected bool _preCompute = false;
 
     public Brush.Brush Brush
     {
@@ -50,6 +50,10 @@ public abstract partial class BrushToolBase<T>(
     [Reactive] protected double _size = 10;
 
     protected abstract T NewAction(ToolData data);
+
+    protected abstract double Plot(Span<double> buffer, int index, double force);
+
+    protected virtual void PreCompute(Span<double> buffer, int index) { }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
@@ -107,17 +111,15 @@ public abstract partial class BrushToolBase<T>(
         return redrawn;
     }
 
-    protected abstract double Plot(Span<double> buffer, int index, double force);
-
     private bool Apply(Point position, RasterLayerModel data, Span<double> buffer)
     {
         var modified = false;
-        if (_action is null)
+        if (_action is null || _lastMousePosition is null)
         {
             return modified;
         }
 
-        var lastPosition = (Point)_lastMousePosition!;
+        var lastPosition = _lastMousePosition.Value;
         var halfSize = Size * 0.5;
 
         var width = data.Width;
@@ -130,6 +132,17 @@ public abstract partial class BrushToolBase<T>(
 
         var segmentA = new Vector2((float)lastPosition.X, (float)lastPosition.Y);
         var segmentB = new Vector2((float)position.X, (float)position.Y);
+
+        if (_preCompute)
+        {
+            for (var x = minX; x <= maxX; x++)
+            {
+                for (var y = minY; y <= maxY; y++)
+                {
+                    PreCompute(buffer, y * width + x);
+                }
+            }
+        }
 
         for (var x = minX; x <= maxX; x++)
         {

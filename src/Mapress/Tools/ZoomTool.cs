@@ -17,7 +17,7 @@ public enum ZoomMode
 
 public sealed partial class ZoomTool : ToolBase
 {
-    public static string ToolKey = "Zoom";
+    public const string ToolKey = "Zoom";
 
     private CanvasModel? _canvas;
     private bool _pendingCursor = false;
