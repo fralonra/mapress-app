@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using Avalonia.Media;
+using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -59,9 +60,9 @@ public partial class PaletteStopViewModel : ViewModelBase
         _data = data;
 
         var border = _data.Border;
-        Border = border is null ? null : ToColor(border);
+        Border = border is null ? null : Utils.ToColor(border);
         // TODO
-        Color = ToColor(_data.Color);
+        Color = Utils.ToColor(_data.Color);
         Max = _data.Max;
 
         // this.WhenAnyValue(x => x.Border)
@@ -73,11 +74,11 @@ public partial class PaletteStopViewModel : ViewModelBase
 
         var borderPipeline = _data
             .WhenAnyValue(x => x.Border)
-            .Subscribe(value => Border = border is null ? null : ToColor(border));
+            .Subscribe(value => Border = border is null ? null : Utils.ToColor(border));
         var colorPipeline = _data
             .WhenAnyValue(x => x.Color)
             // TODO
-            .Subscribe(value => Color = ToColor(value));
+            .Subscribe(value => Color = Utils.ToColor(value));
         var maxPipeline = _data
             .WhenAnyValue(x => x.Max)
             .Subscribe(value => Max = value);
@@ -87,15 +88,5 @@ public partial class PaletteStopViewModel : ViewModelBase
             colorPipeline.DisposeWith(d);
             maxPipeline.DisposeWith(d);
         });
-    }
-
-    public static Backend.Color ToBackendColor(Color color)
-    {
-        return new Backend.Color(color.R, color.G, color.B, color.A);
-    }
-
-    private static Color ToColor(Backend.Color color)
-    {
-        return new Color(color.a, color.r, color.g, color.b);
     }
 }

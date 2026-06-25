@@ -142,9 +142,10 @@ public sealed class LifetimeService
                     if (symbolId is ulong id)
                     {
                         var symbol = symbolSet.GetSymbol(id);
+                        symbol?.SetDesc("Block");
                         symbol?.AddBlockElement();
                         var element = symbol?.GetBlockElement(0);
-                        element?.SetFill(new Fill.Color(new Color(255, 255, 0, 0)));
+                        element?.SetFill(new Fill.Color(new Color(255, 255, 0, 255)));
                     }
                 }
 
@@ -153,11 +154,13 @@ public sealed class LifetimeService
                     if (symbolId is ulong id)
                     {
                         var symbol = symbolSet.GetSymbol(id);
+                        symbol?.SetDesc("Road");
                         symbol?.AddLineElement();
                         var element = symbol?.GetLineElement(0);
                         element?.SetFill(new Fill.Color(new Color(255, 255, 255, 255)));
-                        element?.SetStroke(new Stroke.Color(new Color(0, 0, 0, 0)));
-                        element?.SetStrokeWidth(2);
+                        element?.SetWidth(10);
+                        element?.SetStroke(new Stroke.Color(new Color(0, 0, 0, 255)));
+                        element?.SetStrokeWidth(1);
                     }
                 }
 
@@ -166,6 +169,7 @@ public sealed class LifetimeService
                     if (symbolId is ulong id)
                     {
                         var symbol = symbolSet.GetSymbol(id);
+                        symbol?.SetDesc("Village");
                         symbol?.AddPointElement();
                         var element = symbol?.GetPointElement(0);
                         element?.SetPattern(new Pattern.Svg(

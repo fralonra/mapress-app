@@ -21,4 +21,11 @@ public partial class MenuBarViewModel : ViewModelBase
         var window = new ProjectSettingsWindow();
         LifetimeService.Current.OpenSubWindow(window);
     }
+
+    [ReactiveCommand]
+    private void OpenSymbolSetManager()
+    {
+        var window = new SymbolSetManagerWindow();
+        LifetimeService.Current.OpenSubWindow(window);
+    }
 }

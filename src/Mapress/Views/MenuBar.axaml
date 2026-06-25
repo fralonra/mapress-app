@@ -28,7 +28,7 @@
             <MenuItem Command="{Binding OpenProjectSettingsCommand}" Header="_Project Settings" />
             <Separator />
             <MenuItem Command="{Binding OpenPaletteManagerCommand}" Header="Palette _Manager" />
-            <MenuItem Header="S_ymbol Set Manager" />
+            <MenuItem Command="{Binding OpenSymbolSetManagerCommand}" Header="S_ymbol Set Manager" />
             <Separator />
             <MenuItem
                 Command="{Binding Cmds.CloseEditorCB.Action}"

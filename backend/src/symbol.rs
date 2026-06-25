@@ -44,6 +44,17 @@ impl Symbol {
             .map(|element| Arc::new(BlockElement::from(element.clone())))
     }
 
+    fn get_block_elements(&self) -> Vec<Arc<BlockElement>> {
+        let SymbolStyle::Block { elements } = &self.inner.read().style else {
+            return vec![];
+        };
+
+        elements
+            .iter()
+            .map(|element| Arc::new(BlockElement::from(element.clone())))
+            .collect::<Vec<Arc<BlockElement>>>()
+    }
+
     fn get_desc(&self) -> String {
         self.inner.read().desc.clone()
     }
@@ -62,6 +73,17 @@ impl Symbol {
             .map(|element| Arc::new(LineElement::from(element.clone())))
     }
 
+    fn get_line_elements(&self) -> Vec<Arc<LineElement>> {
+        let SymbolStyle::Line { elements } = &self.inner.read().style else {
+            return vec![];
+        };
+
+        elements
+            .iter()
+            .map(|element| Arc::new(LineElement::from(element.clone())))
+            .collect::<Vec<Arc<LineElement>>>()
+    }
+
     fn get_point_element(&self, index: u64) -> Option<Arc<PointElement>> {
         let SymbolStyle::Point { elements } = &self.inner.read().style else {
             return None;
@@ -70,6 +92,17 @@ impl Symbol {
         elements
             .get(index as usize)
             .map(|element| Arc::new(PointElement::from(element.clone())))
+    }
+
+    fn get_point_elements(&self) -> Vec<Arc<PointElement>> {
+        let SymbolStyle::Point { elements } = &self.inner.read().style else {
+            return vec![];
+        };
+
+        elements
+            .iter()
+            .map(|element| Arc::new(PointElement::from(element.clone())))
+            .collect::<Vec<Arc<PointElement>>>()
     }
 
     fn is_block(&self) -> bool {
@@ -86,6 +119,22 @@ impl Symbol {
 
     fn remove_block_element(&self, index: u64) {
         let SymbolStyle::Block { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.remove(index as usize);
+    }
+
+    fn remove_line_element(&self, index: u64) {
+        let SymbolStyle::Line { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.remove(index as usize);
+    }
+
+    fn remove_point_element(&self, index: u64) {
+        let SymbolStyle::Point { elements } = &mut self.inner.write().style else {
             return;
         };
 
