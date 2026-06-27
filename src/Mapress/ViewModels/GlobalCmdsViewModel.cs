@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Mapress.Backend;
@@ -17,7 +18,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     private readonly IObservable<bool> _canRedo;
     private readonly IObservable<bool> _canUndo;
 
-    private ActionService? _actions;
+    [Reactive] public ActionService? _actions;
 
     [Reactive] public CommandBinding _closeEditorCB;
     [Reactive] public CommandBinding _exitAppCB;
@@ -32,29 +33,29 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     private GlobalCmdsViewModel()
     {
         _canRedo = this.WhenAnyValue(
-            x => x._actions,
-            x => x._actions!.CanRedo,
+            x => x.Actions,
+            x => x.Actions!.CanRedo,
             (service, canRedo) => service != null && canRedo
         );
         _canUndo = this.WhenAnyValue(
-            x => x._actions,
-            x => x._actions!.CanUndo,
+            x => x.Actions,
+            x => x.Actions!.CanUndo,
             (service, canUndo) => service != null && canUndo
         );
 
         var actionsPipeline = WorkspaceService.Current
-               .WhenAnyValue(x => x.CurrentDocumentId)
-               .Subscribe(value =>
-               {
-                   if (value is Guid id)
-                   {
-                       _actions = DocumentService.Current.GetActions(id);
-                   }
-                   else
-                   {
-                       _actions = null;
-                   }
-               });
+            .WhenAnyValue(x => x.CurrentDocumentId)
+            .Subscribe(value =>
+            {
+                if (value is Guid id)
+                {
+                    Actions = DocumentService.Current.GetActions(id);
+                }
+                else
+                {
+                    Actions = null;
+                }
+            });
         this.WhenActivated(d => actionsPipeline.DisposeWith(d));
 
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
