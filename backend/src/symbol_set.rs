@@ -1,13 +1,28 @@
 use std::sync::Arc;
 
-use aict::FactoryBuilder;
-use mapress_core::vector::symbol::SymbolId;
+use aict::{Factory, FactoryBuilder};
+use mapress_core::vector::symbol::{self, SymbolId};
 use parking_lot::RwLock;
 
-use crate::{CoreSymbol, CoreSymbolSet, Symbol, SymbolSet, errors::Error, io::write_to_yaml};
+use crate::{
+    errors::Error,
+    io::{read_from_yaml, write_to_yaml},
+    symbol::Symbol,
+};
+
+#[derive(uniffi::Object)]
+pub struct SymbolSet {
+    pub inner: Arc<RwLock<symbol::SymbolSet>>,
+    symbol_id_factory: Arc<RwLock<Factory<SymbolId>>>,
+}
 
 #[uniffi::export]
 impl SymbolSet {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        SymbolSet::from(symbol::SymbolSet::default())
+    }
+
     fn get_id(&self) -> String {
         self.inner.read().id.to_string()
     }
@@ -38,7 +53,7 @@ impl SymbolSet {
             return None;
         };
 
-        let symbol = CoreSymbol::new_block(id);
+        let symbol = symbol::Symbol::new_block(id);
         self.inner
             .write()
             .data
@@ -52,7 +67,7 @@ impl SymbolSet {
             return None;
         };
 
-        let symbol = CoreSymbol::new_line(id);
+        let symbol = symbol::Symbol::new_line(id);
         self.inner
             .write()
             .data
@@ -66,7 +81,7 @@ impl SymbolSet {
             return None;
         };
 
-        let symbol = CoreSymbol::new_point(id);
+        let symbol = symbol::Symbol::new_point(id);
         self.inner
             .write()
             .data
@@ -76,7 +91,8 @@ impl SymbolSet {
     }
 
     fn save(&self, path: String) -> Result<(), Error> {
-        write_to_yaml::<_, CoreSymbolSet>(&self.inner.read(), &path).map_err(|err| Error::from(err))
+        write_to_yaml::<_, symbol::SymbolSet>(&self.inner.read(), &path)
+            .map_err(|err| Error::from(err))
     }
 
     fn set_name(&self, name: String) {
@@ -84,8 +100,8 @@ impl SymbolSet {
     }
 }
 
-impl From<CoreSymbolSet> for SymbolSet {
-    fn from(value: CoreSymbolSet) -> Self {
+impl From<symbol::SymbolSet> for SymbolSet {
+    fn from(value: symbol::SymbolSet) -> Self {
         let mut symbol_id_factory = FactoryBuilder::new().rewind(true).build();
         symbol_id_factory
             .consume(value.data.keys().map(|id| *id))
@@ -95,5 +111,13 @@ impl From<CoreSymbolSet> for SymbolSet {
             inner: Arc::new(RwLock::new(value)),
             symbol_id_factory: Arc::new(RwLock::new(symbol_id_factory)),
         }
+    }
+}
+
+#[uniffi::export]
+fn load_symbol_set(path: String) -> Result<SymbolSet, Error> {
+    match read_from_yaml::<_, symbol::SymbolSet>(&path) {
+        Ok(data) => Ok(SymbolSet::from(data)),
+        Err(err) => Err(Error::from(err)),
     }
 }

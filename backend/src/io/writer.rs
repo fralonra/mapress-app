@@ -2,7 +2,7 @@ use std::{fs::File, io::Write, path::Path};
 
 use serde::Serialize;
 
-use crate::Error;
+use crate::errors::Error;
 
 pub fn write_to_yaml<P, T>(data: &T, path: P) -> Result<(), Error>
 where

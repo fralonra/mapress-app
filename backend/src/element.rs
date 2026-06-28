@@ -1,13 +1,18 @@
 use std::sync::Arc;
 
+use mapress_core::vector::symbol;
 use parking_lot::RwLock;
 
 use crate::{
-    BlockElement, CoreBlockElement, CoreLineElement, CorePointElement, LineElement, PointElement,
     fill::Fill,
     pattern::{Pattern, PatternExtendRule},
     stroke::Stroke,
 };
+
+#[derive(uniffi::Object)]
+pub struct BlockElement {
+    inner: Arc<RwLock<symbol::BlockElement>>,
+}
 
 #[uniffi::export]
 impl BlockElement {
@@ -28,18 +33,21 @@ impl BlockElement {
     }
 }
 
-impl From<CoreBlockElement> for BlockElement {
-    fn from(value: CoreBlockElement) -> Self {
-        BlockElement {
-            inner: Arc::new(RwLock::new(value)),
-        }
+impl From<symbol::BlockElement> for BlockElement {
+    fn from(value: symbol::BlockElement) -> Self {
+        BlockElement::from(Arc::new(RwLock::new(value)))
     }
 }
 
-impl From<Arc<RwLock<CoreBlockElement>>> for BlockElement {
-    fn from(value: Arc<RwLock<CoreBlockElement>>) -> Self {
+impl From<Arc<RwLock<symbol::BlockElement>>> for BlockElement {
+    fn from(value: Arc<RwLock<symbol::BlockElement>>) -> Self {
         BlockElement { inner: value }
     }
+}
+
+#[derive(uniffi::Object)]
+pub struct LineElement {
+    inner: Arc<RwLock<symbol::LineElement>>,
 }
 
 #[uniffi::export]
@@ -97,18 +105,21 @@ impl LineElement {
     }
 }
 
-impl From<CoreLineElement> for LineElement {
-    fn from(value: CoreLineElement) -> Self {
-        LineElement {
-            inner: Arc::new(RwLock::new(value)),
-        }
+impl From<symbol::LineElement> for LineElement {
+    fn from(value: symbol::LineElement) -> Self {
+        LineElement::from(Arc::new(RwLock::new(value)))
     }
 }
 
-impl From<Arc<RwLock<CoreLineElement>>> for LineElement {
-    fn from(value: Arc<RwLock<CoreLineElement>>) -> Self {
+impl From<Arc<RwLock<symbol::LineElement>>> for LineElement {
+    fn from(value: Arc<RwLock<symbol::LineElement>>) -> Self {
         LineElement { inner: value }
     }
+}
+
+#[derive(uniffi::Object)]
+pub struct PointElement {
+    inner: Arc<RwLock<symbol::PointElement>>,
 }
 
 #[uniffi::export]
@@ -122,16 +133,14 @@ impl PointElement {
     }
 }
 
-impl From<CorePointElement> for PointElement {
-    fn from(value: CorePointElement) -> Self {
-        PointElement {
-            inner: Arc::new(RwLock::new(value)),
-        }
+impl From<symbol::PointElement> for PointElement {
+    fn from(value: symbol::PointElement) -> Self {
+        PointElement::from(Arc::new(RwLock::new(value)))
     }
 }
 
-impl From<Arc<RwLock<CorePointElement>>> for PointElement {
-    fn from(value: Arc<RwLock<CorePointElement>>) -> Self {
+impl From<Arc<RwLock<symbol::PointElement>>> for PointElement {
+    fn from(value: Arc<RwLock<symbol::PointElement>>) -> Self {
         PointElement { inner: value }
     }
 }

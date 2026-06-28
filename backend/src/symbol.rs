@@ -1,12 +1,15 @@
 use std::sync::Arc;
 
-use mapress_core::vector::symbol::{SymbolId, SymbolStyle};
+use mapress_core::vector::symbol::{self, SymbolId, SymbolStyle};
 use parking_lot::RwLock;
 
-use crate::{
-    BlockElement, CoreBlockElement, CoreLineElement, CorePointElement, CoreSymbol, LineElement,
-    PointElement, Symbol,
-};
+use crate::element::{BlockElement, LineElement, PointElement};
+
+#[derive(uniffi::Object)]
+pub struct Symbol {
+    id: SymbolId,
+    inner: Arc<RwLock<symbol::Symbol>>,
+}
 
 #[uniffi::export]
 impl Symbol {
@@ -98,7 +101,7 @@ impl Symbol {
             return;
         };
 
-        elements.push(Arc::new(RwLock::new(CoreBlockElement::default())));
+        elements.push(Arc::new(RwLock::new(symbol::BlockElement::default())));
     }
 
     fn new_line_element(&self) {
@@ -106,7 +109,7 @@ impl Symbol {
             return;
         };
 
-        elements.push(Arc::new(RwLock::new(CoreLineElement::default())));
+        elements.push(Arc::new(RwLock::new(symbol::LineElement::default())));
     }
 
     fn new_point_element(&self) {
@@ -114,7 +117,7 @@ impl Symbol {
             return;
         };
 
-        elements.push(Arc::new(RwLock::new(CorePointElement::default())));
+        elements.push(Arc::new(RwLock::new(symbol::PointElement::default())));
     }
 
     fn remove_block_element(&self, index: u64) {
@@ -146,17 +149,14 @@ impl Symbol {
     }
 }
 
-impl From<(SymbolId, CoreSymbol)> for Symbol {
-    fn from((id, value): (SymbolId, CoreSymbol)) -> Self {
-        Symbol {
-            id,
-            inner: Arc::new(RwLock::new(value)),
-        }
+impl From<(SymbolId, symbol::Symbol)> for Symbol {
+    fn from((id, value): (SymbolId, symbol::Symbol)) -> Self {
+        Symbol::from((id, Arc::new(RwLock::new(value))))
     }
 }
 
-impl From<(SymbolId, Arc<RwLock<CoreSymbol>>)> for Symbol {
-    fn from((id, value): (SymbolId, Arc<RwLock<CoreSymbol>>)) -> Self {
+impl From<(SymbolId, Arc<RwLock<symbol::Symbol>>)> for Symbol {
+    fn from((id, value): (SymbolId, Arc<RwLock<symbol::Symbol>>)) -> Self {
         Symbol { id, inner: value }
     }
 }

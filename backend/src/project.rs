@@ -1,12 +1,23 @@
 use std::sync::Arc;
 
-use mapress_mpp::write_to_file;
+use mapress_core::{document, project};
+use mapress_mpp::{read_from_file, write_to_file};
 use parking_lot::RwLock;
 
-use crate::{CoreDocument, CoreProject, Document, Project, errors::Error};
+use crate::{document::Document, errors::Error};
+
+#[derive(uniffi::Object)]
+struct Project {
+    inner: Arc<RwLock<project::Project>>,
+}
 
 #[uniffi::export]
 impl Project {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        Project::from(project::Project::default())
+    }
+
     fn get_author(&self) -> Option<String> {
         self.inner.read().meta.author.clone()
     }
@@ -42,7 +53,7 @@ impl Project {
         if documents.len() >= u64::MAX as usize {
             return None;
         }
-        documents.push(Arc::new(RwLock::new(CoreDocument::default())));
+        documents.push(Arc::new(RwLock::new(document::Document::default())));
         Some((documents.len() - 1) as u64)
     }
 
@@ -69,10 +80,18 @@ impl Project {
     }
 }
 
-impl From<CoreProject> for Project {
-    fn from(value: CoreProject) -> Self {
+impl From<project::Project> for Project {
+    fn from(value: project::Project) -> Self {
         Project {
             inner: Arc::new(RwLock::new(value)),
         }
+    }
+}
+
+#[uniffi::export]
+fn load_project(path: String) -> Result<Project, Error> {
+    match read_from_file::<_, project::Project>(&path) {
+        Ok(data) => Ok(Project::from(data)),
+        Err(err) => Err(Error::from(err)),
     }
 }

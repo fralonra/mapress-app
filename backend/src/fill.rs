@@ -1,6 +1,6 @@
 use mapress_core::styles::fill;
 
-use crate::{Color, pattern::Pattern};
+use crate::{color::Color, pattern::Pattern};
 
 #[derive(uniffi::Enum)]
 pub enum Fill {

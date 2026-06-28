@@ -1,17 +1,32 @@
 use std::sync::Arc;
 
-use mapress_core::raster::{gradient::Gradient, palette::PaletteStopPattern};
+use mapress_core::raster::{
+    gradient::Gradient,
+    palette::{self, PaletteStopPattern},
+};
 use parking_lot::RwLock;
 
 use crate::{
-    Color, CorePalette, CorePaletteStop, Palette, PaletteStop, errors::Error,
-    gradient::GradientFormula, io::write_to_yaml,
+    color::Color,
+    errors::Error,
+    gradient::GradientFormula,
+    io::{read_from_yaml, write_to_yaml},
 };
+
+#[derive(uniffi::Object)]
+pub struct Palette {
+    pub inner: Arc<RwLock<palette::Palette>>,
+}
 
 #[uniffi::export]
 impl Palette {
+    #[uniffi::constructor]
+    fn new() -> Self {
+        Palette::from(palette::Palette::default())
+    }
+
     fn add_stop_color(&self, max: f64, color: Color, border: Option<Color>) {
-        let stop = CorePaletteStop {
+        let stop = palette::PaletteStop {
             max,
             pattern: PaletteStopPattern::Color(color.into()),
             border: border.map(|border| border.into()),
@@ -28,7 +43,7 @@ impl Palette {
         formula: GradientFormula,
         border: Option<Color>,
     ) {
-        let stop = CorePaletteStop {
+        let stop = palette::PaletteStop {
             max,
             pattern: PaletteStopPattern::Gradient(Gradient {
                 max,
@@ -72,18 +87,21 @@ impl Palette {
     }
 }
 
-impl From<CorePalette> for Palette {
-    fn from(value: CorePalette) -> Self {
-        Palette {
-            inner: Arc::new(RwLock::new(value)),
-        }
+impl From<palette::Palette> for Palette {
+    fn from(value: palette::Palette) -> Self {
+        Palette::from(Arc::new(RwLock::new(value)))
     }
 }
 
-impl From<Arc<RwLock<CorePalette>>> for Palette {
-    fn from(value: Arc<RwLock<CorePalette>>) -> Self {
+impl From<Arc<RwLock<palette::Palette>>> for Palette {
+    fn from(value: Arc<RwLock<palette::Palette>>) -> Self {
         Palette { inner: value }
     }
+}
+
+#[derive(uniffi::Object)]
+struct PaletteStop {
+    inner: Arc<palette::PaletteStop>,
 }
 
 #[uniffi::export]
@@ -105,8 +123,16 @@ impl PaletteStop {
     }
 }
 
-impl From<Arc<CorePaletteStop>> for PaletteStop {
-    fn from(value: Arc<CorePaletteStop>) -> Self {
+impl From<Arc<palette::PaletteStop>> for PaletteStop {
+    fn from(value: Arc<palette::PaletteStop>) -> Self {
         PaletteStop { inner: value }
+    }
+}
+
+#[uniffi::export]
+fn load_palette(path: String) -> Result<Palette, Error> {
+    match read_from_yaml::<_, palette::Palette>(&path) {
+        Ok(data) => Ok(Palette::from(data)),
+        Err(err) => Err(Error::from(err)),
     }
 }

@@ -1,6 +1,6 @@
 use mapress_core::{primitives::Point, styles::pattern};
 
-use crate::Color;
+use crate::color::Color;
 
 #[derive(uniffi::Enum)]
 pub enum Pattern {

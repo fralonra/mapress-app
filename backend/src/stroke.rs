@@ -1,6 +1,6 @@
 use mapress_core::styles::stroke;
 
-use crate::Color;
+use crate::color::Color;
 
 #[derive(uniffi::Enum)]
 pub enum Stroke {

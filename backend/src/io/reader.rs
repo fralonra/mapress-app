@@ -2,7 +2,7 @@ use std::{fs::File, io::BufReader, path::Path};
 
 use serde::de::DeserializeOwned;
 
-use crate::Error;
+use crate::errors::Error;
 
 pub fn read_from_yaml<P, T>(path: P) -> Result<T, Error>
 where

@@ -1,6 +1,12 @@
 use mapress_core::styles::color;
 
-use crate::Color;
+#[derive(uniffi::Record)]
+pub struct Color {
+    r: u8,
+    g: u8,
+    b: u8,
+    a: u8,
+}
 
 impl From<color::Color> for Color {
     fn from(value: color::Color) -> Self {

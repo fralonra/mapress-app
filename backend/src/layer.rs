@@ -1,9 +1,15 @@
 use std::sync::Arc;
 
-use mapress_core::layer::{LayerData, LayerId};
+use mapress_core::layer::{self, LayerData, LayerId};
 use parking_lot::RwLock;
 
-use crate::{CoreLayer, Layer, Palette, VecRaw};
+use crate::{VecRaw, palette::Palette};
+
+#[derive(uniffi::Object)]
+pub struct Layer {
+    id: LayerId,
+    inner: Arc<RwLock<layer::Layer>>,
+}
 
 #[uniffi::export]
 impl Layer {
@@ -71,17 +77,14 @@ impl Layer {
     }
 }
 
-impl From<(LayerId, CoreLayer)> for Layer {
-    fn from((id, value): (LayerId, CoreLayer)) -> Self {
-        Layer {
-            id,
-            inner: Arc::new(RwLock::new(value)),
-        }
+impl From<(LayerId, layer::Layer)> for Layer {
+    fn from((id, value): (LayerId, layer::Layer)) -> Self {
+        Layer::from((id, Arc::new(RwLock::new(value))))
     }
 }
 
-impl From<(LayerId, Arc<RwLock<CoreLayer>>)> for Layer {
-    fn from((id, value): (LayerId, Arc<RwLock<CoreLayer>>)) -> Self {
+impl From<(LayerId, Arc<RwLock<layer::Layer>>)> for Layer {
+    fn from((id, value): (LayerId, Arc<RwLock<layer::Layer>>)) -> Self {
         Layer { id, inner: value }
     }
 }

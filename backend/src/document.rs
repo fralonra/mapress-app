@@ -1,9 +1,23 @@
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
-use aict::FactoryBuilder;
+use aict::{Factory, FactoryBuilder};
+use mapress_core::{
+    document, layer,
+    layer::{LayerData, LayerId},
+    primitives::Point,
+    vector::mark::{self, MarkId},
+};
 use parking_lot::RwLock;
 
-use crate::{CoreDocument, CoreLayer, Document, Layer};
+use crate::{layer::Layer, mark::Mark};
+
+#[derive(uniffi::Object)]
+pub struct Document {
+    pub inner: Arc<RwLock<document::Document>>,
+    layer_id_factory: Arc<RwLock<Factory<LayerId>>>,
+    mark_id_factory: Arc<RwLock<Factory<MarkId>>>,
+    mark_layer_map: Arc<RwLock<HashMap<MarkId, LayerId>>>,
+}
 
 #[uniffi::export]
 impl Document {
@@ -65,30 +79,48 @@ impl Document {
     }
 }
 
-impl From<CoreDocument> for Document {
-    fn from(value: CoreDocument) -> Self {
-        let mut layer_id_factory = FactoryBuilder::new().rewind(true).build();
-        layer_id_factory
-            .consume(value.layers.keys().map(|id| *id))
-            .expect("This should never panic");
-
-        Document {
-            inner: Arc::new(RwLock::new(value)),
-            layer_id_factory: Arc::new(RwLock::new(layer_id_factory)),
-        }
+impl From<document::Document> for Document {
+    fn from(value: document::Document) -> Self {
+        Self::from(Arc::new(RwLock::new(value)))
     }
 }
 
-impl From<Arc<RwLock<CoreDocument>>> for Document {
-    fn from(value: Arc<RwLock<CoreDocument>>) -> Self {
+impl From<Arc<RwLock<document::Document>>> for Document {
+    fn from(value: Arc<RwLock<document::Document>>) -> Self {
         let mut layer_id_factory = FactoryBuilder::new().rewind(true).build();
         layer_id_factory
             .consume(value.read().layers.keys().map(|id| *id))
             .expect("This should never panic");
 
+        let mark_layer_ids = value
+            .read()
+            .layers
+            .iter()
+            .filter(|(_, layer)| layer.read().is_vector())
+            .map(|(layer_id, layer)| match &layer.read().data {
+                LayerData::Vector(data) => data
+                    .marks
+                    .keys()
+                    .map(|id| (*id, *layer_id))
+                    .collect::<Vec<(MarkId, LayerId)>>(),
+                LayerData::Raster(_) => unreachable!(),
+            })
+            .flatten()
+            .collect::<Vec<(MarkId, LayerId)>>();
+        let mut mark_id_factory = FactoryBuilder::new().rewind(true).build();
+        mark_id_factory
+            .consume(mark_layer_ids.iter().map(|(id, _)| *id))
+            .expect("This should never panic");
+
+        let mark_layer_map = mark_layer_ids
+            .into_iter()
+            .collect::<HashMap<MarkId, LayerId>>();
+
         Document {
             inner: value,
             layer_id_factory: Arc::new(RwLock::new(layer_id_factory)),
+            mark_id_factory: Arc::new(RwLock::new(mark_id_factory)),
+            mark_layer_map: Arc::new(RwLock::new(mark_layer_map)),
         }
     }
 }
@@ -104,9 +136,9 @@ impl Document {
         };
 
         let layer = if is_raster {
-            CoreLayer::new_raster(id, self.get_width(), self.get_height())
+            layer::Layer::new_raster(id, self.get_width(), self.get_height())
         } else {
-            CoreLayer::new_vector(id)
+            layer::Layer::new_vector(id)
         };
 
         self.inner
