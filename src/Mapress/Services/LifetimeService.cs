@@ -105,10 +105,10 @@ public sealed class LifetimeService
                 var palette = new Palette();
                 palette.SetName("Default Terrain");
 
-                palette.NewStopColor(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
-                palette.NewStopColor(0.25, new Color(0, 100, 0, 255), null);
-                palette.NewStopColor(0.5, new Color(139, 69, 19, 255), null);
-                palette.NewStopColor(1, new Color(128, 128, 128, 255), null);
+                palette.AddStopColor(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
+                palette.AddStopColor(0.25, new Color(0, 100, 0, 255), null);
+                palette.AddStopColor(0.5, new Color(139, 69, 19, 255), null);
+                palette.AddStopColor(1, new Color(128, 128, 128, 255), null);
 
                 palette.Save(Path.Join(
                     SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}.yaml")
@@ -119,11 +119,11 @@ public sealed class LifetimeService
                 var palette = new Palette();
                 palette.SetName("Default Terrain 2");
 
-                palette.NewStopColor(0, new Color(182, 227, 219, 255), new Color(30, 90, 255, 255));
-                palette.NewStopColor(0.25, new Color(181, 186, 97, 255), null);
-                palette.NewStopColor(0.5, new Color(114, 84, 40, 255), null);
-                palette.NewStopColor(0.75, new Color(124, 141, 76, 255), null);
-                palette.NewStopColor(1, new Color(229, 217, 194, 255), null);
+                palette.AddStopColor(0, new Color(182, 227, 219, 255), new Color(30, 90, 255, 255));
+                palette.AddStopColor(0.25, new Color(181, 186, 97, 255), null);
+                palette.AddStopColor(0.5, new Color(114, 84, 40, 255), null);
+                palette.AddStopColor(0.75, new Color(124, 141, 76, 255), null);
+                palette.AddStopColor(1, new Color(229, 217, 194, 255), null);
 
                 palette.Save(Path.Join(
                     SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}.yaml")
@@ -143,7 +143,7 @@ public sealed class LifetimeService
                     {
                         var symbol = symbolSet.GetSymbol(id);
                         symbol?.SetDesc("Block");
-                        symbol?.AddBlockElement();
+                        symbol?.NewBlockElement();
                         var element = symbol?.GetBlockElement(0);
                         element?.SetFill(new Fill.Color(new Color(255, 255, 0, 255)));
                     }
@@ -155,7 +155,7 @@ public sealed class LifetimeService
                     {
                         var symbol = symbolSet.GetSymbol(id);
                         symbol?.SetDesc("Road");
-                        symbol?.AddLineElement();
+                        symbol?.NewLineElement();
                         var element = symbol?.GetLineElement(0);
                         element?.SetFill(new Fill.Color(new Color(255, 255, 255, 255)));
                         element?.SetWidth(10);
@@ -170,7 +170,7 @@ public sealed class LifetimeService
                     {
                         var symbol = symbolSet.GetSymbol(id);
                         symbol?.SetDesc("Village");
-                        symbol?.AddPointElement();
+                        symbol?.NewPointElement();
                         var element = symbol?.GetPointElement(0);
                         element?.SetPattern(new Pattern.Svg(
                             """<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" version="1.1" viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:2"/></svg>"""

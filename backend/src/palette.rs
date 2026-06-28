@@ -10,24 +10,7 @@ use crate::{
 
 #[uniffi::export]
 impl Palette {
-    fn get_id(&self) -> String {
-        self.inner.read().id.to_string()
-    }
-
-    fn get_name(&self) -> String {
-        self.inner.read().name.clone()
-    }
-
-    fn get_stops(&self) -> Vec<Arc<PaletteStop>> {
-        self.inner
-            .read()
-            .stops
-            .iter()
-            .map(|stop| Arc::new(PaletteStop::from(stop.clone())))
-            .collect::<Vec<Arc<PaletteStop>>>()
-    }
-
-    fn new_stop_color(&self, max: f64, color: Color, border: Option<Color>) {
+    fn add_stop_color(&self, max: f64, color: Color, border: Option<Color>) {
         let stop = CorePaletteStop {
             max,
             pattern: PaletteStopPattern::Color(color.into()),
@@ -36,7 +19,7 @@ impl Palette {
         self.inner.write().add_stop(stop);
     }
 
-    fn new_stop_gradient(
+    fn add_stop_gradient(
         &self,
         max: f64,
         min: f64,
@@ -57,6 +40,23 @@ impl Palette {
             border: border.map(|border| border.into()),
         };
         self.inner.write().add_stop(stop);
+    }
+
+    fn get_id(&self) -> String {
+        self.inner.read().id.to_string()
+    }
+
+    fn get_name(&self) -> String {
+        self.inner.read().name.clone()
+    }
+
+    fn get_stops(&self) -> Vec<Arc<PaletteStop>> {
+        self.inner
+            .read()
+            .stops
+            .iter()
+            .map(|stop| Arc::new(PaletteStop::from(stop.clone())))
+            .collect::<Vec<Arc<PaletteStop>>>()
     }
 
     fn remove_stop(&self, stop: &PaletteStop) {

@@ -76,17 +76,17 @@ public sealed class SymbolModel : NotifyPropChanged
 
     public void AddBlock()
     {
-        Data.AddBlockElement();
+        Data.NewBlockElement();
     }
 
     public void AddLine()
     {
-        Data.AddLineElement();
+        Data.NewLineElement();
     }
 
     public void AddPoint()
     {
-        Data.AddPointElement();
+        Data.NewPointElement();
     }
 
     public BlockElement? GetBlock(ulong index)

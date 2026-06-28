@@ -10,30 +10,6 @@ use crate::{
 
 #[uniffi::export]
 impl Symbol {
-    fn add_block_element(&self) {
-        let SymbolStyle::Block { elements } = &mut self.inner.write().style else {
-            return;
-        };
-
-        elements.push(Arc::new(RwLock::new(CoreBlockElement::default())));
-    }
-
-    fn add_line_element(&self) {
-        let SymbolStyle::Line { elements } = &mut self.inner.write().style else {
-            return;
-        };
-
-        elements.push(Arc::new(RwLock::new(CoreLineElement::default())));
-    }
-
-    fn add_point_element(&self) {
-        let SymbolStyle::Point { elements } = &mut self.inner.write().style else {
-            return;
-        };
-
-        elements.push(Arc::new(RwLock::new(CorePointElement::default())));
-    }
-
     fn get_block_element(&self, index: u64) -> Option<Arc<BlockElement>> {
         let SymbolStyle::Block { elements } = &self.inner.read().style else {
             return None;
@@ -115,6 +91,30 @@ impl Symbol {
 
     fn is_point(&self) -> bool {
         self.inner.read().is_point()
+    }
+
+    fn new_block_element(&self) {
+        let SymbolStyle::Block { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.push(Arc::new(RwLock::new(CoreBlockElement::default())));
+    }
+
+    fn new_line_element(&self) {
+        let SymbolStyle::Line { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.push(Arc::new(RwLock::new(CoreLineElement::default())));
+    }
+
+    fn new_point_element(&self) {
+        let SymbolStyle::Point { elements } = &mut self.inner.write().style else {
+            return;
+        };
+
+        elements.push(Arc::new(RwLock::new(CorePointElement::default())));
     }
 
     fn remove_block_element(&self, index: u64) {
