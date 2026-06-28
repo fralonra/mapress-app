@@ -3,7 +3,7 @@ use std::sync::Arc;
 use mapress_core::layer::{self, LayerData, LayerId};
 use parking_lot::RwLock;
 
-use crate::{VecRaw, palette::Palette};
+use crate::{VecRaw, errors::Error, palette::Palette};
 
 #[derive(uniffi::Object)]
 pub struct Layer {
@@ -25,20 +25,20 @@ impl Layer {
         self.inner.read().opacity
     }
 
-    fn get_palette(&self) -> Option<String> {
+    fn get_palette(&self) -> Result<Option<String>, Error> {
         let LayerData::Raster(data) = &self.inner.read().data else {
-            return None;
+            return Err(Error::UnmatchedLayerType);
         };
 
-        data.palette.map(|id| id.to_string())
+        Ok(data.palette.map(|id| id.to_string()))
     }
 
-    fn get_raster(&self) -> Option<VecRaw> {
+    fn get_raster(&self) -> Result<VecRaw, Error> {
         let LayerData::Raster(data) = &self.inner.read().data else {
-            return None;
+            return Err(Error::UnmatchedLayerType);
         };
 
-        Some(VecRaw {
+        Ok(VecRaw {
             addr: data.data.as_ptr() as u64,
             len: data.data.len() as u64,
         })
@@ -64,12 +64,13 @@ impl Layer {
         self.inner.write().opacity = opacity;
     }
 
-    fn set_palette(&self, palette: &Palette) {
+    fn set_palette(&self, palette: &Palette) -> Result<(), Error> {
         let LayerData::Raster(data) = &mut self.inner.write().data else {
-            return;
+            return Err(Error::UnmatchedLayerType);
         };
 
         data.palette = Some(palette.inner.read().id);
+        Ok(())
     }
 
     fn set_visible(&self, visible: bool) {

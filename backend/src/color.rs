@@ -10,12 +10,7 @@ pub struct Color {
 
 impl From<color::Color> for Color {
     fn from(value: color::Color) -> Self {
-        Color {
-            r: value.r,
-            g: value.g,
-            b: value.b,
-            a: value.a,
-        }
+        Color::from(&value)
     }
 }
 

@@ -31,12 +31,13 @@ impl SymbolSet {
         self.inner.read().name.clone()
     }
 
-    fn get_symbol(&self, id: SymbolId) -> Option<Arc<Symbol>> {
+    fn get_symbol(&self, id: SymbolId) -> Result<Symbol, Error> {
         self.inner
             .read()
             .data
             .get(&id)
-            .map(|symbol| Arc::new(Symbol::from((id, symbol.clone()))))
+            .map(|symbol| Symbol::from((id, symbol.clone())))
+            .ok_or(Error::InvalidSymbolId(id))
     }
 
     fn get_symbols(&self) -> Vec<Arc<Symbol>> {
@@ -48,10 +49,8 @@ impl SymbolSet {
             .collect::<Vec<Arc<Symbol>>>()
     }
 
-    fn new_block(&self) -> Option<SymbolId> {
-        let Ok(id) = self.symbol_id_factory.write().next() else {
-            return None;
-        };
+    fn new_block(&self) -> Result<SymbolId, Error> {
+        let id = self.symbol_id_factory.write().next()?;
 
         let symbol = symbol::Symbol::new_block(id);
         self.inner
@@ -59,13 +58,11 @@ impl SymbolSet {
             .data
             .insert(id, Arc::new(RwLock::new(symbol)));
 
-        Some(id)
+        Ok(id)
     }
 
-    fn new_line(&self) -> Option<SymbolId> {
-        let Ok(id) = self.symbol_id_factory.write().next() else {
-            return None;
-        };
+    fn new_line(&self) -> Result<SymbolId, Error> {
+        let id = self.symbol_id_factory.write().next()?;
 
         let symbol = symbol::Symbol::new_line(id);
         self.inner
@@ -73,13 +70,11 @@ impl SymbolSet {
             .data
             .insert(id, Arc::new(RwLock::new(symbol)));
 
-        Some(id)
+        Ok(id)
     }
 
-    fn new_point(&self) -> Option<SymbolId> {
-        let Ok(id) = self.symbol_id_factory.write().next() else {
-            return None;
-        };
+    fn new_point(&self) -> Result<SymbolId, Error> {
+        let id = self.symbol_id_factory.write().next()?;
 
         let symbol = symbol::Symbol::new_point(id);
         self.inner
@@ -87,7 +82,7 @@ impl SymbolSet {
             .data
             .insert(id, Arc::new(RwLock::new(symbol)));
 
-        Some(id)
+        Ok(id)
     }
 
     fn save(&self, path: String) -> Result<(), Error> {

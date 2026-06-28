@@ -1,15 +1,36 @@
-use std::fmt;
+use std::{fmt, io};
+
+use mapress_core::{
+    layer::LayerId,
+    vector::{mark::MarkId, symbol::SymbolId},
+};
 
 #[derive(Debug, uniffi::Error)]
 pub enum Error {
+    DocumentLimitReached,
+    LayerLimitReached,
+    ErrorIdGeneration(String),
     Io(String),
+    InvalidIndex(u64, u64),
+    InvalidLayerId(LayerId),
+    InvalidMarkId(MarkId),
+    InvalidSymbolId(SymbolId),
     InvalidUuid(String),
+    UnmatchedLayerType,
     UnmatchedMarkType,
+    UnmatchedPatternType,
+    UnmatchedSymbolType,
 }
 
-impl From<std::io::Error> for Error {
-    fn from(value: std::io::Error) -> Self {
+impl From<io::Error> for Error {
+    fn from(value: io::Error) -> Self {
         Error::Io(value.to_string())
+    }
+}
+
+impl From<aict::Error<u64>> for Error {
+    fn from(value: aict::Error<u64>) -> Self {
+        Error::ErrorIdGeneration(value.to_string())
     }
 }
 
@@ -41,9 +62,28 @@ impl From<serde_saphyr::ser::Error> for Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Io(err) => write!(f, "{err}"),
+            Error::DocumentLimitReached => {
+                write!(f, "Document limit reached")
+            }
+            Error::LayerLimitReached => {
+                write!(f, "Layer limit reached")
+            }
+            Error::ErrorIdGeneration(err) => write!(f, "Aict error: {err}"),
+            Error::Io(err) => write!(f, "IO error: {err}"),
+            Error::InvalidIndex(index, size) => {
+                write!(
+                    f,
+                    "Invalid index {index}, while the size of the data structure is {size}"
+                )
+            }
+            Error::InvalidLayerId(id) => write!(f, "Invalid layer id: {id}"),
+            Error::InvalidMarkId(id) => write!(f, "Invalid mark id: {id}"),
+            Error::InvalidSymbolId(id) => write!(f, "Invalid symbol id: {id}"),
             Error::InvalidUuid(id) => write!(f, "Invalid uuid: {id}"),
+            Error::UnmatchedLayerType => write!(f, "Unmatched layer type"),
             Error::UnmatchedMarkType => write!(f, "Unmatched mark type"),
+            Error::UnmatchedPatternType => write!(f, "Unmatched pattern type"),
+            Error::UnmatchedSymbolType => write!(f, "Unmatched symbol type"),
         }
     }
 }

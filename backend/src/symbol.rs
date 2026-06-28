@@ -3,7 +3,10 @@ use std::sync::Arc;
 use mapress_core::vector::symbol::{self, SymbolId, SymbolStyle};
 use parking_lot::RwLock;
 
-use crate::element::{BlockElement, LineElement, PointElement};
+use crate::{
+    element::{BlockElement, LineElement, PointElement},
+    errors::Error,
+};
 
 #[derive(uniffi::Object)]
 pub struct Symbol {
@@ -13,25 +16,26 @@ pub struct Symbol {
 
 #[uniffi::export]
 impl Symbol {
-    fn get_block_element(&self, index: u64) -> Option<Arc<BlockElement>> {
+    fn get_block_element(&self, index: u64) -> Result<BlockElement, Error> {
         let SymbolStyle::Block { elements } = &self.inner.read().style else {
-            return None;
+            return Err(Error::UnmatchedSymbolType);
         };
 
-        elements
+        let element = elements
             .get(index as usize)
-            .map(|element| Arc::new(BlockElement::from(element.clone())))
+            .ok_or(Error::InvalidIndex(index, elements.len() as u64))?;
+        Ok(BlockElement::from(element.clone()))
     }
 
-    fn get_block_elements(&self) -> Vec<Arc<BlockElement>> {
+    fn get_block_elements(&self) -> Result<Vec<Arc<BlockElement>>, Error> {
         let SymbolStyle::Block { elements } = &self.inner.read().style else {
-            return vec![];
+            return Err(Error::UnmatchedSymbolType);
         };
 
-        elements
+        Ok(elements
             .iter()
             .map(|element| Arc::new(BlockElement::from(element.clone())))
-            .collect::<Vec<Arc<BlockElement>>>()
+            .collect::<Vec<Arc<BlockElement>>>())
     }
 
     fn get_desc(&self) -> String {
@@ -42,46 +46,48 @@ impl Symbol {
         self.id
     }
 
-    fn get_line_element(&self, index: u64) -> Option<Arc<LineElement>> {
+    fn get_line_element(&self, index: u64) -> Result<LineElement, Error> {
         let SymbolStyle::Line { elements } = &self.inner.read().style else {
-            return None;
+            return Err(Error::UnmatchedSymbolType);
         };
 
-        elements
+        let element = elements
             .get(index as usize)
-            .map(|element| Arc::new(LineElement::from(element.clone())))
+            .ok_or(Error::InvalidIndex(index, elements.len() as u64))?;
+        Ok(LineElement::from(element.clone()))
     }
 
-    fn get_line_elements(&self) -> Vec<Arc<LineElement>> {
+    fn get_line_elements(&self) -> Result<Vec<Arc<LineElement>>, Error> {
         let SymbolStyle::Line { elements } = &self.inner.read().style else {
-            return vec![];
+            return Err(Error::UnmatchedSymbolType);
         };
 
-        elements
+        Ok(elements
             .iter()
             .map(|element| Arc::new(LineElement::from(element.clone())))
-            .collect::<Vec<Arc<LineElement>>>()
+            .collect::<Vec<Arc<LineElement>>>())
     }
 
-    fn get_point_element(&self, index: u64) -> Option<Arc<PointElement>> {
+    fn get_point_element(&self, index: u64) -> Result<PointElement, Error> {
         let SymbolStyle::Point { elements } = &self.inner.read().style else {
-            return None;
+            return Err(Error::UnmatchedSymbolType);
         };
 
-        elements
+        let element = elements
             .get(index as usize)
-            .map(|element| Arc::new(PointElement::from(element.clone())))
+            .ok_or(Error::InvalidIndex(index, elements.len() as u64))?;
+        Ok(PointElement::from(element.clone()))
     }
 
-    fn get_point_elements(&self) -> Vec<Arc<PointElement>> {
+    fn get_point_elements(&self) -> Result<Vec<Arc<PointElement>>, Error> {
         let SymbolStyle::Point { elements } = &self.inner.read().style else {
-            return vec![];
+            return Err(Error::UnmatchedSymbolType);
         };
 
-        elements
+        Ok(elements
             .iter()
             .map(|element| Arc::new(PointElement::from(element.clone())))
-            .collect::<Vec<Arc<PointElement>>>()
+            .collect::<Vec<Arc<PointElement>>>())
     }
 
     fn is_block(&self) -> bool {
@@ -96,52 +102,73 @@ impl Symbol {
         self.inner.read().is_point()
     }
 
-    fn new_block_element(&self) {
+    fn new_block_element(&self) -> Result<(), Error> {
         let SymbolStyle::Block { elements } = &mut self.inner.write().style else {
-            return;
+            return Err(Error::UnmatchedSymbolType);
         };
 
         elements.push(Arc::new(RwLock::new(symbol::BlockElement::default())));
+        Ok(())
     }
 
-    fn new_line_element(&self) {
+    fn new_line_element(&self) -> Result<(), Error> {
         let SymbolStyle::Line { elements } = &mut self.inner.write().style else {
-            return;
+            return Err(Error::UnmatchedSymbolType);
         };
 
         elements.push(Arc::new(RwLock::new(symbol::LineElement::default())));
+        Ok(())
     }
 
-    fn new_point_element(&self) {
+    fn new_point_element(&self) -> Result<(), Error> {
         let SymbolStyle::Point { elements } = &mut self.inner.write().style else {
-            return;
+            return Err(Error::UnmatchedSymbolType);
         };
 
         elements.push(Arc::new(RwLock::new(symbol::PointElement::default())));
+        Ok(())
     }
 
-    fn remove_block_element(&self, index: u64) {
+    fn remove_block_element(&self, index: u64) -> Result<(), Error> {
         let SymbolStyle::Block { elements } = &mut self.inner.write().style else {
-            return;
+            return Err(Error::UnmatchedSymbolType);
         };
 
+        let limit = elements.len() as u64;
+        if index >= limit {
+            return Err(Error::InvalidIndex(index, limit));
+        }
+
         elements.remove(index as usize);
+        Ok(())
     }
 
-    fn remove_line_element(&self, index: u64) {
+    fn remove_line_element(&self, index: u64) -> Result<(), Error> {
         let SymbolStyle::Line { elements } = &mut self.inner.write().style else {
-            return;
+            return Err(Error::UnmatchedSymbolType);
         };
 
+        let limit = elements.len() as u64;
+        if index >= limit {
+            return Err(Error::InvalidIndex(index, limit));
+        }
+
         elements.remove(index as usize);
+        Ok(())
     }
 
-    fn remove_point_element(&self, index: u64) {
+    fn remove_point_element(&self, index: u64) -> Result<(), Error> {
         let SymbolStyle::Point { elements } = &mut self.inner.write().style else {
-            return;
+            return Err(Error::UnmatchedSymbolType);
         };
 
+        let limit = elements.len() as u64;
+        if index >= limit {
+            return Err(Error::InvalidIndex(index, limit));
+        }
+
         elements.remove(index as usize);
+        Ok(())
     }
 
     fn set_desc(&self, desc: String) {

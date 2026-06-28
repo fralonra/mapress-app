@@ -9,7 +9,7 @@ use mapress_core::{
 };
 use parking_lot::RwLock;
 
-use crate::{layer::Layer, mark::Mark};
+use crate::{errors::Error, layer::Layer, mark::Mark};
 
 #[derive(uniffi::Object)]
 pub struct Document {
@@ -25,12 +25,13 @@ impl Document {
         self.inner.read().size.1
     }
 
-    fn get_layer(&self, id: u64) -> Option<Arc<Layer>> {
+    fn get_layer(&self, id: u64) -> Result<Layer, Error> {
         self.inner
             .read()
             .layers
             .get(&id)
-            .map(|layer| Arc::new(Layer::from((id, layer.clone()))))
+            .map(|layer| Layer::from((id, layer.clone())))
+            .ok_or(Error::InvalidLayerId(id))
     }
 
     fn get_layers(&self) -> Vec<Arc<Layer>> {
@@ -42,24 +43,26 @@ impl Document {
             .collect::<Vec<Arc<Layer>>>()
     }
 
-    fn get_mark(&self, mark_id: MarkId) -> Option<Arc<Mark>> {
+    fn get_mark(&self, mark_id: MarkId) -> Result<Mark, Error> {
         let mark_layer_map = self.mark_layer_map.read();
         let Some(layer_id) = mark_layer_map.get(&mark_id) else {
-            return None;
+            return Err(Error::InvalidMarkId(mark_id));
         };
 
         let document = self.inner.read();
         let Some(layer) = document.layers.get(layer_id) else {
-            return None;
+            return Err(Error::InvalidLayerId(*layer_id));
         };
 
         let LayerData::Vector(data) = &mut layer.write().data else {
-            return None;
+            return Err(Error::UnmatchedLayerType);
         };
 
-        data.marks
+        let mark = data
+            .marks
             .get(&mark_id)
-            .map(|mark| Arc::new(Mark::from(mark.clone())))
+            .ok_or(Error::InvalidMarkId(mark_id))?;
+        Ok(Mark::from(mark.clone()))
     }
 
     fn get_name(&self) -> String {
@@ -70,28 +73,25 @@ impl Document {
         self.inner.read().size.0
     }
 
-    fn new_layer_raster(&self) -> Option<u64> {
+    fn new_layer_raster(&self) -> Result<u64, Error> {
         self.new_layer(true)
     }
 
-    fn new_layer_vector(&self) -> Option<u64> {
+    fn new_layer_vector(&self) -> Result<u64, Error> {
         self.new_layer(false)
     }
 
-    fn new_point(&self, layer_id: LayerId) -> Option<u64> {
+    fn new_point(&self, layer_id: LayerId) -> Result<u64, Error> {
         let document = self.inner.read();
         let Some(layer) = document.layers.get(&layer_id) else {
-            return None;
+            return Err(Error::InvalidLayerId(layer_id));
         };
 
         let LayerData::Vector(data) = &mut layer.write().data else {
-            return None;
+            return Err(Error::UnmatchedLayerType);
         };
 
-        let Ok(id) = self.mark_id_factory.write().next() else {
-            return None;
-        };
-
+        let id = self.mark_id_factory.write().next()?;
         if data
             .marks
             .insert(
@@ -103,13 +103,21 @@ impl Document {
             unreachable!()
         }
 
-        Some(id)
+        Ok(id)
     }
 
-    fn remove_layer(&self, id: u64) -> bool {
-        self.layer_id_factory.write().remove(id);
+    fn remove_layer(&self, id: u64) -> Result<(), Error> {
+        if !self.inner.read().layers.contains_key(&id) {
+            return Err(Error::InvalidLayerId(id));
+        }
 
-        self.inner.write().layers.swap_remove(&id).is_some()
+        self.layer_id_factory.write().remove(id);
+        self.inner
+            .write()
+            .layers
+            .swap_remove(&id)
+            .map(|_| ())
+            .ok_or(Error::InvalidLayerId(id))
     }
 
     fn set_height(&self, height: u16) {
@@ -174,14 +182,12 @@ impl From<Arc<RwLock<document::Document>>> for Document {
 }
 
 impl Document {
-    fn new_layer(&self, is_raster: bool) -> Option<u64> {
+    fn new_layer(&self, is_raster: bool) -> Result<u64, Error> {
         if self.inner.read().layers.len() >= u64::MAX as usize {
-            return None;
+            return Err(Error::LayerLimitReached);
         }
 
-        let Ok(id) = self.layer_id_factory.write().next() else {
-            return None;
-        };
+        let id = self.layer_id_factory.write().next()?;
 
         let layer = if is_raster {
             layer::Layer::new_raster(id, self.get_width(), self.get_height())
@@ -194,6 +200,6 @@ impl Document {
             .layers
             .insert(id, Arc::new(RwLock::new(layer)));
 
-        Some(id)
+        Ok(id)
     }
 }

@@ -16,12 +16,13 @@ pub struct Mark {
 
 #[uniffi::export]
 impl Mark {
-    fn set_point_geo(&self, point: Point) {
+    fn set_point_geo(&self, point: Point) -> Result<(), Error> {
         let MarkData::Point { geo, .. } = &mut self.inner.write().data else {
-            return;
+            return Err(Error::UnmatchedMarkType);
         };
 
         *geo = point.into();
+        Ok(())
     }
 
     fn set_symbol_ref(&self, symbol_set_id: String, symbol_id: u64) -> Result<(), Error> {
@@ -45,7 +46,6 @@ impl Mark {
             }
             _ => unreachable!(),
         }
-
         Ok(())
     }
 }

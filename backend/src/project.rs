@@ -22,13 +22,18 @@ impl Project {
         self.inner.read().meta.author.clone()
     }
 
-    fn get_document(&self, index: u64) -> Option<Arc<Document>> {
-        self.inner
-            .read()
-            .documents
+    fn get_document(&self, index: u64) -> Result<Document, Error> {
+        let documents = &self.inner.read().documents;
+        let limit = documents.len() as u64;
+        if index >= limit {
+            return Err(Error::InvalidIndex(index, limit));
+        }
+
+        documents
             .iter()
             .nth(index as usize)
-            .map(|document| Arc::new(Document::from(document.clone())))
+            .map(|document| Document::from(document.clone()))
+            .ok_or(Error::InvalidIndex(index, documents.len() as u64))
     }
 
     fn get_document_count(&self) -> u64 {
@@ -48,23 +53,24 @@ impl Project {
         self.inner.read().meta.name.clone()
     }
 
-    fn new_document(&self) -> Option<u64> {
+    fn new_document(&self) -> Result<u64, Error> {
         let documents = &mut self.inner.write().documents;
         if documents.len() >= u64::MAX as usize {
-            return None;
+            return Err(Error::DocumentLimitReached);
         }
+
         documents.push(Arc::new(RwLock::new(document::Document::default())));
-        Some((documents.len() - 1) as u64)
+        Ok((documents.len() - 1) as u64)
     }
 
-    fn remove_document(&self, index: u64) -> bool {
-        let index = index as usize;
-        let documents = &mut self.inner.write().documents;
-        if index >= documents.len() {
-            return false;
+    fn remove_document(&self, index: u64) -> Result<(), Error> {
+        let limit = self.inner.read().documents.len() as u64;
+        if index >= limit {
+            return Err(Error::InvalidIndex(index, limit));
         }
-        documents.remove(index);
-        true
+
+        self.inner.write().documents.remove(index as usize);
+        Ok(())
     }
 
     fn save(&self, path: String) -> Result<(), Error> {

@@ -110,12 +110,12 @@ impl PaletteStop {
         self.inner.border.map(|border| border.into())
     }
 
-    fn get_color(&self) -> Option<Color> {
+    fn get_color(&self) -> Result<Color, Error> {
         let PaletteStopPattern::Color(color) = self.inner.pattern else {
-            return None;
+            return Err(Error::UnmatchedPatternType);
         };
 
-        Some(Color::from(color))
+        Ok(Color::from(color))
     }
 
     fn get_max(&self) -> f64 {
