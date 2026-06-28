@@ -161,7 +161,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             var path = file.Path.AbsolutePath.ToString();
             try
             {
-                project.Save(path);
+                project.TrySave(path);
                 Serilog.Log.Information($"Saved project to {path}");
             }
             catch (Backend.Exception ex)

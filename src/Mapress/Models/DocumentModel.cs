@@ -57,7 +57,8 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
         }
     }
 
-    public Layer? GetLayer(ulong id)
+    /// <exception cref="Backend.Exception"></exception>
+    public Layer? TryGetLayer(ulong id)
     {
         return Data.GetLayer(id);
     }
@@ -67,18 +68,40 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
         return Data.GetLayers();
     }
 
-    public ulong? NewLayerRaster()
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong? TryNewLayerRaster()
     {
         return Data.NewLayerRaster();
     }
 
-    public ulong? NewLayerVector()
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong? TryNewLayerVector()
     {
         return Data.NewLayerVector();
     }
 
-    public bool RemoveLayer(ulong id)
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong? TryNewPoint(ulong layerId, Avalonia.Point position)
     {
-        return Data.RemoveLayer(id);
+        var id = Data.NewPoint(layerId);
+        if (id is ulong markId)
+        {
+            var mark = Data.GetMark(markId);
+            if (mark is null)
+            {
+                Serilog.Log.Error($"Cannot access mark {markId}");
+                return null;
+            }
+
+            mark.SetPointGeo(new Point(position.X, position.Y));
+        }
+
+        return id;
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryRemoveLayer(ulong id)
+    {
+        Data.RemoveLayer(id);
     }
 }

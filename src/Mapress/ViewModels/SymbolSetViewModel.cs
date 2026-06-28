@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
+using System.Reactive.Disposables.Fluent;
 using Avalonia.Media;
 using Mapress.Models;
 using Mapress.Services;
@@ -36,8 +37,11 @@ public partial class SymbolSetViewModel : ViewModelBase
 
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value => _data.Name = value);
-        this.WhenAnyValue(x => x._symbols)
-            .Subscribe(value => Symbols = new(value));
+
+        var namePipeline = _data
+            .WhenAnyValue(x => x.Name)
+            .Subscribe(value => Name = value);
+        this.WhenActivated(d => namePipeline.DisposeWith(d));
     }
 
     private void PropChanged(object? sender, PropertyChangedEventArgs e)

@@ -95,11 +95,37 @@ public sealed class LifetimeService
     {
         // CreatePalettes();
         // CreateSymbolSets();
-        LoadPalettes();
-        LoadSymbolSets();
+        TryLoadPalettes();
+        TryLoadSymbolSets();
         CreateProject();
 
-        static void CreatePalettes()
+        static void CreateProject()
+        {
+            var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
+            var documentId = ProjectService.Current.NewDocument(projectId);
+            if (documentId is Guid docId)
+            {
+                var service = DocumentService.Current;
+                var layerId = service.TryNewLayerRaster(docId);
+                if (layerId is Guid id)
+                {
+                    var layer = LayerService.Current.Get(id)!;
+                    if (layer is RasterLayerModel model)
+                    {
+                        model.TrySetPalette(PaletteService.Current.List().First().Value.Data);
+                    }
+                }
+                service.TryNewLayerVector(docId);
+
+                WorkspaceService.Current.OpenDocument(docId);
+            }
+            else
+            {
+            }
+        }
+
+        /// <exception cref="Backend.Exception"></exception>
+        static void TryCreatePalettes()
         {
             {
                 var palette = new Palette();
@@ -131,7 +157,8 @@ public sealed class LifetimeService
             }
         }
 
-        static void CreateSymbolSets()
+        /// <exception cref="Backend.Exception"></exception>
+        static void TryCreateSymbolSets()
         {
             {
                 var symbolSet = new SymbolSet();
@@ -184,32 +211,8 @@ public sealed class LifetimeService
             }
         }
 
-        static void CreateProject()
-        {
-            var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
-            var documentId = ProjectService.Current.NewDocument(projectId);
-            if (documentId is Guid docId)
-            {
-                var service = DocumentService.Current;
-                var layerId = service.NewLayerRaster(docId);
-                if (layerId is Guid id)
-                {
-                    var layer = LayerService.Current.Get(id)!;
-                    if (layer is RasterLayerModel model)
-                    {
-                        model.SetPalette(PaletteService.Current.List().First().Value.Data);
-                    }
-                }
-                service.NewLayerVector(docId);
-
-                WorkspaceService.Current.OpenDocument(docId);
-            }
-            else
-            {
-            }
-        }
-
-        static void LoadPalettes()
+        /// <exception cref="Backend.Exception"></exception>
+        static void TryLoadPalettes()
         {
             foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.PaletteFolder, "*.yaml"))
             {
@@ -223,7 +226,8 @@ public sealed class LifetimeService
             }
         }
 
-        static void LoadSymbolSets()
+        /// <exception cref="Backend.Exception"></exception>
+        static void TryLoadSymbolSets()
         {
             foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.SymbolSetFolder, "*.yaml"))
             {

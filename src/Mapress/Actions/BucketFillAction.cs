@@ -16,7 +16,7 @@ public sealed class BucketFillAction(
 
     public override void Execute()
     {
-        var raw = Data.Raster?.RasterRaw();
+        var raw = Data.Raster?.TryRasterRaw();
         if (raw is null)
         {
             return;
@@ -31,7 +31,7 @@ public sealed class BucketFillAction(
 
     public override void Undo()
     {
-        var raw = Data.Raster?.RasterRaw();
+        var raw = Data.Raster?.TryRasterRaw();
         if (raw is null)
         {
             return;

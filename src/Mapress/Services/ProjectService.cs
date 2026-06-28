@@ -68,18 +68,25 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
     {
         var project = Get(projectId)!;
 
-        var idx = project.NewDocument();
-        if (idx is ulong index)
+        try
         {
-            var document = project.GetDocument(index)!;
-            document.SetName("Untitled Document");
-            document.SetWidth(SettingService.Current.AppSettings.DocumentWidth);
-            document.SetHeight(SettingService.Current.AppSettings.DocumentHeight);
+            var idx = project.TryNewDocument();
+            if (idx is ulong index)
+            {
+                var document = project.TryGetDocument(index)!;
+                document.SetName("Untitled Document");
+                document.SetWidth(SettingService.Current.AppSettings.DocumentWidth);
+                document.SetHeight(SettingService.Current.AppSettings.DocumentHeight);
 
-            var documentId = DocumentService.Current.Register(new(document));
-            _documentMap.GetValueOrDefault(projectId)!.Add(documentId);
+                var documentId = DocumentService.Current.Register(new(document));
+                _documentMap.GetValueOrDefault(projectId)!.Add(documentId);
 
-            return documentId;
+                return documentId;
+            }
+        }
+        catch (Backend.Exception ex)
+        {
+            Serilog.Log.Error($"Failed to create new document: {ex}");
         }
 
         return null;
@@ -99,12 +106,12 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
             throw new ApplicationException($"Cannot find document with id {documentId}");
         }
 
-        if (!project.RemoveDocument((ulong)index))
+        try
         {
-            return;
+            project.TryRemoveDocument((ulong)index);
+            documents.Remove(documentId);
+            DocumentService.Current.Remove(documentId);
         }
-
-        documents.Remove(documentId);
-        DocumentService.Current.Remove(documentId);
+        catch (Backend.Exception) { }
     }
 }

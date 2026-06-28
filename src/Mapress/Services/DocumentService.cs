@@ -33,7 +33,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         ulong layerIndex = 0;
         foreach (var layer in data.GetLayers())
         {
-            AddLayer(data, id, layerIndex);
+            TryAddLayer(data, id, layerIndex);
             layerIndex++;
         }
 
@@ -65,52 +65,52 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         return new(_layerMap[id]);
     }
 
-    public Guid? NewLayerRaster(Guid documentId)
+    /// <exception cref="Backend.Exception"></exception>
+    public Guid? TryNewLayerRaster(Guid documentId)
     {
         var document = Get(documentId)!;
 
-        var id = document.NewLayerRaster();
+        var id = document.TryNewLayerRaster();
         if (id is ulong layerId)
         {
-            var layer = document.GetLayer(layerId)!;
+            var layer = document.TryGetLayer(layerId)!;
             layer.SetName($"Layer {layerId}");
-            return AddLayer(document, documentId, layerId);
+            return TryAddLayer(document, documentId, layerId);
         }
 
         return null;
     }
 
-    public Guid? NewLayerVector(Guid documentId)
+    /// <exception cref="Backend.Exception"></exception>
+    public Guid? TryNewLayerVector(Guid documentId)
     {
         var document = Get(documentId)!;
 
-        var id = document.NewLayerVector();
+        var id = document.TryNewLayerVector();
         if (id is ulong layerId)
         {
-            var layer = document.GetLayer(layerId)!;
+            var layer = document.TryGetLayer(layerId)!;
             layer.SetName($"Layer {layerId}");
-            return AddLayer(document, documentId, layerId);
+            return TryAddLayer(document, documentId, layerId);
         }
 
         return null;
     }
 
-    public void RemoveLayer(Guid documentId, Guid layerId)
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryRemoveLayer(Guid documentId, Guid layerId)
     {
         var document = Get(documentId)!;
-
-        if (!document.RemoveLayer(_layerIdMap[layerId]))
-        {
-            return;
-        }
+        document.TryRemoveLayer(_layerIdMap[layerId]);
 
         _layerMap[documentId].Remove(layerId);
         _layerIdMap.Remove(layerId);
     }
 
-    private Guid AddLayer(DocumentModel document, Guid documentId, ulong layerId)
+    /// <exception cref="Backend.Exception"></exception>
+    private Guid TryAddLayer(DocumentModel document, Guid documentId, ulong layerId)
     {
-        var layer = document.GetLayer(layerId)!;
+        var layer = document.TryGetLayer(layerId)!;
 
         Guid layerUId;
         if (layer.IsRaster())

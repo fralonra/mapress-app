@@ -71,50 +71,63 @@ public sealed class SymbolModel : NotifyPropChanged
     public SymbolModel(Symbol data)
     {
         Data = data;
-        Thumbnail = RenderThumbnail(new(48, 48));
+        try
+        {
+            Thumbnail = TryRenderThumbnail(new(48, 48));
+        }
+        catch (Backend.Exception) { }
     }
 
-    public void AddBlock()
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryAddBlock()
     {
         Data.NewBlockElement();
     }
 
-    public void AddLine()
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryAddLine()
     {
         Data.NewLineElement();
     }
 
-    public void AddPoint()
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryAddPoint()
     {
         Data.NewPointElement();
     }
 
-    public BlockElement? GetBlock(ulong index)
+    /// <exception cref="Backend.Exception"></exception>
+    public BlockElement? TryGetBlock(ulong index)
     {
         return Data.GetBlockElement(index);
     }
 
-    public BlockElement[] GetBlocks()
+    /// <exception cref="Backend.Exception"></exception>
+    public BlockElement[] TryGetBlocks()
     {
         return Data.GetBlockElements();
     }
 
-    public LineElement? GetLine(ulong index)
+    /// <exception cref="Backend.Exception"></exception>    
+    public LineElement? TryGetLine(ulong index)
     {
         return Data.GetLineElement(index);
     }
 
-    public LineElement[] GetLines()
+    /// <exception cref="Backend.Exception"></exception>
+    public LineElement[] TryGetLines()
     {
         return Data.GetLineElements();
     }
 
-    public PointElement? GetPoint(ulong index)
+    /// <exception cref="Backend.Exception"></exception>
+    public PointElement? TryGetPoint(ulong index)
     {
         return Data.GetPointElement(index);
     }
 
-    public PointElement[] GetPoints()
+    /// <exception cref="Backend.Exception"></exception>
+    public PointElement[] TryGetPoints()
     {
         return Data.GetPointElements();
     }
@@ -134,7 +147,8 @@ public sealed class SymbolModel : NotifyPropChanged
         return Data.IsPoint();
     }
 
-    public IImage? RenderThumbnail(PixelSize targetSize)
+    /// <exception cref="Backend.Exception"></exception>
+    public IImage? TryRenderThumbnail(PixelSize targetSize)
     {
         if (IsBlock())
         {
@@ -160,7 +174,7 @@ public sealed class SymbolModel : NotifyPropChanged
             {
                 var rect = new Rect(0, 0, targetSize.Width, targetSize.Height);
 
-                foreach (var element in symbol.GetBlocks())
+                foreach (var element in symbol.TryGetBlocks())
                 {
                     var fill = element.GetFill();
                     if (fill is Fill.Color color)
@@ -186,7 +200,7 @@ public sealed class SymbolModel : NotifyPropChanged
 
             using (var context = bitmap.CreateDrawingContext())
             {
-                foreach (var element in symbol.GetLines())
+                foreach (var element in symbol.TryGetLines())
                 {
                     var thickness = Math.Min(element.GetWidth(), targetSize.Height);
 
@@ -208,7 +222,7 @@ public sealed class SymbolModel : NotifyPropChanged
                             pen.Thickness = thickness;
 
                             var y = targetSize.Height * 0.5;
-                            context.DrawLine(pen, new Point(0, y), new Point(targetSize.Width, y));
+                            context.DrawLine(pen, new(0, y), new(targetSize.Width, y));
 
                             rendered = true;
                         }
@@ -236,10 +250,10 @@ public sealed class SymbolModel : NotifyPropChanged
                         }
 
                         var y1 = (targetSize.Height - thickness) * 0.5;
-                        context.DrawLine(pen, new Point(0, y1), new Point(targetSize.Width, y1));
+                        context.DrawLine(pen, new(0, y1), new(targetSize.Width, y1));
 
                         var y2 = targetSize.Height - y1;
-                        context.DrawLine(pen, new Point(0, y2), new Point(targetSize.Width, y2));
+                        context.DrawLine(pen, new(0, y2), new(targetSize.Width, y2));
                     }
 
                     rendered = true;
@@ -257,7 +271,7 @@ public sealed class SymbolModel : NotifyPropChanged
             using (var context = bitmap.CreateDrawingContext())
             {
                 var destinationRect = new Rect(0, 0, targetSize.Width, targetSize.Height);
-                foreach (var element in symbol.GetPoints())
+                foreach (var element in symbol.TryGetPoints())
                 {
                     var pattern = element.GetPattern();
                     if (pattern is null)

@@ -74,13 +74,13 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            var layerId = DocumentService.Current.NewLayerRaster(DocumentId);
+            var layerId = DocumentService.Current.TryNewLayerRaster(DocumentId);
             if (layerId is Guid id)
             {
                 var layer = LayerService.Current.Get(id)!;
                 if (layer is RasterLayerModel model && dialog.DataContext is NewLayerDialogViewModel vm)
                 {
-                    model.SetPalette(vm.SelectedPalette.Data);
+                    model.TrySetPalette(vm.SelectedPalette.Data);
                 }
             }
         }
@@ -95,14 +95,14 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            DocumentService.Current.NewLayerVector(DocumentId);
+            DocumentService.Current.TryNewLayerVector(DocumentId);
         }
     }
 
     [ReactiveCommand]
     private void RemoveLayer(LayerViewModel layer)
     {
-        DocumentService.Current.RemoveLayer(DocumentId, layer.Id);
+        DocumentService.Current.TryRemoveLayer(DocumentId, layer.Id);
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
@@ -119,7 +119,7 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            DocumentService.Current.RemoveLayer(DocumentId, Layer.Id);
+            DocumentService.Current.TryRemoveLayer(DocumentId, Layer.Id);
         }
     }
 }

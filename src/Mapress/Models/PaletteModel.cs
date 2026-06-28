@@ -51,6 +51,7 @@ public sealed class PaletteStopModel(PaletteStop data) : NotifyPropChanged
     public PaletteStop Data { get; } = data;
 
     public Color? Border => Data.GetBorder();
+    /// <exception cref="Backend.Exception"></exception>
     public Color? Color => Data.GetColor();
     public double Max => Data.GetMax();
 }

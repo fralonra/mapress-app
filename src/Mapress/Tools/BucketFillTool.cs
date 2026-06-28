@@ -29,7 +29,7 @@ public sealed partial class BucketFillTool : ToolBase
     public override bool OnPointerDown(Point position, ToolData data)
     {
         var modified = false;
-        var raw = data.Raster?.RasterRaw();
+        var raw = data.Raster?.TryRasterRaw();
         if (raw is null || data.Raster is null)
         {
             return modified;

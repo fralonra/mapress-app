@@ -37,8 +37,6 @@ public partial class PaletteViewModel : ViewModelBase
 
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value => _data.Name = value);
-        this.WhenAnyValue(x => x._stops)
-            .Subscribe(value => Stops = new(value));
 
         var namePipeline = _data
             .WhenAnyValue(x => x.Name)

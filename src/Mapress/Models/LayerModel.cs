@@ -82,24 +82,33 @@ public sealed class RasterLayerModel(
     {
         get
         {
-            var rawId = Data.GetPalette();
-            if (Guid.TryParse(rawId, out Guid id))
+            try
             {
-                return id;
-            }
+                var rawId = Data.GetPalette();
+                if (Guid.TryParse(rawId, out Guid id))
+                {
+                    return id;
+                }
 
-            Serilog.Log.Warning($"Failed to parse Guid from string: {rawId}");
-            return null;
+                Serilog.Log.Warning($"Failed to parse Guid from string: {rawId}");
+                return null;
+            }
+            catch (Backend.Exception)
+            {
+                return null;
+            }
         }
     }
     public bool Rational { get; set; } = false;
 
-    public VecRaw? RasterRaw()
+    /// <exception cref="Backend.Exception"></exception>
+    public VecRaw? TryRasterRaw()
     {
         return Data.GetRaster();
     }
 
-    public void SetPalette(Palette palette)
+    /// <exception cref="Backend.Exception"></exception>
+    public void TrySetPalette(Palette palette)
     {
         Data.SetPalette(palette);
     }

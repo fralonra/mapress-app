@@ -127,7 +127,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
             {
                 if (_data is RasterLayerModel data && value is not null)
                 {
-                    data.SetPalette(PaletteService.Current.Get(value.Id)!.Data);
+                    data.TrySetPalette(PaletteService.Current.Get(value.Id)!.Data);
                     CanvasService.Current.RequestRedraw();
                 }
             });

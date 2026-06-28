@@ -20,7 +20,7 @@ public abstract class BrushActionBase(
 
     public override void Execute()
     {
-        var raw = Data.Raster?.RasterRaw();
+        var raw = Data.Raster?.TryRasterRaw();
         if (raw is null)
         {
             return;
@@ -58,7 +58,7 @@ public abstract class BrushActionBase(
     {
         _isProcessing = false;
 
-        var raw = Data.Raster?.RasterRaw();
+        var raw = Data.Raster?.TryRasterRaw();
         if (raw is null)
         {
             return;

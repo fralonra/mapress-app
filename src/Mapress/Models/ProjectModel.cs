@@ -45,7 +45,8 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
         }
     }
 
-    public Document? GetDocument(ulong index)
+    /// <exception cref="Backend.Exception"></exception>
+    public Document? TryGetDocument(ulong index)
     {
         return Data.GetDocument(index);
     }
@@ -60,17 +61,20 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
         return Data.GetDocuments();
     }
 
-    public ulong? NewDocument()
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong? TryNewDocument()
     {
         return Data.NewDocument();
     }
 
-    public bool RemoveDocument(ulong index)
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryRemoveDocument(ulong index)
     {
-        return Data.RemoveDocument(index);
+        Data.RemoveDocument(index);
     }
 
-    public void Save(string path)
+    /// <exception cref="Backend.Exception"></exception>
+    public void TrySave(string path)
     {
         Data.Save(path);
     }

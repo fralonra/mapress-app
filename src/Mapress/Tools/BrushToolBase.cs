@@ -5,7 +5,6 @@ using Avalonia;
 using Avalonia.Input;
 using Mapress.Actions;
 using Mapress.Algorithm;
-using Mapress.Backend;
 using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
@@ -27,7 +26,7 @@ public abstract partial class BrushToolBase<T>(
     toolTip
 ) where T : BrushActionBase
 {
-    private VecRaw? _data;
+    private Backend.VecRaw? _data;
     private Point? _lastMousePosition;
     private HashSet<Point> _visitedPoints = [];
 
@@ -73,7 +72,7 @@ public abstract partial class BrushToolBase<T>(
 
     public override bool OnPointerDown(Point position, ToolData data)
     {
-        _data = data.Raster?.RasterRaw();
+        _data = data.Raster?.TryRasterRaw();
         _lastMousePosition = position;
         if (_data is null || data.Raster is null)
         {
