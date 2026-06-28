@@ -42,6 +42,26 @@ impl Document {
             .collect::<Vec<Arc<Layer>>>()
     }
 
+    fn get_mark(&self, mark_id: MarkId) -> Option<Arc<Mark>> {
+        let mark_layer_map = self.mark_layer_map.read();
+        let Some(layer_id) = mark_layer_map.get(&mark_id) else {
+            return None;
+        };
+
+        let document = self.inner.read();
+        let Some(layer) = document.layers.get(layer_id) else {
+            return None;
+        };
+
+        let LayerData::Vector(data) = &mut layer.write().data else {
+            return None;
+        };
+
+        data.marks
+            .get(&mark_id)
+            .map(|mark| Arc::new(Mark::from(mark.clone())))
+    }
+
     fn get_name(&self) -> String {
         self.inner.read().name.clone()
     }
@@ -56,6 +76,34 @@ impl Document {
 
     fn new_layer_vector(&self) -> Option<u64> {
         self.new_layer(false)
+    }
+
+    fn new_point(&self, layer_id: LayerId) -> Option<u64> {
+        let document = self.inner.read();
+        let Some(layer) = document.layers.get(&layer_id) else {
+            return None;
+        };
+
+        let LayerData::Vector(data) = &mut layer.write().data else {
+            return None;
+        };
+
+        let Ok(id) = self.mark_id_factory.write().next() else {
+            return None;
+        };
+
+        if data
+            .marks
+            .insert(
+                id,
+                Arc::new(RwLock::new(mark::Mark::new_point(id, Point::new(0.0, 0.0)))),
+            )
+            .is_some()
+        {
+            unreachable!()
+        }
+
+        Some(id)
     }
 
     fn remove_layer(&self, id: u64) -> bool {

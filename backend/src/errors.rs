@@ -3,6 +3,8 @@ use std::fmt;
 #[derive(Debug, uniffi::Error)]
 pub enum Error {
     Io(String),
+    InvalidUuid(String),
+    UnmatchedMarkType,
 }
 
 impl From<std::io::Error> for Error {
@@ -40,6 +42,8 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Error::Io(err) => write!(f, "{err}"),
+            Error::InvalidUuid(id) => write!(f, "Invalid uuid: {id}"),
+            Error::UnmatchedMarkType => write!(f, "Unmatched mark type"),
         }
     }
 }
