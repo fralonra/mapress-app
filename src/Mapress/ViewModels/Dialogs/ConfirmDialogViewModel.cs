@@ -1,6 +1,6 @@
 using ReactiveUI.SourceGenerators;
 
-namespace Mapress.ViewModels.Dialogs;
+namespace Mapress.ViewModels;
 
 public partial class ConfirmDialogViewModel : DialogViewModelBase
 {

@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
-namespace Mapress.ViewModels.Dialogs;
+namespace Mapress.ViewModels;
 
 public abstract partial class DialogViewModelBase : ViewModelBase
 {

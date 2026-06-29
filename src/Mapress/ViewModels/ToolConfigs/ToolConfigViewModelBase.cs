@@ -1,7 +1,7 @@
 using Mapress.Services;
 using Mapress.Tools;
 
-namespace Mapress.ViewModels.ToolConfigs;
+namespace Mapress.ViewModels;
 
 public abstract class ToolConfigViewModelBase<T> : ViewModelBase
     where T : ToolBase

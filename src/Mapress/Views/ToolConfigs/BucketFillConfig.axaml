@@ -1,8 +1,8 @@
 <UserControl
-    x:Class="Mapress.Views.ToolConfigs.BucketFillConfig"
+    x:Class="Mapress.Views.BucketFillConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
+    xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BucketFillConfigViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">

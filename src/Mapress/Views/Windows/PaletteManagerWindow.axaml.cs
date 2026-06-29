@@ -1,10 +1,10 @@
 using System.Reactive;
 using System.Reactive.Disposables.Fluent;
-using Mapress.ViewModels.Windows;
+using Mapress.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
 
-namespace Mapress.Views.Windows;
+namespace Mapress.Views;
 
 public partial class PaletteManagerWindow : ReactiveWindow<PaletteManagerWindowViewModel>
 {

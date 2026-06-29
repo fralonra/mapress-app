@@ -39,6 +39,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         {
             _backend.AddPalette(palette);
         }
+        // TODO: dynamically add/remove symbol set
+        foreach (var (_, symbolSet) in SymbolSetService.Current.List())
+        {
+            _backend.AddSymbolSet(symbolSet);
+        }
 
         Cursor = _canvas.Cursor;
 

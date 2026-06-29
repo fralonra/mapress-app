@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using DynamicData.Kernel;
 using Mapress.Backend;
 using Mapress.Models;
 
@@ -36,6 +39,15 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         model.Name = "SymbolSet " + id.ToString()[..8];
 
         return id;
+    }
+
+    public List<SymbolModel> Symbols()
+    {
+        return List()
+            .Select(pair => pair.Value)
+            .Select(symbolSet => symbolSet.Symbols())
+            .SelectMany(symbols => symbols)
+            .AsList();
     }
 
     public static void LoadBuiltinResources()

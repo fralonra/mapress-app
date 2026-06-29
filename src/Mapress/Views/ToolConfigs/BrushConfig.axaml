@@ -1,8 +1,8 @@
 <UserControl
-    x:Class="Mapress.Views.ToolConfigs.BrushConfig"
+    x:Class="Mapress.Views.BrushConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
+    xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BrushConfigViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">

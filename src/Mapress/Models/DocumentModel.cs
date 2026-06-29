@@ -57,15 +57,21 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
         }
     }
 
+    public Layer[] GetLayers()
+    {
+        return Data.GetLayers();
+    }
+
     /// <exception cref="Backend.Exception"></exception>
     public Layer? TryGetLayer(ulong id)
     {
         return Data.GetLayer(id);
     }
 
-    public Layer[] GetLayers()
+    /// <exception cref="Backend.Exception"></exception>
+    public Mark? TryGetMark(ulong id)
     {
-        return Data.GetLayers();
+        return Data.GetMark(id);
     }
 
     /// <exception cref="Backend.Exception"></exception>
@@ -103,5 +109,11 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     public void TryRemoveLayer(ulong id)
     {
         Data.RemoveLayer(id);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryRemoveMark(ulong id)
+    {
+        Data.RemoveMark(id);
     }
 }

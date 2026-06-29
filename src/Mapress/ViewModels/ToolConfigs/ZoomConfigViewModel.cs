@@ -5,7 +5,7 @@ using Mapress.Tools;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
-namespace Mapress.ViewModels.ToolConfigs;
+namespace Mapress.ViewModels;
 
 public partial class ZoomConfigViewModel : ToolConfigViewModelBase<ZoomTool>
 {

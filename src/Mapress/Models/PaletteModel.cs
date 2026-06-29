@@ -36,7 +36,7 @@ public sealed class PaletteModel : NotifyPropChanged
         }
         else
         {
-            throw new ApplicationException($"Failed to parse Guid from string: {rawId}");
+            throw new ApplicationException($"Failed to parse palette Guid from string: {rawId}");
         }
     }
 

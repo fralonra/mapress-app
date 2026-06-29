@@ -1,8 +1,8 @@
 <Window
-    x:Class="Mapress.Views.Dialogs.ConfirmDialog"
+    x:Class="Mapress.Views.ConfirmDialog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Mapress.ViewModels.Dialogs"
+    xmlns:vm="using:Mapress.ViewModels"
     Title="{Binding Title}"
     x:DataType="vm:ConfirmDialogViewModel"
     CanResize="False"

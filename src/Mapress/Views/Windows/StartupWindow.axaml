@@ -1,8 +1,8 @@
 <Window
-    x:Class="Mapress.Views.Windows.StartupWindow"
+    x:Class="Mapress.Views.StartupWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Mapress.ViewModels.Windows"
+    xmlns:vm="using:Mapress.ViewModels"
     Title="{StaticResource AppName}"
     x:DataType="vm:StartupWindowViewModel"
     CanResize="False"

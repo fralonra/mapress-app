@@ -1,10 +1,10 @@
 using System.Reactive;
 using System.Reactive.Disposables.Fluent;
-using Mapress.ViewModels.Dialogs;
+using Mapress.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
 
-namespace Mapress.Views.Dialogs;
+namespace Mapress.Views;
 
 public partial class NewLayerDialog : ReactiveWindow<NewLayerDialogViewModel>
 {

@@ -1,7 +1,7 @@
 using Avalonia.Controls;
-using Mapress.ViewModels.Windows;
+using Mapress.ViewModels;
 
-namespace Mapress.Views.Windows;
+namespace Mapress.Views;
 
 public partial class StartupWindow : Window
 {

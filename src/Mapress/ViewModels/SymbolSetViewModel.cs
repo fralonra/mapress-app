@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
-using Avalonia.Media;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -52,24 +51,5 @@ public partial class SymbolSetViewModel : ViewModelBase
                 Name = _data.Name;
                 break;
         }
-    }
-}
-
-public partial class SymbolViewModel : ViewModelBase
-{
-    private readonly SymbolModel _data;
-
-    [Reactive] private string _desc;
-    [Reactive] private IImage? _thumbnail;
-
-    public SymbolViewModel(SymbolModel data)
-    {
-        _data = data;
-
-        Desc = _data.Desc;
-        Thumbnail = _data.Thumbnail;
-
-        this.WhenAnyValue(x => x.Desc)
-            .Subscribe(value => _data.Desc = value);
     }
 }

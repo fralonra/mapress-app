@@ -10,49 +10,12 @@ using Mapress.Common;
 
 namespace Mapress.Models;
 
-public sealed class SymbolSetModel : NotifyPropChanged
-{
-    public SymbolSet Data { get; }
-    public Guid Id { get; }
-    public bool IsBuiltin { get; set; }
-
-    public string Name
-    {
-        get => Data.GetName();
-        set
-        {
-            if (Name != value)
-            {
-                Data.SetName(value);
-                OnPropChanged();
-            }
-        }
-    }
-
-    public SymbolSetModel(SymbolSet data)
-    {
-        Data = data;
-
-        var rawId = Data.GetId();
-        if (Guid.TryParse(rawId, out Guid id))
-        {
-            Id = id;
-        }
-        else
-        {
-            throw new ApplicationException($"Failed to parse Guid from string: {rawId}");
-        }
-    }
-
-    public List<SymbolModel> Symbols()
-    {
-        return [.. Data.GetSymbols().Select(x => new SymbolModel(x))];
-    }
-}
-
 public sealed class SymbolModel : NotifyPropChanged
 {
     public Symbol Data { get; }
+    public ulong SymbolId { get; }
+    public Guid SymbolSetId { get; }
+
     public IImage? Thumbnail { get; }
 
     public string Desc
@@ -71,6 +34,18 @@ public sealed class SymbolModel : NotifyPropChanged
     public SymbolModel(Symbol data)
     {
         Data = data;
+        SymbolId = data.GetId();
+
+        var rawSymbolSetId = Data.GetSymbolSet();
+        if (Guid.TryParse(rawSymbolSetId, out Guid id))
+        {
+            SymbolSetId = id;
+        }
+        else
+        {
+            throw new ApplicationException($"Failed to parse symbol set Guid from string: {rawSymbolSetId}");
+        }
+
         try
         {
             Thumbnail = TryRenderThumbnail(new(48, 48));
@@ -295,5 +270,45 @@ public sealed class SymbolModel : NotifyPropChanged
 
             return rendered ? bitmap : null;
         }
+    }
+}
+
+public sealed class SymbolSetModel : NotifyPropChanged
+{
+    public SymbolSet Data { get; }
+    public Guid Id { get; }
+    public bool IsBuiltin { get; set; }
+
+    public string Name
+    {
+        get => Data.GetName();
+        set
+        {
+            if (Name != value)
+            {
+                Data.SetName(value);
+                OnPropChanged();
+            }
+        }
+    }
+
+    public SymbolSetModel(SymbolSet data)
+    {
+        Data = data;
+
+        var rawId = Data.GetId();
+        if (Guid.TryParse(rawId, out Guid id))
+        {
+            Id = id;
+        }
+        else
+        {
+            throw new ApplicationException($"Failed to parse symbol set Guid from string: {rawId}");
+        }
+    }
+
+    public List<SymbolModel> Symbols()
+    {
+        return [.. Data.GetSymbols().Select(x => new SymbolModel(x))];
     }
 }

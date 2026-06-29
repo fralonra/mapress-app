@@ -8,7 +8,7 @@ using DynamicData;
 using DynamicData.Binding;
 using Mapress.Services;
 using Mapress.Tools;
-using Mapress.Views.ToolConfigs;
+using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -32,7 +32,8 @@ public partial class ToolBoxViewModel : ViewModelBase
             new BrushTool(),
             new SculptTool(),
             new BulldozerTool(),
-            new BucketFillTool()
+            new BucketFillTool(),
+            new PointTool(),
         ]);
 
         var tools = new List<(string, UserControl)>
@@ -42,6 +43,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             (SculptTool.ToolKey, new SculptConfig()),
             (BulldozerTool.ToolKey, new BulldozerConfig()),
             (BucketFillTool.ToolKey, new BucketFillConfig()),
+            (PointTool.ToolKey, new PointConfig()),
         };
 
         foreach (var (key, view) in tools)

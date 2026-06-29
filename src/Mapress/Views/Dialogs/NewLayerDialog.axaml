@@ -1,8 +1,8 @@
 <Window
-    x:Class="Mapress.Views.Dialogs.NewLayerDialog"
+    x:Class="Mapress.Views.NewLayerDialog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Mapress.ViewModels.Dialogs"
+    xmlns:vm="using:Mapress.ViewModels"
     Title="{Binding Title}"
     x:DataType="vm:NewLayerDialogViewModel"
     CanResize="False"

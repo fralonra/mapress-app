@@ -9,8 +9,7 @@ using DynamicData;
 using DynamicData.Binding;
 using Mapress.Models;
 using Mapress.Services;
-using Mapress.ViewModels.Dialogs;
-using Mapress.Views.Dialogs;
+using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 

@@ -1,8 +1,8 @@
 using Avalonia.Controls;
 using Mapress.Services;
-using Mapress.ViewModels.Windows;
+using Mapress.ViewModels;
 
-namespace Mapress.Views.Windows;
+namespace Mapress.Views;
 
 public partial class ProjectSettingsWindow : Window
 {

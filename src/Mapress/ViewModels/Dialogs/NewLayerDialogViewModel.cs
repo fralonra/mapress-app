@@ -4,10 +4,9 @@ using System.Linq;
 using System.Reactive.Linq;
 using Mapress.Models;
 using Mapress.Services;
-using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
-namespace Mapress.ViewModels.Dialogs;
+namespace Mapress.ViewModels;
 
 public partial class NewLayerDialogViewModel : DialogViewModelBase
 {

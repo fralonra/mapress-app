@@ -9,7 +9,7 @@ using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
-namespace Mapress.ViewModels.Windows;
+namespace Mapress.ViewModels;
 
 public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 {

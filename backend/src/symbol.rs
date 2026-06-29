@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use mapress_core::vector::symbol::{self, SymbolId, SymbolStyle};
+use mapress_core::vector::symbol::{self, SymbolId, SymbolRef, SymbolStyle};
 use parking_lot::RwLock;
 
 use crate::{
@@ -10,7 +10,7 @@ use crate::{
 
 #[derive(uniffi::Object)]
 pub struct Symbol {
-    id: SymbolId,
+    id: SymbolRef,
     inner: Arc<RwLock<symbol::Symbol>>,
 }
 
@@ -43,7 +43,7 @@ impl Symbol {
     }
 
     fn get_id(&self) -> SymbolId {
-        self.id
+        self.id.symbol
     }
 
     fn get_line_element(&self, index: u64) -> Result<LineElement, Error> {
@@ -88,6 +88,10 @@ impl Symbol {
             .iter()
             .map(|element| Arc::new(PointElement::from(element.clone())))
             .collect::<Vec<Arc<PointElement>>>())
+    }
+
+    fn get_symbol_set(&self) -> String {
+        self.id.symbol_set.to_string()
     }
 
     fn is_block(&self) -> bool {
@@ -176,14 +180,14 @@ impl Symbol {
     }
 }
 
-impl From<(SymbolId, symbol::Symbol)> for Symbol {
-    fn from((id, value): (SymbolId, symbol::Symbol)) -> Self {
+impl From<(SymbolRef, symbol::Symbol)> for Symbol {
+    fn from((id, value): (SymbolRef, symbol::Symbol)) -> Self {
         Symbol::from((id, Arc::new(RwLock::new(value))))
     }
 }
 
-impl From<(SymbolId, Arc<RwLock<symbol::Symbol>>)> for Symbol {
-    fn from((id, value): (SymbolId, Arc<RwLock<symbol::Symbol>>)) -> Self {
+impl From<(SymbolRef, Arc<RwLock<symbol::Symbol>>)> for Symbol {
+    fn from((id, value): (SymbolRef, Arc<RwLock<symbol::Symbol>>)) -> Self {
         Symbol { id, inner: value }
     }
 }

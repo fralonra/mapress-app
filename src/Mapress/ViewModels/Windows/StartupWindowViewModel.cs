@@ -1,7 +1,7 @@
 using Mapress.Services;
 using ReactiveUI.SourceGenerators;
 
-namespace Mapress.ViewModels.Windows;
+namespace Mapress.ViewModels;
 
 public partial class StartupWindowViewModel : ViewModelBase
 {

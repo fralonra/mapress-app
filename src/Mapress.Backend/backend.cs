@@ -980,6 +980,10 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1183,6 +1187,17 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_document_remove_layer(ulong @ptr,ulong @id,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_document_remove_mark(ulong @ptr,ulong @id,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -2184,6 +2199,17 @@ static class _UniFFILib {
     public static extern
 #endif
      RustBuffer uniffi_backend_fn_method_symbol_get_point_elements(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_symbol_get_symbol_set(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3217,6 +3243,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_document_remove_mark(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_document_set_height(
     );
 
@@ -3943,6 +3980,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_symbol_get_symbol_set(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_symbol_is_block(
     );
 
@@ -4313,6 +4361,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_remove_layer();
             if (checksum != 39296) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_remove_layer` checksum `39296`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_remove_mark();
+            if (checksum != 49541) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_remove_mark` checksum `49541`, library returned `{checksum}`");
             }
         }
         {
@@ -4709,6 +4763,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_get_point_elements();
             if (checksum != 29721) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_get_point_elements` checksum `29721`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_get_symbol_set();
+            if (checksum != 39105) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_get_symbol_set` checksum `39105`, library returned `{checksum}`");
             }
         }
         {
@@ -5265,6 +5325,8 @@ public interface IDocument {
     ulong NewPoint(ulong @layerId);
     /// <exception cref="Exception"></exception>
     void RemoveLayer(ulong @id);
+    /// <exception cref="Exception"></exception>
+    void RemoveMark(ulong @id);
     void SetHeight(ushort @height);
     void SetName(string @name);
     void SetWidth(ushort @width);
@@ -5440,6 +5502,16 @@ public class Document : IDocument, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_document_remove_layer(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@id), ref _status)
+));
+    }
+    
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void RemoveMark(ulong @id) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_document_remove_mark(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@id), ref _status)
 ));
     }
     
@@ -7281,6 +7353,7 @@ public interface ISymbol {
     PointElement GetPointElement(ulong @index);
     /// <exception cref="Exception"></exception>
     PointElement[] GetPointElements();
+    string GetSymbolSet();
     bool IsBlock();
     bool IsLine();
     bool IsPoint();
@@ -7453,6 +7526,14 @@ public class Symbol : ISymbol, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterSequenceTypePointElement.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_symbol_get_point_elements(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public string GetSymbolSet() {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_get_symbol_set(thisPtr,  ref _status)
 )));
     }
     

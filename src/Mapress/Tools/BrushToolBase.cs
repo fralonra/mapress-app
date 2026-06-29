@@ -33,17 +33,7 @@ public abstract partial class BrushToolBase<T>(
     protected T? _action;
     protected bool _preCompute = false;
 
-    public Brush.Brush Brush
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field = value;
-            }
-        }
-    } = new();
+    public Brush.Brush Brush = new();
 
     [Reactive] protected bool _incremental = true;
     [Reactive] protected double _size = 10;

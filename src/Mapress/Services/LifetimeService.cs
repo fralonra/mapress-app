@@ -7,7 +7,6 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Views;
-using Mapress.Views.Windows;
 
 namespace Mapress.Services;
 

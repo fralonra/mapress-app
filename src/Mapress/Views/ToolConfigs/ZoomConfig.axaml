@@ -1,8 +1,8 @@
 <UserControl
-    x:Class="Mapress.Views.ToolConfigs.ZoomConfig"
+    x:Class="Mapress.Views.ZoomConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
+    xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:ZoomConfigViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">

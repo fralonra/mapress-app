@@ -1,8 +1,8 @@
 <UserControl
-    x:Class="Mapress.Views.ToolConfigs.BulldozerConfig"
+    x:Class="Mapress.Views.BulldozerConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:vm="using:Mapress.ViewModels.ToolConfigs"
+    xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BulldozerConfigViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">

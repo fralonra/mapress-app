@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use aict::{Factory, FactoryBuilder};
-use mapress_core::vector::symbol::{self, SymbolId};
+use mapress_core::vector::symbol::{self, SymbolId, SymbolRef};
 use parking_lot::RwLock;
 
 use crate::{
@@ -32,20 +32,25 @@ impl SymbolSet {
     }
 
     fn get_symbol(&self, id: SymbolId) -> Result<Symbol, Error> {
-        self.inner
-            .read()
+        let symbol_set = self.inner.read();
+        symbol_set
             .data
             .get(&id)
-            .map(|symbol| Symbol::from((id, symbol.clone())))
+            .map(|symbol| Symbol::from((SymbolRef::new(symbol_set.id, id), symbol.clone())))
             .ok_or(Error::InvalidSymbolId(id))
     }
 
     fn get_symbols(&self) -> Vec<Arc<Symbol>> {
-        self.inner
-            .read()
+        let symbol_set = self.inner.read();
+        symbol_set
             .data
             .iter()
-            .map(|(id, symbol)| Arc::new(Symbol::from((*id, symbol.clone()))))
+            .map(|(id, symbol)| {
+                Arc::new(Symbol::from((
+                    SymbolRef::new(symbol_set.id, *id),
+                    symbol.clone(),
+                )))
+            })
             .collect::<Vec<Arc<Symbol>>>()
     }
 

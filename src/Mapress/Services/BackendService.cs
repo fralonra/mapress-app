@@ -14,7 +14,10 @@ public sealed class BackendService(ushort width, ushort height)
         _resources.AddPalette(palette.Data);
     }
 
-    public void AddSymbolSet() { }
+    public void AddSymbolSet(SymbolSetModel symbolSet)
+    {
+        _resources.AddSymbolSet(symbolSet.Data);
+    }
 
     public byte[] Data()
     {

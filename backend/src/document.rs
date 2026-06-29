@@ -103,6 +103,10 @@ impl Document {
             unreachable!()
         }
 
+        if self.mark_layer_map.write().insert(id, layer_id).is_some() {
+            unreachable!()
+        }
+
         Ok(id)
     }
 
@@ -115,6 +119,30 @@ impl Document {
         self.inner
             .write()
             .layers
+            .swap_remove(&id)
+            .map(|_| ())
+            .ok_or(Error::InvalidLayerId(id))
+    }
+
+    fn remove_mark(&self, id: MarkId) -> Result<(), Error> {
+        let mark_layer_map = self.mark_layer_map.read();
+        let Some(layer_id) = mark_layer_map.get(&id) else {
+            return Err(Error::InvalidMarkId(id));
+        };
+
+        let document = self.inner.read();
+        let Some(layer) = document.layers.get(layer_id) else {
+            return Err(Error::InvalidLayerId(*layer_id));
+        };
+        drop(mark_layer_map);
+
+        let LayerData::Vector(data) = &mut layer.write().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        self.mark_id_factory.write().remove(id);
+        self.mark_layer_map.write().remove(&id);
+        data.marks
             .swap_remove(&id)
             .map(|_| ())
             .ok_or(Error::InvalidLayerId(id))

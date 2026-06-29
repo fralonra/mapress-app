@@ -1,5 +1,5 @@
 using Mapress.Services;
-using Mapress.Views.Windows;
+using Mapress.Views;
 using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
