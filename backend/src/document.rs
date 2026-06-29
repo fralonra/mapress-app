@@ -25,7 +25,7 @@ impl Document {
         self.inner.read().size.1
     }
 
-    fn get_layer(&self, id: u64) -> Result<Layer, Error> {
+    fn get_layer(&self, id: LayerId) -> Result<Layer, Error> {
         self.inner
             .read()
             .layers
@@ -73,15 +73,15 @@ impl Document {
         self.inner.read().size.0
     }
 
-    fn new_layer_raster(&self) -> Result<u64, Error> {
+    fn new_layer_raster(&self) -> Result<LayerId, Error> {
         self.new_layer(true)
     }
 
-    fn new_layer_vector(&self) -> Result<u64, Error> {
+    fn new_layer_vector(&self) -> Result<LayerId, Error> {
         self.new_layer(false)
     }
 
-    fn new_point(&self, layer_id: LayerId) -> Result<u64, Error> {
+    fn new_point(&self, layer_id: LayerId) -> Result<MarkId, Error> {
         let document = self.inner.read();
         let Some(layer) = document.layers.get(&layer_id) else {
             return Err(Error::InvalidLayerId(layer_id));
@@ -106,7 +106,7 @@ impl Document {
         Ok(id)
     }
 
-    fn remove_layer(&self, id: u64) -> Result<(), Error> {
+    fn remove_layer(&self, id: LayerId) -> Result<(), Error> {
         if !self.inner.read().layers.contains_key(&id) {
             return Err(Error::InvalidLayerId(id));
         }
@@ -182,8 +182,8 @@ impl From<Arc<RwLock<document::Document>>> for Document {
 }
 
 impl Document {
-    fn new_layer(&self, is_raster: bool) -> Result<u64, Error> {
-        if self.inner.read().layers.len() >= u64::MAX as usize {
+    fn new_layer(&self, is_raster: bool) -> Result<LayerId, Error> {
+        if self.inner.read().layers.len() >= LayerId::MAX as usize {
             return Err(Error::LayerLimitReached);
         }
 

@@ -13,7 +13,7 @@ pub struct Layer {
 
 #[uniffi::export]
 impl Layer {
-    fn get_id(&self) -> u64 {
+    fn get_id(&self) -> LayerId {
         self.id
     }
 

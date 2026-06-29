@@ -42,7 +42,7 @@ impl Symbol {
         self.inner.read().desc.clone()
     }
 
-    fn get_id(&self) -> u64 {
+    fn get_id(&self) -> SymbolId {
         self.id
     }
 

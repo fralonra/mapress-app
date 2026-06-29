@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use mapress_core::vector::{
     mark::{self, MarkData},
-    symbol::SymbolRef,
+    symbol::{SymbolId, SymbolRef},
 };
 use parking_lot::RwLock;
 use uuid::Uuid;
@@ -25,7 +25,7 @@ impl Mark {
         Ok(())
     }
 
-    fn set_symbol_ref(&self, symbol_set_id: String, symbol_id: u64) -> Result<(), Error> {
+    fn set_symbol_ref(&self, symbol_set_id: String, symbol_id: SymbolId) -> Result<(), Error> {
         if let MarkData::Label(_) = self.inner.read().data {
             return Err(Error::UnmatchedMarkType);
         }
