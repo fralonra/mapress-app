@@ -31,7 +31,7 @@ public partial class PaletteViewModel : ViewModelBase
         Name = _data.Name;
 
         _stops = new ObservableCollection<PaletteStopViewModel>(
-            _data.Stops().Select(x => new PaletteStopViewModel(x))
+            _data.Stops().Select(x => new PaletteStopViewModel(new(x)))
         );
         Stops = new(_stops);
 

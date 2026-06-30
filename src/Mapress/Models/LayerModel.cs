@@ -116,4 +116,9 @@ public sealed class RasterLayerModel(
 
 public sealed class VectorLayerModel(Layer data) : LayerModel(data)
 {
+    /// <exception cref="Backend.Exception"></exception>
+    public Mark[] TryGetMarks()
+    {
+        return [.. Data.GetMarks()];
+    }
 }

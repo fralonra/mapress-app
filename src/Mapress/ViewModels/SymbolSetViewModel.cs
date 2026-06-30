@@ -30,7 +30,7 @@ public partial class SymbolSetViewModel : ViewModelBase
         Name = _data.Name;
 
         _symbols = new ObservableCollection<SymbolViewModel>(
-            _data.Symbols().Select(x => new SymbolViewModel(x))
+            _data.Symbols().Select(x => new SymbolViewModel(new(x)))
         );
         Symbols = new(_symbols);
 

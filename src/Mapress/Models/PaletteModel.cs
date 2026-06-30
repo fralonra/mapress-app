@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using Mapress.Backend;
 using Mapress.Common;
 
@@ -40,9 +38,9 @@ public sealed class PaletteModel : NotifyPropChanged
         }
     }
 
-    public PaletteStopModel[] Stops()
+    public PaletteStop[] Stops()
     {
-        return [.. Data.GetStops().Select(x => new PaletteStopModel(x))];
+        return [.. Data.GetStops()];
     }
 }
 

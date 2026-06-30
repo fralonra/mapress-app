@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using DynamicData.Kernel;
 using Mapress.Backend;
 using Mapress.Models;
 
@@ -48,7 +46,7 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.Symbols())
+            .Select(symbolSet => symbolSet.Symbols().Select(symbol => new SymbolModel(symbol)))
             .SelectMany(symbols => symbols)];
     }
 
@@ -56,7 +54,7 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.SymbolPoints())
+            .Select(symbolSet => symbolSet.SymbolPoints().Select(symbol => new SymbolModel(symbol)))
             .SelectMany(symbols => symbols)];
     }
 

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Media;
@@ -307,15 +306,13 @@ public sealed class SymbolSetModel : NotifyPropChanged
         }
     }
 
-    public SymbolModel[] Symbols()
+    public Symbol[] Symbols()
     {
-        return [.. Data.GetSymbols().Select(x => new SymbolModel(x))];
+        return [.. Data.GetSymbols()];
     }
 
-    public SymbolModel[] SymbolPoints()
+    public Symbol[] SymbolPoints()
     {
-        return [.. Data.GetSymbols()
-            .Where(x => x.IsPoint())
-            .Select(x => new SymbolModel(x))];
+        return [.. Data.GetSymbols().Where(x => x.IsPoint())];
     }
 }

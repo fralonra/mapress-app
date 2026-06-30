@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using DynamicData.Kernel;
 
 public abstract class StoreServiceBase<T>
 {

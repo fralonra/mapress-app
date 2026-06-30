@@ -34,7 +34,7 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
         // TODO
         foreach (var stop in other.Stops())
         {
-            palette.AddStopColor(stop.Max, stop.Color, stop.Border);
+            palette.AddStopColor(stop.GetMax(), stop.GetColor(), stop.GetBorder());
         }
 
         var model = new PaletteModel(palette);
