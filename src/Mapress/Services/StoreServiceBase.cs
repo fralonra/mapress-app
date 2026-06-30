@@ -21,9 +21,9 @@ public abstract class StoreServiceBase<T>
         return _store.GetValueOrDefault(id);
     }
 
-    public virtual List<KeyValuePair<Guid, T>> List()
+    public virtual KeyValuePair<Guid, T>[] List()
     {
-        return _store.AsList();
+        return [.. _store];
     }
 
     public virtual Guid Register(T data)

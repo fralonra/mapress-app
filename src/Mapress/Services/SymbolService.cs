@@ -44,22 +44,20 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         return id;
     }
 
-    public List<SymbolModel> Symbols()
+    public SymbolModel[] Symbols()
     {
-        return List()
+        return [.. List()
             .Select(pair => pair.Value)
             .Select(symbolSet => symbolSet.Symbols())
-            .SelectMany(symbols => symbols)
-            .AsList();
+            .SelectMany(symbols => symbols)];
     }
 
-    public List<SymbolModel> SymbolPoints()
+    public SymbolModel[] SymbolPoints()
     {
-        return List()
+        return [.. List()
             .Select(pair => pair.Value)
             .Select(symbolSet => symbolSet.SymbolPoints())
-            .SelectMany(symbols => symbols)
-            .AsList();
+            .SelectMany(symbols => symbols)];
     }
 
     public static void LoadBuiltinResources()

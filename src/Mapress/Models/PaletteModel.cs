@@ -40,7 +40,7 @@ public sealed class PaletteModel : NotifyPropChanged
         }
     }
 
-    public List<PaletteStopModel> Stops()
+    public PaletteStopModel[] Stops()
     {
         return [.. Data.GetStops().Select(x => new PaletteStopModel(x))];
     }

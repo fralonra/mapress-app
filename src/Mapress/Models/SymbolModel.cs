@@ -307,12 +307,12 @@ public sealed class SymbolSetModel : NotifyPropChanged
         }
     }
 
-    public List<SymbolModel> Symbols()
+    public SymbolModel[] Symbols()
     {
         return [.. Data.GetSymbols().Select(x => new SymbolModel(x))];
     }
 
-    public List<SymbolModel> SymbolPoints()
+    public SymbolModel[] SymbolPoints()
     {
         return [.. Data.GetSymbols()
             .Where(x => x.IsPoint())

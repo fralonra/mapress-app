@@ -26,7 +26,7 @@ public partial class LayersViewModel : ViewModelBase
     private readonly ReadOnlyObservableCollection<LayerViewModel> _layers;
     public ReadOnlyObservableCollection<LayerViewModel> Layers => _layers;
 
-    [Reactive] private LayerViewModel? _layer;
+    [Reactive] private LayerViewModel? _selectedLayer;
 
     public LayersViewModel(Guid documentId)
     {
@@ -35,9 +35,9 @@ public partial class LayersViewModel : ViewModelBase
         var service = DocumentService.Current;
         _document = service.Get(documentId)!;
 
-        _hasItemSelected = this.WhenAnyValue(x => x.Layer, (LayerViewModel? value) => value != null);
+        _hasItemSelected = this.WhenAnyValue(x => x.SelectedLayer, (LayerViewModel? value) => value != null);
 
-        this.WhenAnyValue(x => x.Layer)
+        this.WhenAnyValue(x => x.SelectedLayer)
             .Subscribe(value => _document.Layer = value?.Id);
 
         var layersPipeline = service.GetLayers(documentId)
@@ -56,7 +56,7 @@ public partial class LayersViewModel : ViewModelBase
             .Subscribe();
         var layerPipeline = _document
             .WhenAnyValue(x => x.Layer)
-            .Subscribe(value => Layer = Layers.FirstOrDefault(x => x.Id == value));
+            .Subscribe(value => SelectedLayer = Layers.FirstOrDefault(x => x.Id == value));
         this.WhenActivated(d =>
         {
             layerPipeline.DisposeWith(d);
@@ -107,18 +107,18 @@ public partial class LayersViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private async Task RemoveSelectedLayerAsync()
     {
-        if (Layer is null)
+        if (SelectedLayer is null)
         {
             return;
         }
 
         var window = LifetimeService.Current.MainWindow!;
-        var dialog = new ConfirmDialog("Are you sure you want to delete this layer: " + Layer.Name + " ?");
+        var dialog = new ConfirmDialog("Are you sure you want to delete this layer: " + SelectedLayer.Name + " ?");
 
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            DocumentService.Current.TryRemoveLayer(DocumentId, Layer.Id);
+            DocumentService.Current.TryRemoveLayer(DocumentId, SelectedLayer.Id);
         }
     }
 }

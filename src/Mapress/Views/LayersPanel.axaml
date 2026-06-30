@@ -13,7 +13,7 @@
         <ListBox
             Grid.Row="0"
             ItemsSource="{Binding Layers}"
-            SelectedItem="{Binding Layer}">
+            SelectedItem="{Binding SelectedLayer}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="4">

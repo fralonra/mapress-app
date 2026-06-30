@@ -36,7 +36,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             new PointTool(),
         ]);
 
-        var tools = new List<(string, UserControl)>
+        var tools = new (string, UserControl)[]
         {
             (ZoomTool.ToolKey, new ZoomConfig()),
             (BrushTool.ToolKey, new BrushConfig()),
