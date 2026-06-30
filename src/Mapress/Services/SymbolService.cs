@@ -11,6 +11,9 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
 {
     public static SymbolSetService Current { get; } = new();
 
+    public ulong? LastPointSymbol;
+    public Guid? LastPointSymbolSet;
+
     private SymbolSetService()
     {
     }
@@ -46,6 +49,15 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         return List()
             .Select(pair => pair.Value)
             .Select(symbolSet => symbolSet.Symbols())
+            .SelectMany(symbols => symbols)
+            .AsList();
+    }
+
+    public List<SymbolModel> SymbolPoints()
+    {
+        return List()
+            .Select(pair => pair.Value)
+            .Select(symbolSet => symbolSet.SymbolPoints())
             .SelectMany(symbols => symbols)
             .AsList();
     }
