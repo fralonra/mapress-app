@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use mapress_core::vector::{
-    mark::{self, MarkData},
+    mark::{self, MarkData, MarkId},
     symbol::{SymbolId, SymbolRef},
 };
 use parking_lot::RwLock;
@@ -11,11 +11,42 @@ use crate::{errors::Error, primitive::Point};
 
 #[derive(uniffi::Object)]
 pub struct Mark {
+    id: MarkId,
     inner: Arc<RwLock<mark::Mark>>,
 }
 
 #[uniffi::export]
 impl Mark {
+    fn get_id(&self) -> MarkId {
+        self.id
+    }
+
+    // fn get_label(&self) -> Option<String> {
+    //     match self {
+    //         MarkData::Block { label, .. } => label,
+    //         MarkData::Label(label) => Some(label),
+    //         MarkData::Line { label, .. } => label,
+    //         MarkData::Point { label, .. } => label,
+    //         _ => None,
+    //     }
+    // }
+
+    fn is_block(&self) -> bool {
+        self.inner.read().is_block()
+    }
+
+    fn is_label(&self) -> bool {
+        self.inner.read().is_label()
+    }
+
+    fn is_line(&self) -> bool {
+        self.inner.read().is_line()
+    }
+
+    fn is_point(&self) -> bool {
+        self.inner.read().is_point()
+    }
+
     fn set_point_geo(&self, point: Point) -> Result<(), Error> {
         let MarkData::Point { geo, .. } = &mut self.inner.write().data else {
             return Err(Error::UnmatchedMarkType);
@@ -50,14 +81,14 @@ impl Mark {
     }
 }
 
-impl From<mark::Mark> for Mark {
-    fn from(value: mark::Mark) -> Self {
-        Mark::from(Arc::new(RwLock::new(value)))
+impl From<(MarkId, mark::Mark)> for Mark {
+    fn from((id, value): (MarkId, mark::Mark)) -> Self {
+        Mark::from((id, Arc::new(RwLock::new(value))))
     }
 }
 
-impl From<Arc<RwLock<mark::Mark>>> for Mark {
-    fn from(value: Arc<RwLock<mark::Mark>>) -> Self {
-        Mark { inner: value }
+impl From<(MarkId, Arc<RwLock<mark::Mark>>)> for Mark {
+    fn from((id, value): (MarkId, Arc<RwLock<mark::Mark>>)) -> Self {
+        Mark { id, inner: value }
     }
 }

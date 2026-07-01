@@ -3,6 +3,9 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
+using DynamicData;
+using DynamicData.Binding;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -134,4 +137,45 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
     }
 }
 
-public sealed class VectorLayerViewModel(Guid id) : LayerViewModel(id) { }
+public sealed partial class VectorLayerViewModel : LayerViewModel
+{
+    private readonly ReadOnlyObservableCollection<MarkViewModel> _marks;
+    public ReadOnlyObservableCollection<MarkViewModel> Marks => _marks;
+
+    [Reactive] private LayerViewModel? _selectedMark;
+
+    public VectorLayerViewModel(Guid id) : base(id)
+    {
+        if (_data is VectorLayerModel data)
+        {
+            var marksPipeline = LayerService.Current.GetMarks(id)
+                .ToObservableChangeSet()
+                .Transform(mark =>
+                {
+                    if (mark is BlockMarkModel block)
+                    {
+                        return (MarkViewModel)new BlockMarkViewModel(block);
+                    }
+                    if (mark is LabelMarkModel label)
+                    {
+                        return new LabelMarkViewModel(label);
+                    }
+                    if (mark is LineMarkModel line)
+                    {
+                        return new LineMarkViewModel(line);
+                    }
+                    if (mark is PointMarkModel point)
+                    {
+                        return new PointMarkViewModel(point);
+                    }
+
+                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+                })
+                .ObserveOn(RxApp.MainThreadScheduler)
+                .Bind(out _marks)
+                .Subscribe();
+
+            this.WhenActivated(d => marksPipeline.DisposeWith(d));
+        }
+    }
+}

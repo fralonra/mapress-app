@@ -1,20 +1,47 @@
 use std::sync::Arc;
 
-use mapress_core::layer::{self, LayerData, LayerId};
+use mapress_core::{
+    layer::{self, LayerData, LayerId},
+    vector::mark::MarkId,
+};
 use parking_lot::RwLock;
 
-use crate::{VecRaw, errors::Error, palette::Palette};
+use crate::{VecRaw, errors::Error, mark::Mark, palette::Palette};
 
 #[derive(uniffi::Object)]
 pub struct Layer {
-    id: LayerId,
-    inner: Arc<RwLock<layer::Layer>>,
+    pub id: LayerId,
+    pub inner: Arc<RwLock<layer::Layer>>,
 }
 
 #[uniffi::export]
 impl Layer {
     fn get_id(&self) -> LayerId {
         self.id
+    }
+
+    fn get_mark(&self, mark_id: MarkId) -> Result<Mark, Error> {
+        let LayerData::Vector(data) = &self.inner.read().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        let mark = data
+            .marks
+            .get(&mark_id)
+            .ok_or(Error::InvalidMarkId(mark_id))?;
+        Ok(Mark::from((mark_id, mark.clone())))
+    }
+
+    fn get_marks(&self) -> Result<Vec<Arc<Mark>>, Error> {
+        let LayerData::Vector(data) = &self.inner.read().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        Ok(data
+            .marks
+            .iter()
+            .map(|(id, mark)| Arc::new(Mark::from((*id, mark.clone()))))
+            .collect::<Vec<Arc<Mark>>>())
     }
 
     fn get_name(&self) -> String {

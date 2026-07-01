@@ -2,12 +2,56 @@
     x:Class="Mapress.Views.VectorLayerPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:VectorLayerViewModel">
 
-    <StackPanel Margin="8" Spacing="8">
-        <TextBlock Text="{Binding Name}" />
-        <TextBlock Text="Vector" />
-    </StackPanel>
+    <Grid
+        Margin="8"
+        RowDefinitions="Auto, *"
+        RowSpacing="8">
+
+        <StackPanel
+            Grid.Row="0"
+            Orientation="Horizontal"
+            Spacing="4">
+            <TextBlock Text="{Binding Name}" />
+            <TextBlock Text="Vector" />
+        </StackPanel>
+
+        <ListBox
+            Grid.Row="1"
+            ItemsSource="{Binding Marks}"
+            SelectedItem="{Binding SelectedMark}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <ContentControl Content="{Binding}">
+                            <ContentControl.DataTemplates>
+                                <DataTemplate DataType="vm:PointMarkViewModel">
+                                    <materialIcons:MaterialIcon Kind="MapMarker" />
+                                </DataTemplate>
+                                <!-- <DataTemplate DataType="vm:LineMarkViewModel">
+                                    <v:VectorLayerPanel />
+                                </DataTemplate> -->
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+
+                        <!-- <Button Command="{Binding ToggleLockedCommand}"
+                            ToolTip.Tip="Toggle Lock State">
+                            <Panel>
+                                <materialIcons:MaterialIcon IsVisible="{Binding Locked}"
+                                    Kind="LockOutline" />
+                                <materialIcons:MaterialIcon IsVisible="{Binding !Locked}"
+                                    Kind="LockOpenVariantOutline" />
+                            </Panel>
+                        </Button> -->
+                        <TextBlock Text="{Binding Name}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+    </Grid>
 
 </UserControl>

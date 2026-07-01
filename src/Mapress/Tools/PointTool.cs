@@ -36,13 +36,14 @@ public sealed class PointTool : ToolBase
 
     public override bool OnPointerDown(Point position, ToolData data)
     {
-        var document = WorkspaceService.Current.CurrentDocument;
+        var workspace = WorkspaceService.Current;
+        var document = workspace.CurrentDocument;
         if (document is null)
         {
             return false;
         }
 
-        var layer = WorkspaceService.Current.CurrentLayer;
+        var layer = workspace.CurrentLayer;
         if (layer is null || !layer.IsVector())
         {
             return false;
@@ -52,6 +53,7 @@ public sealed class PointTool : ToolBase
         {
             Document = document,
             LayerId = layer.Id,
+            LayerUId = (Guid)workspace.CurrentLayerId!,
             Position = position,
             SymbolId = SymbolId,
             SymbolSetId = SymbolSetId,

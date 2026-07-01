@@ -68,7 +68,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         var document = Get(documentId)!;
         document.TryAddLayer(layer);
 
-        return TryRegisterLayer(documentId, layer);
+        return RegisterLayer(documentId, layer);
     }
 
     /// <exception cref="Backend.Exception"></exception>
@@ -81,7 +81,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         {
             var layer = document.TryGetLayer(layerId)!;
             layer.SetName($"Layer {layerId}");
-            return TryRegisterLayer(documentId, layer);
+            return RegisterLayer(documentId, layer);
         }
 
         return null;
@@ -97,7 +97,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         {
             var layer = document.TryGetLayer(layerId)!;
             layer.SetName($"Layer {layerId}");
-            return TryRegisterLayer(documentId, layer);
+            return RegisterLayer(documentId, layer);
         }
 
         return null;
@@ -114,8 +114,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         LayerService.Current.Remove(layerId);
     }
 
-    /// <exception cref="Backend.Exception"></exception>
-    private Guid TryRegisterLayer(Guid documentId, Layer layer)
+    private Guid RegisterLayer(Guid documentId, Layer layer)
     {
         var document = Get(documentId)!;
 
