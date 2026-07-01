@@ -10,7 +10,6 @@ public class DocumentService : StoreServiceBase<DocumentModel>
 {
     private readonly Dictionary<Guid, ActionService> _actionsMap = [];
     private readonly Dictionary<Guid, ObservableCollection<Guid>> _layerMap = [];
-    private readonly Dictionary<Guid, ulong> _layerIdMap = [];
 
     public static DocumentService Current { get; } = new();
 
@@ -31,11 +30,9 @@ public class DocumentService : StoreServiceBase<DocumentModel>
 
         _layerMap.Add(id, new([]));
 
-        ulong layerIndex = 0;
         foreach (var layer in data.GetLayers())
         {
             TryAddLayer(id, layer);
-            layerIndex++;
         }
 
         _actionsMap.Add(id, new());
@@ -51,7 +48,6 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         }
         _actionsMap.Remove(id);
         _layerMap.Remove(id);
-        _layerIdMap.Remove(id);
 
         base.Remove(id);
     }
@@ -111,10 +107,11 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     public void TryRemoveLayer(Guid documentId, Guid layerId)
     {
         var document = Get(documentId)!;
-        document.TryRemoveLayer(_layerIdMap[layerId]);
+        document.TryRemoveLayer((ulong)LayerService.Current.GetId(layerId)!);
 
         _layerMap[documentId].Remove(layerId);
-        _layerIdMap.Remove(layerId);
+
+        LayerService.Current.Remove(layerId);
     }
 
     /// <exception cref="Backend.Exception"></exception>
@@ -138,7 +135,6 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         }
 
         _layerMap[documentId].Add(layerUId);
-        _layerIdMap.Add(layerUId, layer.GetId());
 
         return layerUId;
     }
