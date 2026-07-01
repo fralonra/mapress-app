@@ -1,0 +1,34 @@
+using System;
+using Mapress.Services;
+
+namespace Mapress.Actions;
+
+public sealed class AddLayerAction(string label) : ActionBase(label)
+{
+    public required Guid DocumentId;
+
+    public bool IsRaster;
+    public Guid? LayerId { get; private set; }
+
+    public override void Execute()
+    {
+        if (IsRaster)
+        {
+            LayerId = DocumentService.Current.TryNewLayerRaster(DocumentId);
+        }
+        else
+        {
+            LayerId = DocumentService.Current.TryNewLayerVector(DocumentId);
+        }
+    }
+
+    public override void Undo()
+    {
+        if (LayerId is null)
+        {
+            throw new ApplicationException("Failed to undo: layer id is null");
+        }
+
+        DocumentService.Current.TryRemoveLayer(DocumentId, (Guid)LayerId);
+    }
+}

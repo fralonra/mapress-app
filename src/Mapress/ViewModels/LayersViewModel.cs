@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Avalonia;
 using DynamicData;
 using DynamicData.Binding;
+using Mapress.Actions;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Views;
@@ -73,8 +74,14 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            var layerId = DocumentService.Current.TryNewLayerRaster(DocumentId);
-            if (layerId is Guid id)
+            var action = new AddLayerAction("Add raster layer")
+            {
+                DocumentId = DocumentId,
+                IsRaster = true
+            };
+            ActionService.Current?.ExecuteCommand(action);
+
+            if (action.LayerId is Guid id)
             {
                 var layer = LayerService.Current.Get(id)!;
                 if (layer is RasterLayerModel model && dialog.DataContext is NewLayerDialogViewModel vm)
@@ -94,7 +101,10 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            DocumentService.Current.TryNewLayerVector(DocumentId);
+            ActionService.Current?.ExecuteCommand(new AddLayerAction("Add vector layer")
+            {
+                DocumentId = DocumentId
+            });
         }
     }
 
