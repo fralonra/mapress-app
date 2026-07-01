@@ -108,12 +108,6 @@ public partial class LayersViewModel : ViewModelBase
         }
     }
 
-    [ReactiveCommand]
-    private void RemoveLayer(LayerViewModel layer)
-    {
-        DocumentService.Current.TryRemoveLayer(DocumentId, layer.Id);
-    }
-
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private async Task RemoveSelectedLayerAsync()
     {
@@ -128,7 +122,13 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            DocumentService.Current.TryRemoveLayer(DocumentId, SelectedLayer.Id);
+            ActionService.Current?.ExecuteCommand(new RemoveLayerAction("Remove layer")
+            {
+                DocumentId = DocumentId,
+                LayerId = SelectedLayer.Id
+            });
+
+            CanvasService.Current.RequestRedraw();
         }
     }
 }

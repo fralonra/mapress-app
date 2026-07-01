@@ -38,9 +38,9 @@ checksum = "a7c1ff90684406013382dfb1873706fdba9586aeec82530d83a28e99ab23074e"
 
 [[package]]
 name = "aict"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0973bdca93aa6e8d13b309f7374cf470953d0ddf70817c9d5e0b698fc568177e"
+checksum = "ff545364a777819c11429e78f864c60da9dafbc6c2cea49cd01ab8c7e6b0de62"
 
 [[package]]
 name = "allocator-api2"
@@ -159,7 +159,7 @@ checksum = "c08606f8c3cbf4ce6ec8e28fb0014a2c086708fe954eaa885384a6165172e7e8"
 name = "backend"
 version = "0.1.0"
 dependencies = [
- "aict 0.3.0",
+ "aict 0.4.0",
  "mapress_backend_skia",
  "mapress_cartographer",
  "mapress_core",

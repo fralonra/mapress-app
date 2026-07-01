@@ -63,6 +63,12 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
+    public void TryAddLayer(Layer layer)
+    {
+        Data.AddLayer(layer);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
     public Layer? TryGetLayer(ulong id)
     {
         return Data.GetLayer(id);

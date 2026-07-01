@@ -7,7 +7,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-aict = "0.3.0"
+aict = "0.4.0"
 mapress_backend_skia = { path = "../../../rust/mapress/crates/backend_skia" }
 mapress_cartographer = { path = "../../../rust/mapress/crates/cartographer", features = [
     "heap_alloc",

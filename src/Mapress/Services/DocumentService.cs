@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using Mapress.Backend;
 using Mapress.Models;
 
 namespace Mapress.Services;
@@ -33,7 +34,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         ulong layerIndex = 0;
         foreach (var layer in data.GetLayers())
         {
-            TryAddLayer(data, id, layerIndex);
+            TryAddLayer(id, layer);
             layerIndex++;
         }
 
@@ -66,6 +67,15 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     }
 
     /// <exception cref="Backend.Exception"></exception>
+    public Guid TryAddLayer(Guid documentId, Layer layer)
+    {
+        var document = Get(documentId)!;
+        document.TryAddLayer(layer);
+
+        return TryRegisterLayer(documentId, layer);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
     public Guid? TryNewLayerRaster(Guid documentId)
     {
         var document = Get(documentId)!;
@@ -75,7 +85,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         {
             var layer = document.TryGetLayer(layerId)!;
             layer.SetName($"Layer {layerId}");
-            return TryAddLayer(document, documentId, layerId);
+            return TryRegisterLayer(documentId, layer);
         }
 
         return null;
@@ -91,7 +101,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         {
             var layer = document.TryGetLayer(layerId)!;
             layer.SetName($"Layer {layerId}");
-            return TryAddLayer(document, documentId, layerId);
+            return TryRegisterLayer(documentId, layer);
         }
 
         return null;
@@ -108,9 +118,9 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    private Guid TryAddLayer(DocumentModel document, Guid documentId, ulong layerId)
+    private Guid TryRegisterLayer(Guid documentId, Layer layer)
     {
-        var layer = document.TryGetLayer(layerId)!;
+        var document = Get(documentId)!;
 
         Guid layerUId;
         if (layer.IsRaster())
@@ -128,7 +138,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         }
 
         _layerMap[documentId].Add(layerUId);
-        _layerIdMap.Add(layerUId, layerId);
+        _layerIdMap.Add(layerUId, layer.GetId());
 
         return layerUId;
     }

@@ -21,6 +21,36 @@ pub struct Document {
 
 #[uniffi::export]
 impl Document {
+    fn add_layer(&self, layer: &Layer) -> Result<(), Error> {
+        if self.layer_id_factory.write().take_up(layer.id).is_err() {
+            return Err(Error::LayerAlreadyExisted(layer.id));
+        }
+
+        if let LayerData::Vector(data) = &layer.inner.read().data {
+            for mark_id in data.marks.keys() {
+                if self.mark_id_factory.write().take_up(*mark_id).is_err() {
+                    return Err(Error::MarkAlreadyExisted(*mark_id));
+                }
+
+                if self
+                    .mark_layer_map
+                    .write()
+                    .insert(*mark_id, layer.id)
+                    .is_some()
+                {
+                    return Err(Error::MarkAlreadyExisted(*mark_id));
+                }
+            }
+        };
+
+        self.inner
+            .write()
+            .layers
+            .insert(layer.id, layer.inner.clone());
+
+        Ok(())
+    }
+
     fn get_height(&self) -> u16 {
         self.inner.read().size.1
     }
@@ -54,7 +84,7 @@ impl Document {
             return Err(Error::InvalidLayerId(*layer_id));
         };
 
-        let LayerData::Vector(data) = &mut layer.write().data else {
+        let LayerData::Vector(data) = &layer.read().data else {
             return Err(Error::UnmatchedLayerType);
         };
 
@@ -62,7 +92,7 @@ impl Document {
             .marks
             .get(&mark_id)
             .ok_or(Error::InvalidMarkId(mark_id))?;
-        Ok(Mark::from(mark.clone()))
+        Ok(Mark::from((mark_id, mark.clone())))
     }
 
     fn get_name(&self) -> String {
@@ -111,9 +141,18 @@ impl Document {
     }
 
     fn remove_layer(&self, id: LayerId) -> Result<(), Error> {
-        if !self.inner.read().layers.contains_key(&id) {
+        let document = self.inner.read();
+        let Some(layer) = document.layers.get(&id) else {
             return Err(Error::InvalidLayerId(id));
-        }
+        };
+
+        if let LayerData::Vector(data) = &layer.read().data {
+            for mark_id in data.marks.keys() {
+                self.mark_id_factory.write().remove(*mark_id);
+                self.mark_layer_map.write().remove(mark_id);
+            }
+        };
+        drop(document);
 
         self.layer_id_factory.write().remove(id);
         self.inner

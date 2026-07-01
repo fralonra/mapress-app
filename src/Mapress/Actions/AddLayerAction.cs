@@ -26,7 +26,7 @@ public sealed class AddLayerAction(string label) : ActionBase(label)
     {
         if (LayerId is null)
         {
-            throw new ApplicationException("Failed to undo: layer id is null");
+            throw new ApplicationException($"Failed to undo {typeof(AddLayerAction)} layer id is null");
         }
 
         DocumentService.Current.TryRemoveLayer(DocumentId, (Guid)LayerId);

@@ -1,0 +1,29 @@
+using System;
+using Mapress.Backend;
+using Mapress.Services;
+
+namespace Mapress.Actions;
+
+public sealed class RemoveLayerAction(string label) : ActionBase(label)
+{
+    private Layer? _layer;
+
+    public required Guid DocumentId;
+    public required Guid LayerId;
+
+    public override void Execute()
+    {
+        _layer = LayerService.Current.Get(LayerId)?.Data;
+        DocumentService.Current.TryRemoveLayer(DocumentId, LayerId);
+    }
+
+    public override void Undo()
+    {
+        if (_layer is null)
+        {
+            throw new ApplicationException($"Failed to undo {typeof(RemoveLayerAction)}: layer is null");
+        }
+
+        LayerId = DocumentService.Current.TryAddLayer(DocumentId, _layer);
+    }
+}

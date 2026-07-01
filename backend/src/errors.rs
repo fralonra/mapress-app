@@ -7,15 +7,21 @@ use mapress_core::{
 
 #[derive(Debug, uniffi::Error)]
 pub enum Error {
-    DocumentLimitReached,
-    LayerLimitReached,
     ErrorIdGeneration(String),
     Io(String),
+
+    LayerAlreadyExisted(LayerId),
+    MarkAlreadyExisted(MarkId),
+
+    DocumentLimitReached,
+    LayerLimitReached,
+
     InvalidIndex(u64, u64),
     InvalidLayerId(LayerId),
     InvalidMarkId(MarkId),
     InvalidSymbolId(SymbolId),
     InvalidUuid(String),
+
     UnmatchedLayerType,
     UnmatchedMarkType,
     UnmatchedPatternType,
@@ -62,14 +68,19 @@ impl From<serde_saphyr::ser::Error> for Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Error::ErrorIdGeneration(err) => write!(f, "Aict error: {err}"),
+            Error::Io(err) => write!(f, "IO error: {err}"),
+
+            Error::LayerAlreadyExisted(id) => write!(f, "Layer {id} already existed"),
+            Error::MarkAlreadyExisted(id) => write!(f, "Mark {id} already existed"),
+
             Error::DocumentLimitReached => {
                 write!(f, "Document limit reached")
             }
             Error::LayerLimitReached => {
                 write!(f, "Layer limit reached")
             }
-            Error::ErrorIdGeneration(err) => write!(f, "Aict error: {err}"),
-            Error::Io(err) => write!(f, "IO error: {err}"),
+
             Error::InvalidIndex(index, size) => {
                 write!(
                     f,
@@ -80,6 +91,7 @@ impl fmt::Display for Error {
             Error::InvalidMarkId(id) => write!(f, "Invalid mark id: {id}"),
             Error::InvalidSymbolId(id) => write!(f, "Invalid symbol id: {id}"),
             Error::InvalidUuid(id) => write!(f, "Invalid uuid: {id}"),
+
             Error::UnmatchedLayerType => write!(f, "Unmatched layer type"),
             Error::UnmatchedMarkType => write!(f, "Unmatched mark type"),
             Error::UnmatchedPatternType => write!(f, "Unmatched pattern type"),

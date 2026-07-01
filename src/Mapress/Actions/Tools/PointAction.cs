@@ -30,7 +30,7 @@ public sealed class PointAction(string label) : ActionBase(label)
     {
         if (_mark_id is null)
         {
-            throw new ApplicationException("Failed to undo: mark id is null");
+            throw new ApplicationException($"Failed to undo {typeof(PointAction)} mark id is null");
         }
 
         Document.TryRemoveMark((ulong)_mark_id);
