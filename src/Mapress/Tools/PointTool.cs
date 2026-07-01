@@ -48,7 +48,7 @@ public sealed class PointTool : ToolBase
             return false;
         }
 
-        var action = new PointAction("Add mark", data)
+        var action = new PointAction("Add mark")
         {
             Document = document,
             LayerId = layer.Id,

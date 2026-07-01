@@ -1,28 +1,18 @@
 using System.Collections.Generic;
+using Mapress.Backend;
 using Mapress.Common;
-using Mapress.Tools;
 
 namespace Mapress.Actions;
 
-public sealed class BucketFillAction(
-    string label,
-    ToolData data
-) : ActionBase(
-    label,
-    data
-)
+public sealed class BucketFillAction(string label) : ActionBase(label)
 {
     private readonly Dictionary<int, double> _diffs = [];
 
+    public required VecRaw Raw;
+
     public override void Execute()
     {
-        var raw = Data.Raster?.TryRasterRaw();
-        if (raw is null)
-        {
-            return;
-        }
-
-        var buffer = Utils.GenerateSpan(raw);
+        var buffer = Utils.GenerateSpan(Raw);
         foreach (var (index, diff) in _diffs)
         {
             buffer[index] += diff;
@@ -31,13 +21,7 @@ public sealed class BucketFillAction(
 
     public override void Undo()
     {
-        var raw = Data.Raster?.TryRasterRaw();
-        if (raw is null)
-        {
-            return;
-        }
-
-        var buffer = Utils.GenerateSpan(raw);
+        var buffer = Utils.GenerateSpan(Raw);
         foreach (var (index, diff) in _diffs)
         {
             buffer[index] -= diff;

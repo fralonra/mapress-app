@@ -35,7 +35,10 @@ public sealed partial class BucketFillTool : ToolBase
             return modified;
         }
 
-        var action = new BucketFillAction("Brush", data);
+        var action = new BucketFillAction("Brush")
+        {
+            Raw = raw
+        };
         var buffer = Utils.GenerateSpan(raw);
 
         var points = new Queue<Point>([position]);

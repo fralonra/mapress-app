@@ -27,9 +27,12 @@ public sealed partial class BulldozerTool : BrushToolBase<BulldozerAction>
         _preCompute = true;
     }
 
-    protected override BulldozerAction NewAction(ToolData data)
+    protected override BulldozerAction NewAction(Backend.VecRaw raw)
     {
-        return new BulldozerAction("Bulldozer", data);
+        return new BulldozerAction("Bulldozer")
+        {
+            Raw = raw
+        };
     }
 
     protected override double Plot(Span<double> buffer, int index, double force)

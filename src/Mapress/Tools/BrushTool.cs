@@ -1,5 +1,6 @@
 using System;
 using Mapress.Actions;
+using Mapress.Backend;
 using Material.Icons;
 using ReactiveUI.SourceGenerators;
 
@@ -21,9 +22,12 @@ public sealed partial class BrushTool : BrushToolBase<BrushAction>
         Brush.Hardness = 0.5;
     }
 
-    protected override BrushAction NewAction(ToolData data)
+    protected override BrushAction NewAction(VecRaw raw)
     {
-        return new BrushAction("Brush", data);
+        return new BrushAction("Brush")
+        {
+            Raw = raw
+        };
     }
 
     protected override double Plot(Span<double> buffer, int index, double force)

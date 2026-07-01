@@ -1,5 +1,7 @@
 using System;
 
+namespace Mapress.Tools;
+
 [Flags]
 public enum ToolKind
 {

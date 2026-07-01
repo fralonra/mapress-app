@@ -26,7 +26,8 @@ public abstract partial class BrushToolBase<T>(
     toolTip
 ) where T : BrushActionBase
 {
-    private Backend.VecRaw? _data;
+    private Backend.VecRaw? _raw;
+
     private Point? _lastMousePosition;
     private HashSet<Point> _visitedPoints = [];
 
@@ -38,7 +39,7 @@ public abstract partial class BrushToolBase<T>(
     [Reactive] protected bool _incremental = true;
     [Reactive] protected double _size = 10;
 
-    protected abstract T NewAction(ToolData data);
+    protected abstract T NewAction(Backend.VecRaw raw);
 
     protected abstract double Plot(Span<double> buffer, int index, double force);
 
@@ -62,22 +63,22 @@ public abstract partial class BrushToolBase<T>(
 
     public override bool OnPointerDown(Point position, ToolData data)
     {
-        _data = data.Raster?.TryRasterRaw();
+        _raw = data.Raster?.TryRasterRaw();
         _lastMousePosition = position;
-        if (_data is null || data.Raster is null)
+        if (_raw is null || data.Raster is null)
         {
             return false;
         }
 
-        _action = NewAction(data);
+        _action = NewAction(_raw);
 
-        var buffer = Utils.GenerateSpan(_data);
+        var buffer = Utils.GenerateSpan(_raw);
         return Apply(position, data.Raster, buffer);
     }
 
     public override bool OnPointerUp(Point position, ToolData data)
     {
-        _data = null;
+        _raw = null;
         _lastMousePosition = null;
         _visitedPoints.Clear();
 
@@ -88,12 +89,12 @@ public abstract partial class BrushToolBase<T>(
 
     public override bool OnMotion(Point position, ToolData data)
     {
-        if (_data is null || data.Raster is null)
+        if (_raw is null || data.Raster is null)
         {
             return false;
         }
 
-        var buffer = Utils.GenerateSpan(_data);
+        var buffer = Utils.GenerateSpan(_raw);
         var redrawn = Apply(position, data.Raster, buffer);
 
         _lastMousePosition = position;

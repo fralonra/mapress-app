@@ -1,6 +1,7 @@
 using System;
 using Avalonia.Input;
 using Mapress.Actions;
+using Mapress.Backend;
 using Material.Icons;
 using ReactiveUI.SourceGenerators;
 
@@ -48,9 +49,12 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
         }
     }
 
-    protected override SculptAction NewAction(ToolData data)
+    protected override SculptAction NewAction(VecRaw raw)
     {
-        return new SculptAction("Sculpt", data);
+        return new SculptAction("Sculpt")
+        {
+            Raw = raw
+        };
     }
 
     protected override double Plot(Span<double> buffer, int index, double force)

@@ -1,32 +1,22 @@
 using System.Collections.Generic;
 using System.Linq;
+using Mapress.Backend;
 using Mapress.Common;
-using Mapress.Tools;
 
 namespace Mapress.Actions;
 
-public abstract class BrushActionBase(
-    string label,
-    ToolData data
-) : ActionBase(
-    label,
-    data
-)
+public abstract class BrushActionBase(string label) : ActionBase(label)
 {
     private bool _isProcessing = true;
 
-    protected Dictionary<int, double> _finalDiffs = [];
-    protected Dictionary<int, double> _processedDiffs = [];
+    private Dictionary<int, double> _finalDiffs = [];
+    private Dictionary<int, double> _processedDiffs = [];
+
+    public required VecRaw Raw;
 
     public override void Execute()
     {
-        var raw = Data.Raster?.TryRasterRaw();
-        if (raw is null)
-        {
-            return;
-        }
-
-        var buffer = Utils.GenerateSpan(raw);
+        var buffer = Utils.GenerateSpan(Raw);
         if (_isProcessing)
         {
             foreach (var index in _processedDiffs.Keys.ToArray())
@@ -58,13 +48,7 @@ public abstract class BrushActionBase(
     {
         _isProcessing = false;
 
-        var raw = Data.Raster?.TryRasterRaw();
-        if (raw is null)
-        {
-            return;
-        }
-
-        var buffer = Utils.GenerateSpan(raw);
+        var buffer = Utils.GenerateSpan(Raw);
         foreach (var (index, diff) in _finalDiffs)
         {
             buffer[index] -= diff;

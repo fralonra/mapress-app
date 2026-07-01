@@ -1,11 +1,7 @@
-using Mapress.Tools;
-
 namespace Mapress.Actions;
 
-public abstract class ActionBase(string label, ToolData data) : IAction
+public abstract class ActionBase(string label) : IAction
 {
-    protected ToolData Data { get; } = data;
-
     public string Label { get; protected set; } = label;
 
     public abstract void Execute();

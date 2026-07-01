@@ -1,17 +1,10 @@
 using System;
 using Avalonia;
 using Mapress.Models;
-using Mapress.Tools;
 
 namespace Mapress.Actions;
 
-public sealed class PointAction(
-    string label,
-    ToolData data
-) : ActionBase(
-    label,
-    data
-)
+public sealed class PointAction(string label) : ActionBase(label)
 {
     public required DocumentModel Document;
     public required ulong LayerId;
