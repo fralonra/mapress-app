@@ -105,7 +105,7 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
                 return null;
             }
 
-            mark.SetPointGeo(new Point(position.X, position.Y));
+            mark.SetPointGeo(position.X, position.Y);
         }
 
         return id;

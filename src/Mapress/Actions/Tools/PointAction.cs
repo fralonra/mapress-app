@@ -7,20 +7,22 @@ namespace Mapress.Actions;
 
 public sealed class PointAction(string label) : ActionBase(label)
 {
-    public required DocumentModel Document;
+    public required Guid DocumentId;
     public required ulong LayerId;
     public required Guid LayerUId;
     public required Point Position;
     public ulong? SymbolId;
     public Guid? SymbolSetId;
 
-    private ulong? _mark_id;
+    private ulong? _markId;
 
     public override void Execute()
     {
-        _mark_id = Document.TryNewPoint(LayerId, Position) ?? throw new ApplicationException("Failed to add new point mark");
+        var document = DocumentService.Current.Get(DocumentId)!;
 
-        var mark = Document.TryGetMark((ulong)_mark_id) ?? throw new ApplicationException($"Cannot find point mark {_mark_id}");
+        _markId = document.TryNewPoint(LayerId, Position) ?? throw new ApplicationException("Failed to add new point mark");
+
+        var mark = document.TryGetMark((ulong)_markId) ?? throw new ApplicationException($"Cannot find point mark {_markId}");
 
         if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)
         {
@@ -28,17 +30,20 @@ public sealed class PointAction(string label) : ActionBase(label)
         }
 
         LayerService.Current.RegisterMark(LayerUId, mark);
+        DocumentService.Current.DeselecAllMarks(DocumentId);
+        DocumentService.Current.SelectMark(DocumentId, (ulong)_markId);
     }
 
     public override void Undo()
     {
-        if (_mark_id is null)
+        if (_markId is null)
         {
             throw new ApplicationException($"Failed to undo {typeof(PointAction)} mark id is null");
         }
 
-        Document.TryRemoveMark((ulong)_mark_id);
+        DocumentService.Current.Get(DocumentId)!.TryRemoveMark((ulong)_markId);
 
-        LayerService.Current.RemoveMark(LayerUId, (ulong)_mark_id);
+        LayerService.Current.RemoveMark(LayerUId, (ulong)_markId);
+        DocumentService.Current.DeselectMark(DocumentId, (ulong)_markId);
     }
 }

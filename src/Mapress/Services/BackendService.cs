@@ -19,6 +19,11 @@ public sealed class BackendService(ushort width, ushort height)
         _resources.AddSymbolSet(symbolSet.Data);
     }
 
+    public Rect BoundingBox(ulong markId)
+    {
+        return _backend.GetBoundingBox(markId);
+    }
+
     public byte[] Data()
     {
         var bytes = _backend.Snapshot()!;

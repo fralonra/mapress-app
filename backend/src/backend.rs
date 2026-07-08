@@ -2,9 +2,10 @@ use std::sync::Arc;
 
 use mapress_backend_skia::{BackendTrait, SkiaBackend};
 use mapress_cartographer::cartographer::Cartographer;
+use mapress_core::vector::mark::MarkId;
 use parking_lot::RwLock;
 
-use crate::{document::Document, resources::Resources};
+use crate::{document::Document, primitive::Rect, resources::Resources};
 
 #[derive(uniffi::Object)]
 struct RustBackend {
@@ -22,20 +23,28 @@ impl RustBackend {
         RustBackend { inner }
     }
 
+    fn get_bounding_box(&self, mark_id: MarkId) -> Rect {
+        Rect::from(self.inner.read().bounding_box([mark_id]))
+    }
+
+    fn get_bounding_box_many(&self, mark_ids: Vec<MarkId>) -> Rect {
+        Rect::from(self.inner.read().bounding_box(mark_ids))
+    }
+
+    fn hit_test(&self, x: f64, y: f64) {}
+
+    fn hit_test_many(&self, x1: f64, y1: f64, x2: f64, y2: f64) {}
+
     fn render_document(&self, doc: &Document, resource: &Resources) {
         let mut catrographer = self.inner.write();
 
-        catrographer.backend().clear();
+        // catrographer.backend().clear();
 
         catrographer.draw(&doc.inner.read(), &resource.inner.read());
-        catrographer.render();
+        // catrographer.render();
     }
 
     fn snapshot(&self) -> Option<Vec<u8>> {
         self.inner.read().backend().snapshot(None)
-    }
-
-    fn test(&self) {
-        self.inner.read().backend().test();
     }
 }

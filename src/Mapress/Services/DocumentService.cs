@@ -10,6 +10,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
 {
     private readonly Dictionary<Guid, ActionService> _actionsMap = [];
     private readonly Dictionary<Guid, ObservableCollection<Guid>> _layerMap = [];
+    private readonly Dictionary<Guid, ObservableCollection<ulong>> _selectedMarkMap = [];
 
     public static DocumentService Current { get; } = new();
 
@@ -36,6 +37,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         }
 
         _actionsMap.Add(id, new());
+        _selectedMarkMap.Add(id, []);
 
         return id;
     }
@@ -48,8 +50,19 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         }
         _actionsMap.Remove(id);
         _layerMap.Remove(id);
+        _selectedMarkMap.Remove(id);
 
         base.Remove(id);
+    }
+
+    public void DeselecAllMarks(Guid documentId)
+    {
+        _selectedMarkMap[documentId].Clear();
+    }
+
+    public void DeselectMark(Guid documentId, ulong markId)
+    {
+        _selectedMarkMap[documentId].Remove(markId);
     }
 
     public ActionService GetActions(Guid id)
@@ -60,6 +73,21 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     public ReadOnlyObservableCollection<Guid> GetLayers(Guid id)
     {
         return new(_layerMap[id]);
+    }
+
+    public ReadOnlyObservableCollection<ulong> GetSelectedMarks(Guid id)
+    {
+        return new(_selectedMarkMap[id]);
+    }
+
+    public void SelectMark(Guid documentId, ulong markId)
+    {
+        if (_selectedMarkMap[documentId].Contains(markId))
+        {
+            return;
+        }
+
+        _selectedMarkMap[documentId].Add(markId);
     }
 
     /// <exception cref="Backend.Exception"></exception>

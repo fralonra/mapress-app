@@ -37,22 +37,21 @@ public sealed class PointTool : ToolBase
     public override bool OnPointerDown(Point position, ToolData data)
     {
         var workspace = WorkspaceService.Current;
-        var document = workspace.CurrentDocument;
-        if (document is null)
+        var documentId = workspace.CurrentDocumentId;
+        if (documentId is null)
         {
             return false;
         }
 
-        var layer = workspace.CurrentLayer;
-        if (layer is null || !layer.IsVector())
+        if (data.Vector is null)
         {
             return false;
         }
 
         var action = new PointAction("Add mark")
         {
-            Document = document,
-            LayerId = layer.Id,
+            DocumentId = (Guid)documentId,
+            LayerId = data.Vector.Id,
             LayerUId = (Guid)workspace.CurrentLayerId!,
             Position = position,
             SymbolId = SymbolId,

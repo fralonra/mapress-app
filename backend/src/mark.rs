@@ -1,13 +1,16 @@
 use std::sync::Arc;
 
-use mapress_core::vector::{
-    mark::{self, MarkData, MarkId},
-    symbol::{SymbolId, SymbolRef},
+use mapress_core::{
+    primitives::Point,
+    vector::{
+        mark::{self, MarkData, MarkId},
+        symbol::{SymbolId, SymbolRef},
+    },
 };
 use parking_lot::RwLock;
 use uuid::Uuid;
 
-use crate::{errors::Error, primitive::Point};
+use crate::errors::Error;
 
 #[derive(uniffi::Object)]
 pub struct Mark {
@@ -47,12 +50,12 @@ impl Mark {
         self.inner.read().is_point()
     }
 
-    fn set_point_geo(&self, point: Point) -> Result<(), Error> {
+    fn set_point_geo(&self, x: f64, y: f64) -> Result<(), Error> {
         let MarkData::Point { geo, .. } = &mut self.inner.write().data else {
             return Err(Error::UnmatchedMarkType);
         };
 
-        *geo = point.into();
+        *geo = Point::new(x, y);
         Ok(())
     }
 

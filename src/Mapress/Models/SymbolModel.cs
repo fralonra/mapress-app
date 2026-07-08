@@ -146,7 +146,7 @@ public sealed class SymbolModel : NotifyPropChanged
 
             using (var context = bitmap.CreateDrawingContext())
             {
-                var rect = new Rect(0, 0, targetSize.Width, targetSize.Height);
+                var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
 
                 foreach (var element in symbol.TryGetBlocks())
                 {
@@ -244,7 +244,7 @@ public sealed class SymbolModel : NotifyPropChanged
 
             using (var context = bitmap.CreateDrawingContext())
             {
-                var destinationRect = new Rect(0, 0, targetSize.Width, targetSize.Height);
+                var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
                 foreach (var element in symbol.TryGetPoints())
                 {
                     var pattern = element.GetPattern();
@@ -261,7 +261,7 @@ public sealed class SymbolModel : NotifyPropChanged
                             Source = source
                         };
 
-                        context.DrawImage(image, destinationRect);
+                        context.DrawImage(image, rect);
                         rendered = true;
                     }
                 }

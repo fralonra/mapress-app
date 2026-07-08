@@ -47,7 +47,7 @@ public abstract class LayerModel(Layer data) : NotifyPropChanged
     }
     public bool Locked
     {
-        get => field;
+        get;
         set
         {
             if (field != value)

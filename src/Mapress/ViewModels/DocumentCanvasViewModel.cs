@@ -1,7 +1,11 @@
 using System;
+using System.Linq;
 using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Input;
+using DynamicData;
+using DynamicData.Binding;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tools;
@@ -16,7 +20,13 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private readonly CanvasModel _canvas = new();
     private readonly DocumentModel _data;
 
+    public ulong[]? _selectedMarks;
+
     public Guid Id { get; }
+
+    // [Reactive] private ReadOnlyObservableCollection<Rect> _boundingBoxes;
+    // public ReadOnlyObservableCollection<Rect> BoundingBoxes => _boundingBoxes;
+    // [Reactive] public Rect[]? _boundingBoxes;
 
     [Reactive] private Vector _canvasSize;
     [Reactive] private Cursor _cursor;
@@ -81,6 +91,13 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         var layerPipeline = _data
             .WhenAnyValue(x => x.Layer)
             .Subscribe(_ => SetCursor());
+        var selectedMarksPipeline = DocumentService.Current.GetSelectedMarks(id)
+            .ToObservableChangeSet()
+            .ToCollection()
+            .Subscribe(value =>
+            {
+                _selectedMarks = [.. value];
+            });
         var toolPipeline = ToolService.Current
            .WhenAnyValue(x => x.Tool)
            .Subscribe(_ => SetCursor());
@@ -88,8 +105,30 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         {
             cursorPipeline.DisposeWith(d);
             layerPipeline.DisposeWith(d);
+            selectedMarksPipeline.DisposeWith(d);
             toolPipeline.DisposeWith(d);
         });
+    }
+
+    public Rect[]? GetBoundingBoxes()
+    {
+        if (_selectedMarks is null)
+        {
+            return null;
+        }
+
+        var bboxes = _selectedMarks
+            .Select(value =>
+            {
+                var bounds = _backend.BoundingBox(value);
+                return new Rect(
+                    bounds.X,
+                    bounds.Y,
+                    bounds.Width,
+                    bounds.Height
+                );
+            });
+        return [.. bboxes];
     }
 
     public void HandleKeyDown(Key key, KeyModifiers modifiers)
@@ -152,7 +191,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
     }
 
-    public byte[] Render()
+    public byte[] RenderDocument()
     {
         _backend.RenderDocument(Id);
         return _backend.Data();
@@ -245,6 +284,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 if (layer.Locked && !tool.DataFlags.HasFlag(RequestedData.VectorR))
                 {
                     return;
+                }
+
+                if (layer is VectorLayerModel model)
+                {
+                    data.Vector = model;
                 }
             }
         }

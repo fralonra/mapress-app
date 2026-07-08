@@ -62,6 +62,7 @@ public sealed class DrawingArea : Control
     }
 
     private WriteableBitmap? _bitmap;
+    private Rect[]? _bboxes;
     private Point _cursorPosition;
     private Point _cursorPositionInPaper;
 
@@ -150,6 +151,7 @@ public sealed class DrawingArea : Control
             RenderPaper(context);
             RenderDocument(context);
         }
+        RenderBoundingBoxes(context);
     }
 
     public void SetCursorInPaperAndRaise(RoutedEvent routedEvent)
@@ -163,7 +165,12 @@ public sealed class DrawingArea : Control
         InvalidateVisual();
     }
 
-    public void Update(byte[] rgbaData, int width, int height)
+    public void UpdateBoundingBoxes(Rect[]? bboxes)
+    {
+        _bboxes = bboxes;
+    }
+
+    public void UpdateDocument(byte[] rgbaData, int width, int height)
     {
         if (_bitmap == null || _bitmap.PixelSize.Width != width || _bitmap.PixelSize.Height != height)
         {
@@ -179,9 +186,39 @@ public sealed class DrawingArea : Control
         Marshal.Copy(rgbaData, 0, lockedBitmap.Address, rgbaData.Length);
     }
 
+    private Point PaperToViewport(Point origin)
+    {
+        var x = (origin.X + Paper.Left) * Scale - Bounds.Left + Bounds.Width * 0.5 + Translate.X;
+        var y = (origin.Y + Paper.Top) * Scale - Bounds.Top + Bounds.Height * 0.5 + Translate.Y;
+
+        return new Point(x, y);
+    }
+
     private void RenderBackground(DrawingContext context)
     {
         context.DrawRectangle(Brushes.Gray, null, new Rect(Bounds.Size));
+    }
+
+    private void RenderBoundingBoxes(DrawingContext context)
+    {
+        if (_bboxes is null)
+        {
+            return;
+        }
+
+        foreach (var bounds in _bboxes)
+        {
+            var pen = new Pen(Brushes.Gray, 1.0)
+            {
+                DashStyle = new DashStyle([4, 2], 0)
+            };
+            var rect = new Rect(
+                PaperToViewport(bounds.TopLeft),
+                PaperToViewport(bounds.BottomRight)
+            );
+
+            context.DrawRectangle(null, pen, rect);
+        }
     }
 
     private void RenderDocument(DrawingContext context)

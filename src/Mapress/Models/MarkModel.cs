@@ -3,21 +3,16 @@ using Mapress.Common;
 
 namespace Mapress.Models;
 
-public abstract class MarkModel : NotifyPropChanged
+public abstract class MarkModel(Mark data) : NotifyPropChanged
 {
-    public Mark Data { get; }
+    public Mark Data { get; } = data;
 
     public ulong Id => Data.GetId();
-
-    public MarkModel(Mark data)
-    {
-        Data = data;
-    }
 
     /// <exception cref="Backend.Exception"></exception>
     public void TrySetPointGeo(Avalonia.Point point)
     {
-        Data.SetPointGeo(new(point.X, point.Y));
+        Data.SetPointGeo(point.X, point.Y);
     }
 
     public bool IsBlock()

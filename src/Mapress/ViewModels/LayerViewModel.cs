@@ -142,12 +142,25 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
     private readonly ReadOnlyObservableCollection<MarkViewModel> _marks;
     public ReadOnlyObservableCollection<MarkViewModel> Marks => _marks;
 
-    [Reactive] private LayerViewModel? _selectedMark;
+    [Reactive] private MarkViewModel? _selectedMark;
 
     public VectorLayerViewModel(Guid id) : base(id)
     {
         if (_data is VectorLayerModel data)
         {
+            this.WhenAnyValue(x => x.SelectedMark)
+                .Subscribe(value =>
+                {
+                    var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                    DocumentService.Current.DeselecAllMarks(documentId);
+                    if (value is not null)
+                    {
+                        DocumentService.Current.SelectMark(documentId, value.Id);
+                    }
+
+                    CanvasService.Current.RequestRedraw();
+                });
+
             var marksPipeline = LayerService.Current.GetMarks(id)
                 .ToObservableChangeSet()
                 .Transform(mark =>
