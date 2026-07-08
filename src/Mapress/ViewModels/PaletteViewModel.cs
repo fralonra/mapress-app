@@ -18,7 +18,7 @@ public partial class PaletteViewModel : ViewModelBase
     public Guid Id { get; }
 
     private readonly ObservableCollection<PaletteStopViewModel> _stops;
-    public ReadOnlyObservableCollection<PaletteStopViewModel> Stops { get; private set; }
+    public ReadOnlyObservableCollection<PaletteStopViewModel> Stops { get; }
 
     [Reactive] private string _name = string.Empty;
 

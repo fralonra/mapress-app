@@ -23,8 +23,8 @@
             x:Name="ListBox"
             Grid.Row="1"
             ItemsSource="{Binding Marks}"
-            SelectedItem="{Binding SelectedMark}"
-            SelectionMode="Toggle">
+            SelectedItems="{Binding SelectedMarks}"
+            SelectionMode="Multiple">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="4">

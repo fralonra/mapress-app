@@ -50,6 +50,7 @@ public sealed class LayerService : StoreServiceBase<LayerModel>
 
     public ReadOnlyObservableCollection<MarkModel> GetMarks(Guid id)
     {
+        // TODO: handle failure?
         return new(_markMap[id]);
     }
 

@@ -17,7 +17,7 @@ public partial class SymbolSetViewModel : ViewModelBase
     public Guid Id { get; }
 
     private readonly ObservableCollection<SymbolViewModel> _symbols;
-    public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; private set; }
+    public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
 
     [Reactive] private string _name = string.Empty;
 

@@ -139,26 +139,42 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
 
 public sealed partial class VectorLayerViewModel : LayerViewModel
 {
+    private bool _syncViewModel = true;
+    private bool _syncService = false;
+
     private readonly ReadOnlyObservableCollection<MarkViewModel> _marks;
     public ReadOnlyObservableCollection<MarkViewModel> Marks => _marks;
 
-    [Reactive] private MarkViewModel? _selectedMark;
+    public ObservableCollectionExtended<MarkViewModel> SelectedMarks { get; } = [];
 
     public VectorLayerViewModel(Guid id) : base(id)
     {
         if (_data is VectorLayerModel data)
         {
-            this.WhenAnyValue(x => x.SelectedMark)
+            var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+
+            SelectedMarks
+                .ToObservableChangeSet()
+                .ToCollection()
+                .ObserveOn(RxApp.MainThreadScheduler)
                 .Subscribe(value =>
                 {
-                    var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-                    DocumentService.Current.DeselecAllMarks(documentId);
-                    if (value is not null)
+                    if (!_syncService)
                     {
-                        DocumentService.Current.SelectMark(documentId, value.Id);
+                        return;
+                    }
+
+                    _syncViewModel = false;
+
+                    DocumentService.Current.DeselecAllMarks(documentId);
+                    foreach (var mark in value)
+                    {
+                        DocumentService.Current.SelectMark(documentId, mark.Id);
                     }
 
                     CanvasService.Current.RequestRedraw();
+
+                    _syncViewModel = true;
                 });
 
             var marksPipeline = LayerService.Current.GetMarks(id)
@@ -187,8 +203,29 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                 .ObserveOn(RxApp.MainThreadScheduler)
                 .Bind(out _marks)
                 .Subscribe();
+            var selectedMarksPipeline = DocumentService.Current.GetSelectedMarks(documentId)
+                .ToObservableChangeSet()
+                .Transform(id => Marks.First(x => x.Id == id))
+                .ObserveOn(RxApp.MainThreadScheduler)
+                .Subscribe(value =>
+                {
+                    if (!_syncViewModel)
+                    {
+                        return;
+                    }
 
-            this.WhenActivated(d => marksPipeline.DisposeWith(d));
+                    _syncService = false;
+
+                    SelectedMarks.Clone(value);
+
+                    _syncService = true;
+                });
+
+            this.WhenActivated(d =>
+            {
+                marksPipeline.DisposeWith(d);
+                selectedMarksPipeline.DisposeWith(d);
+            });
         }
     }
 }
