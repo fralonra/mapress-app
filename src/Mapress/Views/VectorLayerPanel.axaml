@@ -20,9 +20,11 @@
         </StackPanel>
 
         <ListBox
+            x:Name="ListBox"
             Grid.Row="1"
             ItemsSource="{Binding Marks}"
-            SelectedItem="{Binding SelectedMark}">
+            SelectedItem="{Binding SelectedMark}"
+            SelectionMode="Toggle">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="4">
@@ -33,7 +35,7 @@
                                 </DataTemplate>
                                 <!-- <DataTemplate DataType="vm:LineMarkViewModel">
                                     <v:VectorLayerPanel />
-                                </DataTemplate> -->
+                                </DataTemplate>-->
                             </ContentControl.DataTemplates>
                         </ContentControl>
 
@@ -45,7 +47,7 @@
                                 <materialIcons:MaterialIcon IsVisible="{Binding !Locked}"
                                     Kind="LockOpenVariantOutline" />
                             </Panel>
-                        </Button> -->
+                        </Button>-->
                         <TextBlock Text="{Binding Name}" />
                     </StackPanel>
                 </DataTemplate>
