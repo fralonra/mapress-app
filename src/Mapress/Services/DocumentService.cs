@@ -33,7 +33,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
 
         foreach (var layer in data.GetLayers())
         {
-            TryAddLayer(id, layer);
+            RegisterLayer(id, layer);
         }
 
         _actionsMap.Add(id, new());

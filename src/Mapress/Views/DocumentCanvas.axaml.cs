@@ -186,8 +186,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                 }
                 WorkspaceService.Current.OpenDocument((Guid)documentId!);
             }
-
-            SetDocument(documentId);
         }
         else { }
     }

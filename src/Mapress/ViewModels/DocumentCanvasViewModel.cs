@@ -24,10 +24,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Guid Id { get; }
 
-    // [Reactive] private ReadOnlyObservableCollection<Rect> _boundingBoxes;
-    // public ReadOnlyObservableCollection<Rect> BoundingBoxes => _boundingBoxes;
-    // [Reactive] public Rect[]? _boundingBoxes;
-
     [Reactive] private Vector _canvasSize;
     [Reactive] private Cursor _cursor;
     [Reactive] private Rect _paper;
@@ -120,7 +116,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         var bboxes = _selectedMarks
             .Select(value =>
             {
-                var bounds = _backend.BoundingBox(value);
+                var bounds = _backend.GetBoundingBox(value);
                 return new Rect(
                     bounds.X,
                     bounds.Y,
