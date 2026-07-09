@@ -176,6 +176,11 @@ public sealed class WorkspaceService : NotifyPropChanged
         return CurrentProjectId ?? NewProjectAndSetCurrent();
     }
 
+    public DocumentCanvasViewModel? GetDocumentViewModel(Guid id)
+    {
+        return _docVmMap.GetValueOrDefault(id);
+    }
+
     public Guid NewProjectAndSetCurrent()
     {
         var project = new ProjectModel(new Project());
@@ -184,7 +189,7 @@ public sealed class WorkspaceService : NotifyPropChanged
         return id;
     }
 
-    public DocumentCanvasViewModel OpenDocument(Guid id)
+    public void OpenDocument(Guid id)
     {
         if (CurrentProjectId is null)
         {
@@ -202,12 +207,10 @@ public sealed class WorkspaceService : NotifyPropChanged
 
         if (_docVmMap.ContainsKey(id))
         {
-            return _docVmMap[id];
+            return;
         }
 
-        var vm = new DocumentCanvasViewModel(id);
-        _docVmMap.Add(id, vm);
-        return vm;
+        _docVmMap.Add(id, new DocumentCanvasViewModel(id));
     }
 
     public void OpenProject(Guid id)

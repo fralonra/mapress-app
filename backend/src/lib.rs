@@ -5,6 +5,7 @@ mod element;
 mod errors;
 mod fill;
 mod gradient;
+mod hit_test;
 mod io;
 mod layer;
 mod mark;

@@ -19,11 +19,6 @@ public sealed class BackendService(ushort width, ushort height)
         _resources.AddSymbolSet(symbolSet.Data);
     }
 
-    public Rect BoundingBox(ulong markId)
-    {
-        return _backend.GetBoundingBox(markId);
-    }
-
     public byte[] Data()
     {
         var bytes = _backend.Snapshot()!;
@@ -34,6 +29,16 @@ public sealed class BackendService(ushort width, ushort height)
         }
 
         return bytes;
+    }
+
+    public Rect GetBoundingBox(ulong markId)
+    {
+        return _backend.GetBoundingBox(markId);
+    }
+
+    public HitTestResult? HitTest(double x, double y)
+    {
+        return _backend.HitTest(x, y);
     }
 
     public void RenderDocument(Guid id)

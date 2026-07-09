@@ -2,10 +2,10 @@ use std::sync::Arc;
 
 use mapress_backend_skia::{BackendTrait, SkiaBackend};
 use mapress_cartographer::cartographer::Cartographer;
-use mapress_core::vector::mark::MarkId;
+use mapress_core::{primitives::Point, vector::mark::MarkId};
 use parking_lot::RwLock;
 
-use crate::{document::Document, primitive::Rect, resources::Resources};
+use crate::{document::Document, hit_test::HitTestResult, primitive::Rect, resources::Resources};
 
 #[derive(uniffi::Object)]
 struct RustBackend {
@@ -31,7 +31,12 @@ impl RustBackend {
         Rect::from(self.inner.read().bounding_box(mark_ids))
     }
 
-    fn hit_test(&self, x: f64, y: f64) {}
+    fn hit_test(&self, x: f64, y: f64) -> Option<HitTestResult> {
+        self.inner
+            .read()
+            .hit_test(Point::new(x, y))
+            .map(|result| HitTestResult::from(result))
+    }
 
     fn hit_test_many(&self, x1: f64, y1: f64, x2: f64, y2: f64) {}
 

@@ -52,11 +52,11 @@ impl From<&primitives::Rect> for Rect {
     }
 }
 
-impl Into<primitives::Rect> for Rect {
-    fn into(self) -> primitives::Rect {
-        primitives::Rect::new(
-            primitives::Point::new(self.x, self.y),
-            primitives::Point::new(self.x + self.width, self.y + self.height),
-        )
-    }
-}
+// impl Into<primitives::Rect> for Rect {
+//     fn into(self) -> primitives::Rect {
+//         primitives::Rect::new(
+//             primitives::Point::new(self.x, self.y),
+//             primitives::Point::new(self.x + self.width, self.y + self.height),
+//         )
+//     }
+// }

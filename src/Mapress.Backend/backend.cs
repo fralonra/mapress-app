@@ -1078,7 +1078,7 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     void uniffi_backend_fn_method_rustbackend_hit_test(ulong @ptr,double @x,double @y,ref UniffiRustCallStatus _uniffi_out_err
+     RustBuffer uniffi_backend_fn_method_rustbackend_hit_test(ulong @ptr,double @x,double @y,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4587,8 +4587,8 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_hit_test();
-            if (checksum != 31975) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_hit_test` checksum `31975`, library returned `{checksum}`");
+            if (checksum != 45329) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_hit_test` checksum `45329`, library returned `{checksum}`");
             }
         }
         {
@@ -7740,7 +7740,7 @@ class FfiConverterTypeResources: FfiConverter<Resources, ulong> {
 public interface IRustBackend {
     Rect GetBoundingBox(ulong @markId);
     Rect GetBoundingBoxMany(ulong[] @markIds);
-    void HitTest(double @x, double @y);
+    HitTestResult? HitTest(double @x, double @y);
     void HitTestMany(double @x1, double @y1, double @x2, double @y2);
     void RenderDocument(Document @doc, Resources @resource);
     byte[]? Snapshot();
@@ -7855,13 +7855,12 @@ public class RustBackend : IRustBackend, IDisposable {
     }
     
     
-    public void HitTest(double @x, double @y) {
-        CallWithPointer(thisPtr =>
+    public HitTestResult? HitTest(double @x, double @y) {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeHitTestResult.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_rustbackend_hit_test(thisPtr, FfiConverterDouble.INSTANCE.Lower(@x), FfiConverterDouble.INSTANCE.Lower(@y), ref _status)
-));
+)));
     }
-    
     
     
     public void HitTestMany(double @x1, double @y1, double @x2, double @y2) {
@@ -8495,6 +8494,36 @@ class FfiConverterTypeColor: FfiConverterRustBuffer<Color> {
             FfiConverterUInt8.INSTANCE.Write(value.G, stream);
             FfiConverterUInt8.INSTANCE.Write(value.B, stream);
             FfiConverterUInt8.INSTANCE.Write(value.A, stream);
+    }
+}
+
+
+
+public record HitTestResult (
+    ulong Mark, 
+    Rect Bounds
+) {
+}
+
+class FfiConverterTypeHitTestResult: FfiConverterRustBuffer<HitTestResult> {
+    public static FfiConverterTypeHitTestResult INSTANCE = new FfiConverterTypeHitTestResult();
+
+    public override HitTestResult Read(BigEndianStream stream) {
+        return new HitTestResult(
+            Mark: FfiConverterUInt64.INSTANCE.Read(stream),
+            Bounds: FfiConverterTypeRect.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(HitTestResult value) {
+        return 0
+            + FfiConverterUInt64.INSTANCE.AllocationSize(value.Mark)
+            + FfiConverterTypeRect.INSTANCE.AllocationSize(value.Bounds);
+    }
+
+    public override void Write(HitTestResult value, BigEndianStream stream) {
+            FfiConverterUInt64.INSTANCE.Write(value.Mark, stream);
+            FfiConverterTypeRect.INSTANCE.Write(value.Bounds, stream);
     }
 }
 
@@ -9284,6 +9313,37 @@ class FfiConverterOptionalTypeColor: FfiConverterRustBuffer<Color?> {
         } else {
             stream.WriteByte(1);
             FfiConverterTypeColor.INSTANCE.Write((Color)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypeHitTestResult: FfiConverterRustBuffer<HitTestResult?> {
+    public static FfiConverterOptionalTypeHitTestResult INSTANCE = new FfiConverterOptionalTypeHitTestResult();
+
+    public override HitTestResult? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeHitTestResult.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(HitTestResult? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeHitTestResult.INSTANCE.AllocationSize((HitTestResult)value);
+        }
+    }
+
+    public override void Write(HitTestResult? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeHitTestResult.INSTANCE.Write((HitTestResult)value, stream);
         }
     }
 }

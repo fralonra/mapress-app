@@ -154,7 +154,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         if (documentId is Guid id)
         {
-            ViewModel = WorkspaceService.Current.OpenDocument(id);
+            ViewModel = WorkspaceService.Current.GetDocumentViewModel(id);
 
             Redraw();
         }
@@ -186,6 +186,8 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                 }
                 WorkspaceService.Current.OpenDocument((Guid)documentId!);
             }
+
+            SetDocument(documentId);
         }
         else { }
     }
