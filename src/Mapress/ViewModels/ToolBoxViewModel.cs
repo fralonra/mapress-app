@@ -33,6 +33,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             new BulldozerTool(),
             new BucketFillTool(),
             new PointTool(),
+            new LineTool()
         ]);
 
         var tools = new (string, UserControl)[]
@@ -43,6 +44,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             (BulldozerTool.ToolKey, new BulldozerConfig()),
             (BucketFillTool.ToolKey, new BucketFillConfig()),
             (PointTool.ToolKey, new PointConfig()),
+            (LineTool.ToolKey, new LineConfig()),
         };
 
         foreach (var (key, view) in tools)

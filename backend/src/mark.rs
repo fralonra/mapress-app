@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use mapress_core::{
-    primitives::Point,
+    primitives,
     vector::{
         mark::{self, MarkData, MarkId},
         symbol::{SymbolId, SymbolRef},
@@ -10,7 +10,7 @@ use mapress_core::{
 use parking_lot::RwLock;
 use uuid::Uuid;
 
-use crate::errors::Error;
+use crate::{errors::Error, primitive::Point};
 
 #[derive(uniffi::Object)]
 pub struct Mark {
@@ -50,12 +50,25 @@ impl Mark {
         self.inner.read().is_point()
     }
 
+    fn set_line_geo(&self, line: Vec<Point>) -> Result<(), Error> {
+        let MarkData::Line { geo, .. } = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        *geo = primitives::Line::from(
+            line.into_iter()
+                .map(|point| (point.x, point.y))
+                .collect::<Vec<(f64, f64)>>(),
+        );
+        Ok(())
+    }
+
     fn set_point_geo(&self, x: f64, y: f64) -> Result<(), Error> {
         let MarkData::Point { geo, .. } = &mut self.inner.write().data else {
             return Err(Error::UnmatchedMarkType);
         };
 
-        *geo = Point::new(x, y);
+        *geo = primitives::Point::new(x, y);
         Ok(())
     }
 

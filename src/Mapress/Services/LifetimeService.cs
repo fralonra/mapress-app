@@ -92,8 +92,8 @@ public sealed class LifetimeService
     // TEST this is for test !!!
     private void TestStartup()
     {
-        // CreatePalettes();
-        // CreateSymbolSets();
+        // TryCreatePalettes();
+        // TryCreateSymbolSets();
         TryLoadPalettes();
         TryLoadSymbolSets();
         CreateProject();

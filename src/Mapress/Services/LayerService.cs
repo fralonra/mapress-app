@@ -75,11 +75,11 @@ public sealed class LayerService : StoreServiceBase<LayerModel>
         {
             marks.Add(new LabelMarkModel(mark));
         }
-        if (mark.IsLine())
+        else if (mark.IsLine())
         {
             marks.Add(new LineMarkModel(mark));
         }
-        if (mark.IsPoint())
+        else if (mark.IsPoint())
         {
             marks.Add(new PointMarkModel(mark));
         }

@@ -33,7 +33,7 @@ public sealed class ActionService : NotifyPropChanged
         _redoStack.Clear();
         OnPropChanged(nameof(CanRedo));
 
-        if (_undoStack.Count == 0 || _undoStack.First() != command)
+        if (_undoStack.FirstOrDefault() != command)
         {
             _undoStack.Push(command);
             OnPropChanged(nameof(CanUndo));

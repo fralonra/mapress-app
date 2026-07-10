@@ -30,7 +30,7 @@ public partial class PointConfigViewModel : ToolConfigViewModelBase<PointTool>
         );
         Symbols = new(_symbols);
 
-        Trace.Assert(Symbols.Count > 0, "No usable palettes found");
+        Trace.Assert(Symbols.Count > 0, "No usable symbols found");
 
         if (service.LastPointSymbol is ulong symbolId &&
             service.LastPointSymbolSet is Guid symbolSetId)

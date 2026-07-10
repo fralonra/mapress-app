@@ -311,6 +311,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
         return [.. Data.GetSymbols()];
     }
 
+    public Symbol[] SymbolLines()
+    {
+        return [.. Data.GetSymbols().Where(x => x.IsLine())];
+    }
+
     public Symbol[] SymbolPoints()
     {
         return [.. Data.GetSymbols().Where(x => x.IsPoint())];

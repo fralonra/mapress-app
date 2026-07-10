@@ -30,12 +30,12 @@
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <ContentControl Content="{Binding}">
                             <ContentControl.DataTemplates>
+                                <DataTemplate DataType="vm:LineMarkViewModel">
+                                    <materialIcons:MaterialIcon Kind="VectorLine" />
+                                </DataTemplate>
                                 <DataTemplate DataType="vm:PointMarkViewModel">
                                     <materialIcons:MaterialIcon Kind="MapMarker" />
                                 </DataTemplate>
-                                <!-- <DataTemplate DataType="vm:LineMarkViewModel">
-                                    <v:VectorLayerPanel />
-                                </DataTemplate>-->
                             </ContentControl.DataTemplates>
                         </ContentControl>
 

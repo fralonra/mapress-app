@@ -1,0 +1,32 @@
+<UserControl
+    x:Class="Mapress.Views.LineConfig"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:LineConfigViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Label
+            VerticalAlignment="Center"
+            Content="Symbol"
+            Target="Symbol" />
+        <ComboBox
+            x:Name="Symbol"
+            ItemsSource="{Binding Symbols}"
+            PlaceholderText="Select a symbol"
+            SelectedItem="{Binding SelectedSymbol}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SymbolViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Image
+                            Width="24"
+                            Height="24"
+                            Source="{Binding Thumbnail}" />
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Desc}" />
+                    </StackPanel>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+    </StackPanel>
+
+</UserControl>

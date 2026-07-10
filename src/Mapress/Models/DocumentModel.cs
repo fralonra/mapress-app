@@ -93,6 +93,25 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
+    public ulong? TryNewLine(ulong layerId, Point[] path)
+    {
+        var id = Data.NewLine(layerId);
+        if (id is ulong markId)
+        {
+            var mark = Data.GetMark(markId);
+            if (mark is null)
+            {
+                Serilog.Log.Error($"Cannot access mark {markId}");
+                return null;
+            }
+
+            mark.SetLineGeo(path);
+        }
+
+        return id;
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
     public ulong? TryNewPoint(ulong layerId, Avalonia.Point position)
     {
         var id = Data.NewPoint(layerId);

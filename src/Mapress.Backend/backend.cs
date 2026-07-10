@@ -1008,6 +1008,10 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1233,6 +1237,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ulong uniffi_backend_fn_method_document_new_layer_vector(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_backend_fn_method_document_new_line(ulong @ptr,ulong @layerId,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -1860,6 +1875,17 @@ static class _UniFFILib {
     public static extern
 #endif
      sbyte uniffi_backend_fn_method_mark_is_point(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_mark_set_line_geo(ulong @ptr,RustBuffer @line,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3432,6 +3458,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_document_new_line(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_document_new_point(
     );
 
@@ -3895,6 +3932,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_checksum_method_mark_is_point(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_mark_set_line_geo(
     );
 
     #if NET8_0_OR_GREATER
@@ -4664,6 +4712,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_new_line();
+            if (checksum != 34161) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_new_line` checksum `34161`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_new_point();
             if (checksum != 44770) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_new_point` checksum `44770`, library returned `{checksum}`");
@@ -4919,6 +4973,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_is_point();
             if (checksum != 19913) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_is_point` checksum `19913`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_set_line_geo();
+            if (checksum != 35284) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_set_line_geo` checksum `35284`, library returned `{checksum}`");
             }
         }
         {
@@ -5678,6 +5738,8 @@ public interface IDocument {
     /// <exception cref="Exception"></exception>
     ulong NewLayerVector();
     /// <exception cref="Exception"></exception>
+    ulong NewLine(ulong @layerId);
+    /// <exception cref="Exception"></exception>
     ulong NewPoint(ulong @layerId);
     /// <exception cref="Exception"></exception>
     void RemoveLayer(ulong @id);
@@ -5850,6 +5912,15 @@ public class Document : IDocument, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_document_new_layer_vector(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public ulong NewLine(ulong @layerId) {
+        return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_document_new_line(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@layerId), ref _status)
 )));
     }
     
@@ -6685,6 +6756,8 @@ public interface IMark {
     bool IsLine();
     bool IsPoint();
     /// <exception cref="Exception"></exception>
+    void SetLineGeo(Point[] @line);
+    /// <exception cref="Exception"></exception>
     void SetPointGeo(double @x, double @y);
     /// <exception cref="Exception"></exception>
     void SetSymbolRef(string @symbolSetId, ulong @symbolId);
@@ -6816,6 +6889,16 @@ public class Mark : IMark, IDisposable {
     _UniFFILib.uniffi_backend_fn_method_mark_is_point(thisPtr,  ref _status)
 )));
     }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void SetLineGeo(Point[] @line) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_set_line_geo(thisPtr, FfiConverterSequenceTypePoint.INSTANCE.Lower(@line), ref _status)
+));
+    }
+    
     
     
     /// <exception cref="Exception"></exception>
@@ -8529,6 +8612,36 @@ class FfiConverterTypeHitTestResult: FfiConverterRustBuffer<HitTestResult> {
 
 
 
+public record Point (
+    double X, 
+    double Y
+) {
+}
+
+class FfiConverterTypePoint: FfiConverterRustBuffer<Point> {
+    public static FfiConverterTypePoint INSTANCE = new FfiConverterTypePoint();
+
+    public override Point Read(BigEndianStream stream) {
+        return new Point(
+            X: FfiConverterDouble.INSTANCE.Read(stream),
+            Y: FfiConverterDouble.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(Point value) {
+        return 0
+            + FfiConverterDouble.INSTANCE.AllocationSize(value.X)
+            + FfiConverterDouble.INSTANCE.AllocationSize(value.Y);
+    }
+
+    public override void Write(Point value, BigEndianStream stream) {
+            FfiConverterDouble.INSTANCE.Write(value.X, stream);
+            FfiConverterDouble.INSTANCE.Write(value.Y, stream);
+    }
+}
+
+
+
 public record Rect (
     double X, 
     double Y, 
@@ -9866,6 +9979,52 @@ class FfiConverterSequenceTypeSymbol: FfiConverterRustBuffer<Symbol[]> {
 
         stream.WriteInt(value.Length);
         var writerFn = FfiConverterTypeSymbol.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+
+
+
+class FfiConverterSequenceTypePoint: FfiConverterRustBuffer<Point[]> {
+    public static FfiConverterSequenceTypePoint INSTANCE = new FfiConverterSequenceTypePoint();
+
+    public override Point[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new Point[length];
+        var readFn = FfiConverterTypePoint.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(Point[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypePoint.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(Point[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypePoint.INSTANCE.Write;
         value.ForEach(item => writerFn(item, stream));
     }
 }

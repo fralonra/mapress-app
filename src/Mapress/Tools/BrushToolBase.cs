@@ -61,6 +61,20 @@ public abstract partial class BrushToolBase<T>(
         }
     }
 
+    public override bool OnMotion(Point position, ToolData data)
+    {
+        if (_raw is null || data.Raster is null)
+        {
+            return false;
+        }
+
+        var buffer = Utils.GenerateSpan(_raw);
+        var redrawn = Apply(position, data.Raster, buffer);
+
+        _lastMousePosition = position;
+        return redrawn;
+    }
+
     public override bool OnPointerDown(Point position, ToolData data)
     {
         _raw = data.Raster?.TryRasterRaw();
@@ -85,20 +99,6 @@ public abstract partial class BrushToolBase<T>(
         _action = null;
 
         return false;
-    }
-
-    public override bool OnMotion(Point position, ToolData data)
-    {
-        if (_raw is null || data.Raster is null)
-        {
-            return false;
-        }
-
-        var buffer = Utils.GenerateSpan(_raw);
-        var redrawn = Apply(position, data.Raster, buffer);
-
-        _lastMousePosition = position;
-        return redrawn;
     }
 
     private bool Apply(Point position, RasterLayerModel data, Span<double> buffer)
