@@ -23,22 +23,22 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     public ulong[]? _selectedMarks;
 
     public Guid Id { get; }
+    public Rect DrawingBounds { get; private set; }
 
     [Reactive] private Vector _canvasSize;
     [Reactive] private Cursor _cursor;
     [Reactive] private Rect _paper;
     [Reactive] private double _scale = 1;
     [Reactive] private Vector _translate;
-    [Reactive] private Rect _viewport;
 
     public DocumentCanvasViewModel(Guid id)
     {
         Id = id;
 
         _data = DocumentService.Current.Get(id)!;
+        SetPaper(_data.Width, _data.Height);
 
         _backend = new BackendService(_data.Width, _data.Height);
-        SetPaper(_data.Width, _data.Height);
 
         // TODO: dynamically add/remove palette
         foreach (var (_, palette) in PaletteService.Current.List())
@@ -63,23 +63,44 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             .Subscribe(value => _canvas.Scale = value);
         this.WhenAnyValue(x => x.Translate)
             .Subscribe(value => _canvas.Translate = value);
-        this.WhenAnyValue(x => x.Viewport)
-            .Subscribe(value => _canvas.Viewport = value);
         this.WhenAnyValue(x => x.Paper, x => x.Scale)
             .Subscribe(_ => AdjustCanvas());
 
         _canvas.WhenAnyValue(x => x.Cursor)
             .Subscribe(value => Cursor = value);
         _canvas.WhenAnyValue(x => x.Paper)
-            .Subscribe(value => Paper = value);
+            .Subscribe(value =>
+            {
+                Paper = value;
+                CalcDrawingBounds();
+            });
         _canvas.WhenAnyValue(x => x.Size)
             .Subscribe(value => CanvasSize = value);
         _canvas.WhenAnyValue(x => x.Scale)
-            .Subscribe(value => Scale = value);
+            .Subscribe(value =>
+            {
+                Scale = value;
+                _backend.Scale(value);
+                CalcDrawingBounds();
+
+                CanvasService.Current.RequestRedraw();
+            });
         _canvas.WhenAnyValue(x => x.Translate)
-            .Subscribe(value => Translate = value);
+            .Subscribe(value =>
+            {
+                Translate = value;
+                _backend.Translate(value.X, value.Y);
+                CalcDrawingBounds();
+
+                CanvasService.Current.RequestRedraw();
+            });
         _canvas.WhenAnyValue(x => x.Viewport)
-            .Subscribe(value => Viewport = value);
+            .Subscribe(value =>
+            {
+                CalcDrawingBounds();
+
+                CanvasService.Current.RequestRedraw();
+            });
 
         var cursorPipeline = CanvasService.Current
             .WhenAnyValue(x => x.CursorFlag)
@@ -204,7 +225,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     public byte[] RenderDocument()
     {
         _backend.RenderDocument(Id);
-        return _backend.Data();
+
+        return _backend.Data(new(0, 0, DrawingBounds.Width, DrawingBounds.Height));
     }
 
     public void SetPaper(ushort width, ushort height)
@@ -214,7 +236,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public void SetViewport(Rect bounds)
     {
-        Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
+        _canvas.Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
+
+        _backend.Resize((ushort)bounds.Width, (ushort)bounds.Height);
     }
 
     public void TranslateTo(Vector translate)
@@ -244,7 +268,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     private void AdjustCanvas()
     {
-        var bounds = Viewport.Union(Paper * Scale);
+        var bounds = _canvas.Viewport.Union(Paper * Scale);
         CanvasSize = new Vector(bounds.Width, bounds.Height);
     }
 
@@ -302,6 +326,17 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 }
             }
         }
+    }
+
+    private void CalcDrawingBounds()
+    {
+        var scaledPaper = new Rect(
+            Paper.X * Scale,
+            Paper.Y * Scale,
+            Paper.Width * Scale,
+            Paper.Height * Scale
+        );
+        DrawingBounds = scaledPaper.Intersect(_canvas.Viewport);
     }
 
     private void SetCursor()

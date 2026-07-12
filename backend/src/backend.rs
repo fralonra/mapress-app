@@ -43,13 +43,18 @@ impl RustBackend {
     fn render_document(&self, doc: &Document, resource: &Resources) {
         let mut catrographer = self.inner.write();
 
-        // catrographer.backend().clear();
-
         catrographer.draw(&doc.inner.read(), &resource.inner.read());
-        // catrographer.render();
     }
 
-    fn snapshot(&self) -> Option<Vec<u8>> {
-        self.inner.read().backend().snapshot(None)
+    fn scale(&self, scale: f64) {
+        self.inner.read().backend().scale(scale);
+    }
+
+    fn snapshot(&self, viewport: Rect) -> Option<Vec<u8>> {
+        self.inner.read().backend().snapshot(Some(viewport.into()))
+    }
+
+    fn translate(&self, x: f64, y: f64) {
+        self.inner.read().backend().translate(x, y);
     }
 }

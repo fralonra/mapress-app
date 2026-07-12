@@ -19,9 +19,9 @@ public sealed class BackendService(ushort width, ushort height)
         _resources.AddSymbolSet(symbolSet.Data);
     }
 
-    public byte[] Data()
+    public byte[] Data(Rect viewport)
     {
-        var bytes = _backend.Snapshot()!;
+        var bytes = _backend.Snapshot(viewport)!;
         if (bytes is null)
         {
             Serilog.Log.Warning("Failed to get snapshot");
@@ -49,5 +49,15 @@ public sealed class BackendService(ushort width, ushort height)
     public void Resize(ushort width, ushort height)
     {
         _backend = new(width, height);
+    }
+
+    public void Scale(double scale)
+    {
+        _backend.Scale(scale);
+    }
+
+    public void Translate(double x, double y)
+    {
+        _backend.Translate(x, y);
     }
 }

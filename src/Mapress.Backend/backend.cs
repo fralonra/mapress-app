@@ -1012,6 +1012,10 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1115,7 +1119,29 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     RustBuffer uniffi_backend_fn_method_rustbackend_snapshot(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+     void uniffi_backend_fn_method_rustbackend_scale(ulong @ptr,double @scale,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_rustbackend_snapshot(ulong @ptr,RustBuffer @viewport,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_rustbackend_translate(ulong @ptr,double @x,double @y,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3348,7 +3374,29 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_rustbackend_scale(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_rustbackend_snapshot(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_rustbackend_translate(
     );
 
     #if NET8_0_OR_GREATER
@@ -4652,9 +4700,21 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_scale();
+            if (checksum != 8463) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_scale` checksum `8463`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_snapshot();
-            if (checksum != 56913) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_snapshot` checksum `56913`, library returned `{checksum}`");
+            if (checksum != 9483) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_snapshot` checksum `9483`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_translate();
+            if (checksum != 53352) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_translate` checksum `53352`, library returned `{checksum}`");
             }
         }
         {
@@ -7826,7 +7886,9 @@ public interface IRustBackend {
     HitTestResult? HitTest(double @x, double @y);
     void HitTestMany(double @x1, double @y1, double @x2, double @y2);
     void RenderDocument(Document @doc, Resources @resource);
-    byte[]? Snapshot();
+    void Scale(double @scale);
+    byte[]? Snapshot(Rect @viewport);
+    void Translate(double @x, double @y);
 }
 public class RustBackend : IRustBackend, IDisposable {
     protected ulong pointer;
@@ -7964,12 +8026,30 @@ public class RustBackend : IRustBackend, IDisposable {
     
     
     
-    public byte[]? Snapshot() {
+    public void Scale(double @scale) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_rustbackend_scale(thisPtr, FfiConverterDouble.INSTANCE.Lower(@scale), ref _status)
+));
+    }
+    
+    
+    
+    public byte[]? Snapshot(Rect @viewport) {
         return CallWithPointer(thisPtr => FfiConverterOptionalByteArray.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_rustbackend_snapshot(thisPtr,  ref _status)
+    _UniFFILib.uniffi_backend_fn_method_rustbackend_snapshot(thisPtr, FfiConverterTypeRect.INSTANCE.Lower(@viewport), ref _status)
 )));
     }
+    
+    
+    public void Translate(double @x, double @y) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_rustbackend_translate(thisPtr, FfiConverterDouble.INSTANCE.Lower(@x), FfiConverterDouble.INSTANCE.Lower(@y), ref _status)
+));
+    }
+    
     
     
 

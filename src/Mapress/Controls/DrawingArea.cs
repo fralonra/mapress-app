@@ -62,6 +62,9 @@ public sealed class DrawingArea : Control
     }
 
     private WriteableBitmap? _bitmap;
+    private double _bitmapWidth;
+    private double _bitmapHeight;
+
     private Rect[]? _bboxes;
     private Point _cursorPosition;
     private Point _cursorPositionInPaper;
@@ -138,7 +141,7 @@ public sealed class DrawingArea : Control
 
         var renderOptions = new RenderOptions
         {
-            BitmapInterpolationMode = BitmapInterpolationMode.None,
+            BitmapInterpolationMode = BitmapInterpolationMode.HighQuality,
         };
         context.PushRenderOptions(renderOptions);
 
@@ -149,8 +152,15 @@ public sealed class DrawingArea : Control
         ))
         {
             RenderPaper(context);
+        }
+
+        using (context.PushTransform(
+            Matrix.CreateTranslation(Bounds.Width * 0.5, Bounds.Height * 0.5)
+        ))
+        {
             RenderDocument(context);
         }
+
         RenderBoundingBoxes(context);
     }
 
@@ -170,8 +180,14 @@ public sealed class DrawingArea : Control
         _bboxes = bboxes;
     }
 
-    public void UpdateDocument(byte[] rgbaData, int width, int height)
+    public void UpdateDocument(byte[] rgbaData, Rect bounds)
     {
+        _bitmapWidth = bounds.Width;
+        _bitmapHeight = bounds.Height;
+
+        var width = (int)bounds.Width;
+        var height = (int)bounds.Height;
+
         if (_bitmap == null || _bitmap.PixelSize.Width != width || _bitmap.PixelSize.Height != height)
         {
             _bitmap = new WriteableBitmap(
@@ -225,7 +241,13 @@ public sealed class DrawingArea : Control
     {
         if (_bitmap != null)
         {
-            context.DrawImage(_bitmap, Paper);
+            var scaledPaper = new Rect(
+                Paper.X * Scale,
+                Paper.Y * Scale,
+                _bitmapWidth,
+                _bitmapHeight
+            );
+            context.DrawImage(_bitmap, scaledPaper);
         }
     }
 

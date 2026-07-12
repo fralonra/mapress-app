@@ -63,7 +63,7 @@ public sealed class CanvasService : NotifyPropChanged
             Math.Clamp(translate.X, -maxHalfWidth + minHalfWidth, maxHalfWidth - minHalfWidth),
             Math.Clamp(translate.Y, -maxHalfHeight + minHalfHeight, maxHalfHeight - minHalfHeight)
         );
-        Serilog.Log.Information($"mw {maxHalfWidth} pw {minHalfWidth} vp {canvas.Viewport.Width}");
+        // Serilog.Log.Information($"mw {maxHalfWidth} pw {minHalfWidth} vp {canvas.Viewport.Width}");
         // Serilog.Log.Information($"draw pb {canvas.Paper} vb {canvas.Viewport} tx {translate}");
         canvas.Translate = translate;
     }
