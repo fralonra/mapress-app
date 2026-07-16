@@ -7,8 +7,6 @@ namespace Mapress.Services;
 
 public sealed class CanvasService : NotifyPropChanged
 {
-    private const double _translateMultiplier = 100;
-
     public bool CursorFlag
     {
         get;
@@ -48,6 +46,16 @@ public sealed class CanvasService : NotifyPropChanged
         RedrawFlag = !RedrawFlag;
     }
 
+    public static void TranslateStep(CanvasModel canvas, double x, double y)
+    {
+        TranslateTo(
+            canvas,
+            canvas.Translate
+                .WithX(canvas.Translate.X + x)
+                .WithY(canvas.Translate.Y + y)
+        );
+    }
+
     public static void TranslateTo(CanvasModel canvas, Vector translate)
     {
         var halfPaperWidth = canvas.Paper.Width * canvas.Scale * 0.5;
@@ -68,15 +76,15 @@ public sealed class CanvasService : NotifyPropChanged
         canvas.Translate = translate;
     }
 
-    public static void TranslateX(CanvasModel canvas, double x)
-    {
-        TranslateTo(canvas, canvas.Translate.WithX(canvas.Translate.X + x * _translateMultiplier));
-    }
+    // public static void TranslateX(CanvasModel canvas, double x)
+    // {
+    //     TranslateTo(canvas, canvas.Translate.WithX(canvas.Translate.X + x * _translateMultiplier));
+    // }
 
-    public static void TranslateY(CanvasModel canvas, double y)
-    {
-        TranslateTo(canvas, canvas.Translate.WithY(canvas.Translate.Y + y * _translateMultiplier));
-    }
+    // public static void TranslateY(CanvasModel canvas, double y)
+    // {
+    //     TranslateTo(canvas, canvas.Translate.WithY(canvas.Translate.Y + y * _translateMultiplier));
+    // }
 
     public static void Zoom(CanvasModel canvas, double delta)
     {

@@ -6,20 +6,38 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:DocumentCanvasViewModel">
 
-    <ScrollViewer HorizontalScrollBarVisibility="Auto">
-        <Panel>
-            <Border
-                x:Name="SizeControl"
-                Width="{Binding CanvasSize.X}"
-                Height="{Binding CanvasSize.Y}" />
-            <c:DrawingArea
-                x:Name="DrawingArea"
-                Cursor="{Binding Cursor}"
-                Focusable="True"
-                Paper="{Binding Paper}"
-                Scale="{Binding Scale}"
-                Translate="{Binding Translate}" />
-        </Panel>
+    <ScrollViewer
+        x:Name="ScrollViewer"
+        Extent="{Binding CanvasSize}"
+        HorizontalScrollBarVisibility="Auto">
+        <c:DrawingArea
+            x:Name="DrawingArea"
+            Cursor="{Binding Cursor}"
+            Focusable="True"
+            Paper="{Binding Paper}"
+            Scale="{Binding Scale}"
+            Translate="{Binding Translate}" />
     </ScrollViewer>
+
+    <!-- <Panel>
+        <c:DrawingArea
+            x:Name="DrawingArea"
+            Cursor="{Binding Cursor}"
+            Focusable="True"
+            Paper="{Binding Paper}"
+            Scale="{Binding Scale}"
+            Translate="{Binding Translate}" />
+        <ScrollBar
+            x:Name="ScrollBarV"
+            HorizontalAlignment="Right"
+            ViewportSize="{Binding ViewportSize.Height}"
+            Value="{Binding ScrollY}" />
+        <ScrollBar
+            x:Name="ScrollBarH"
+            VerticalAlignment="Bottom"
+            Orientation="Horizontal"
+            ViewportSize="{Binding ViewportSize.Width}"
+            Value="{Binding ScrollX}" />
+    </Panel>-->
 
 </UserControl>

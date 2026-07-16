@@ -1,6 +1,8 @@
 using System;
 using System.Reactive.Disposables.Fluent;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Mapress.Common;
 using Mapress.Controls;
@@ -26,6 +28,21 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
         DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
 
+        // ScrollViwer.ScrollChanged += ScrollViewerScrolled;
+        // ScrollBarH.Scroll += ScrollBarHScrolled;
+        // ScrollBarV.Scroll += ScrollBarVScrolled;
+
+        // ScrollViewer.GetObservable(ScrollViewer.OffsetProperty)
+        //     .Subscribe(offset =>
+        //     {
+        //         // Serilog.Log.Debug($"scroll {offset}");
+
+        //         ViewModel?.TranslateToPortion(new Vector(
+        //             offset.X / ScrollViewer.Extent.Width,
+        //             offset.Y / ScrollViewer.Extent.Height
+        //         ));
+        //     });
+
         var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(SetDocument);
@@ -45,7 +62,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
-        ViewModel?.SetViewport(Bounds);
+        ViewModel?.SetViewport(DrawingArea.Bounds);
     }
 
     private void DrawingAreaKeyDown(object? sender, KeyEventArgs e)
@@ -55,19 +72,31 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             switch (e.Key)
             {
                 case Key.Left:
-                    ViewModel?.TranslateX(-SettingService.Current.AppSettings.TranslateStep);
+                    ViewModel?.TranslateStep(
+                        -SettingService.Current.AppSettings.TranslateStep,
+                        0
+                    );
                     e.Handled = true;
                     break;
                 case Key.Right:
-                    ViewModel?.TranslateX(SettingService.Current.AppSettings.TranslateStep);
+                    ViewModel?.TranslateStep(
+                        SettingService.Current.AppSettings.TranslateStep,
+                        0
+                    );
                     e.Handled = true;
                     break;
                 case Key.Up:
-                    ViewModel?.TranslateY(-SettingService.Current.AppSettings.TranslateStep);
+                    ViewModel?.TranslateStep(
+                        0,
+                        -SettingService.Current.AppSettings.TranslateStep
+                    );
                     e.Handled = true;
                     break;
                 case Key.Down:
-                    ViewModel?.TranslateY(SettingService.Current.AppSettings.TranslateStep);
+                    ViewModel?.TranslateStep(
+                        0,
+                        SettingService.Current.AppSettings.TranslateStep
+                    );
                     e.Handled = true;
                     break;
                 case Key.OemMinus:
@@ -144,6 +173,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             var viewport = ViewModel.DrawingBounds;
             if (viewport.Width > 0 && viewport.Height > 0)
             {
+                Serilog.Log.Debug($"redraw {viewport}");
                 DrawingArea.UpdateDocument(ViewModel.RenderDocument(), viewport);
             }
 
@@ -154,11 +184,31 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         }
     }
 
+    // private void ScrollBarHScrolled(object? sender, ScrollEventArgs e)
+    // {
+    //     ViewModel?.TranslateXTo(e.NewValue);
+    // }
+
+    // private void ScrollBarVScrolled(object? sender, ScrollEventArgs e)
+    // {
+    //     Serilog.Log.Debug($"scrolled {e.NewValue}");
+    //     ViewModel?.TranslateYTo(e.NewValue);
+    // }
+
+    // private void ScrollViewerScrolled(object? sender, ScrollChangedEventArgs e)
+    // {
+    //     ViewModel?.TranslateTo(e.);
+    // }
+
     private void SetDocument(Guid? documentId)
     {
         if (documentId is Guid id)
         {
             ViewModel = WorkspaceService.Current.GetDocumentViewModel(id);
+
+            // ViewModel?
+            //     .WhenAnyValue(x => x.DrawingBounds)
+            //     .Subscribe(_ => Redraw());
 
             Redraw();
         }

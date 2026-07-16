@@ -1016,6 +1016,8 @@ static class _UniFFILib {
     
     
     
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1120,6 +1122,17 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_rustbackend_scale(ulong @ptr,double @scale,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_rustbackend_set_pivot(ulong @ptr,double @x,double @y,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3385,6 +3398,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_rustbackend_set_pivot(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_rustbackend_snapshot(
     );
 
@@ -4703,6 +4727,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_scale();
             if (checksum != 8463) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_scale` checksum `8463`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_set_pivot();
+            if (checksum != 9959) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_set_pivot` checksum `9959`, library returned `{checksum}`");
             }
         }
         {
@@ -7887,6 +7917,7 @@ public interface IRustBackend {
     void HitTestMany(double @x1, double @y1, double @x2, double @y2);
     void RenderDocument(Document @doc, Resources @resource);
     void Scale(double @scale);
+    void SetPivot(double @x, double @y);
     byte[]? Snapshot(Rect @viewport);
     void Translate(double @x, double @y);
 }
@@ -8030,6 +8061,15 @@ public class RustBackend : IRustBackend, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_rustbackend_scale(thisPtr, FfiConverterDouble.INSTANCE.Lower(@scale), ref _status)
+));
+    }
+    
+    
+    
+    public void SetPivot(double @x, double @y) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_rustbackend_set_pivot(thisPtr, FfiConverterDouble.INSTANCE.Lower(@x), FfiConverterDouble.INSTANCE.Lower(@y), ref _status)
 ));
     }
     

@@ -185,8 +185,8 @@ public sealed class DrawingArea : Control
         _bitmapWidth = bounds.Width;
         _bitmapHeight = bounds.Height;
 
-        var width = (int)bounds.Width;
-        var height = (int)bounds.Height;
+        var width = (int)_bitmapWidth;
+        var height = (int)_bitmapHeight;
 
         if (_bitmap == null || _bitmap.PixelSize.Width != width || _bitmap.PixelSize.Height != height)
         {
@@ -241,13 +241,17 @@ public sealed class DrawingArea : Control
     {
         if (_bitmap != null)
         {
-            var scaledPaper = new Rect(
-                Paper.X * Scale,
-                Paper.Y * Scale,
+            var drawingPaper = new Rect(
+                Math.Max(Paper.X * Scale, -_bitmapWidth * 0.5),
+                Math.Max(Paper.Y * Scale, -_bitmapHeight * 0.5),
                 _bitmapWidth,
                 _bitmapHeight
             );
-            context.DrawImage(_bitmap, scaledPaper);
+            // var drawingPaper = (Paper * Scale).Intersect(Bounds);
+            // Serilog.Log.Debug($"draw image paper {Paper * Scale}");
+            // Serilog.Log.Debug($"draw image bounds {Bounds}");
+            // Serilog.Log.Debug($"draw image {drawingPaper}");
+            context.DrawImage(_bitmap, drawingPaper);
         }
     }
 

@@ -56,6 +56,11 @@ public sealed class BackendService(ushort width, ushort height)
         _backend.Scale(scale);
     }
 
+    public void SetPivot(double x, double y)
+    {
+        _backend.SetPivot(x, y);
+    }
+
     public void Translate(double x, double y)
     {
         _backend.Translate(x, y);

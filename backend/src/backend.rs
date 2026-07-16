@@ -50,6 +50,10 @@ impl RustBackend {
         self.inner.read().backend().scale(scale);
     }
 
+    fn set_pivot(&self, x: f64, y: f64) {
+        self.inner.read().backend().set_pivot(x, y);
+    }
+
     fn snapshot(&self, viewport: Rect) -> Option<Vec<u8>> {
         self.inner.read().backend().snapshot(Some(viewport.into()))
     }
