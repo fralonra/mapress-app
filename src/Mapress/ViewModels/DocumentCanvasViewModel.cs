@@ -78,9 +78,10 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             )
             .Subscribe(_ => CalcDrawingBounds());
         this.WhenAnyValue(
+                x => x.CanvasSize,
                 x => x.DrawingBounds
             )
-            .Sample(TimeSpan.Zero)
+            .Sample(TimeSpan.FromMilliseconds(16))
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => QueueRedraw = true);
 
