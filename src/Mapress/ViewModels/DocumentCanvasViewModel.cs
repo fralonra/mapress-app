@@ -20,16 +20,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private readonly CanvasModel _canvas = new();
     private readonly DocumentModel _data;
 
-    // private Rect _viewport;
-
     public ulong[]? _selectedMarks;
 
-    // public Rect DrawingBounds { get; private set; }
     public Guid Id { get; }
 
-    // [Reactive] private double _scrollX;
-    // [Reactive] private double _scrollY;
-    // [Reactive] private Size _viewportSize;
+    [Reactive] private bool _queueRedraw;
 
     [Reactive] private Rect _drawingBounds;
     [Reactive] private Rect _viewport;
@@ -62,8 +57,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         Cursor = _canvas.Cursor;
 
-        // this.WhenAnyValue(x => x.CanvasSize)
-        //     .Subscribe(value => _canvas.Size = value);
         this.WhenAnyValue(x => x.Cursor)
             .Subscribe(value => _canvas.Cursor = value);
         this.WhenAnyValue(x => x.Paper)
@@ -77,76 +70,40 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 x => x.Paper,
                 x => x.Scale
             )
-            .Throttle(TimeSpan.Zero)
-            // .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => AdjustCanvas());
         this.WhenAnyValue(
                 x => x.Viewport,
                 x => x.Paper,
                 x => x.Scale
             )
-            .Throttle(TimeSpan.Zero)
-            // .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => CalcDrawingBounds());
         this.WhenAnyValue(
-                x => x.Viewport,
-                x => x.DrawingBounds,
-                x => x.Paper,
-                x => x.Scale
+                x => x.DrawingBounds
             )
-            .Throttle(TimeSpan.Zero)
-            .Delay(TimeSpan.Zero)
+            .Sample(TimeSpan.Zero)
             .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(_ => CanvasService.Current.RequestRedraw());
+            .Subscribe(_ => QueueRedraw = true);
 
         _canvas.WhenAnyValue(x => x.Cursor)
             .Subscribe(value => Cursor = value);
         _canvas.WhenAnyValue(x => x.Paper)
-            .Subscribe(value =>
-            {
-                Serilog.Log.Debug($"paper {value}");
-                Paper = value;
-
-                CalcDrawingBounds();
-                CanvasService.Current.RequestRedraw();
-            });
-        // _canvas.WhenAnyValue(x => x.Size)
-        //     .Subscribe(value =>
-        //     {
-        //         CanvasSize = value;
-        //         Serilog.Log.Debug($"cs {CanvasSize}");
-        //     });
+            .Subscribe(value => Paper = value);
         _canvas.WhenAnyValue(x => x.Scale)
             .Subscribe(value =>
             {
-                Serilog.Log.Debug($"scale {value}");
                 _backend.Scale(value);
                 Scale = value;
 
-                CalcDrawingBounds();
-                CanvasService.Current.RequestRedraw();
+                SharedInfoService.Current.CanvasScale = value;
             });
         _canvas.WhenAnyValue(x => x.Translate)
             .Subscribe(value =>
             {
-                Serilog.Log.Debug($"translate {value}");
                 _backend.Translate(value.X, value.Y);
                 Translate = value;
-
-                CalcDrawingBounds();
-                CanvasService.Current.RequestRedraw();
             });
         _canvas.WhenAnyValue(x => x.Viewport)
-            .Subscribe(value =>
-            {
-                Serilog.Log.Debug($"viewport {value}");
-                Viewport = value;
-
-                CalcDrawingBounds();
-                CanvasService.Current.RequestRedraw();
-            });
-        // _canvas.WhenAnyValue(x => x.Paper, x => x.Scale)
-        //     .Subscribe(_ => CalcDrawingBounds());
+            .Subscribe(value => Viewport = value);
 
         var cursorPipeline = CanvasService.Current
             .WhenAnyValue(x => x.CursorFlag)
@@ -270,39 +227,19 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public byte[] RenderDocument()
     {
-        _backend.RenderDocument(Id);
-
         var scaledPaper = Paper * Scale;
         double pivotX = (Viewport.Width - scaledPaper.Width) * 0.5;
         double pivotY = (Viewport.Height - scaledPaper.Height) * 0.5;
-
-        // var widthExceed = Paper.Width * Scale - _canvas.Viewport.Width;
-        // var heightExceed = Paper.Height * Scale - _canvas.Viewport.Height;
-        // if (widthExceed > 0)
-        // {
-        //     // pivotX = _canvas.Viewport.Width * 0.5;
-        //     pivotX = widthExceed * 0.5;
-        // }
-        // if (heightExceed > 0)
-        // {
-        //     pivotY = heightExceed * 0.5;
-        //     // pivotY = _canvas.Viewport.Height * 0.5;
-        // }
-        // if (widthExceed > 0 || heightExceed > 0)
-        // {
-        //     Serilog.Log.Debug($"render dosc pivot {pivotX} x {pivotY}");
-        // }
         _backend.SetPivot(pivotX, pivotY);
 
+        _backend.RenderDocument(Id);
+
         var viewport = new Backend.Rect(
-            Math.Max(pivotX, 0),
-            Math.Max(pivotY, 0),
-            DrawingBounds.Width,
-            DrawingBounds.Height
+            Math.Max(Math.Round(pivotX), 0),
+            Math.Max(Math.Round(pivotY), 0),
+            Math.Round(DrawingBounds.Width),
+            Math.Round(DrawingBounds.Height)
         );
-        // Serilog.Log.Debug($"render doc paper {Paper * Scale}");
-        // Serilog.Log.Debug($"render doc bounds {DrawingBounds}");
-        // Serilog.Log.Debug($"render doc vp {viewport}");
 
         return _backend.Data(viewport);
     }
@@ -310,13 +247,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     public void SetPaper(ushort width, ushort height)
     {
         Paper = new Rect(-width * 0.5, -height * 0.5, width, height);
-        // Serilog.Log.Debug($"vm paper {Paper}");
     }
 
     public void SetViewport(Rect bounds)
     {
         _canvas.Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
-        Serilog.Log.Debug($"vm vp {_canvas.Viewport}");
 
         _backend.Resize((ushort)bounds.Width, (ushort)bounds.Height);
     }
@@ -328,38 +263,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public void TranslateToPortion(Vector translate)
     {
-        // Serilog.Log.Debug($"ttp {translate}");
         CanvasService.TranslateTo(
             _canvas,
             new Vector(CanvasSize.Width * translate.X, CanvasSize.Height * translate.Y)
         );
     }
-
-    // public void Translate(double x)
-    // {
-    //     CanvasService.TranslateX(_canvas, x);
-    // }
-
-    // public void TranslateXTo(double x)
-    // {
-    //     CanvasService.TranslateTo(
-    //         _canvas,
-    //         new(x, _canvas.Translate.Y)
-    //     );
-    // }
-
-    // public void TranslateY(double y)
-    // {
-    //     CanvasService.TranslateY(_canvas, y);
-    // }
-
-    // public void TranslateYTo(double y)
-    // {
-    //     CanvasService.TranslateTo(
-    //         _canvas,
-    //         new(_canvas.Translate.X, y * CanvasSize.Height)
-    //     );
-    // }
 
     public void Zoom(double delta)
     {
@@ -375,8 +283,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         var bounds = Viewport.Union(Paper * Scale);
         CanvasSize = new(bounds.Width, bounds.Height);
-        // CanvasSize = new(1197, 620);
-        Serilog.Log.Debug($"adjust canvas {CanvasSize}");
     }
 
     private ToolData BatchToolData(ToolBase tool)
@@ -438,7 +344,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private void CalcDrawingBounds()
     {
         DrawingBounds = (Paper * Scale).Intersect(Viewport);
-        Serilog.Log.Debug($"calc draw bounds {DrawingBounds}");
     }
 
     private void SetCursor()

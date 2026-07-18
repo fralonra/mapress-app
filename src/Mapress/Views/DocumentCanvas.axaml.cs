@@ -1,8 +1,7 @@
 using System;
 using System.Reactive.Disposables.Fluent;
-using Avalonia;
+using System.Reactive.Linq;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Mapress.Common;
 using Mapress.Controls;
@@ -26,22 +25,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         DrawingArea.PaperPointerUp += DrawingAreaPaperPointerUp;
         DrawingArea.PointerEntered += DrawingAreaPointerEntered;
         DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
-        DrawingArea.ScaleChanged += DrawingAreaScaleChanged;
-
-        // ScrollViwer.ScrollChanged += ScrollViewerScrolled;
-        // ScrollBarH.Scroll += ScrollBarHScrolled;
-        // ScrollBarV.Scroll += ScrollBarVScrolled;
-
-        // ScrollViewer.GetObservable(ScrollViewer.OffsetProperty)
-        //     .Subscribe(offset =>
-        //     {
-        //         // Serilog.Log.Debug($"scroll {offset}");
-
-        //         ViewModel?.TranslateToPortion(new Vector(
-        //             offset.X / ScrollViewer.Extent.Width,
-        //             offset.Y / ScrollViewer.Extent.Height
-        //         ));
-        //     });
 
         var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
@@ -161,11 +144,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         }
     }
 
-    private void DrawingAreaScaleChanged(object? sender, ValueChangedEventArgs<double> e)
-    {
-        SharedInfoService.Current.CanvasScale = e.Value;
-    }
-
     private void Redraw()
     {
         if (ViewModel != null)
@@ -173,7 +151,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             var viewport = ViewModel.DrawingBounds;
             if (viewport.Width > 0 && viewport.Height > 0)
             {
-                Serilog.Log.Debug($"redraw {viewport}");
                 DrawingArea.UpdateDocument(ViewModel.RenderDocument(), viewport);
             }
 
@@ -184,33 +161,22 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         }
     }
 
-    // private void ScrollBarHScrolled(object? sender, ScrollEventArgs e)
-    // {
-    //     ViewModel?.TranslateXTo(e.NewValue);
-    // }
-
-    // private void ScrollBarVScrolled(object? sender, ScrollEventArgs e)
-    // {
-    //     Serilog.Log.Debug($"scrolled {e.NewValue}");
-    //     ViewModel?.TranslateYTo(e.NewValue);
-    // }
-
-    // private void ScrollViewerScrolled(object? sender, ScrollChangedEventArgs e)
-    // {
-    //     ViewModel?.TranslateTo(e.);
-    // }
-
     private void SetDocument(Guid? documentId)
     {
         if (documentId is Guid id)
         {
             ViewModel = WorkspaceService.Current.GetDocumentViewModel(id);
 
-            // ViewModel?
-            //     .WhenAnyValue(x => x.DrawingBounds)
-            //     .Subscribe(_ => Redraw());
-
-            Redraw();
+            ViewModel?
+                .WhenAnyValue(x => x.QueueRedraw)
+                .Subscribe(value =>
+                {
+                    if (value)
+                    {
+                        Redraw();
+                        ViewModel?.QueueRedraw = false;
+                    }
+                });
         }
         else { }
     }

@@ -13,6 +13,11 @@ namespace Mapress.Controls;
 
 public sealed class DrawingArea : Control
 {
+    public static readonly DirectProperty<DrawingArea, bool> AutoRedrawProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, bool>(
+            nameof(AutoRedraw),
+            o => o.AutoRedraw,
+            (o, v) => o.AutoRedraw = v);
     public static readonly DirectProperty<DrawingArea, double> ScaleProperty =
         AvaloniaProperty.RegisterDirect<DrawingArea, double>(
             nameof(Scale),
@@ -53,22 +58,21 @@ public sealed class DrawingArea : Control
         remove => RemoveHandler(PaperPointerUpEvent, value);
     }
 
-    public static readonly RoutedEvent<ValueChangedEventArgs<double>> ScaleChangedEvent =
-    RoutedEvent.Register<DrawingArea, ValueChangedEventArgs<double>>(nameof(ScaleChanged), RoutingStrategies.Bubble);
-    public event EventHandler<ValueChangedEventArgs<double>> ScaleChanged
-    {
-        add => AddHandler(ScaleChangedEvent, value);
-        remove => RemoveHandler(ScaleChangedEvent, value);
-    }
-
     private WriteableBitmap? _bitmap;
-    private double _bitmapWidth;
-    private double _bitmapHeight;
+    private Rect _documentBounds;
 
     private Rect[]? _bboxes;
     private Point _cursorPosition;
     private Point _cursorPositionInPaper;
 
+    public bool AutoRedraw
+    {
+        get;
+        set
+        {
+            SetAndRaise(AutoRedrawProperty, ref field, value);
+        }
+    }
     public double Scale
     {
         get;
@@ -76,9 +80,11 @@ public sealed class DrawingArea : Control
         {
             if (SetAndRaise(ScaleProperty, ref field, value))
             {
-                RequestRedraw();
+                if (AutoRedraw)
+                {
+                    RequestRedraw();
+                }
                 SetCursorInPaperAndRaise(PaperPointerMoveEvent);
-                RaiseEvent(new ValueChangedEventArgs<double>(ScaleChangedEvent, value));
             }
         }
     } = 1;
@@ -89,7 +95,10 @@ public sealed class DrawingArea : Control
         {
             if (SetAndRaise(PaperProperty, ref field, value))
             {
-                RequestRedraw();
+                if (AutoRedraw)
+                {
+                    RequestRedraw();
+                }
                 SetCursorInPaperAndRaise(PaperPointerMoveEvent);
             }
         }
@@ -101,7 +110,10 @@ public sealed class DrawingArea : Control
         {
             if (SetAndRaise(TranslateProperty, ref field, value))
             {
-                RequestRedraw();
+                if (AutoRedraw)
+                {
+                    RequestRedraw();
+                }
                 SetCursorInPaperAndRaise(PaperPointerMoveEvent);
             }
         }
@@ -164,12 +176,6 @@ public sealed class DrawingArea : Control
         RenderBoundingBoxes(context);
     }
 
-    public void SetCursorInPaperAndRaise(RoutedEvent routedEvent)
-    {
-        _cursorPositionInPaper = ViewportToPaper(_cursorPosition);
-        RaiseEvent(new PaperPointerEventArgs(routedEvent, _cursorPositionInPaper));
-    }
-
     public void RequestRedraw()
     {
         InvalidateVisual();
@@ -182,11 +188,10 @@ public sealed class DrawingArea : Control
 
     public void UpdateDocument(byte[] rgbaData, Rect bounds)
     {
-        _bitmapWidth = bounds.Width;
-        _bitmapHeight = bounds.Height;
+        _documentBounds = bounds;
 
-        var width = (int)_bitmapWidth;
-        var height = (int)_bitmapHeight;
+        var width = (int)Math.Round(bounds.Width);
+        var height = (int)Math.Round(bounds.Height);
 
         if (_bitmap == null || _bitmap.PixelSize.Width != width || _bitmap.PixelSize.Height != height)
         {
@@ -241,23 +246,20 @@ public sealed class DrawingArea : Control
     {
         if (_bitmap != null)
         {
-            var drawingPaper = new Rect(
-                Math.Max(Paper.X * Scale, -_bitmapWidth * 0.5),
-                Math.Max(Paper.Y * Scale, -_bitmapHeight * 0.5),
-                _bitmapWidth,
-                _bitmapHeight
-            );
-            // var drawingPaper = (Paper * Scale).Intersect(Bounds);
-            // Serilog.Log.Debug($"draw image paper {Paper * Scale}");
-            // Serilog.Log.Debug($"draw image bounds {Bounds}");
-            // Serilog.Log.Debug($"draw image {drawingPaper}");
-            context.DrawImage(_bitmap, drawingPaper);
+            context.DrawImage(_bitmap, _documentBounds);
         }
     }
 
     private void RenderPaper(DrawingContext context)
     {
         context.DrawRectangle(Brushes.White, null, Paper);
+    }
+
+    private void SetCursorInPaperAndRaise(RoutedEvent routedEvent)
+    {
+        _cursorPositionInPaper = ViewportToPaper(_cursorPosition);
+
+        RaiseEvent(new PaperPointerEventArgs(routedEvent, _cursorPositionInPaper));
     }
 
     private Point ViewportToPaper(Point origin)
