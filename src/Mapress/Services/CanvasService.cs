@@ -46,32 +46,23 @@ public sealed class CanvasService : NotifyPropChanged
         RedrawFlag = !RedrawFlag;
     }
 
+    public static Rect ProcessedPaper(CanvasModel canvas)
+    {
+        return (canvas.Paper * canvas.Scale).Translate(canvas.Translate);
+    }
+
     public static void Translate(CanvasModel canvas, Vector delta)
     {
-        var scaledPaper = canvas.Paper * canvas.Scale;
-        var halfPaperWidth = scaledPaper.Width * 0.5;
-        var halfPaperHeight = scaledPaper.Height * 0.5;
+        var paper = ProcessedPaper(canvas);
 
-        var maxHalfWidth = Math.Max(canvas.Viewport.Width * 0.5, halfPaperWidth);
-        var maxHalfHeight = Math.Max(canvas.Viewport.Height * 0.5, halfPaperHeight);
-
-        var minHalfWidth = Math.Min(canvas.Viewport.Width * 0.5, halfPaperWidth);
-        var minHalfHeight = Math.Min(canvas.Viewport.Height * 0.5, halfPaperHeight);
-
-        if (scaledPaper.Width < canvas.Viewport.Width)
-        {
-            delta = delta.WithX(0);
-        }
-        if (scaledPaper.Height < canvas.Viewport.Height)
-        {
-            delta = delta.WithY(0);
-        }
+        var widthDiff = Math.Abs(paper.Width - canvas.Viewport.Width);
+        var heightDiff = Math.Abs(paper.Height - canvas.Viewport.Height);
 
         var translate = canvas.Translate + delta;
 
         canvas.Translate = translate
-            .WithX(Math.Clamp(translate.X, -maxHalfWidth + minHalfWidth, maxHalfWidth - minHalfWidth))
-            .WithY(Math.Clamp(translate.Y, -maxHalfHeight + minHalfHeight, maxHalfHeight - minHalfHeight));
+            .WithX(Math.Clamp(translate.X, -widthDiff * 0.5, widthDiff * 0.5))
+            .WithY(Math.Clamp(translate.Y, -heightDiff * 0.5, heightDiff * 0.5));
     }
 
     public static void Zoom(CanvasModel canvas, double delta)

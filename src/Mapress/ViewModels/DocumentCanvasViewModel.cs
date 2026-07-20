@@ -68,13 +68,15 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         this.WhenAnyValue(
                 x => x.Viewport,
                 x => x.Paper,
-                x => x.Scale
+                x => x.Scale,
+                x => x.Translate
             )
             .Subscribe(_ => AdjustCanvas());
         this.WhenAnyValue(
                 x => x.Viewport,
                 x => x.Paper,
-                x => x.Scale
+                x => x.Scale,
+                x => x.Translate
             )
             .Subscribe(_ => CalcDrawingBounds());
         this.WhenAnyValue(
@@ -229,16 +231,16 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public byte[] RenderDocument()
     {
-        var scaledPaper = Paper * Scale;
-        double pivotX = (Viewport.Width - scaledPaper.Width) * 0.5;
-        double pivotY = (Viewport.Height - scaledPaper.Height) * 0.5;
+        var paper = Paper * Scale;
+        double pivotX = (Viewport.Width - paper.Width) * 0.5;
+        double pivotY = (Viewport.Height - paper.Height) * 0.5;
         _backend.SetPivot(pivotX, pivotY);
 
         _backend.RenderDocument(Id);
 
         var viewport = new Backend.Rect(
-            Math.Max(Math.Round(pivotX), 0),
-            Math.Max(Math.Round(pivotY), 0),
+            DrawingBounds.X + Viewport.Width * 0.5,
+            DrawingBounds.Y + Viewport.Height * 0.5,
             Math.Round(DrawingBounds.Width),
             Math.Round(DrawingBounds.Height)
         );
@@ -260,6 +262,15 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public void TranslateCanvas(double x, double y)
     {
+        if (Paper.Width * Scale < Viewport.Width)
+        {
+            x = -Translate.X;
+        }
+        if (Paper.Height * Scale < Viewport.Height)
+        {
+            y = -Translate.Y;
+        }
+
         CanvasService.Translate(_canvas, new Vector(x, y));
     }
 
@@ -285,7 +296,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     private void AdjustCanvas()
     {
-        var bounds = Viewport.Union(Paper * Scale);
+        var bounds = Viewport.Union(CanvasService.ProcessedPaper(_canvas));
         CanvasSize = new(bounds.Width, bounds.Height);
     }
 
@@ -347,7 +358,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     private void CalcDrawingBounds()
     {
-        DrawingBounds = (Paper * Scale).Intersect(Viewport);
+        DrawingBounds = CanvasService.ProcessedPaper(_canvas).Intersect(Viewport);
+    }
     }
 
     private void SetCursor()
