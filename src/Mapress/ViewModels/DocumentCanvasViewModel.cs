@@ -79,7 +79,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             .Subscribe(_ => CalcDrawingBounds());
         this.WhenAnyValue(
                 x => x.CanvasSize,
-                x => x.DrawingBounds
+                x => x.DrawingBounds,
+                x => x.Translate
             )
             .Sample(TimeSpan.FromMilliseconds(16))
             .ObserveOn(RxApp.MainThreadScheduler)
@@ -257,17 +258,19 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         _backend.Resize((ushort)bounds.Width, (ushort)bounds.Height);
     }
 
-    public void TranslateStep(double x, double y)
+    public void TranslateCanvas(double x, double y)
     {
-        CanvasService.TranslateStep(_canvas, x, y);
+        CanvasService.Translate(_canvas, new Vector(x, y));
     }
 
-    public void TranslateToPortion(Vector translate)
+    public void TranslateX(double x)
     {
-        CanvasService.TranslateTo(
-            _canvas,
-            new Vector(CanvasSize.Width * translate.X, CanvasSize.Height * translate.Y)
-        );
+        TranslateCanvas(x, 0);
+    }
+
+    public void TranslateY(double y)
+    {
+        TranslateCanvas(0, y);
     }
 
     public void Zoom(double delta)

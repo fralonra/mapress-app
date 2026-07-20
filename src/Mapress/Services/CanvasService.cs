@@ -46,20 +46,11 @@ public sealed class CanvasService : NotifyPropChanged
         RedrawFlag = !RedrawFlag;
     }
 
-    public static void TranslateStep(CanvasModel canvas, double x, double y)
+    public static void Translate(CanvasModel canvas, Vector delta)
     {
-        TranslateTo(
-            canvas,
-            canvas.Translate
-                .WithX(canvas.Translate.X + x)
-                .WithY(canvas.Translate.Y + y)
-        );
-    }
-
-    public static void TranslateTo(CanvasModel canvas, Vector translate)
-    {
-        var halfPaperWidth = canvas.Paper.Width * canvas.Scale * 0.5;
-        var halfPaperHeight = canvas.Paper.Height * canvas.Scale * 0.5;
+        var scaledPaper = canvas.Paper * canvas.Scale;
+        var halfPaperWidth = scaledPaper.Width * 0.5;
+        var halfPaperHeight = scaledPaper.Height * 0.5;
 
         var maxHalfWidth = Math.Max(canvas.Viewport.Width * 0.5, halfPaperWidth);
         var maxHalfHeight = Math.Max(canvas.Viewport.Height * 0.5, halfPaperHeight);
@@ -67,24 +58,21 @@ public sealed class CanvasService : NotifyPropChanged
         var minHalfWidth = Math.Min(canvas.Viewport.Width * 0.5, halfPaperWidth);
         var minHalfHeight = Math.Min(canvas.Viewport.Height * 0.5, halfPaperHeight);
 
-        translate = new Vector(
-            Math.Clamp(translate.X, -maxHalfWidth + minHalfWidth, maxHalfWidth - minHalfWidth),
-            Math.Clamp(translate.Y, -maxHalfHeight + minHalfHeight, maxHalfHeight - minHalfHeight)
-        );
-        // Serilog.Log.Information($"mw {maxHalfWidth} pw {minHalfWidth} vp {canvas.Viewport.Width}");
-        // Serilog.Log.Information($"draw pb {canvas.Paper} vb {canvas.Viewport} tx {translate}");
-        canvas.Translate = translate;
+        if (scaledPaper.Width < canvas.Viewport.Width)
+        {
+            delta = delta.WithX(0);
+        }
+        if (scaledPaper.Height < canvas.Viewport.Height)
+        {
+            delta = delta.WithY(0);
+        }
+
+        var translate = canvas.Translate + delta;
+
+        canvas.Translate = translate
+            .WithX(Math.Clamp(translate.X, -maxHalfWidth + minHalfWidth, maxHalfWidth - minHalfWidth))
+            .WithY(Math.Clamp(translate.Y, -maxHalfHeight + minHalfHeight, maxHalfHeight - minHalfHeight));
     }
-
-    // public static void TranslateX(CanvasModel canvas, double x)
-    // {
-    //     TranslateTo(canvas, canvas.Translate.WithX(canvas.Translate.X + x * _translateMultiplier));
-    // }
-
-    // public static void TranslateY(CanvasModel canvas, double y)
-    // {
-    //     TranslateTo(canvas, canvas.Translate.WithY(canvas.Translate.Y + y * _translateMultiplier));
-    // }
 
     public static void Zoom(CanvasModel canvas, double delta)
     {

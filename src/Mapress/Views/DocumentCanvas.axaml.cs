@@ -55,29 +55,25 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             switch (e.Key)
             {
                 case Key.Left:
-                    ViewModel?.TranslateStep(
-                        -SettingService.Current.AppSettings.TranslateStep,
-                        0
+                    ViewModel?.TranslateX(
+                        -SettingService.Current.AppSettings.TranslateStep
                     );
                     e.Handled = true;
                     break;
                 case Key.Right:
-                    ViewModel?.TranslateStep(
-                        SettingService.Current.AppSettings.TranslateStep,
-                        0
+                    ViewModel?.TranslateX(
+                        SettingService.Current.AppSettings.TranslateStep
                     );
                     e.Handled = true;
                     break;
                 case Key.Up:
-                    ViewModel?.TranslateStep(
-                        0,
+                    ViewModel?.TranslateY(
                         -SettingService.Current.AppSettings.TranslateStep
                     );
                     e.Handled = true;
                     break;
                 case Key.Down:
-                    ViewModel?.TranslateStep(
-                        0,
+                    ViewModel?.TranslateY(
                         SettingService.Current.AppSettings.TranslateStep
                     );
                     e.Handled = true;

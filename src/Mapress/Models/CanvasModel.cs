@@ -30,18 +30,6 @@ public sealed class CanvasModel : NotifyPropChanged
             }
         }
     }
-    // public Vector Size
-    // {
-    //     get;
-    //     set
-    //     {
-    //         if (field != value)
-    //         {
-    //             field = value;
-    //             OnPropChanged();
-    //         }
-    //     }
-    // }
     public double Scale
     {
         get;
