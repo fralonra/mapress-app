@@ -6,18 +6,40 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:DocumentCanvasViewModel">
 
-    <ScrollViewer
-        x:Name="ScrollViewer"
-        Extent="{Binding CanvasSize}"
-        HorizontalScrollBarVisibility="Auto">
-        <c:DrawingArea
-            x:Name="DrawingArea"
-            AutoRedraw="False"
-            Cursor="{Binding Cursor}"
-            Focusable="True"
-            Paper="{Binding Paper}"
-            Scale="{Binding Scale}"
-            Translate="{Binding Translate}" />
-    </ScrollViewer>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+            <c:DrawingArea
+                x:Name="DrawingArea"
+                Grid.Column="0"
+                AutoRedraw="False"
+                Cursor="{Binding Cursor}"
+                Focusable="True"
+                Paper="{Binding Paper}"
+                Scale="{Binding Scale}"
+                Translate="{Binding Translate}" />
+            <ScrollBar
+                x:Name="ScrollBarV"
+                Grid.Column="1"
+                HorizontalAlignment="Right"
+                AllowAutoHide="False"
+                Maximum="{Binding ScrollBarVMaximum}"
+                ViewportSize="{Binding ScrollBarVViewport}"
+                Visibility="Visible"
+                Value="{Binding ScrollBarVOffset}" />
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+            <ScrollBar
+                x:Name="ScrollBarH"
+                Grid.Column="0"
+                VerticalAlignment="Bottom"
+                AllowAutoHide="False"
+                Maximum="{Binding ScrollBarHMaximum}"
+                Orientation="Horizontal"
+                ViewportSize="{Binding ScrollBarHViewport}"
+                Visibility="Visible"
+                Value="{Binding ScrollBarHOffset}" />
+            <Border Grid.Column="1" HorizontalAlignment="Right" />
+        </Grid>
+    </Grid>
 
 </UserControl>

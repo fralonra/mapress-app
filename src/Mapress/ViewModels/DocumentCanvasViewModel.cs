@@ -20,6 +20,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private readonly CanvasModel _canvas = new();
     private readonly DocumentModel _data;
 
+    private bool _syncModel = true;
+    private bool _syncUI = false;
+
     public ulong[]? _selectedMarks;
 
     public Guid Id { get; }
@@ -27,9 +30,17 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     [Reactive] private bool _queueRedraw;
 
     [Reactive] private Rect _drawingBounds;
-    [Reactive] private Rect _viewport;
 
     [Reactive] private Size _canvasSize;
+    [Reactive] private Rect _viewport;
+
+    [Reactive] private double _scrollBarHMaximum;
+    [Reactive] private double _scrollBarHOffset;
+    [Reactive] private double _scrollBarHViewport;
+    [Reactive] private double _scrollBarVMaximum;
+    [Reactive] private double _scrollBarVOffset;
+    [Reactive] private double _scrollBarVViewport;
+
     [Reactive] private Cursor _cursor;
     [Reactive] private Rect _paper;
     [Reactive] private double _scale = 1;
@@ -57,6 +68,38 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         Cursor = _canvas.Cursor;
 
+        this.WhenAnyValue(x => x.ScrollBarHOffset)
+            .Subscribe(value =>
+            {
+                if (!_syncUI)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                var viewportCenterPortion = value + ScrollBarHViewport * 0.5;
+                var viewportCenter = viewportCenterPortion / (ScrollBarHMaximum + ScrollBarHViewport);
+                TranslateX((0.5 - viewportCenter) * CanvasSize.Width - Translate.X);
+
+                _syncModel = true;
+            });
+        this.WhenAnyValue(x => x.ScrollBarVOffset)
+            .Subscribe(value =>
+            {
+                if (!_syncUI)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                var viewportCenterPortion = value + ScrollBarVViewport * 0.5;
+                var viewportCenter = viewportCenterPortion / (ScrollBarVMaximum + ScrollBarVViewport);
+                TranslateY((0.5 - viewportCenter) * CanvasSize.Height - Translate.Y);
+
+                _syncModel = true;
+            });
         this.WhenAnyValue(x => x.Cursor)
             .Subscribe(value => _canvas.Cursor = value);
         this.WhenAnyValue(x => x.Paper)
@@ -73,12 +116,10 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             )
             .Subscribe(_ => AdjustCanvas());
         this.WhenAnyValue(
-                x => x.Viewport,
-                x => x.Paper,
-                x => x.Scale,
-                x => x.Translate
+                x => x.CanvasSize,
+                x => x.DrawingBounds
             )
-            .Subscribe(_ => CalcDrawingBounds());
+            .Subscribe(_ => CalcScrollBarProps());
         this.WhenAnyValue(
                 x => x.CanvasSize,
                 x => x.DrawingBounds,
@@ -296,8 +337,14 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     private void AdjustCanvas()
     {
-        var bounds = Viewport.Union(CanvasService.ProcessedPaper(_canvas));
+        var paper = CanvasService.ProcessedPaper(_canvas);
+
+        var bounds = Viewport.Union(paper);
         CanvasSize = new(bounds.Width, bounds.Height);
+
+        DrawingBounds = Viewport.Intersect(paper);
+
+        CalcScrollBarProps();
     }
 
     private ToolData BatchToolData(ToolBase tool)
@@ -356,10 +403,36 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
     }
 
-    private void CalcDrawingBounds()
+    private void CalcScrollBarProps()
     {
-        DrawingBounds = CanvasService.ProcessedPaper(_canvas).Intersect(Viewport);
-    }
+        if (!_syncModel)
+        {
+            return;
+        }
+
+        _syncUI = false;
+
+        var widthExceed = CanvasSize.Width - Viewport.Width;
+        ScrollBarHMaximum = Math.Max(0, widthExceed) / SettingService.Current.AppSettings.TranslateStep;
+
+        if (ScrollBarHMaximum > 0)
+        {
+            ScrollBarHViewport = ScrollBarHMaximum * Viewport.Width / widthExceed;
+            ScrollBarHOffset = (0.5 - Translate.X / CanvasSize.Width) *
+                (ScrollBarHMaximum + ScrollBarHViewport) - 0.5 * ScrollBarHViewport;
+        }
+
+        var heightExceed = CanvasSize.Height - Viewport.Height;
+        ScrollBarVMaximum = Math.Max(0, heightExceed) / SettingService.Current.AppSettings.TranslateStep;
+
+        if (ScrollBarVMaximum > 0)
+        {
+            ScrollBarVViewport = ScrollBarVMaximum * Viewport.Height / heightExceed;
+            ScrollBarVOffset = (0.5 - Translate.Y / CanvasSize.Height) *
+                (ScrollBarVMaximum + ScrollBarVViewport) - 0.5 * ScrollBarVViewport;
+        }
+
+        _syncUI = true;
     }
 
     private void SetCursor()

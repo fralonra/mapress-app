@@ -139,8 +139,8 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
 
 public sealed partial class VectorLayerViewModel : LayerViewModel
 {
-    private bool _syncViewModel = true;
     private bool _syncService = false;
+    private bool _syncViewModel = true;
 
     private readonly ReadOnlyObservableCollection<MarkViewModel> _marks;
     public ReadOnlyObservableCollection<MarkViewModel> Marks => _marks;
