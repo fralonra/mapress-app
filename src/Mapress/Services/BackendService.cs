@@ -9,6 +9,10 @@ public sealed class BackendService(ushort width, ushort height)
     private RustBackend _backend = new(width, height);
     private readonly Resources _resources = new();
 
+    private double _scale = 1;
+    private double _translateX = 0;
+    private double _translateY = 0;
+
     public void AddPalette(PaletteModel palette)
     {
         _resources.AddPalette(palette.Data);
@@ -49,11 +53,14 @@ public sealed class BackendService(ushort width, ushort height)
     public void Resize(ushort width, ushort height)
     {
         _backend = new(width, height);
+        _backend.Scale(_scale);
+        _backend.Translate(_translateX, _translateY);
     }
 
     public void Scale(double scale)
     {
         _backend.Scale(scale);
+        _scale = scale;
     }
 
     public void SetPivot(double x, double y)
@@ -64,5 +71,7 @@ public sealed class BackendService(ushort width, ushort height)
     public void Translate(double x, double y)
     {
         _backend.Translate(x, y);
+        _translateX = x;
+        _translateY = y;
     }
 }

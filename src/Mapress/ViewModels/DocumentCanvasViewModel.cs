@@ -108,6 +108,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             .Subscribe(value => _canvas.Scale = value);
         this.WhenAnyValue(x => x.Translate)
             .Subscribe(value => _canvas.Translate = value);
+        this.WhenAnyValue(x => x.Viewport)
+            .Sample(TimeSpan.Zero)
+            .Subscribe(value => _backend.Resize((ushort)value.Width, (ushort)value.Height));
         this.WhenAnyValue(
                 x => x.Viewport,
                 x => x.Paper,
@@ -296,9 +299,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public void SetViewport(Rect bounds)
     {
-        _canvas.Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
-
-        _backend.Resize((ushort)bounds.Width, (ushort)bounds.Height);
+        Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
     }
 
     public void TranslateCanvas(double x, double y)
@@ -343,8 +344,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         CanvasSize = new(bounds.Width, bounds.Height);
 
         DrawingBounds = Viewport.Intersect(paper);
-
-        CalcScrollBarProps();
     }
 
     private ToolData BatchToolData(ToolBase tool)
