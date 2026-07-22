@@ -34,6 +34,29 @@ impl Mark {
     //     }
     // }
 
+    fn get_line_geo(&self) -> Result<Vec<Point>, Error> {
+        let MarkData::Line { geo, .. } = &&self.inner.read().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        Ok(geo
+            .0
+            .iter()
+            .map(|coord| Point {
+                x: coord.x,
+                y: coord.y,
+            })
+            .collect::<Vec<Point>>())
+    }
+
+    fn get_point_geo(&self) -> Result<Point, Error> {
+        let MarkData::Point { geo, .. } = &&self.inner.read().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        Ok(Point::from(geo))
+    }
+
     fn is_block(&self) -> bool {
         self.inner.read().is_block()
     }

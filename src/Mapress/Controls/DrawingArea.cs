@@ -244,7 +244,7 @@ public sealed class DrawingArea : Control
 
     private void RenderDocument(DrawingContext context)
     {
-        if (_bitmap != null)
+        if (_bitmap is not null)
         {
             context.DrawImage(_bitmap, _documentBounds);
         }

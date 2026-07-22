@@ -259,18 +259,18 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
     }
 
-    public bool HitTest(Point position)
+    public ulong? HitTest(Point position)
     {
         var result = _backend.HitTest(position.X, position.Y);
         if (result is null)
         {
-            return false;
+            return null;
         }
 
         DocumentService.Current.DeselecAllMarks(Id);
         DocumentService.Current.SelectMark(Id, result.Mark);
 
-        return true;
+        return result.Mark;
     }
 
     public byte[] RenderDocument()

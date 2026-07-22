@@ -36,7 +36,7 @@ public partial class LayersViewModel : ViewModelBase
         var service = DocumentService.Current;
         _document = service.Get(documentId)!;
 
-        _hasItemSelected = this.WhenAnyValue(x => x.SelectedLayer, (LayerViewModel? value) => value != null);
+        _hasItemSelected = this.WhenAnyValue(x => x.SelectedLayer, (LayerViewModel? value) => value is not null);
 
         this.WhenAnyValue(x => x.SelectedLayer)
             .Subscribe(value => _document.Layer = value?.Id);

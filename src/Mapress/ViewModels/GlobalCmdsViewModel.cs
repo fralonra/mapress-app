@@ -35,12 +35,12 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         _canRedo = this.WhenAnyValue(
             x => x.Actions,
             x => x.Actions!.CanRedo,
-            (service, canRedo) => service != null && canRedo
+            (service, canRedo) => service is not null && canRedo
         );
         _canUndo = this.WhenAnyValue(
             x => x.Actions,
             x => x.Actions!.CanUndo,
-            (service, canUndo) => service != null && canUndo
+            (service, canUndo) => service is not null && canUndo
         );
 
         var actionsPipeline = WorkspaceService.Current

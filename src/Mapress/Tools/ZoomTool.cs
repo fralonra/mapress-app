@@ -1,7 +1,6 @@
 using System;
 using Avalonia;
 using Avalonia.Input;
-using Mapress.Models;
 using Mapress.Services;
 using Material.Icons;
 using ReactiveUI;
@@ -15,19 +14,15 @@ public enum ZoomMode
     Out
 }
 
-public sealed partial class ZoomTool : ToolBase
+public sealed partial class ZoomTool : ToolWithChangingCursorBase
 {
     public const string ToolKey = "Zoom";
-
-    private CanvasModel? _canvas;
-    private bool _pendingCursor = false;
 
     public override string CursorKey
     {
         get
         {
-            var key = Mode == ZoomMode.In ? "In" : "Out";
-            return Name + key;
+            return Name + Mode.ToString();
         }
     }
 
@@ -55,11 +50,7 @@ public sealed partial class ZoomTool : ToolBase
                 {
                     Cursor = MaterialIconKind.MagnifyMinusOutline;
                 }
-
-                SetCursor();
             });
-        this.WhenAnyValue(x => x.Cursor)
-            .Subscribe(_ => SetCursor());
     }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
@@ -93,32 +84,10 @@ public sealed partial class ZoomTool : ToolBase
         {
             CanvasService.Zoom(data.Canvas, -SettingService.Current.AppSettings.ZoomStep);
         }
+        // TODO
         // CanvasService.TranslateTo(data.Canvas, Vector.Zero);
 
         return false;
-    }
-
-    public override void OnPointerEnter(Point position, ToolData data)
-    {
-        _canvas = data.Canvas;
-        if (_pendingCursor)
-        {
-            SetCursor();
-        }
-    }
-
-    private void SetCursor()
-    {
-        if (_canvas is null)
-        {
-            _pendingCursor = true;
-            return;
-        }
-
-        _canvas?.Cursor = CursorService.Current.GetOrCreate(
-            CursorKey, Cursor, CursorSize, CursorNeedReticle, CursorOffset
-        );
-        _pendingCursor = false;
     }
 
     private void SwitchMode()

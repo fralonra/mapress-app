@@ -24,7 +24,7 @@ public sealed class CursorService
     public Cursor GetOrCreate(string key, MaterialIconKind kind, int size, bool reticle, PixelPoint offset)
     {
         var cursor = Get(key);
-        if (cursor != null)
+        if (cursor is not null)
         {
             return cursor;
         }
@@ -37,7 +37,7 @@ public sealed class CursorService
     public Cursor GetOrRegister(string key, Cursor value)
     {
         var cursor = Get(key);
-        if (cursor != null)
+        if (cursor is not null)
         {
             return cursor;
         }

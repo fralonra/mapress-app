@@ -18,7 +18,7 @@ public abstract partial class ToolBase(
     public RequestedData DataFlags { get; } = dataFlags;
 
     public MaterialIconKind Icon { get; protected set; } = icon;
-    public MaterialIconKind Cursor { get; protected set; } = icon;
+
     public PixelPoint CursorOffset { get; protected set; } = new(12, 12);
     public bool CursorNeedReticle { get; protected set; } = true;
     public int CursorSize { get; protected set; } = 24;
@@ -30,6 +30,7 @@ public abstract partial class ToolBase(
 
     public virtual string CursorKey => Name;
 
+    [Reactive] private MaterialIconKind _cursor = icon;
     [Reactive] private bool _isActivated;
     [Reactive] public bool _isVisible;
 
