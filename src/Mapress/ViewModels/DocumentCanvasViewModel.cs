@@ -29,8 +29,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     [Reactive] private bool _queueRedraw;
 
-    [Reactive] private Rect _drawingBounds;
-
     [Reactive] private Size _canvasSize;
     [Reactive] private Rect _viewport;
 
@@ -109,23 +107,24 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         this.WhenAnyValue(x => x.Translate)
             .Subscribe(value => _canvas.Translate = value);
         this.WhenAnyValue(x => x.Viewport)
-            .Sample(TimeSpan.Zero)
-            .Subscribe(value => _backend.Resize((ushort)value.Width, (ushort)value.Height));
+            .Subscribe(value => _canvas.Viewport = value);
         this.WhenAnyValue(
                 x => x.Viewport,
                 x => x.Paper,
                 x => x.Scale,
                 x => x.Translate
             )
-            .Subscribe(_ => AdjustCanvas());
+            .Sample(TimeSpan.Zero)
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Subscribe(_ =>
+            {
+                AdjustCanvas();
+                CalcScrollBarProps();
+            });
         this.WhenAnyValue(
-                x => x.CanvasSize,
-                x => x.DrawingBounds
-            )
-            .Subscribe(_ => CalcScrollBarProps());
-        this.WhenAnyValue(
-                x => x.CanvasSize,
-                x => x.DrawingBounds,
+                x => x.Viewport,
+                x => x.Paper,
+                x => x.Scale,
                 x => x.Translate
             )
             .Sample(TimeSpan.FromMilliseconds(16))
@@ -151,7 +150,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 Translate = value;
             });
         _canvas.WhenAnyValue(x => x.Viewport)
-            .Subscribe(value => Viewport = value);
+            .Subscribe(value =>
+            {
+                _backend.Resize((ushort)value.Width, (ushort)value.Height);
+                Viewport = value;
+            });
 
         var cursorPipeline = CanvasService.Current
             .WhenAnyValue(x => x.CursorFlag)
@@ -283,10 +286,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         _backend.RenderDocument(Id);
 
         var viewport = new Backend.Rect(
-            DrawingBounds.X + Viewport.Width * 0.5,
-            DrawingBounds.Y + Viewport.Height * 0.5,
-            Math.Round(DrawingBounds.Width),
-            Math.Round(DrawingBounds.Height)
+            0, 0,
+            Viewport.Width,
+            Viewport.Height
         );
 
         return _backend.Data(viewport);
@@ -338,9 +340,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     private void AdjustCanvas()
     {
-        var paper = CanvasService.ProcessedPaper(_canvas);
-
-        var bounds = Viewport.Union(paper);
+        var bounds = Viewport.Union(CanvasService.ProcessedPaper(_canvas));
         CanvasSize = new(bounds.Width, bounds.Height);
 
         DrawingBounds = Viewport.Intersect(paper);
@@ -412,23 +412,35 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         _syncUI = false;
 
         var widthExceed = CanvasSize.Width - Viewport.Width;
-        ScrollBarHMaximum = Math.Max(0, widthExceed) / SettingService.Current.AppSettings.TranslateStep;
-
-        if (ScrollBarHMaximum > 0)
+        if (widthExceed > 0)
         {
+            ScrollBarHMaximum = Math.Max(0, widthExceed) /
+                Math.Min(SettingService.Current.AppSettings.TranslateStep, widthExceed);
+
             ScrollBarHViewport = ScrollBarHMaximum * Viewport.Width / widthExceed;
+
             ScrollBarHOffset = (0.5 - Translate.X / CanvasSize.Width) *
                 (ScrollBarHMaximum + ScrollBarHViewport) - 0.5 * ScrollBarHViewport;
         }
+        else
+        {
+            ScrollBarHMaximum = 0;
+        }
 
         var heightExceed = CanvasSize.Height - Viewport.Height;
-        ScrollBarVMaximum = Math.Max(0, heightExceed) / SettingService.Current.AppSettings.TranslateStep;
-
-        if (ScrollBarVMaximum > 0)
+        if (heightExceed > 0)
         {
+            ScrollBarVMaximum = Math.Max(0, heightExceed) /
+                Math.Min(SettingService.Current.AppSettings.TranslateStep, heightExceed);
+
             ScrollBarVViewport = ScrollBarVMaximum * Viewport.Height / heightExceed;
+
             ScrollBarVOffset = (0.5 - Translate.Y / CanvasSize.Height) *
                 (ScrollBarVMaximum + ScrollBarVViewport) - 0.5 * ScrollBarVViewport;
+        }
+        else
+        {
+            ScrollBarVMaximum = 0;
         }
 
         _syncUI = true;

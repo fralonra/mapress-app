@@ -142,9 +142,9 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
     private void Redraw()
     {
-        if (ViewModel != null)
+        if (ViewModel is not null)
         {
-            var viewport = ViewModel.DrawingBounds;
+            var viewport = ViewModel.Viewport;
             if (viewport.Width > 0 && viewport.Height > 0)
             {
                 DrawingArea.UpdateDocument(ViewModel.RenderDocument(), viewport);

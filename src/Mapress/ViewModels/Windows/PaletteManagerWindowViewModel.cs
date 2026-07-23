@@ -37,7 +37,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         SelectedPalette = Palettes.First();
         Stops = new(_stops);
 
-        _hasItemSelected = this.WhenAnyValue(x => x.SelectedPalette, (PaletteViewModel? value) => value != null);
+        _hasItemSelected = this.WhenAnyValue(x => x.SelectedPalette, (PaletteViewModel? value) => value is not null);
 
         this.WhenAnyValue(x => x.SelectedPalette)
             .Subscribe(value =>

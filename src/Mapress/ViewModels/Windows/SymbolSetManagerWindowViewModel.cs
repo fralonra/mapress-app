@@ -37,7 +37,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         SelectedSymbolSet = SymbolSets.First();
         Symbols = new(_symbols);
 
-        _hasItemSelected = this.WhenAnyValue(x => x.SelectedSymbolSet, (SymbolSetViewModel? value) => value != null);
+        _hasItemSelected = this.WhenAnyValue(x => x.SelectedSymbolSet, (SymbolSetViewModel? value) => value is not null);
 
         this.WhenAnyValue(x => x.SelectedSymbolSet)
             .Subscribe(value =>
