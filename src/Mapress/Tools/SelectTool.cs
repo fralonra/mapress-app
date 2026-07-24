@@ -131,6 +131,13 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
         _lastMousePosition = position;
 
         var id = HitTest(position);
+        if (id is ulong markId)
+        {
+            var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+            DocumentService.Current.DeselecAllMarks(documentId);
+            DocumentService.Current.SelectMark(documentId, markId);
+        }
+
         HitTestedId = id;
         HoveredId = id;
 

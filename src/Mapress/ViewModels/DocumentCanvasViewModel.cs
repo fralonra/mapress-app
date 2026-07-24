@@ -264,16 +264,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public ulong? HitTest(Point position)
     {
-        var result = _backend.HitTest(position.X, position.Y);
-        if (result is null)
-        {
-            return null;
-        }
-
-        DocumentService.Current.DeselecAllMarks(Id);
-        DocumentService.Current.SelectMark(Id, result.Mark);
-
-        return result.Mark;
+        return _backend.HitTest(position.X, position.Y)?.Mark;
     }
 
     public byte[] RenderDocument()
@@ -342,8 +333,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     {
         var bounds = Viewport.Union(CanvasService.ProcessedPaper(_canvas));
         CanvasSize = new(bounds.Width, bounds.Height);
-
-        DrawingBounds = Viewport.Intersect(paper);
     }
 
     private ToolData BatchToolData(ToolBase tool)
