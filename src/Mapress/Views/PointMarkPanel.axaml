@@ -1,0 +1,28 @@
+<UserControl
+    x:Class="Mapress.Views.PointMarkPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:PointMarkViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock VerticalAlignment="Center" Text="Point" />
+        <Label
+            VerticalAlignment="Center"
+            Content="X"
+            Target="X" />
+        <NumericUpDown
+            x:Name="X"
+            VerticalContentAlignment="Center"
+            Value="{Binding X}" />
+        <Label
+            VerticalAlignment="Center"
+            Content="Y"
+            Target="Y" />
+        <NumericUpDown
+            x:Name="Y"
+            VerticalContentAlignment="Center"
+            Value="{Binding Y}" />
+    </StackPanel>
+
+</UserControl>

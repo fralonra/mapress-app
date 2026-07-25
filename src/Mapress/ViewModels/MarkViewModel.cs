@@ -1,8 +1,6 @@
 using System;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Linq;
 using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -12,42 +10,14 @@ namespace Mapress.ViewModels;
 
 public abstract partial class MarkViewModel : ViewModelBase
 {
-    protected readonly MarkModel _data;
-
     public ulong Id { get; }
 
     [Reactive] private string _name = string.Empty;
 
-    // [Reactive] private bool _isBlock;
-    // [Reactive] private bool _isLabel;
-    // [Reactive] private bool _isLine;
-    // [Reactive] private bool _isPoint;
-
     public MarkViewModel(MarkModel data)
     {
-        _data = data;
-
         Id = data.Id;
-
         Name = $"Mark {Id}";
-
-        // IsBlock = _data.IsBlock();
-        // IsLabel = _data.IsLabel();
-        // IsLine = _data.IsLine();
-        // IsPoint = _data.IsPoint();
-
-        // this.WhenAnyValue(x => x.Name)
-        //     .Subscribe(value =>
-        //     {
-        //         if (value.Trim() == string.Empty)
-        //         {
-        //             _data.Name = $"Mark {_data.Id}";
-        //         }
-        //         else
-        //         {
-        //             _data.Name = value;
-        //         }
-        //     });
     }
 }
 
@@ -63,6 +33,40 @@ public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewMode
 {
 }
 
-public sealed partial class PointMarkViewModel(PointMarkModel data) : MarkViewModel(data)
+public sealed partial class PointMarkViewModel : MarkViewModel
 {
+    [Reactive] private double _x;
+    [Reactive] private double _y;
+
+    public PointMarkViewModel(PointMarkModel data) : base(data)
+    {
+        var position = data.Position;
+        X = position.X;
+        Y = position.Y;
+
+        this.WhenAnyValue(
+                x => x.X,
+                x => x.Y
+            )
+            .Throttle(TimeSpan.Zero)
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Subscribe(_ => data.Position = new(X, Y));
+
+        var positionPipeline = data
+            .WhenAnyValue(x => x.Position)
+            .Subscribe(value =>
+            {
+                if (X != value.X || Y != value.Y)
+                {
+                    X = value.X;
+                    Y = value.Y;
+                }
+                else
+                {
+                    // Emitted by user interactions from this control
+                    CanvasService.Current.RequestRedraw();
+                }
+            });
+        this.WhenActivated(d => positionPipeline.DisposeWith(d));
+    }
 }

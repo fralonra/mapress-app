@@ -1,0 +1,12 @@
+<UserControl
+    x:Class="Mapress.Views.LineMarkPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:LineMarkViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock VerticalAlignment="Center" Text="Line" />
+    </StackPanel>
+
+</UserControl>

@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="Mapress.Views.MarkPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:MarkPanelViewModel">
+
+    <Border Height="40" Margin="4">
+        <ContentControl Content="{Binding SubViewModel}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:BlockMarkViewModel">
+                    <v:BlockMarkPanel />
+                </DataTemplate>
+
+                <DataTemplate DataType="vm:LabelMarkViewModel">
+                    <v:LabelMarkPanel />
+                </DataTemplate>
+
+                <DataTemplate DataType="vm:LineMarkViewModel">
+                    <v:LineMarkPanel />
+                </DataTemplate>
+
+                <DataTemplate DataType="vm:PointMarkViewModel">
+                    <v:PointMarkPanel />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+    </Border>
+
+</UserControl>

@@ -1,4 +1,5 @@
 using System;
+using Mapress.Models;
 using Mapress.Services;
 
 namespace Mapress.Actions;
@@ -40,16 +41,16 @@ public sealed class MoveAction(string label) : ActionBase(label)
 
     private static void Move(Guid documentId, ulong markId, double x, double y)
     {
-        var document = DocumentService.Current.Get(documentId)!;
-        var mark = document.TryGetMark(markId) ?? throw new ApplicationException($"Cannot find mark {markId}");
+        var mark = DocumentService.Current.GetMark(documentId, markId) ??
+            throw new ApplicationException($"Cannot find mark {markId}");
 
         if (mark.IsBlock()) { }
         else if (mark.IsLabel()) { }
         else if (mark.IsLine()) { }
-        else if (mark.IsPoint())
+        else if (mark is PointMarkModel model)
         {
-            var point = mark.GetPointGeo();
-            mark.SetPointGeo(point.X + x, point.Y + y);
+            var position = model.Position;
+            model.Position = new(position.X + x, position.Y + y);
         }
     }
 }

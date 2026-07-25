@@ -34,6 +34,8 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             .Subscribe(SetProject);
         var redrawPipeline = CanvasService.Current
             .WhenAnyValue(x => x.RedrawFlag)
+            .Sample(TimeSpan.FromMilliseconds(16))
+            .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => Redraw());
         this.WhenActivated(d =>
         {

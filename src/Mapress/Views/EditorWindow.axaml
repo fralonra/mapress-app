@@ -35,11 +35,18 @@
             BorderThickness="0,0,0,1">
             <StackPanel Orientation="Horizontal" Spacing="4">
                 <v:ActionBar />
+
                 <Separator
                     Width="1"
                     Height="NaN"
                     Margin="4,0" />
                 <v:ToolConfig />
+
+                <Separator
+                    Width="1"
+                    Height="NaN"
+                    Margin="4,0" />
+                <v:MarkPanel />
             </StackPanel>
         </Border>
 
