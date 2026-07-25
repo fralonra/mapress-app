@@ -24,10 +24,10 @@ sealed class Program
             .CreateLogger();
 
         return AppBuilder.Configure<App>()
-               .UsePlatformDetect()
-               .WithDeveloperTools()
-               .WithInterFont()
-               .LogToTrace()
-               .UseReactiveUI();
+            .UsePlatformDetect()
+            .WithDeveloperTools()
+            .WithInterFont()
+            .LogToTrace()
+            .UseReactiveUI();
     }
 }

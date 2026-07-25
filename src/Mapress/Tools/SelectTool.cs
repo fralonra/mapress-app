@@ -68,7 +68,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
                 x => x.HoveredId,
                 x => x.Mode
             )
-            .Sample(TimeSpan.Zero)
+            .Throttle(TimeSpan.Zero)
             .Subscribe(_ =>
             {
                 if (Mode == SelectMode.Move && HoveredId == HitTestedId)

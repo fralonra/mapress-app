@@ -114,7 +114,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 x => x.Scale,
                 x => x.Translate
             )
-            .Sample(TimeSpan.Zero)
+            .Throttle(TimeSpan.Zero)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ =>
             {
