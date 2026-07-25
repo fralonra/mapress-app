@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
 
@@ -9,7 +11,11 @@ namespace Mapress.Services;
 public class DocumentService : StoreServiceBase<DocumentModel>
 {
     private readonly Dictionary<Guid, ActionService> _actionsMap = [];
+
     private readonly Dictionary<Guid, ObservableCollection<Guid>> _layerMap = [];
+    private readonly Dictionary<Guid, ObservableCollection<MarkModel>> _layerMarkMap = [];
+
+    private readonly Dictionary<Guid, Dictionary<ulong, MarkModel>> _markMap = [];
     private readonly Dictionary<Guid, ObservableCollection<ulong>> _selectedMarkMap = [];
 
     public static DocumentService Current { get; } = new();
@@ -30,6 +36,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         var id = base.Register(data);
 
         _layerMap.Add(id, new([]));
+        _markMap.Add(id, []);
 
         foreach (var layer in data.GetLayers())
         {
@@ -46,10 +53,12 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     {
         foreach (var layerId in _layerMap[id])
         {
+            _layerMarkMap.Remove(layerId);
             LayerService.Current.Remove(layerId);
         }
         _actionsMap.Remove(id);
         _layerMap.Remove(id);
+        _markMap.Remove(id);
         _selectedMarkMap.Remove(id);
 
         base.Remove(id);
@@ -57,12 +66,12 @@ public class DocumentService : StoreServiceBase<DocumentModel>
 
     public void DeselecAllMarks(Guid documentId)
     {
-        _selectedMarkMap[documentId].Clear();
+        _selectedMarkMap.GetValueOrDefault(documentId)?.Clear();
     }
 
     public void DeselectMark(Guid documentId, ulong markId)
     {
-        _selectedMarkMap[documentId].Remove(markId);
+        _selectedMarkMap.GetValueOrDefault(documentId)?.Remove(markId);
     }
 
     public ActionService GetActions(Guid id)
@@ -70,24 +79,81 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         return _actionsMap[id];
     }
 
+    public ReadOnlyObservableCollection<MarkModel> GetLayerMarks(Guid layerId)
+    {
+        if (!_layerMarkMap.ContainsKey(layerId))
+        {
+            _layerMarkMap.Add(layerId, new([]));
+        }
+        return new(_layerMarkMap[layerId]);
+    }
+
     public ReadOnlyObservableCollection<Guid> GetLayers(Guid id)
     {
+        if (!_layerMap.ContainsKey(id))
+        {
+            _layerMap.Add(id, new([]));
+        }
         return new(_layerMap[id]);
+    }
+
+    public MarkModel? GetMark(Guid documentId, ulong markId)
+    {
+        return _markMap.GetValueOrDefault(documentId)?.GetValueOrDefault(markId);
     }
 
     public ReadOnlyObservableCollection<ulong> GetSelectedMarks(Guid id)
     {
+        if (!_selectedMarkMap.ContainsKey(id))
+        {
+            _selectedMarkMap.Add(id, new([]));
+        }
         return new(_selectedMarkMap[id]);
+    }
+
+    public void RegisterMark(Guid documentId, Guid layerId, Mark mark)
+    {
+        if (!_markMap.ContainsKey(documentId))
+        {
+            _markMap.Add(documentId, []);
+        }
+        var marks = _markMap[documentId];
+
+        if (!_layerMarkMap.ContainsKey(layerId))
+        {
+            _layerMarkMap.Add(layerId, []);
+        }
+        var layerMarks = _layerMarkMap[layerId];
+
+        MarkModel model;
+        if (mark.IsBlock())
+        {
+            model = new BlockMarkModel(mark);
+        }
+        else if (mark.IsLabel())
+        {
+            model = new LabelMarkModel(mark);
+        }
+        else if (mark.IsLine())
+        {
+            model = new LineMarkModel(mark);
+        }
+        else if (mark.IsPoint())
+        {
+            model = new PointMarkModel(mark);
+        }
+        else
+        {
+            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+        }
+
+        marks.Add(mark.GetId(), model);
+        layerMarks.Add(model);
     }
 
     public void SelectMark(Guid documentId, ulong markId)
     {
-        if (_selectedMarkMap[documentId].Contains(markId))
-        {
-            return;
-        }
-
-        _selectedMarkMap[documentId].Add(markId);
+        _selectedMarkMap.GetValueOrDefault(documentId)?.Add(markId);
     }
 
     /// <exception cref="Backend.Exception"></exception>
@@ -137,9 +203,41 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         var document = Get(documentId)!;
         document.TryRemoveLayer((ulong)LayerService.Current.GetId(layerId)!);
 
-        _layerMap[documentId].Remove(layerId);
+        _layerMap.GetValueOrDefault(documentId)?.Remove(layerId);
+
+        var layerMarks = _layerMarkMap.GetValueOrDefault(layerId);
+        if (layerMarks is not null)
+        {
+            var marks = _markMap.GetValueOrDefault(documentId);
+            if (marks is not null)
+            {
+                foreach (var mark in layerMarks)
+                {
+                    marks.Remove(mark.Id);
+                    DeselectMark(documentId, mark.Id);
+                }
+            }
+        }
+        _layerMarkMap.Remove(layerId);
 
         LayerService.Current.Remove(layerId);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryRemoveMark(Guid documentId, Guid layerId, ulong markId)
+    {
+        Get(documentId)?.TryRemoveMark(markId);
+
+        var layerMarks = _layerMarkMap.GetValueOrDefault(layerId);
+        if (layerMarks is not null)
+        {
+            var mark = layerMarks.FirstOrDefault(x => x.Id == markId)!;
+            layerMarks.Remove(mark);
+        }
+
+        _markMap.GetValueOrDefault(documentId)?.Remove(markId);
+
+        DeselectMark(documentId, markId);
     }
 
     private Guid RegisterLayer(Guid documentId, Layer layer)
@@ -153,14 +251,21 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         }
         else
         {
-            layerUId = LayerService.Current.Register(new VectorLayerModel(layer));
+            var model = new VectorLayerModel(layer);
+
+            layerUId = LayerService.Current.Register(model);
+
+            _layerMarkMap.Add(layerUId, new([]));
+            foreach (var mark in model.TryGetMarks())
+            {
+                RegisterMark(documentId, layerUId, mark);
+            }
         }
 
         if (!_layerMap.ContainsKey(documentId))
         {
             _layerMap.Add(documentId, []);
         }
-
         _layerMap[documentId].Add(layerUId);
 
         return layerUId;

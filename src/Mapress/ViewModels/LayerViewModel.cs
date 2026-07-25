@@ -6,6 +6,7 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
+using DynamicData.Kernel;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -177,7 +178,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                     _syncViewModel = true;
                 });
 
-            var marksPipeline = LayerService.Current.GetMarks(id)
+            var marksPipeline = DocumentService.Current.GetLayerMarks(id)
                 .ToObservableChangeSet()
                 .Transform(mark =>
                 {
@@ -205,7 +206,13 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                 .Subscribe();
             var selectedMarksPipeline = DocumentService.Current.GetSelectedMarks(documentId)
                 .ToObservableChangeSet()
-                .Transform(id => Marks.First(x => x.Id == id))
+                .Transform(id =>
+                {
+                    var mark = Marks.FirstOrDefault(x => x.Id == id);
+                    return mark != null ? Optional.Some(mark) : Optional.None<MarkViewModel>();
+                })
+                .Filter(optional => optional.HasValue)
+                .Transform(optional => optional.Value)
                 .ObserveOn(RxApp.MainThreadScheduler)
                 .Subscribe(value =>
                 {

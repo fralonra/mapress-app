@@ -19,16 +19,18 @@ public sealed class PointAction(string label) : ActionBase(label)
     {
         var document = DocumentService.Current.Get(DocumentId)!;
 
-        _markId = document.TryNewPoint(LayerId, Position) ?? throw new ApplicationException("Failed to add new point mark");
+        _markId = document.TryNewPoint(LayerId, Position) ??
+            throw new ApplicationException("Failed to add new point mark");
 
-        var mark = document.TryGetMark((ulong)_markId) ?? throw new ApplicationException($"Cannot find point mark {_markId}");
+        var mark = document.TryGetMark((ulong)_markId) ??
+            throw new ApplicationException($"Cannot find point mark {_markId}");
 
         if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)
         {
             mark.SetSymbolRef(symbolSet.ToString(), symbol);
         }
 
-        LayerService.Current.RegisterMark(LayerUId, mark);
+        DocumentService.Current.RegisterMark(DocumentId, LayerUId, mark);
         DocumentService.Current.DeselecAllMarks(DocumentId);
         DocumentService.Current.SelectMark(DocumentId, (ulong)_markId);
     }
@@ -40,9 +42,7 @@ public sealed class PointAction(string label) : ActionBase(label)
             throw new ApplicationException($"Failed to undo {typeof(PointAction)} mark id is null");
         }
 
-        DocumentService.Current.Get(DocumentId)!.TryRemoveMark((ulong)_markId);
-
-        LayerService.Current.RemoveMark(LayerUId, (ulong)_markId);
+        DocumentService.Current.TryRemoveMark(DocumentId, LayerUId, (ulong)_markId);
         DocumentService.Current.DeselectMark(DocumentId, (ulong)_markId);
     }
 }
