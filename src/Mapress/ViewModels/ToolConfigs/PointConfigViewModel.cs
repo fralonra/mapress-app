@@ -1,8 +1,7 @@
 using System;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
+using Mapress.Controls;
 using Mapress.Services;
 using Mapress.Tools;
 using ReactiveUI;
@@ -12,9 +11,6 @@ namespace Mapress.ViewModels;
 
 public partial class PointConfigViewModel : ToolConfigViewModelBase<PointTool>
 {
-    private readonly ObservableCollection<SymbolViewModel> _symbols;
-    public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
-
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
     public PointConfigViewModel() : base(PointTool.ToolKey)
@@ -25,22 +21,17 @@ public partial class PointConfigViewModel : ToolConfigViewModelBase<PointTool>
         }
 
         var service = SymbolSetService.Current;
-        _symbols = new ObservableCollection<SymbolViewModel>(
-            service.SymbolPoints().Select(x => new SymbolViewModel(x))
-        );
-        Symbols = new(_symbols);
-
-        Trace.Assert(Symbols.Count > 0, "No usable symbols found");
+        var symbols = PointSymbolSelect.Symbols;
 
         if (service.LastPointSymbol is ulong symbolId &&
             service.LastPointSymbolSet is Guid symbolSetId)
         {
-            _selectedSymbol = Symbols
+            _selectedSymbol = symbols
                 .FirstOrDefault(x => x.SymbolSetId == symbolSetId && x.SymbolId == symbolId);
         }
         else
         {
-            _selectedSymbol = Symbols.FirstOrDefault();
+            _selectedSymbol = symbols.FirstOrDefault();
         }
 
         this.WhenAnyValue(x => x.SelectedSymbol)
