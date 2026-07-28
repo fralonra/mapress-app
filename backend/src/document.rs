@@ -187,7 +187,7 @@ impl Document {
         self.inner
             .write()
             .layers
-            .swap_remove(&id)
+            .shift_remove(&id)
             .map(|_| ())
             .ok_or(Error::InvalidLayerId(id))
     }
@@ -211,7 +211,7 @@ impl Document {
         self.mark_id_factory.write().remove(id);
         self.mark_layer_map.write().remove(&id);
         data.marks
-            .swap_remove(&id)
+            .shift_remove(&id)
             .map(|_| ())
             .ok_or(Error::InvalidLayerId(id))
     }
