@@ -2,6 +2,7 @@
     x:Class="Mapress.Views.PointMarkPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:PointMarkViewModel">
 
@@ -23,6 +24,8 @@
             x:Name="Y"
             VerticalContentAlignment="Center"
             Value="{Binding Y}" />
+
+        <v:LabelPanel />
     </StackPanel>
 
 </UserControl>

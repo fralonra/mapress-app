@@ -41,31 +41,23 @@ public partial class MarkPanelViewModel : ViewModelBase
                             else if (value.Count == 1)
                             {
                                 var markId = value.First();
+                                var mark = DocumentService.Current.GetMark(documentId, markId)!;
 
-                                try
+                                if (mark is BlockMarkModel block)
                                 {
-                                    var mark = DocumentService.Current.GetMark(documentId, markId)!;
-                                    if (mark is BlockMarkModel block)
-                                    {
-                                        SubViewModel = new BlockMarkViewModel(block);
-                                    }
-                                    else if (mark is LabelMarkModel label)
-                                    {
-                                        SubViewModel = new LabelMarkViewModel(label);
-                                    }
-                                    else if (mark is LineMarkModel line)
-                                    {
-                                        SubViewModel = new LineMarkViewModel(line);
-                                    }
-                                    else if (mark is PointMarkModel point)
-                                    {
-                                        SubViewModel = new PointMarkViewModel(point);
-                                    }
+                                    SubViewModel = new BlockMarkViewModel(block);
                                 }
-                                catch (Backend.Exception ex)
+                                else if (mark is LabelMarkModel label)
                                 {
-                                    Serilog.Log.Error($"Failed to create view model for mark: {ex}");
-                                    SubViewModel = null;
+                                    SubViewModel = new LabelMarkViewModel(label);
+                                }
+                                else if (mark is LineMarkModel line)
+                                {
+                                    SubViewModel = new LineMarkViewModel(line);
+                                }
+                                else if (mark is PointMarkModel point)
+                                {
+                                    SubViewModel = new PointMarkViewModel(point);
                                 }
                             }
                             else

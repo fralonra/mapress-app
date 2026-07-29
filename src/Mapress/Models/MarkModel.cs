@@ -9,6 +9,11 @@ public abstract class MarkModel(Mark data) : NotifyPropChanged
 
     public ulong Id => Data.GetId();
 
+    public Label? GetLabel()
+    {
+        return Data.GetLabel();
+    }
+
     public bool IsBlock()
     {
         return Data.IsBlock();

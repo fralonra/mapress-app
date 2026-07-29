@@ -1022,6 +1022,32 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1675,6 +1701,94 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     RustBuffer uniffi_backend_fn_method_label_get_fill(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_label_get_font_family(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_label_get_font_size(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_label_get_text(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_label_set_fill(ulong @ptr,RustBuffer @fill,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_label_set_font_family(ulong @ptr,RustBuffer @family,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_label_set_font_size(ulong @ptr,double @size,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_label_set_text(ulong @ptr,RustBuffer @text,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ulong uniffi_backend_fn_clone_layer(ulong @handle,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1884,6 +1998,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     RustBuffer uniffi_backend_fn_method_mark_get_label(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      RustBuffer uniffi_backend_fn_method_mark_get_line_geo(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1940,6 +2065,28 @@ static class _UniFFILib {
     public static extern
 #endif
      sbyte uniffi_backend_fn_method_mark_is_point(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_mark_new_label(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_mark_remove_label(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -2423,6 +2570,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     RustBuffer uniffi_backend_fn_method_symbol_get_label_style(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ulong uniffi_backend_fn_method_symbol_get_line_element(ulong @ptr,ulong @index,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -2578,6 +2736,17 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_symbol_set_desc(ulong @ptr,RustBuffer @desc,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_symbol_set_label_style(ulong @ptr,RustBuffer @labelStyle,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3831,6 +4000,94 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_label_get_fill(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_get_font_family(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_get_font_size(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_get_text(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_set_fill(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_set_font_family(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_set_font_size(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_set_text(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_layer_get_id(
     );
 
@@ -3996,6 +4253,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_mark_get_label(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_mark_get_line_geo(
     );
 
@@ -4052,6 +4320,28 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_checksum_method_mark_is_point(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_mark_new_label(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_mark_remove_label(
     );
 
     #if NET8_0_OR_GREATER
@@ -4392,6 +4682,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_symbol_get_label_style(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_symbol_get_line_element(
     );
 
@@ -4547,6 +4848,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_checksum_method_symbol_set_desc(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_symbol_set_label_style(
     );
 
     #if NET8_0_OR_GREATER
@@ -5000,6 +5312,54 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_fill();
+            if (checksum != 59091) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_fill` checksum `59091`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_font_family();
+            if (checksum != 3615) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_font_family` checksum `3615`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_font_size();
+            if (checksum != 60901) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_font_size` checksum `60901`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_text();
+            if (checksum != 1223) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_text` checksum `1223`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_fill();
+            if (checksum != 35667) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_fill` checksum `35667`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_font_family();
+            if (checksum != 42272) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_font_family` checksum `42272`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_font_size();
+            if (checksum != 49186) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_font_size` checksum `49186`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_text();
+            if (checksum != 4415) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_text` checksum `4415`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_layer_get_id();
             if (checksum != 48133) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_get_id` checksum `48133`, library returned `{checksum}`");
@@ -5090,6 +5450,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_get_label();
+            if (checksum != 62335) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_get_label` checksum `62335`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_get_line_geo();
             if (checksum != 50671) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_get_line_geo` checksum `50671`, library returned `{checksum}`");
@@ -5123,6 +5489,18 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_is_point();
             if (checksum != 19913) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_is_point` checksum `19913`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_new_label();
+            if (checksum != 2098) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_new_label` checksum `2098`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_remove_label();
+            if (checksum != 7485) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_remove_label` checksum `7485`, library returned `{checksum}`");
             }
         }
         {
@@ -5306,6 +5684,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_get_label_style();
+            if (checksum != 57748) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_get_label_style` checksum `57748`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_get_line_element();
             if (checksum != 47397) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_get_line_element` checksum `47397`, library returned `{checksum}`");
@@ -5393,6 +5777,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_set_desc();
             if (checksum != 40181) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_set_desc` checksum `40181`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_symbol_set_label_style();
+            if (checksum != 61524) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_symbol_set_label_style` checksum `61524`, library returned `{checksum}`");
             }
         }
         {
@@ -6283,6 +6673,14 @@ class FfiConverterTypeGradient: FfiConverter<Gradient, ulong> {
 
 
 public interface ILabel {
+    Color? GetFill();
+    string? GetFontFamily();
+    double? GetFontSize();
+    string GetText();
+    void SetFill(Color @fill);
+    void SetFontFamily(string @family);
+    void SetFontSize(double @size);
+    void SetText(string @text);
 }
 public class Label : ILabel, IDisposable {
     protected ulong pointer;
@@ -6372,6 +6770,74 @@ public class Label : ILabel, IDisposable {
         }
     }
 
+    
+    public Color? GetFill() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeColor.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_get_fill(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public string? GetFontFamily() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_get_font_family(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public double? GetFontSize() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalDouble.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_get_font_size(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public string GetText() {
+        return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_get_text(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public void SetFill(Color @fill) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_set_fill(thisPtr, FfiConverterTypeColor.INSTANCE.Lower(@fill), ref _status)
+));
+    }
+    
+    
+    
+    public void SetFontFamily(string @family) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_set_font_family(thisPtr, FfiConverterString.INSTANCE.Lower(@family), ref _status)
+));
+    }
+    
+    
+    
+    public void SetFontSize(double @size) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_set_font_size(thisPtr, FfiConverterDouble.INSTANCE.Lower(@size), ref _status)
+));
+    }
+    
+    
+    
+    public void SetText(string @text) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_set_text(thisPtr, FfiConverterString.INSTANCE.Lower(@text), ref _status)
+));
+    }
+    
+    
     
 
     
@@ -6901,6 +7367,7 @@ class FfiConverterTypeLineElement: FfiConverter<LineElement, ulong> {
 
 public interface IMark {
     ulong GetId();
+    Label? GetLabel();
     /// <exception cref="Exception"></exception>
     Point[] GetLineGeo();
     /// <exception cref="Exception"></exception>
@@ -6909,6 +7376,9 @@ public interface IMark {
     bool IsLabel();
     bool IsLine();
     bool IsPoint();
+    void NewLabel();
+    /// <exception cref="Exception"></exception>
+    void RemoveLabel();
     /// <exception cref="Exception"></exception>
     void SetLineGeo(Point[] @line);
     /// <exception cref="Exception"></exception>
@@ -7013,6 +7483,14 @@ public class Mark : IMark, IDisposable {
     }
     
     
+    public Label? GetLabel() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeLabel.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_get_label(thisPtr,  ref _status)
+)));
+    }
+    
+    
     /// <exception cref="Exception"></exception>
     public Point[] GetLineGeo() {
         return CallWithPointer(thisPtr => FfiConverterSequenceTypePoint.INSTANCE.Lift(
@@ -7061,6 +7539,25 @@ public class Mark : IMark, IDisposable {
     _UniFFILib.uniffi_backend_fn_method_mark_is_point(thisPtr,  ref _status)
 )));
     }
+    
+    
+    public void NewLabel() {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_new_label(thisPtr,  ref _status)
+));
+    }
+    
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void RemoveLabel() {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_remove_label(thisPtr,  ref _status)
+));
+    }
+    
     
     
     /// <exception cref="Exception"></exception>
@@ -8211,6 +8708,7 @@ public interface ISymbol {
     BlockElement[] GetBlockElements();
     string GetDesc();
     ulong GetId();
+    LabelStyle GetLabelStyle();
     /// <exception cref="Exception"></exception>
     LineElement GetLineElement(ulong @index);
     /// <exception cref="Exception"></exception>
@@ -8236,6 +8734,7 @@ public interface ISymbol {
     /// <exception cref="Exception"></exception>
     void RemovePointElement(ulong @index);
     void SetDesc(string @desc);
+    void SetLabelStyle(LabelStyle @labelStyle);
 }
 public class Symbol : ISymbol, IDisposable {
     protected ulong pointer;
@@ -8356,6 +8855,14 @@ public class Symbol : ISymbol, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_symbol_get_id(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public LabelStyle GetLabelStyle() {
+        return CallWithPointer(thisPtr => FfiConverterTypeLabelStyle.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_get_label_style(thisPtr,  ref _status)
 )));
     }
     
@@ -8492,6 +8999,15 @@ public class Symbol : ISymbol, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_symbol_set_desc(thisPtr, FfiConverterString.INSTANCE.Lower(@desc), ref _status)
+));
+    }
+    
+    
+    
+    public void SetLabelStyle(LabelStyle @labelStyle) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_symbol_set_label_style(thisPtr, FfiConverterTypeLabelStyle.INSTANCE.Lower(@labelStyle), ref _status)
 ));
     }
     
@@ -8814,6 +9330,72 @@ class FfiConverterTypeHitTestResult: FfiConverterRustBuffer<HitTestResult> {
 
 
 
+public record LabelStyle (
+    bool LineThrough, 
+    bool Overline, 
+    bool Underline, 
+    Color Fill, 
+    string Family, 
+    double Size, 
+    FontSlant Slant, 
+    FontWeight Weight, 
+    double LetterSpacing, 
+    Color? Stroke, 
+    double StrokeWidth
+) {
+}
+
+class FfiConverterTypeLabelStyle: FfiConverterRustBuffer<LabelStyle> {
+    public static FfiConverterTypeLabelStyle INSTANCE = new FfiConverterTypeLabelStyle();
+
+    public override LabelStyle Read(BigEndianStream stream) {
+        return new LabelStyle(
+            LineThrough: FfiConverterBoolean.INSTANCE.Read(stream),
+            Overline: FfiConverterBoolean.INSTANCE.Read(stream),
+            Underline: FfiConverterBoolean.INSTANCE.Read(stream),
+            Fill: FfiConverterTypeColor.INSTANCE.Read(stream),
+            Family: FfiConverterString.INSTANCE.Read(stream),
+            Size: FfiConverterDouble.INSTANCE.Read(stream),
+            Slant: FfiConverterTypeFontSlant.INSTANCE.Read(stream),
+            Weight: FfiConverterTypeFontWeight.INSTANCE.Read(stream),
+            LetterSpacing: FfiConverterDouble.INSTANCE.Read(stream),
+            Stroke: FfiConverterOptionalTypeColor.INSTANCE.Read(stream),
+            StrokeWidth: FfiConverterDouble.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(LabelStyle value) {
+        return 0
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.LineThrough)
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.Overline)
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.Underline)
+            + FfiConverterTypeColor.INSTANCE.AllocationSize(value.Fill)
+            + FfiConverterString.INSTANCE.AllocationSize(value.Family)
+            + FfiConverterDouble.INSTANCE.AllocationSize(value.Size)
+            + FfiConverterTypeFontSlant.INSTANCE.AllocationSize(value.Slant)
+            + FfiConverterTypeFontWeight.INSTANCE.AllocationSize(value.Weight)
+            + FfiConverterDouble.INSTANCE.AllocationSize(value.LetterSpacing)
+            + FfiConverterOptionalTypeColor.INSTANCE.AllocationSize(value.Stroke)
+            + FfiConverterDouble.INSTANCE.AllocationSize(value.StrokeWidth);
+    }
+
+    public override void Write(LabelStyle value, BigEndianStream stream) {
+            FfiConverterBoolean.INSTANCE.Write(value.LineThrough, stream);
+            FfiConverterBoolean.INSTANCE.Write(value.Overline, stream);
+            FfiConverterBoolean.INSTANCE.Write(value.Underline, stream);
+            FfiConverterTypeColor.INSTANCE.Write(value.Fill, stream);
+            FfiConverterString.INSTANCE.Write(value.Family, stream);
+            FfiConverterDouble.INSTANCE.Write(value.Size, stream);
+            FfiConverterTypeFontSlant.INSTANCE.Write(value.Slant, stream);
+            FfiConverterTypeFontWeight.INSTANCE.Write(value.Weight, stream);
+            FfiConverterDouble.INSTANCE.Write(value.LetterSpacing, stream);
+            FfiConverterOptionalTypeColor.INSTANCE.Write(value.Stroke, stream);
+            FfiConverterDouble.INSTANCE.Write(value.StrokeWidth, stream);
+    }
+}
+
+
+
 public record Point (
     double X, 
     double Y
@@ -8987,6 +9569,25 @@ public class Exception: UniffiException {
     
     
     
+    public class InvalidArgument : Exception {
+        // Members
+        public string @v1;
+        public string @v2;
+
+        // Constructor
+        public InvalidArgument(
+                string @v1, 
+                string @v2) : base(
+                "@v1" + "=" + @v1+ ", " +
+                "@v2" + "=" + @v2) {
+
+            this.@v1 = @v1;
+
+            this.@v2 = @v2;
+        }
+    }
+    
+    
     public class InvalidIndex : Exception {
         // Members
         public ulong @v1;
@@ -9108,28 +9709,32 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
             case 6:
                 return new Exception.LayerLimitReached();
             case 7:
+                return new Exception.InvalidArgument(
+                    FfiConverterString.INSTANCE.Read(stream),
+                    FfiConverterString.INSTANCE.Read(stream));
+            case 8:
                 return new Exception.InvalidIndex(
                     FfiConverterUInt64.INSTANCE.Read(stream),
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 8:
+            case 9:
                 return new Exception.InvalidLayerId(
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 9:
+            case 10:
                 return new Exception.InvalidMarkId(
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 10:
+            case 11:
                 return new Exception.InvalidSymbolId(
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 11:
+            case 12:
                 return new Exception.InvalidUuid(
                     FfiConverterString.INSTANCE.Read(stream));
-            case 12:
-                return new Exception.UnmatchedLayerType();
             case 13:
-                return new Exception.UnmatchedMarkType();
+                return new Exception.UnmatchedLayerType();
             case 14:
-                return new Exception.UnmatchedPatternType();
+                return new Exception.UnmatchedMarkType();
             case 15:
+                return new Exception.UnmatchedPatternType();
+            case 16:
                 return new Exception.UnmatchedSymbolType();
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.Read()", value));
@@ -9160,6 +9765,11 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
 
             case Exception.LayerLimitReached variant_value:
                 return 4;
+
+            case Exception.InvalidArgument variant_value:
+                return 4
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v1)
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v2);
 
             case Exception.InvalidIndex variant_value:
                 return 4
@@ -9222,38 +9832,43 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
             case Exception.LayerLimitReached variant_value:
                 stream.WriteInt(6);
                 break;
-            case Exception.InvalidIndex variant_value:
+            case Exception.InvalidArgument variant_value:
                 stream.WriteInt(7);
+                FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
+                FfiConverterString.INSTANCE.Write(variant_value.@v2, stream);
+                break;
+            case Exception.InvalidIndex variant_value:
+                stream.WriteInt(8);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v2, stream);
                 break;
             case Exception.InvalidLayerId variant_value:
-                stream.WriteInt(8);
-                FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
-                break;
-            case Exception.InvalidMarkId variant_value:
                 stream.WriteInt(9);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.InvalidSymbolId variant_value:
+            case Exception.InvalidMarkId variant_value:
                 stream.WriteInt(10);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.InvalidUuid variant_value:
+            case Exception.InvalidSymbolId variant_value:
                 stream.WriteInt(11);
+                FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
+                break;
+            case Exception.InvalidUuid variant_value:
+                stream.WriteInt(12);
                 FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
                 break;
             case Exception.UnmatchedLayerType variant_value:
-                stream.WriteInt(12);
-                break;
-            case Exception.UnmatchedMarkType variant_value:
                 stream.WriteInt(13);
                 break;
-            case Exception.UnmatchedPatternType variant_value:
+            case Exception.UnmatchedMarkType variant_value:
                 stream.WriteInt(14);
                 break;
-            case Exception.UnmatchedSymbolType variant_value:
+            case Exception.UnmatchedPatternType variant_value:
                 stream.WriteInt(15);
+                break;
+            case Exception.UnmatchedSymbolType variant_value:
+                stream.WriteInt(16);
                 break;
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.Write()", value));
@@ -9323,6 +9938,84 @@ class FfiConverterTypeFill : FfiConverterRustBuffer<Fill>{
                 break;
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeFill.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
+public enum FontSlant: int {
+    Italic,
+    Normal,
+    Oblique
+}
+
+class FfiConverterTypeFontSlant: FfiConverterRustBuffer<FontSlant> {
+    public static FfiConverterTypeFontSlant INSTANCE = new FfiConverterTypeFontSlant();
+
+    public override FontSlant Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1: return FontSlant.Italic;
+            case 2: return FontSlant.Normal;
+            case 3: return FontSlant.Oblique;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeFontSlant.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(FontSlant value) {
+        return 4;
+    }
+
+    public override void Write(FontSlant value, BigEndianStream stream) {
+        switch (value) {
+            case FontSlant.Italic: stream.WriteInt(1); break;
+            case FontSlant.Normal: stream.WriteInt(2); break;
+            case FontSlant.Oblique: stream.WriteInt(3); break;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeFontSlant.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
+public enum FontWeight: int {
+    Bold,
+    Normal,
+    Thin
+}
+
+class FfiConverterTypeFontWeight: FfiConverterRustBuffer<FontWeight> {
+    public static FfiConverterTypeFontWeight INSTANCE = new FfiConverterTypeFontWeight();
+
+    public override FontWeight Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1: return FontWeight.Bold;
+            case 2: return FontWeight.Normal;
+            case 3: return FontWeight.Thin;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeFontWeight.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(FontWeight value) {
+        return 4;
+    }
+
+    public override void Write(FontWeight value, BigEndianStream stream) {
+        switch (value) {
+            case FontWeight.Bold: stream.WriteInt(1); break;
+            case FontWeight.Normal: stream.WriteInt(2); break;
+            case FontWeight.Thin: stream.WriteInt(3); break;
+            default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeFontWeight.Write()", value));
         }
     }
 }
@@ -9542,6 +10235,37 @@ class FfiConverterTypeStroke : FfiConverterRustBuffer<Stroke>{
 
 
 
+class FfiConverterOptionalDouble: FfiConverterRustBuffer<double?> {
+    public static FfiConverterOptionalDouble INSTANCE = new FfiConverterOptionalDouble();
+
+    public override double? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterDouble.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(double? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterDouble.INSTANCE.AllocationSize((double)value);
+        }
+    }
+
+    public override void Write(double? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterDouble.INSTANCE.Write((double)value, stream);
+        }
+    }
+}
+
+
+
+
 class FfiConverterOptionalString: FfiConverterRustBuffer<string?> {
     public static FfiConverterOptionalString INSTANCE = new FfiConverterOptionalString();
 
@@ -9597,6 +10321,37 @@ class FfiConverterOptionalByteArray: FfiConverterRustBuffer<byte[]?> {
         } else {
             stream.WriteByte(1);
             FfiConverterByteArray.INSTANCE.Write((byte[])value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypeLabel: FfiConverterRustBuffer<Label?> {
+    public static FfiConverterOptionalTypeLabel INSTANCE = new FfiConverterOptionalTypeLabel();
+
+    public override Label? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeLabel.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(Label? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeLabel.INSTANCE.AllocationSize((Label)value);
+        }
+    }
+
+    public override void Write(Label? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeLabel.INSTANCE.Write((Label)value, stream);
         }
     }
 }

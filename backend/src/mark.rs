@@ -10,7 +10,7 @@ use mapress_core::{
 use parking_lot::RwLock;
 use uuid::Uuid;
 
-use crate::{errors::Error, primitive::Point};
+use crate::{errors::Error, label::Label, primitive::Point};
 
 #[derive(uniffi::Object)]
 pub struct Mark {
@@ -24,15 +24,18 @@ impl Mark {
         self.id
     }
 
-    // fn get_label(&self) -> Option<String> {
-    //     match self {
-    //         MarkData::Block { label, .. } => label,
-    //         MarkData::Label(label) => Some(label),
-    //         MarkData::Line { label, .. } => label,
-    //         MarkData::Point { label, .. } => label,
-    //         _ => None,
-    //     }
-    // }
+    fn get_label(&self) -> Option<Arc<Label>> {
+        let mark = self.inner.read();
+        let label = match &mark.data {
+            MarkData::Block { label, .. } => label.clone(),
+            MarkData::Label(label) => Some(label.clone()),
+            MarkData::Line { label, .. } => label.clone(),
+            MarkData::Point { label, .. } => label.clone(),
+            _ => None,
+        };
+
+        label.map(|label| Arc::new(Label::from(label)))
+    }
 
     fn get_line_geo(&self) -> Result<Vec<Point>, Error> {
         let MarkData::Line { geo, .. } = &&self.inner.read().data else {
@@ -71,6 +74,32 @@ impl Mark {
 
     fn is_point(&self) -> bool {
         self.inner.read().is_point()
+    }
+
+    fn new_label(&self) {
+        let new_label = Arc::new(RwLock::new(mark::Label::default()));
+
+        match &mut self.inner.write().data {
+            MarkData::Block { label, .. } => *label = Some(new_label),
+            MarkData::Label(label) => *label = new_label,
+            MarkData::Line { label, .. } => *label = Some(new_label),
+            MarkData::Point { label, .. } => *label = Some(new_label),
+            _ => {}
+        }
+    }
+
+    fn remove_label(&self) -> Result<(), Error> {
+        match &mut self.inner.write().data {
+            MarkData::Block { label, .. } => *label = None,
+            MarkData::Label(_) => {
+                return Err(Error::UnmatchedMarkType);
+            }
+            MarkData::Line { label, .. } => *label = None,
+            MarkData::Point { label, .. } => *label = None,
+            _ => {}
+        }
+
+        Ok(())
     }
 
     fn set_line_geo(&self, line: Vec<Point>) -> Result<(), Error> {

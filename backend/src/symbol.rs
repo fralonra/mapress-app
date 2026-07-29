@@ -6,6 +6,7 @@ use parking_lot::RwLock;
 use crate::{
     element::{BlockElement, LineElement, PointElement},
     errors::Error,
+    label_style::LabelStyle,
 };
 
 #[derive(uniffi::Object)]
@@ -44,6 +45,10 @@ impl Symbol {
 
     fn get_id(&self) -> SymbolId {
         self.id.symbol
+    }
+
+    fn get_label_style(&self) -> LabelStyle {
+        LabelStyle::from(&self.inner.read().label_style)
     }
 
     fn get_line_element(&self, index: u64) -> Result<LineElement, Error> {
@@ -177,6 +182,10 @@ impl Symbol {
 
     fn set_desc(&self, desc: String) {
         self.inner.write().desc = desc;
+    }
+
+    fn set_label_style(&self, label_style: LabelStyle) {
+        self.inner.write().label_style = label_style.into();
     }
 }
 

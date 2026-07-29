@@ -3,12 +3,12 @@ using Mapress.ViewModels;
 
 namespace Mapress.Views;
 
-public partial class PaletteItem : UserControl
+public partial class LabelPanel : UserControl
 {
-    public PaletteItem()
+    public LabelPanel()
     {
         InitializeComponent();
 
-        // DataContext = new PaletteViewModel();
+        DataContext = new LabelPanelViewModel();
     }
 }

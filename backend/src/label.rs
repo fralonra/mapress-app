@@ -1,0 +1,103 @@
+use std::sync::Arc;
+
+use mapress_core::{styles::label::LabelStyle, vector::mark};
+use parking_lot::RwLock;
+
+use crate::color::Color;
+
+#[derive(uniffi::Object)]
+pub struct Label {
+    inner: Arc<RwLock<mark::Label>>,
+}
+
+#[uniffi::export]
+impl Label {
+    fn get_fill(&self) -> Option<Color> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| Color::from(style.fill))
+    }
+
+    fn get_font_family(&self) -> Option<String> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| style.font.family.clone())
+    }
+
+    fn get_font_size(&self) -> Option<f64> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| style.font.size)
+    }
+
+    fn get_text(&self) -> String {
+        self.inner.read().text.clone()
+    }
+
+    fn set_fill(&self, fill: Color) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.fill = fill.into();
+        }
+    }
+
+    fn set_font_family(&self, family: String) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.font.family = family;
+        }
+    }
+
+    fn set_font_size(&self, size: f64) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.font.size = size;
+        }
+    }
+
+    fn set_text(&self, text: String) {
+        self.inner.write().text = text;
+    }
+}
+
+impl From<mark::Label> for Label {
+    fn from(value: mark::Label) -> Self {
+        Label::from(Arc::new(RwLock::new(value)))
+    }
+}
+
+impl From<Arc<RwLock<mark::Label>>> for Label {
+    fn from(value: Arc<RwLock<mark::Label>>) -> Self {
+        Label { inner: value }
+    }
+}
+
+impl Into<mark::Label> for Label {
+    fn into(self) -> mark::Label {
+        let mark = self.inner.read();
+        mark::Label {
+            text: mark.text.clone(),
+            position: mark.position.clone(),
+            style: mark.style.clone(),
+            config: mark.config.clone(),
+        }
+    }
+}
