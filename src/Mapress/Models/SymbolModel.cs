@@ -52,6 +52,11 @@ public sealed class SymbolModel : NotifyPropChanged
         catch (Backend.Exception) { }
     }
 
+    public LabelStyle GetLabelStyle()
+    {
+        return Data.GetLabelStyle();
+    }
+
     /// <exception cref="Backend.Exception"></exception>
     public void TryAddBlock()
     {
@@ -304,6 +309,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
         {
             throw new ApplicationException($"Failed to parse symbol set Guid from string: {rawId}");
         }
+    }
+
+    public Symbol? GetSymbol(ulong id)
+    {
+        return Data.GetSymbol(id);
     }
 
     public Symbol[] Symbols()

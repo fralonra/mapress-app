@@ -209,7 +209,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                 .Transform(id =>
                 {
                     var mark = Marks.FirstOrDefault(x => x.Id == id);
-                    return mark != null ? Optional.Some(mark) : Optional.None<MarkViewModel>();
+                    return mark is not null ? Optional.Some(mark) : Optional.None<MarkViewModel>();
                 })
                 .Filter(optional => optional.HasValue)
                 .Transform(optional => optional.Value)

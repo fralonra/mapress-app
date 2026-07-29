@@ -34,6 +34,7 @@ public sealed class LineAction(string label) : ActionBase(label)
                 _mark?.SetSymbolRef(symbolSet.ToString(), symbol);
             }
             _mark?.NewLabel();
+            _mark?.GetLabel()?.SetText($"Mark {_markId}");
 
             DocumentService.Current.RegisterMark(DocumentId, LayerUId, _mark!);
             DocumentService.Current.DeselecAllMarks(DocumentId);

@@ -1048,6 +1048,10 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -2021,6 +2025,28 @@ static class _UniFFILib {
     public static extern
 #endif
      RustBuffer uniffi_backend_fn_method_mark_get_point_geo(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_mark_get_symbol_id(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_mark_get_symbol_set_id(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4286,6 +4312,28 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_mark_get_symbol_id(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_mark_get_symbol_set_id(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_mark_is_block(
     );
 
@@ -5465,6 +5513,18 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_get_point_geo();
             if (checksum != 41961) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_get_point_geo` checksum `41961`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_get_symbol_id();
+            if (checksum != 18307) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_get_symbol_id` checksum `18307`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_get_symbol_set_id();
+            if (checksum != 43568) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_get_symbol_set_id` checksum `43568`, library returned `{checksum}`");
             }
         }
         {
@@ -7372,6 +7432,8 @@ public interface IMark {
     Point[] GetLineGeo();
     /// <exception cref="Exception"></exception>
     Point GetPointGeo();
+    ulong? GetSymbolId();
+    string? GetSymbolSetId();
     bool IsBlock();
     bool IsLabel();
     bool IsLine();
@@ -7505,6 +7567,22 @@ public class Mark : IMark, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterTypePoint.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_mark_get_point_geo(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public ulong? GetSymbolId() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_get_symbol_id(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public string? GetSymbolSetId() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalString.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_get_symbol_set_id(thisPtr,  ref _status)
 )));
     }
     
@@ -10231,6 +10309,37 @@ class FfiConverterTypeStroke : FfiConverterRustBuffer<Stroke>{
 }
 
 
+
+
+
+
+class FfiConverterOptionalUInt64: FfiConverterRustBuffer<ulong?> {
+    public static FfiConverterOptionalUInt64 INSTANCE = new FfiConverterOptionalUInt64();
+
+    public override ulong? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterUInt64.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(ulong? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterUInt64.INSTANCE.AllocationSize((ulong)value);
+        }
+    }
+
+    public override void Write(ulong? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterUInt64.INSTANCE.Write((ulong)value, stream);
+        }
+    }
+}
 
 
 

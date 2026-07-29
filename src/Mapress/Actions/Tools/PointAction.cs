@@ -30,6 +30,7 @@ public sealed class PointAction(string label) : ActionBase(label)
             mark.SetSymbolRef(symbolSet.ToString(), symbol);
         }
         mark.NewLabel();
+        mark.GetLabel()?.SetText($"Mark {_markId}");
 
         DocumentService.Current.RegisterMark(DocumentId, LayerUId, mark);
         DocumentService.Current.DeselecAllMarks(DocumentId);

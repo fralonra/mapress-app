@@ -193,7 +193,7 @@ public sealed class DrawingArea : Control
         var width = (int)Math.Round(bounds.Width);
         var height = (int)Math.Round(bounds.Height);
 
-        if (_bitmap == null || _bitmap.PixelSize.Width != width || _bitmap.PixelSize.Height != height)
+        if (_bitmap is null || _bitmap.PixelSize.Width != width || _bitmap.PixelSize.Height != height)
         {
             _bitmap = new WriteableBitmap(
                 new PixelSize(width, height),

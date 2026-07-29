@@ -25,20 +25,18 @@ impl Mark {
     }
 
     fn get_label(&self) -> Option<Arc<Label>> {
-        let mark = self.inner.read();
-        let label = match &mark.data {
+        let label = match &self.inner.read().data {
             MarkData::Block { label, .. } => label.clone(),
             MarkData::Label(label) => Some(label.clone()),
             MarkData::Line { label, .. } => label.clone(),
             MarkData::Point { label, .. } => label.clone(),
-            _ => None,
         };
 
         label.map(|label| Arc::new(Label::from(label)))
     }
 
     fn get_line_geo(&self) -> Result<Vec<Point>, Error> {
-        let MarkData::Line { geo, .. } = &&self.inner.read().data else {
+        let MarkData::Line { geo, .. } = &self.inner.read().data else {
             return Err(Error::UnmatchedMarkType);
         };
 
@@ -53,11 +51,37 @@ impl Mark {
     }
 
     fn get_point_geo(&self) -> Result<Point, Error> {
-        let MarkData::Point { geo, .. } = &&self.inner.read().data else {
+        let MarkData::Point { geo, .. } = &self.inner.read().data else {
             return Err(Error::UnmatchedMarkType);
         };
 
         Ok(Point::from(geo))
+    }
+
+    fn get_symbol_id(&self) -> Option<MarkId> {
+        let mark = self.inner.read();
+        let symbol_ref = match &mark.data {
+            MarkData::Block { symbol, .. } => symbol,
+            MarkData::Line { symbol, .. } => symbol,
+            MarkData::Point { symbol, .. } => symbol,
+            _ => &None,
+        };
+
+        symbol_ref.as_ref().map(|symbol_ref| symbol_ref.symbol)
+    }
+
+    fn get_symbol_set_id(&self) -> Option<String> {
+        let mark = self.inner.read();
+        let symbol_ref = match &mark.data {
+            MarkData::Block { symbol, .. } => symbol,
+            MarkData::Line { symbol, .. } => symbol,
+            MarkData::Point { symbol, .. } => symbol,
+            _ => &None,
+        };
+
+        symbol_ref
+            .as_ref()
+            .map(|symbol_ref| symbol_ref.symbol_set.to_string())
     }
 
     fn is_block(&self) -> bool {

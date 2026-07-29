@@ -14,10 +14,12 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private double _fontSize;
     [Reactive] private string _text;
 
-    public LabelViewModel(LabelModel data)
+    public LabelViewModel(LabelModel data, SymbolModel? symbol)
     {
-        FontFamily = data.FontFamily;
-        FontSize = data.FontSize;
+        var symboStyle = symbol?.GetLabelStyle();
+
+        FontFamily = data.FontFamily ?? symboStyle?.Family ?? string.Empty;
+        FontSize = data.FontSize ?? symboStyle?.Size ?? 0;
         Text = data.Text;
 
         this.WhenAnyValue(x => x.FontFamily)
@@ -29,10 +31,10 @@ public partial class LabelViewModel : ViewModelBase
 
         var fontFamilyPipeline = data
             .WhenAnyValue(x => x.FontFamily)
-            .Subscribe(value => FontFamily = value);
+            .Subscribe(value => FontFamily = value ?? string.Empty);
         var fontSizePipeline = data
             .WhenAnyValue(x => x.FontSize)
-            .Subscribe(value => FontSize = value);
+            .Subscribe(value => FontSize = value ?? 0);
         var textPipeline = data
             .WhenAnyValue(x => x.Text)
             .Subscribe(value => Text = value);

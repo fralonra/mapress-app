@@ -14,6 +14,16 @@ public abstract class MarkModel(Mark data) : NotifyPropChanged
         return Data.GetLabel();
     }
 
+    public ulong? GetSymbolId()
+    {
+        return Data.GetSymbolId();
+    }
+
+    public string? GetSymbolSetId()
+    {
+        return Data.GetSymbolSetId();
+    }
+
     public bool IsBlock()
     {
         return Data.IsBlock();

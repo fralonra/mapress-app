@@ -7,26 +7,26 @@ public class LabelModel(Label data) : NotifyPropChanged
 {
     public Label Data { get; } = data;
 
-    public string FontFamily
+    public string? FontFamily
     {
-        get => Data.GetFontFamily() ?? string.Empty;
+        get => Data.GetFontFamily();
         set
         {
-            if (FontFamily != value)
+            if (FontFamily != value && value is not null)
             {
                 Data.SetFontFamily(value);
                 OnPropChanged();
             }
         }
     }
-    public double FontSize
+    public double? FontSize
     {
-        get => Data.GetFontSize() ?? 0;
+        get => Data.GetFontSize();
         set
         {
-            if (FontSize != value)
+            if (FontSize != value && value is not null)
             {
-                Data.SetFontSize(value);
+                Data.SetFontSize((double)value);
                 OnPropChanged();
             }
         }

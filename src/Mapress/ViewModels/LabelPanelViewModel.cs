@@ -50,7 +50,24 @@ public partial class LabelPanelViewModel : ViewModelBase
                                 }
                                 else
                                 {
-                                    SubViewModel = new LabelViewModel(new LabelModel(label));
+                                    SymbolModel? symbol = null;
+
+                                    var symbol_id = mark.GetSymbolId();
+                                    var symbol_set_id = mark.GetSymbolSetId();
+                                    if (symbol_id is not null && symbol_set_id is not null)
+                                    {
+                                        if (Guid.TryParse(symbol_set_id, out Guid id))
+                                        {
+                                            var symbol_set = SymbolSetService.Current.Get(id);
+                                            var data = symbol_set?.GetSymbol((ulong)symbol_id);
+                                            if (data is not null)
+                                            {
+                                                symbol = new SymbolModel(data);
+                                            }
+                                        }
+                                    }
+
+                                    SubViewModel = new LabelViewModel(new LabelModel(label), symbol);
                                 }
                             }
                             else
