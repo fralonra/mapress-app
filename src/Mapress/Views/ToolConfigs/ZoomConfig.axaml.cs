@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class ZoomConfig : UserControl
+public partial class ZoomConfig : ReactiveUserControl<ZoomConfigViewModel>
 {
     public ZoomConfig()
     {
         InitializeComponent();
 
-        DataContext = new ZoomConfigViewModel();
+        ViewModel = new ZoomConfigViewModel();
+
+        this.WhenActivated(d => { });
     }
 }

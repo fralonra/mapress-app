@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class MarkPanel : UserControl
+public partial class MarkPanel : ReactiveUserControl<MarkPanelViewModel>
 {
     public MarkPanel()
     {
         InitializeComponent();
 
-        DataContext = new MarkPanelViewModel();
+        ViewModel = new MarkPanelViewModel();
+
+        this.WhenActivated(d => { });
     }
 }

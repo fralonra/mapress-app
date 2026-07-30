@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class SculptConfig : UserControl
+public partial class SculptConfig : ReactiveUserControl<SculptConfigViewModel>
 {
     public SculptConfig()
     {
         InitializeComponent();
 
-        DataContext = new SculptConfigViewModel();
+        ViewModel = new SculptConfigViewModel();
+
+        this.WhenActivated(d => { });
     }
 }

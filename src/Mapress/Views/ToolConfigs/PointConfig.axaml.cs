@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class PointConfig : UserControl
+public partial class PointConfig : ReactiveUserControl<PointConfigViewModel>
 {
     public PointConfig()
     {
         InitializeComponent();
 
-        DataContext = new PointConfigViewModel();
+        ViewModel = new PointConfigViewModel();
+
+        this.WhenActivated(d => { });
     }
 }

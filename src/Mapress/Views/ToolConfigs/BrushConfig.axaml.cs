@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class BrushConfig : UserControl
+public partial class BrushConfig : ReactiveUserControl<BrushConfigViewModel>
 {
     public BrushConfig()
     {
         InitializeComponent();
 
-        DataContext = new BrushConfigViewModel();
+        ViewModel = new BrushConfigViewModel();
+
+        this.WhenActivated(d => { });
     }
 }

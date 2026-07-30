@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class StatusBar : UserControl
+public partial class StatusBar : ReactiveUserControl<StatusBarViewModel>
 {
     public StatusBar()
     {
         InitializeComponent();
 
-        DataContext = new StatusBarViewModel();
+        ViewModel = new StatusBarViewModel();
+
+        this.WhenActivated(d => { });
     }
 }

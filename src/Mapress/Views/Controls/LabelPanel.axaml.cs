@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class LabelPanel : UserControl
+public partial class LabelPanel : ReactiveUserControl<LabelPanelViewModel>
 {
     public LabelPanel()
     {
         InitializeComponent();
 
-        DataContext = new LabelPanelViewModel();
+        ViewModel = new LabelPanelViewModel();
+
+        this.WhenActivated(d => { });
     }
 }

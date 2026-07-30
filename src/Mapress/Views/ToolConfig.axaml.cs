@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class ToolConfig : UserControl
+public partial class ToolConfig : ReactiveUserControl<ToolConfigViewModel>
 {
     public ToolConfig()
     {
         InitializeComponent();
 
-        DataContext = new ToolConfigViewModel();
+        ViewModel = new ToolConfigViewModel();
+
+        this.WhenActivated(d => { });
     }
 }

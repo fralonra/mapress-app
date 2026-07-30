@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class BulldozerConfig : UserControl
+public partial class BulldozerConfig : ReactiveUserControl<BulldozerConfigViewModel>
 {
     public BulldozerConfig()
     {
         InitializeComponent();
 
-        DataContext = new BulldozerConfigViewModel();
+        ViewModel = new BulldozerConfigViewModel();
+
+        this.WhenActivated(d => { });
     }
 }
