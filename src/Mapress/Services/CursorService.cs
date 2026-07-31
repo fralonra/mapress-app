@@ -34,18 +34,6 @@ public sealed class CursorService
         return Get(key)!;
     }
 
-    public Cursor GetOrRegister(string key, Cursor value)
-    {
-        var cursor = Get(key);
-        if (cursor is not null)
-        {
-            return cursor;
-        }
-
-        Register(key, value);
-        return Get(key)!;
-    }
-
     public void Register(string key, Cursor value)
     {
         _cursorMap[key] = value;

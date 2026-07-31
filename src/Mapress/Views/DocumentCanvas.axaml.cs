@@ -14,6 +14,8 @@ namespace Mapress.Views;
 
 public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewModel>
 {
+    private Guid? _documentId;
+
     public DocumentCanvas()
     {
         InitializeComponent();
@@ -163,6 +165,12 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         if (documentId is Guid id)
         {
+            if (_documentId == documentId)
+            {
+                return;
+            }
+            _documentId = documentId;
+
             ViewModel?.Dispose();
 
             ViewModel = WorkspaceService.Current.GetDocumentViewModel(id);

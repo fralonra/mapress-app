@@ -1,6 +1,8 @@
 using System;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using Mapress.Actions;
+using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -10,31 +12,110 @@ namespace Mapress.ViewModels;
 
 public partial class LabelViewModel : ViewModelBase
 {
+    private readonly Guid _documentId;
+    private readonly ulong _markId;
+    private readonly LabelStyle? _symbolStyle;
+
+    private ModifyLabelAction? _action;
+    private bool _syncAction = false;
+    private bool _syncModel = false;
+
     [Reactive] private string _fontFamily;
     [Reactive] private double _fontSize;
     [Reactive] private string _text;
 
-    public LabelViewModel(LabelModel data, SymbolModel? symbol)
+    public LabelViewModel(Guid documentId, ulong markId, LabelModel data, LabelStyle? symbolStyle)
     {
-        var symboStyle = symbol?.GetLabelStyle();
+        _documentId = documentId;
+        _markId = markId;
+        _symbolStyle = symbolStyle;
 
-        FontFamily = data.FontFamily ?? symboStyle?.Family ?? string.Empty;
-        FontSize = data.FontSize ?? symboStyle?.Size ?? 0;
+        // TODO match family
+        FontFamily = data.FontFamily ?? _symbolStyle?.Family ?? string.Empty;
+        FontSize = data.FontSize ?? _symbolStyle?.Size ?? 0;
         Text = data.Text;
 
         this.WhenAnyValue(x => x.FontFamily)
-            .Subscribe(value => data.FontFamily = value);
+            .Subscribe(value =>
+            {
+                if (!_syncAction)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                SetupAction("Change label's font family", LabelModificationType.FontFamily);
+                _action?.SetFontFamily(value, data);
+                ActionService.Current?.ExecuteCommand(_action!);
+
+                _syncModel = true;
+            });
         this.WhenAnyValue(x => x.FontSize)
-            .Subscribe(value => data.FontSize = value);
+            .Subscribe(value =>
+            {
+                if (!_syncAction)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                SetupAction("Change label's font size", LabelModificationType.FontSize);
+                _action?.SetFontSize(value, data);
+                ActionService.Current?.ExecuteCommand(_action!);
+
+                _syncModel = true;
+            });
         this.WhenAnyValue(x => x.Text)
-            .Subscribe(value => data.Text = value);
+            .Subscribe(value =>
+            {
+                if (value == data.Text)
+                {
+                    return;
+                }
+
+                SetupAction("Change label's text", LabelModificationType.Text);
+                _action?.SetText(value, data);
+                ActionService.Current?.ExecuteCommand(_action!);
+            });
 
         var fontFamilyPipeline = data
             .WhenAnyValue(x => x.FontFamily)
-            .Subscribe(value => FontFamily = value ?? string.Empty);
+            .Subscribe(value =>
+            {
+                if (!_syncModel)
+                {
+                    return;
+                }
+
+                if (value is not null)
+                {
+                    _syncAction = false;
+
+                    FontFamily = value;
+
+                    _syncAction = true;
+                }
+            });
         var fontSizePipeline = data
             .WhenAnyValue(x => x.FontSize)
-            .Subscribe(value => FontSize = value ?? 0);
+            .Subscribe(value =>
+            {
+                if (!_syncModel)
+                {
+                    return;
+                }
+
+                if (value is not null)
+                {
+                    _syncAction = false;
+
+                    FontSize = (double)value;
+
+                    _syncAction = true;
+                }
+            });
         var textPipeline = data
             .WhenAnyValue(x => x.Text)
             .Subscribe(value => Text = value);
@@ -53,5 +134,27 @@ public partial class LabelViewModel : ViewModelBase
             textPipeline.DisposeWith(d);
             redrawPipeline.DisposeWith(d);
         });
+
+        Disposables.Add(fontFamilyPipeline);
+        Disposables.Add(fontSizePipeline);
+        Disposables.Add(textPipeline);
+        Disposables.Add(redrawPipeline);
+
+        _syncAction = true;
+        _syncModel = true;
+    }
+
+    private void SetupAction(string label, LabelModificationType type)
+    {
+        if (_action is null || _action.Type != type)
+        {
+            _action = new ModifyLabelAction(label)
+            {
+                DocumentId = _documentId,
+                MarkId = _markId,
+                Type = type,
+                SymbolStyle = _symbolStyle
+            };
+        }
     }
 }

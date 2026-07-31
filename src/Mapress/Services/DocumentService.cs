@@ -58,7 +58,11 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         }
         _actionsMap.Remove(id);
         _layerMap.Remove(id);
-        _markMap.Remove(id);
+        foreach (var markId in _markMap[id])
+        {
+            _markMap.Remove(id);
+            LabelService.Current.Remove(id, markId.Key);
+        }
         _selectedMarkMap.Remove(id);
 
         base.Remove(id);
@@ -236,6 +240,8 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         }
 
         _markMap.GetValueOrDefault(documentId)?.Remove(markId);
+
+        LabelService.Current.Remove(documentId, markId);
 
         DeselectMark(documentId, markId);
     }

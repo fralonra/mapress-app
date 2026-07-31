@@ -45,10 +45,9 @@ public partial class LabelPanelViewModel : ViewModelBase
                             else if (value.Count == 1)
                             {
                                 var markId = value.First();
-                                var mark = DocumentService.Current.GetMark(documentId, markId)!;
+                                var model = LabelService.Current.GetOrRegister(documentId, markId);
 
-                                var label = mark.GetLabel();
-                                if (label is null)
+                                if (model is null)
                                 {
                                     SubViewModel = null;
                                 }
@@ -56,6 +55,7 @@ public partial class LabelPanelViewModel : ViewModelBase
                                 {
                                     SymbolModel? symbol = null;
 
+                                    var mark = DocumentService.Current.GetMark(documentId, markId)!;
                                     var symbol_id = mark.GetSymbolId();
                                     var symbol_set_id = mark.GetSymbolSetId();
                                     if (symbol_id is not null && symbol_set_id is not null)
@@ -71,7 +71,7 @@ public partial class LabelPanelViewModel : ViewModelBase
                                         }
                                     }
 
-                                    SubViewModel = new LabelViewModel(new LabelModel(label), symbol);
+                                    SubViewModel = new LabelViewModel(documentId, markId, model, symbol?.GetLabelStyle());
                                 }
                             }
                             else
