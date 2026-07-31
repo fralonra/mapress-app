@@ -68,5 +68,7 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                 }
             });
         this.WhenActivated(d => positionPipeline.DisposeWith(d));
+
+        Disposables.Add(positionPipeline);
     }
 }

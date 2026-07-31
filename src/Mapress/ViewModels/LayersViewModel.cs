@@ -63,6 +63,9 @@ public partial class LayersViewModel : ViewModelBase
             layerPipeline.DisposeWith(d);
             layersPipeline.DisposeWith(d);
         });
+
+        Disposables.Add(layerPipeline);
+        Disposables.Add(layersPipeline);
     }
 
     [ReactiveCommand]

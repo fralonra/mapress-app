@@ -233,6 +233,9 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                 marksPipeline.DisposeWith(d);
                 selectedMarksPipeline.DisposeWith(d);
             });
+
+            Disposables.Add(marksPipeline);
+            Disposables.Add(selectedMarksPipeline);
         }
     }
 }

@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
+using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
 using Mapress.Models;
@@ -34,6 +36,8 @@ public partial class LabelPanelViewModel : ViewModelBase
                         .ToCollection()
                         .Subscribe(value =>
                         {
+                            SubViewModel?.Dispose();
+
                             if (value.Count == 0)
                             {
                                 SubViewModel = null;
@@ -79,6 +83,10 @@ public partial class LabelPanelViewModel : ViewModelBase
             });
         this.WhenActivated(d =>
         {
+            Disposable
+                .Create(() => SubViewModel?.Dispose())
+                .DisposeWith(d);
+
             _labelsPipeline?.DisposeWith(d);
             documentPipeline.DisposeWith(d);
         });

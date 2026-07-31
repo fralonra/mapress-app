@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using Mapress.Services;
 using Mapress.ViewModels;
@@ -17,6 +18,8 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
             {
+                ViewModel?.Dispose();
+
                 if (value is Guid id)
                 {
                     ViewModel = new LayersViewModel(id);
@@ -26,6 +29,13 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
                     ViewModel = null;
                 }
             });
-        this.WhenActivated(d => vmPipeline.DisposeWith(d));
+        this.WhenActivated(d =>
+        {
+            Disposable
+                .Create(() => ViewModel?.Dispose())
+                .DisposeWith(d);
+
+            vmPipeline.DisposeWith(d);
+        });
     }
 }

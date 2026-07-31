@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using Mapress.Services;
 using ReactiveUI;
@@ -16,6 +17,8 @@ public partial class LayerPanelViewModel : ViewModelBase
             .WhenAnyValue(x => x.CurrentLayerId)
             .Subscribe(value =>
             {
+                SubViewModel?.Dispose();
+
                 if (value is Guid id)
                 {
                     if (LayerService.Current.IsRaster(id))
@@ -36,6 +39,13 @@ public partial class LayerPanelViewModel : ViewModelBase
                     SubViewModel = null;
                 }
             });
-        this.WhenActivated(d => vmPipeline.DisposeWith(d));
+        this.WhenActivated(d =>
+        {
+            Disposable
+                .Create(() => SubViewModel?.Dispose())
+                .DisposeWith(d);
+
+            vmPipeline.DisposeWith(d);
+        });
     }
 }

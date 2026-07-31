@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using DynamicData;
 using DynamicData.Binding;
@@ -34,6 +35,8 @@ public partial class MarkPanelViewModel : ViewModelBase
                         .ToCollection()
                         .Subscribe(value =>
                         {
+                            SubViewModel?.Dispose();
+
                             if (value.Count == 0)
                             {
                                 SubViewModel = null;
@@ -69,6 +72,10 @@ public partial class MarkPanelViewModel : ViewModelBase
             });
         this.WhenActivated(d =>
         {
+            Disposable
+                .Create(() => SubViewModel?.Dispose())
+                .DisposeWith(d);
+
             _marksPipeline?.DisposeWith(d);
             documentPipeline.DisposeWith(d);
         });

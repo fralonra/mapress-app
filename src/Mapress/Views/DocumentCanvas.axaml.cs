@@ -163,6 +163,8 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         if (documentId is Guid id)
         {
+            ViewModel?.Dispose();
+
             ViewModel = WorkspaceService.Current.GetDocumentViewModel(id);
 
             ViewModel?

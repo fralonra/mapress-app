@@ -165,10 +165,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         var selectedMarksPipeline = DocumentService.Current.GetSelectedMarks(id)
             .ToObservableChangeSet()
             .ToCollection()
-            .Subscribe(value =>
-            {
-                _selectedMarks = [.. value];
-            });
+            .Subscribe(value => _selectedMarks = [.. value]);
         var toolPipeline = ToolService.Current
            .WhenAnyValue(x => x.Tool)
            .Subscribe(_ => SetCursor());
@@ -179,6 +176,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             selectedMarksPipeline.DisposeWith(d);
             toolPipeline.DisposeWith(d);
         });
+
+        Disposables.Add(cursorPipeline);
+        Disposables.Add(layerPipeline);
+        Disposables.Add(selectedMarksPipeline);
+        Disposables.Add(toolPipeline);
     }
 
     public Rect[]? GetBoundingBoxes()
