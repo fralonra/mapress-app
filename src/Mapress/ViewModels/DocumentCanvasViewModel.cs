@@ -206,7 +206,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Point[][]? GetLineSegments()
     {
-        if (_selectedMarks is null)
+        if (_selectedMarks is null || ToolService.Current.Tool is not SelectTool)
         {
             return null;
         }

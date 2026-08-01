@@ -110,5 +110,7 @@ public partial class ToolBoxViewModel : ViewModelBase
         tool.IsActivated = true;
         tool.OnActivated();
         _data.Tool = tool;
+
+        CanvasService.Current.RequestRedraw();
     }
 }
