@@ -105,6 +105,7 @@ public partial class ToolBoxViewModel : ViewModelBase
         if (_data.Tool is ToolBase prevTool)
         {
             prevTool.IsActivated = false;
+            prevTool.OnDeactivated();
         }
 
         tool.IsActivated = true;

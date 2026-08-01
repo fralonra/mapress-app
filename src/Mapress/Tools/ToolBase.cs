@@ -36,6 +36,8 @@ public abstract partial class ToolBase(
 
     public virtual void OnActivated() { }
 
+    public virtual void OnDeactivated() { }
+
     public virtual void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data) { }
 
     public virtual void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data) { }
