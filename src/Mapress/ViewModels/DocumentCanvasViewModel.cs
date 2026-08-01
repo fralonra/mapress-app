@@ -129,7 +129,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             )
             .Sample(TimeSpan.FromMilliseconds(16))
             .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(_ => QueueRedraw = true);
+            .Subscribe(_ => CanvasService.Current.RequestRedraw());
 
         _canvas.WhenAnyValue(x => x.Cursor)
             .Subscribe(value => Cursor = value);

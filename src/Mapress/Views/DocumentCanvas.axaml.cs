@@ -39,11 +39,19 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             .Sample(TimeSpan.FromMilliseconds(16))
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => Redraw());
+        var toolAuxiliariesPipeline = CanvasService.Current
+            .WhenAnyValue(x => x.ToolAuxiliaries)
+            .Subscribe(value =>
+            {
+                DrawingArea.UpdateToolAuxiliaries(value);
+                CanvasService.Current.RequestRedraw();
+            });
         this.WhenActivated(d =>
         {
             documentPipeline.DisposeWith(d);
             projectPipeline.DisposeWith(d);
             redrawPipeline.DisposeWith(d);
+            toolAuxiliariesPipeline.DisposeWith(d);
         });
     }
 
@@ -110,7 +118,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         if (ViewModel?.HandlePaperPointerDown(e.Position) ?? false)
         {
-            Redraw();
+            CanvasService.Current.RequestRedraw();
         }
     }
 
@@ -118,7 +126,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         if (ViewModel?.HandlePaperPointerMove(e.Position) ?? false)
         {
-            Redraw();
+            CanvasService.Current.RequestRedraw();
         }
     }
 
@@ -126,7 +134,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         if (ViewModel?.HandlePaperPointerUp(e.Position) ?? false)
         {
-            Redraw();
+            CanvasService.Current.RequestRedraw();
         }
     }
 
@@ -175,17 +183,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             ViewModel?.Dispose();
 
             ViewModel = WorkspaceService.Current.GetDocumentViewModel(id);
-
-            ViewModel?
-                .WhenAnyValue(x => x.QueueRedraw)
-                .Subscribe(value =>
-                {
-                    if (value)
-                    {
-                        Redraw();
-                        ViewModel?.QueueRedraw = false;
-                    }
-                });
         }
         else { }
     }

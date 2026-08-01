@@ -2,6 +2,7 @@ using System;
 using Avalonia;
 using Mapress.Common;
 using Mapress.Models;
+using Mapress.Tool;
 
 namespace Mapress.Services;
 
@@ -31,6 +32,18 @@ public sealed class CanvasService : NotifyPropChanged
             }
         }
     }
+    public AuxiliaryPrimitive[]? ToolAuxiliaries
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
 
     public static CanvasService Current { get; } = new();
 
@@ -44,6 +57,11 @@ public sealed class CanvasService : NotifyPropChanged
     public void RequestRedraw()
     {
         RedrawFlag = !RedrawFlag;
+    }
+
+    public void SetToolAuxiliaries(AuxiliaryPrimitive[]? auxiliaries)
+    {
+        ToolAuxiliaries = auxiliaries;
     }
 
     public static Rect ProcessedPaper(CanvasModel canvas)

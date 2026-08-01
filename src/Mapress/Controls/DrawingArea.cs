@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Mapress.Common;
+using Mapress.Tool;
 
 namespace Mapress.Controls;
 
@@ -67,6 +68,7 @@ public sealed class DrawingArea : Control
 
     private Rect[]? _bboxes;
     private Point[][]? _lineSegments;
+    private AuxiliaryPrimitive[]? _toolAuxiliaries;
 
     private Point _cursorPosition;
     private Point _cursorPositionInPaper;
@@ -187,6 +189,7 @@ public sealed class DrawingArea : Control
 
         RenderBoundingBoxes(context);
         RenderLineSegements(context);
+        RenderToolAuxiliaries(context);
     }
 
     public void RequestRedraw()
@@ -197,11 +200,6 @@ public sealed class DrawingArea : Control
     public void UpdateBoundingBoxes(Rect[]? bboxes)
     {
         _bboxes = bboxes;
-    }
-
-    public void UpdateLineSegments(Point[][]? segments)
-    {
-        _lineSegments = segments;
     }
 
     public void UpdateDocument(byte[] rgbaData, Rect bounds)
@@ -223,6 +221,35 @@ public sealed class DrawingArea : Control
 
         using var lockedBitmap = _bitmap.Lock();
         Marshal.Copy(rgbaData, 0, lockedBitmap.Address, rgbaData.Length);
+    }
+
+    public void UpdateLineSegments(Point[][]? segments)
+    {
+        _lineSegments = segments;
+    }
+
+    public void UpdateToolAuxiliaries(AuxiliaryPrimitive[]? auxiliaries)
+    {
+        _toolAuxiliaries = auxiliaries;
+    }
+
+    private void DrawAuxiliaryLine(DrawingContext context, Point[] path, IPen pen)
+    {
+        Point? lastPoint = null;
+        for (int i = 0; i < path.Length; i++)
+        {
+            var point = path[i];
+            if (lastPoint is not null)
+            {
+                context.DrawLine(
+                    pen,
+                    PaperToViewport(point),
+                    PaperToViewport((Point)lastPoint)
+                );
+            }
+
+            lastPoint = point;
+        }
     }
 
     private Point PaperToViewport(Point origin)
@@ -278,21 +305,7 @@ public sealed class DrawingArea : Control
                 continue;
             }
 
-            Point? lastPoint = null;
-            for (int i = 0; i < line.Length; i++)
-            {
-                var point = line[i];
-                if (lastPoint is not null)
-                {
-                    context.DrawLine(
-                        _penAuxiliary,
-                        PaperToViewport(point),
-                        PaperToViewport((Point)lastPoint)
-                    );
-                }
-
-                lastPoint = point;
-            }
+            DrawAuxiliaryLine(context, line, _penAuxiliary);
 
             for (int i = 0; i < line.Length; i++)
             {
@@ -307,6 +320,38 @@ public sealed class DrawingArea : Control
     private void RenderPaper(DrawingContext context)
     {
         context.DrawRectangle(Brushes.White, null, Paper);
+    }
+
+    private void RenderToolAuxiliaries(DrawingContext context)
+    {
+        if (_toolAuxiliaries is null)
+        {
+            return;
+        }
+
+        foreach (var auxiliary in _toolAuxiliaries)
+        {
+            if (auxiliary is AuxiliaryLine line)
+            {
+                DrawAuxiliaryLine(context, line.Data, _penAuxiliary);
+            }
+            else if (auxiliary is AuxiliaryLineDash lineDash)
+            {
+                DrawAuxiliaryLine(context, lineDash.Data, _penAuxiliaryDash);
+            }
+            else if (auxiliary is AuxiliaryRect rect)
+            {
+                context.DrawRectangle(null, _penAuxiliary, rect.Data);
+            }
+            else if (auxiliary is AuxiliaryRectDash rectDash)
+            {
+                context.DrawRectangle(null, _penAuxiliaryDash, rectDash.Data);
+            }
+            else if (auxiliary is AuxiliaryRectSolid rectSolid)
+            {
+                context.DrawRectangle(_brushAuxiliary, _penAuxiliary, rectSolid.Data);
+            }
+        }
     }
 
     private void SetCursorInPaperAndRaise(RoutedEvent routedEvent)
