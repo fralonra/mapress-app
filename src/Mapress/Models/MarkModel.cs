@@ -55,6 +55,18 @@ public sealed class LabelMarkModel(Mark data) : MarkModel(data)
 
 public sealed class LineMarkModel(Mark data) : MarkModel(data)
 {
+    public Point[] Path
+    {
+        get => Data.GetLineGeo();
+        set
+        {
+            if (Path != value)
+            {
+                Data.SetLineGeo(value);
+                OnPropChanged();
+            }
+        }
+    }
 }
 
 public sealed class PointMarkModel(Mark data) : MarkModel(data)

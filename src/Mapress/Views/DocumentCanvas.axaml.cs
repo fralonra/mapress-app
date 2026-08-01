@@ -154,8 +154,9 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                 DrawingArea.UpdateDocument(ViewModel.RenderDocument(), viewport);
             }
 
-            // TODO: bbox cache
+            // TODO: caches
             DrawingArea.UpdateBoundingBoxes(ViewModel.GetBoundingBoxes());
+            DrawingArea.UpdateLineSegments(ViewModel.GetLineSegments());
 
             DrawingArea.RequestRedraw();
         }

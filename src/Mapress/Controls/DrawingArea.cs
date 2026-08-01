@@ -58,10 +58,16 @@ public sealed class DrawingArea : Control
         remove => RemoveHandler(PaperPointerUpEvent, value);
     }
 
+    private readonly IBrush _brushAuxiliary;
+    private readonly Pen _penAuxiliary;
+    private readonly Pen _penAuxiliaryDash;
+
     private WriteableBitmap? _bitmap;
     private Rect _documentBounds;
 
     private Rect[]? _bboxes;
+    private Point[][]? _lineSegments;
+
     private Point _cursorPosition;
     private Point _cursorPositionInPaper;
 
@@ -121,6 +127,12 @@ public sealed class DrawingArea : Control
 
     public DrawingArea()
     {
+        _brushAuxiliary = new SolidColorBrush(Colors.White);
+        _penAuxiliary = new Pen(Brushes.Gray, 1.0);
+        _penAuxiliaryDash = new Pen(Brushes.Gray, 1.0)
+        {
+            DashStyle = new DashStyle([4, 2], 0)
+        };
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
@@ -174,6 +186,7 @@ public sealed class DrawingArea : Control
         }
 
         RenderBoundingBoxes(context);
+        RenderLineSegements(context);
     }
 
     public void RequestRedraw()
@@ -184,6 +197,11 @@ public sealed class DrawingArea : Control
     public void UpdateBoundingBoxes(Rect[]? bboxes)
     {
         _bboxes = bboxes;
+    }
+
+    public void UpdateLineSegments(Point[][]? segments)
+    {
+        _lineSegments = segments;
     }
 
     public void UpdateDocument(byte[] rgbaData, Rect bounds)
@@ -229,16 +247,12 @@ public sealed class DrawingArea : Control
 
         foreach (var bounds in _bboxes)
         {
-            var pen = new Pen(Brushes.Gray, 1.0)
-            {
-                DashStyle = new DashStyle([4, 2], 0)
-            };
             var rect = new Rect(
                 PaperToViewport(bounds.TopLeft),
                 PaperToViewport(bounds.BottomRight)
             );
 
-            context.DrawRectangle(null, pen, rect);
+            context.DrawRectangle(null, _penAuxiliaryDash, rect);
         }
     }
 
@@ -247,6 +261,46 @@ public sealed class DrawingArea : Control
         if (_bitmap is not null)
         {
             context.DrawImage(_bitmap, _documentBounds);
+        }
+    }
+
+    private void RenderLineSegements(DrawingContext context)
+    {
+        if (_lineSegments is null)
+        {
+            return;
+        }
+
+        foreach (var line in _lineSegments)
+        {
+            if (line is null)
+            {
+                continue;
+            }
+
+            Point? lastPoint = null;
+            for (int i = 0; i < line.Length; i++)
+            {
+                var point = line[i];
+                if (lastPoint is not null)
+                {
+                    context.DrawLine(
+                        _penAuxiliary,
+                        PaperToViewport(point),
+                        PaperToViewport((Point)lastPoint)
+                    );
+                }
+
+                lastPoint = point;
+            }
+
+            for (int i = 0; i < line.Length; i++)
+            {
+                var point = line[i];
+                var center = PaperToViewport(point);
+                var rect = new Rect(center.X - 5, center.Y - 5, 10, 10);
+                context.DrawRectangle(_brushAuxiliary, _penAuxiliary, rect);
+            }
         }
     }
 

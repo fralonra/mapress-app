@@ -204,6 +204,24 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         return [.. bboxes];
     }
 
+    public Point[][]? GetLineSegments()
+    {
+        if (_selectedMarks is null)
+        {
+            return null;
+        }
+
+        var segments = _selectedMarks
+            .Select(value => DocumentService.Current.GetMark(Id, value))
+            .Where(x => x is LineMarkModel)
+            .Select(value =>
+            {
+                var model = (LineMarkModel)value!;
+                return model.Path.Select(value => new Point(value.X, value.Y)).ToArray();
+            });
+        return [.. segments];
+    }
+
     public void HandleKeyDown(Key key, KeyModifiers modifiers)
     {
         if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
