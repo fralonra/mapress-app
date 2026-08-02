@@ -50,6 +50,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
     {
         CursorNeedReticle = false;
         CursorOffset = PixelPoint.Origin;
+        DisplayLineSegments = true;
 
         this.WhenAnyValue(x => x.HitTestedId)
             .Subscribe(value =>

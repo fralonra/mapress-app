@@ -28,6 +28,9 @@ public abstract partial class ToolBase(
     public string Name { get; } = name;
     public string ToolTip { get; } = toolTip;
 
+    public bool DisplayLineSegments { get; protected set; } = false;
+    public bool NotifySelectedMarks { get; protected set; } = false;
+
     public virtual string CursorKey => Name;
 
     [Reactive] private MaterialIconKind _cursor = icon;

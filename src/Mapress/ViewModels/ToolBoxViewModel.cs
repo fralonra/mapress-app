@@ -17,6 +17,8 @@ public partial class ToolBoxViewModel : ViewModelBase
 {
     private readonly ToolService _data = ToolService.Current;
 
+    private IDisposable? _selectedMarkPipeline;
+
     private readonly ReadOnlyObservableCollection<ToolBase> _tools;
     public ReadOnlyObservableCollection<ToolBase> Tools => _tools;
 
@@ -69,10 +71,39 @@ public partial class ToolBoxViewModel : ViewModelBase
                 }
             });
 
+        var documentPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentDocumentId)
+            .Subscribe(value =>
+            {
+                if (value is null)
+                {
+                    _selectedMarkPipeline?.Dispose();
+                }
+                else
+                {
+                    var documentId = (Guid)value;
+                    _selectedMarkPipeline = DocumentService.Current.GetSelectedMarks(documentId)
+                        .ToObservableChangeSet()
+                        .ToCollection()
+                        .Subscribe(value =>
+                        {
+                            var tool = ToolService.Current.Tool;
+                            if (tool is IToolWithMarkNotify notifier)
+                            {
+                                notifier.SetMarks(documentId, [.. value]);
+                            }
+                        });
+                }
+            });
         var layerPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentLayerId)
             .Subscribe(_ => SetMode());
-        this.WhenActivated(d => layerPipeline.DisposeWith(d));
+        this.WhenActivated(d =>
+        {
+            _selectedMarkPipeline?.DisposeWith(d);
+            documentPipeline.DisposeWith(d);
+            layerPipeline.DisposeWith(d);
+        });
     }
 
     private void SetMode()

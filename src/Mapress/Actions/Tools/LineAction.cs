@@ -11,34 +11,46 @@ public sealed class LineAction(string label) : ActionBase(label)
     public required Guid DocumentId;
     public required ulong LayerId;
     public required Guid LayerUId;
+    public ulong? MarkId;
     public ulong? SymbolId;
     public Guid? SymbolSetId;
 
     private Mark? _mark;
-    private ulong? _markId;
-    private List<Point> _path = [];
+    private Point[]? _originalPath;
+    private LinkedList<Point> _path = [];
 
     public override void Execute()
     {
-        if (_markId is null)
+        if (_mark is null)
         {
+            var createMode = MarkId is null;
+
             var document = DocumentService.Current.Get(DocumentId)!;
 
-            _markId = document.TryNewLine(LayerId, []) ??
+            MarkId ??= document.TryNewLine(LayerId, []) ??
                 throw new ApplicationException("Failed to add new line mark");
-            _mark = document.TryGetMark((ulong)_markId) ??
-                throw new ApplicationException($"Cannot find line mark {_markId}");
 
-            if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)
+            _mark = document.TryGetMark((ulong)MarkId) ??
+                throw new ApplicationException($"Cannot find line mark {MarkId}");
+
+            if (createMode)
             {
-                _mark?.SetSymbolRef(symbolSet.ToString(), symbol);
-            }
-            _mark?.NewLabel();
-            _mark?.GetLabel()?.SetText($"Mark {_markId}");
+                if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)
+                {
+                    _mark?.SetSymbolRef(symbolSet.ToString(), symbol);
+                }
+                _mark?.NewLabel();
+                _mark?.GetLabel()?.SetText($"Mark {MarkId}");
 
-            DocumentService.Current.RegisterMark(DocumentId, LayerUId, _mark!);
-            DocumentService.Current.DeselecAllMarks(DocumentId);
-            DocumentService.Current.SelectMark(DocumentId, (ulong)_markId);
+                DocumentService.Current.RegisterMark(DocumentId, LayerUId, _mark!);
+                DocumentService.Current.DeselecAllMarks(DocumentId);
+                DocumentService.Current.SelectMark(DocumentId, (ulong)MarkId);
+            }
+            else
+            {
+                _originalPath = _mark.GetLineGeo();
+                _path = new LinkedList<Point>(_originalPath);
+            }
         }
 
         _mark?.SetLineGeo([.. _path]);
@@ -46,21 +58,46 @@ public sealed class LineAction(string label) : ActionBase(label)
 
     public override void Undo()
     {
-        if (_markId is null)
+        if (MarkId is null)
         {
             throw new ApplicationException($"Failed to undo {typeof(LineAction)} mark id is null");
         }
 
-        DocumentService.Current.TryRemoveMark(DocumentId, LayerUId, (ulong)_markId);
-        DocumentService.Current.DeselectMark(DocumentId, (ulong)_markId);
+        if (_originalPath is null)
+        {
+            DocumentService.Current.TryRemoveMark(DocumentId, LayerUId, (ulong)MarkId);
+            DocumentService.Current.DeselectMark(DocumentId, (ulong)MarkId);
+        }
+        else
+        {
+            _mark = DocumentService.Current.Get(DocumentId)!
+                .TryGetMark((ulong)MarkId) ??
+                    throw new ApplicationException($"Cannot find line mark {MarkId}");
+            _mark.SetLineGeo(_originalPath);
+        }
+
+        _mark = null;
+        MarkId = null;
     }
 
-    public bool AddPoint(Avalonia.Point position)
+    public bool AppendPoint(Avalonia.Point position)
     {
         var point = new Point(position.X, position.Y);
         if (_path.LastOrDefault() != point)
         {
-            _path.Add(point);
+            _path.AddLast(point);
+            return true;
+        }
+
+        return false;
+    }
+
+    public bool PrependPoint(Avalonia.Point position)
+    {
+        var point = new Point(position.X, position.Y);
+        if (_path.FirstOrDefault() != point)
+        {
+            _path.AddFirst(point);
             return true;
         }
 

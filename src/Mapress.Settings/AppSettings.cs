@@ -5,6 +5,8 @@ public sealed class AppSettings
     public ushort DocumentWidth;
     public ushort DocumentHeight;
 
+    public double NodeHandleSize;
+
     public double TranslateStep;
     public double ZoomStep;
 
@@ -17,6 +19,7 @@ public sealed class AppSettings
     {
         DocumentWidth = DefaultValues.DocumentWidth;
         DocumentHeight = DefaultValues.DocumentHeight;
+        NodeHandleSize = DefaultValues.NodeHandleSize;
         TranslateStep = DefaultValues.TranslateStep;
         ZoomStep = DefaultValues.ZoomStep;
     }
@@ -26,6 +29,8 @@ static class DefaultValues
 {
     public const ushort DocumentWidth = 400;
     public const ushort DocumentHeight = 400;
+
+    public const double NodeHandleSize = 10;
 
     public const double TranslateStep = 100;
     public const double ZoomStep = 0.1;

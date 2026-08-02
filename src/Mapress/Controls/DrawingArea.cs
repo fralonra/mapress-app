@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Mapress.Common;
+using Mapress.Services;
 using Mapress.Tool;
 
 namespace Mapress.Controls;
@@ -298,6 +299,7 @@ public sealed class DrawingArea : Control
             return;
         }
 
+        var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
         foreach (var line in _lineSegments)
         {
             if (line is null)
@@ -311,7 +313,11 @@ public sealed class DrawingArea : Control
             {
                 var point = line[i];
                 var center = PaperToViewport(point);
-                var rect = new Rect(center.X - 5, center.Y - 5, 10, 10);
+                var rect = new Rect(
+                    center.X - handleSize * 0.5,
+                    center.Y - handleSize * 0.5,
+                    handleSize, handleSize
+                );
                 context.DrawRectangle(_brushAuxiliary, _penAuxiliary, rect);
             }
         }
