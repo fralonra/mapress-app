@@ -187,8 +187,6 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
                 LayerId = data.Vector.Id,
                 LayerUId = (Guid)workspace.CurrentLayerId!,
                 MarkId = MarkId,
-                SymbolId = SymbolId,
-                SymbolSetId = SymbolSetId,
             };
         }
 

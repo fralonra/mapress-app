@@ -16,6 +16,9 @@ public sealed class LineAction(string label) : ActionBase(label)
     public Guid? SymbolSetId;
 
     private Mark? _mark;
+
+    private readonly List<Point> _backNodes = [];
+    private readonly List<Point> _frontNodes = [];
     private Point[]? _originalPath;
     private LinkedList<Point> _path = [];
 
@@ -49,7 +52,16 @@ public sealed class LineAction(string label) : ActionBase(label)
             else
             {
                 _originalPath = _mark.GetLineGeo();
+
                 _path = new LinkedList<Point>(_originalPath);
+                foreach (var node in _frontNodes)
+                {
+                    _path.AddFirst(node);
+                }
+                foreach (var node in _backNodes)
+                {
+                    _path.AddLast(node);
+                }
             }
         }
 
@@ -67,6 +79,8 @@ public sealed class LineAction(string label) : ActionBase(label)
         {
             DocumentService.Current.TryRemoveMark(DocumentId, LayerUId, (ulong)MarkId);
             DocumentService.Current.DeselectMark(DocumentId, (ulong)MarkId);
+
+            MarkId = null;
         }
         else
         {
@@ -77,7 +91,6 @@ public sealed class LineAction(string label) : ActionBase(label)
         }
 
         _mark = null;
-        MarkId = null;
     }
 
     public bool AppendPoint(Avalonia.Point position)
@@ -86,6 +99,7 @@ public sealed class LineAction(string label) : ActionBase(label)
         if (_path.LastOrDefault() != point)
         {
             _path.AddLast(point);
+            _backNodes.Add(point);
             return true;
         }
 
@@ -98,6 +112,7 @@ public sealed class LineAction(string label) : ActionBase(label)
         if (_path.FirstOrDefault() != point)
         {
             _path.AddFirst(point);
+            _frontNodes.Add(point);
             return true;
         }
 
