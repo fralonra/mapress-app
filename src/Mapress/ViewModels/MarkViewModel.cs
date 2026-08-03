@@ -1,8 +1,11 @@
 using System;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
+using Mapress.Actions;
 using Mapress.Models;
 using Mapress.Services;
+using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -18,6 +21,28 @@ public abstract partial class MarkViewModel : ViewModelBase
     {
         Id = data.Id;
         Name = $"Mark {Id}";
+    }
+
+    [ReactiveCommand]
+    private async Task RemoveAsync()
+    {
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ConfirmDialog("Are you sure you want to delete this mark: " + Name + " ?");
+
+        bool? result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            var workspace = WorkspaceService.Current;
+            ActionService.Current?.ExecuteCommand(
+                new RemoveMarkAction("Remove mark")
+                {
+                    DocumentId = (Guid)workspace.CurrentDocumentId!,
+                    LayerId = (Guid)workspace.CurrentLayerId!,
+                    MarkId = Id
+                });
+
+            CanvasService.Current.RequestRedraw();
+        }
     }
 }
 

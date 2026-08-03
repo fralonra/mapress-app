@@ -14,8 +14,8 @@ use crate::{errors::Error, label::Label, primitive::Point};
 
 #[derive(uniffi::Object)]
 pub struct Mark {
-    id: MarkId,
-    inner: Arc<RwLock<mark::Mark>>,
+    pub id: MarkId,
+    pub inner: Arc<RwLock<mark::Mark>>,
 }
 
 #[uniffi::export]

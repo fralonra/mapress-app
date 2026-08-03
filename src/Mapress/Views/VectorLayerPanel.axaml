@@ -27,8 +27,8 @@
             SelectionMode="Multiple">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <ContentControl Content="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                        <ContentControl Grid.Column="0" Content="{Binding}">
                             <ContentControl.DataTemplates>
                                 <DataTemplate DataType="vm:LineMarkViewModel">
                                     <materialIcons:MaterialIcon Kind="VectorLine" />
@@ -39,17 +39,21 @@
                             </ContentControl.DataTemplates>
                         </ContentControl>
 
-                        <!-- <Button Command="{Binding ToggleLockedCommand}"
-                            ToolTip.Tip="Toggle Lock State">
-                            <Panel>
-                                <materialIcons:MaterialIcon IsVisible="{Binding Locked}"
-                                    Kind="LockOutline" />
-                                <materialIcons:MaterialIcon IsVisible="{Binding !Locked}"
-                                    Kind="LockOpenVariantOutline" />
-                            </Panel>
-                        </Button>-->
-                        <TextBlock Text="{Binding Name}" />
-                    </StackPanel>
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Text="{Binding Name}" />
+
+                        <StackPanel
+                            Grid.Column="2"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                            <Button
+                                Command="{Binding RemoveCommand}"
+                                Content="{materialIcons:MaterialIconExt Kind=DeleteOutline}"
+                                ToolTip.Tip="Remove" />
+                        </StackPanel>
+                    </Grid>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>

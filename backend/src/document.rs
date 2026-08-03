@@ -43,10 +43,49 @@ impl Document {
             }
         };
 
-        self.inner
+        if self
+            .inner
             .write()
             .layers
-            .insert(layer.id, layer.inner.clone());
+            .insert(layer.id, layer.inner.clone())
+            .is_some()
+        {
+            unreachable!()
+        }
+
+        Ok(())
+    }
+
+    fn add_mark(&self, layer_id: LayerId, mark: &Mark) -> Result<(), Error> {
+        if self.mark_id_factory.write().take_up(mark.id).is_err() {
+            return Err(Error::MarkAlreadyExisted(mark.id));
+        }
+
+        if self.mark_layer_map.read().get(&mark.id).is_some() {
+            return Err(Error::MarkAlreadyExisted(mark.id));
+        }
+
+        let document = self.inner.write();
+        let Some(layer) = document.layers.get(&layer_id) else {
+            return Err(Error::InvalidLayerId(layer_id));
+        };
+
+        let LayerData::Vector(data) = &mut layer.write().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        if data.marks.insert(mark.id, mark.inner.clone()).is_some() {
+            unreachable!()
+        }
+
+        if self
+            .mark_layer_map
+            .write()
+            .insert(mark.id, layer_id)
+            .is_some()
+        {
+            unreachable!()
+        }
 
         Ok(())
     }

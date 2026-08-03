@@ -104,10 +104,11 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            ActionService.Current?.ExecuteCommand(new AddLayerAction("Add vector layer")
-            {
-                DocumentId = DocumentId
-            });
+            ActionService.Current?.ExecuteCommand(
+                new AddLayerAction("Add vector layer")
+                {
+                    DocumentId = DocumentId
+                });
         }
     }
 
@@ -125,11 +126,12 @@ public partial class LayersViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            ActionService.Current?.ExecuteCommand(new RemoveLayerAction("Remove layer")
-            {
-                DocumentId = DocumentId,
-                LayerId = SelectedLayer.Id
-            });
+            ActionService.Current?.ExecuteCommand(
+                new RemoveLayerAction("Remove layer")
+                {
+                    DocumentId = DocumentId,
+                    LayerId = SelectedLayer.Id
+                });
 
             CanvasService.Current.RequestRedraw();
         }
