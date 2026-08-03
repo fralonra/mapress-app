@@ -134,9 +134,17 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
         var id = HitTest(position);
         if (id is ulong markId)
         {
+            if (markId != HitTestedId)
+            {
+                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                DocumentService.Current.DeselecAllMarks(documentId);
+                DocumentService.Current.SelectMark(documentId, markId);
+            }
+        }
+        else
+        {
             var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
             DocumentService.Current.DeselecAllMarks(documentId);
-            DocumentService.Current.SelectMark(documentId, markId);
         }
 
         HitTestedId = id;

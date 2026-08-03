@@ -23,11 +23,10 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private bool _syncModel = true;
     private bool _syncUI = false;
 
-    public ulong[]? _selectedMarks;
 
     public Guid Id { get; }
 
-    [Reactive] private bool _queueRedraw;
+    [Reactive] private ulong[]? _selectedMarks;
 
     [Reactive] private Size _canvasSize;
     [Reactive] private Rect _viewport;
@@ -122,6 +121,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 CalcScrollBarProps();
             });
         this.WhenAnyValue(
+                x => x.SelectedMarks,
                 x => x.Viewport,
                 x => x.Paper,
                 x => x.Scale,
@@ -165,7 +165,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         var selectedMarksPipeline = DocumentService.Current.GetSelectedMarks(id)
             .ToObservableChangeSet()
             .ToCollection()
-            .Subscribe(value => _selectedMarks = [.. value]);
+            .Subscribe(value => SelectedMarks = [.. value]);
         var toolPipeline = ToolService.Current
            .WhenAnyValue(x => x.Tool)
            .Subscribe(_ => SetCursor());
@@ -185,12 +185,12 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Rect[]? GetBoundingBoxes()
     {
-        if (_selectedMarks is null)
+        if (SelectedMarks is null)
         {
             return null;
         }
 
-        var bboxes = _selectedMarks
+        var bboxes = SelectedMarks
             .Select(value =>
             {
                 var bounds = _backend.GetBoundingBox(value);
@@ -206,14 +206,14 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Point[][]? GetLineSegments()
     {
-        if (_selectedMarks is null ||
+        if (SelectedMarks is null ||
             ToolService.Current.Tool is null ||
             !ToolService.Current.Tool.DisplayLineSegments)
         {
             return null;
         }
 
-        var segments = _selectedMarks
+        var segments = SelectedMarks
             .Select(value => DocumentService.Current.GetMark(Id, value))
             .Where(x => x is LineMarkModel)
             .Select(value =>
