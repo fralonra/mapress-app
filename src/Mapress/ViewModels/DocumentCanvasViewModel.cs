@@ -214,7 +214,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
 
         var segments = SelectedMarks
-            .Select(value => LayerService.Current.GetMark(Id, value))
+            .Select(value => MarkService.Current.Get(Id, value))
             .Where(x => x is LineMarkModel)
             .Select(value =>
             {

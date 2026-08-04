@@ -14,7 +14,7 @@ public sealed class RemoveMarkAction(string label) : ActionBase(label)
 
     public override void Execute()
     {
-        _mark = LayerService.Current.GetMark(DocumentId, MarkId)?.Data;
+        _mark = MarkService.Current.Get(DocumentId, MarkId)?.Data;
         DocumentService.Current.TryRemoveMark(DocumentId, LayerId, MarkId);
     }
 

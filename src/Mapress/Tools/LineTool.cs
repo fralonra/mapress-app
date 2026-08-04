@@ -225,7 +225,7 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
                 return;
             }
 
-            var mark = LayerService.Current.GetMark(documentId, id)!;
+            var mark = MarkService.Current.Get(documentId, id)!;
             if (mark is LineMarkModel model)
             {
                 var path = model.Path;

@@ -26,7 +26,7 @@ public sealed class LabelService
             return data;
         }
 
-        var mark = LayerService.Current.GetMark(documentId, markId);
+        var mark = MarkService.Current.Get(documentId, markId);
         var label = mark?.GetLabel();
         if (label is null)
         {
