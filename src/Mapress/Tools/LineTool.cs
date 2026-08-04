@@ -158,7 +158,6 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
                 {
                     DocumentId = (Guid)documentId,
                     LayerId = data.Vector.Id,
-                    LayerUId = (Guid)workspace.CurrentLayerId!,
                     SymbolId = SymbolId,
                     SymbolSetId = SymbolSetId,
                 };
@@ -185,7 +184,6 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
             {
                 DocumentId = (Guid)documentId,
                 LayerId = data.Vector.Id,
-                LayerUId = (Guid)workspace.CurrentLayerId!,
                 MarkId = MarkId,
             };
         }
@@ -227,7 +225,7 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
                 return;
             }
 
-            var mark = DocumentService.Current.GetMark(documentId, id)!;
+            var mark = LayerService.Current.GetMark(documentId, id)!;
             if (mark is LineMarkModel model)
             {
                 var path = model.Path;

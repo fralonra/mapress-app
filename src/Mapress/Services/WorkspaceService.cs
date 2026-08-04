@@ -43,6 +43,7 @@ public sealed class WorkspaceService : NotifyPropChanged
                 else
                 {
                     CurrentDocument = null;
+                    CurrentLayerId = null;
                 }
 
                 OnPropChanged();
@@ -61,7 +62,7 @@ public sealed class WorkspaceService : NotifyPropChanged
             }
         }
     }
-    public Guid? CurrentLayerId
+    public ulong? CurrentLayerId
     {
         get;
         set
@@ -70,9 +71,9 @@ public sealed class WorkspaceService : NotifyPropChanged
             {
                 field = value;
 
-                if (value is Guid id)
+                if (value is ulong id && CurrentDocumentId is not null)
                 {
-                    CurrentLayer = LayerService.Current.Get(id);
+                    CurrentLayer = LayerService.Current.Get((Guid)CurrentDocumentId, id);
                 }
                 else
                 {
@@ -113,6 +114,7 @@ public sealed class WorkspaceService : NotifyPropChanged
                 else
                 {
                     CurrentProject = null;
+                    CurrentDocumentId = null;
                 }
 
                 OnPropChanged();
@@ -224,7 +226,7 @@ public sealed class WorkspaceService : NotifyPropChanged
         {
             foreach (var layerId in DocumentService.Current.GetLayers(documentId))
             {
-                var layer = LayerService.Current.Get(layerId)!;
+                var layer = LayerService.Current.Get(documentId, layerId)!;
                 if (layer is RasterLayerModel model)
                 {
                     if (model.PaletteId is Guid paletteId)

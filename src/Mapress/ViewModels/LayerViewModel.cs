@@ -18,7 +18,8 @@ public abstract partial class LayerViewModel : ViewModelBase
 {
     protected readonly LayerModel _data;
 
-    public Guid Id { get; }
+    public Guid DocumentId;
+    public ulong Id;
 
     [Reactive] private string _name = string.Empty;
     [Reactive] private bool _visible;
@@ -27,11 +28,12 @@ public abstract partial class LayerViewModel : ViewModelBase
 
     [Reactive] private bool _isVector;
 
-    public LayerViewModel(Guid id)
+    public LayerViewModel(Guid documentId, ulong id)
     {
+        DocumentId = documentId;
         Id = id;
 
-        _data = LayerService.Current.Get(id)!;
+        _data = LayerService.Current.Get(documentId, id)!;
 
         Name = _data.Name;
         Visible = _data.Visible;
@@ -112,7 +114,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
 
     [Reactive] private PaletteViewModel? _selectedPalette;
 
-    public RasterLayerViewModel(Guid id) : base(id)
+    public RasterLayerViewModel(Guid documentId, ulong id) : base(documentId, id)
     {
         _palettes = new ObservableCollection<PaletteViewModel>(
             PaletteService.Current.List().Select(x => new PaletteViewModel(x.Key))
@@ -148,12 +150,10 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
 
     public ObservableCollectionExtended<MarkViewModel> SelectedMarks { get; } = [];
 
-    public VectorLayerViewModel(Guid id) : base(id)
+    public VectorLayerViewModel(Guid documentId, ulong id) : base(documentId, id)
     {
         if (_data is VectorLayerModel data)
         {
-            var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-
             SelectedMarks
                 .ToObservableChangeSet()
                 .ToCollection()
@@ -178,7 +178,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                     _syncViewModel = true;
                 });
 
-            var marksPipeline = DocumentService.Current.GetLayerMarks(id)
+            var marksPipeline = LayerService.Current.GetMarks(documentId, id)
                 .ToObservableChangeSet()
                 .Transform(mark =>
                 {

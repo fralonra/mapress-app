@@ -52,7 +52,6 @@ public sealed class PointTool : ToolBase
         {
             DocumentId = (Guid)documentId,
             LayerId = data.Vector.Id,
-            LayerUId = (Guid)workspace.CurrentLayerId!,
             Position = position,
             SymbolId = SymbolId,
             SymbolSetId = SymbolSetId,

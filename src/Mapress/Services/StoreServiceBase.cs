@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace Mapress.Services;
+
 public abstract class StoreServiceBase<T>
 {
     protected readonly Dictionary<Guid, T> _store = [];

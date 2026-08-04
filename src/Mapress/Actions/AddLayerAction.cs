@@ -8,7 +8,7 @@ public sealed class AddLayerAction(string label) : ActionBase(label)
     public required Guid DocumentId;
 
     public bool IsRaster;
-    public Guid? LayerId { get; private set; }
+    public ulong? LayerId { get; private set; }
 
     public override void Execute()
     {
@@ -29,6 +29,6 @@ public sealed class AddLayerAction(string label) : ActionBase(label)
             throw new ApplicationException($"Failed to undo {typeof(AddLayerAction)} layer id is null");
         }
 
-        DocumentService.Current.TryRemoveLayer(DocumentId, (Guid)LayerId);
+        DocumentService.Current.TryRemoveLayer(DocumentId, (ulong)LayerId);
     }
 }

@@ -33,24 +33,23 @@ public partial class LayersViewModel : ViewModelBase
     {
         DocumentId = documentId;
 
-        var service = DocumentService.Current;
-        _document = service.Get(documentId)!;
+        _document = DocumentService.Current.Get(documentId)!;
 
         _hasItemSelected = this.WhenAnyValue(x => x.SelectedLayer, (LayerViewModel? value) => value is not null);
 
         this.WhenAnyValue(x => x.SelectedLayer)
             .Subscribe(value => _document.Layer = value?.Id);
 
-        var layersPipeline = service.GetLayers(documentId)
+        var layersPipeline = DocumentService.Current.GetLayers(documentId)
             .ToObservableChangeSet()
             .Transform(id =>
             {
-                if (LayerService.Current.IsRaster(id))
+                if (LayerService.Current.Get(DocumentId, id)!.IsRaster())
                 {
-                    return (LayerViewModel)new RasterLayerViewModel(id);
+                    return (LayerViewModel)new RasterLayerViewModel(DocumentId, id);
                 }
 
-                return new VectorLayerViewModel(id);
+                return new VectorLayerViewModel(DocumentId, id);
             })
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _layers)
@@ -84,9 +83,9 @@ public partial class LayersViewModel : ViewModelBase
             };
             ActionService.Current?.ExecuteCommand(action);
 
-            if (action.LayerId is Guid id)
+            if (action.LayerId is ulong id)
             {
-                var layer = LayerService.Current.Get(id)!;
+                var layer = LayerService.Current.Get(DocumentId, id)!;
                 if (layer is RasterLayerModel model && dialog.DataContext is NewLayerDialogViewModel vm)
                 {
                     model.TrySetPalette(vm.SelectedPalette.Data);

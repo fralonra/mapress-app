@@ -18,25 +18,22 @@ public partial class LayerPanelViewModel : ViewModelBase
             .Subscribe(value =>
             {
                 SubViewModel?.Dispose();
+                SubViewModel = null;
 
-                if (value is Guid id)
+                if (WorkspaceService.Current.CurrentDocumentId is Guid documentId)
                 {
-                    if (LayerService.Current.IsRaster(id))
+                    if (value is ulong id)
                     {
-                        SubViewModel = new RasterLayerViewModel(id);
+                        var layer = LayerService.Current.Get(documentId, id);
+                        if (layer?.IsRaster() ?? false)
+                        {
+                            SubViewModel = new RasterLayerViewModel(documentId, id);
+                        }
+                        else if (layer?.IsVector() ?? false)
+                        {
+                            SubViewModel = new VectorLayerViewModel(documentId, id);
+                        }
                     }
-                    else if (LayerService.Current.IsVector(id))
-                    {
-                        SubViewModel = new VectorLayerViewModel(id);
-                    }
-                    else
-                    {
-                        SubViewModel = null;
-                    }
-                }
-                else
-                {
-                    SubViewModel = null;
                 }
             });
         this.WhenActivated(d =>

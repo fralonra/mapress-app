@@ -10,7 +10,6 @@ public sealed class LineAction(string label) : ActionBase(label)
 {
     public required Guid DocumentId;
     public required ulong LayerId;
-    public required Guid LayerUId;
     public ulong? MarkId;
     public ulong? SymbolId;
     public Guid? SymbolSetId;
@@ -45,7 +44,7 @@ public sealed class LineAction(string label) : ActionBase(label)
                 _mark?.NewLabel();
                 _mark?.GetLabel()?.SetText($"Mark {MarkId}");
 
-                DocumentService.Current.RegisterMark(DocumentId, LayerUId, _mark!);
+                LayerService.Current.RegisterMark(DocumentId, LayerId, _mark!);
                 DocumentService.Current.DeselecAllMarks(DocumentId);
                 DocumentService.Current.SelectMark(DocumentId, (ulong)MarkId);
             }
@@ -77,7 +76,7 @@ public sealed class LineAction(string label) : ActionBase(label)
 
         if (_originalPath is null)
         {
-            DocumentService.Current.TryRemoveMark(DocumentId, LayerUId, (ulong)MarkId);
+            DocumentService.Current.TryRemoveMark(DocumentId, LayerId, (ulong)MarkId);
             DocumentService.Current.DeselectMark(DocumentId, (ulong)MarkId);
 
             MarkId = null;

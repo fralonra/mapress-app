@@ -41,7 +41,7 @@ public sealed class MoveAction(string label) : ActionBase(label)
 
     private static void Move(Guid documentId, ulong markId, double x, double y)
     {
-        var mark = DocumentService.Current.GetMark(documentId, markId) ??
+        var mark = LayerService.Current.GetMark(documentId, markId) ??
             throw new ApplicationException($"Cannot find mark {markId}");
 
         if (mark.IsBlock()) { }

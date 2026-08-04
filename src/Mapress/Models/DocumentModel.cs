@@ -8,7 +8,7 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
 {
     public Document Data { get; } = data;
 
-    public Guid? Layer
+    public ulong? Layer
     {
         get;
         set
@@ -66,6 +66,12 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     public void TryAddLayer(Layer layer)
     {
         Data.AddLayer(layer);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryAddMark(ulong layerId, Mark mark)
+    {
+        Data.AddMark(layerId, mark);
     }
 
     /// <exception cref="Backend.Exception"></exception>

@@ -214,7 +214,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
 
         var segments = SelectedMarks
-            .Select(value => DocumentService.Current.GetMark(Id, value))
+            .Select(value => LayerService.Current.GetMark(Id, value))
             .Where(x => x is LineMarkModel)
             .Select(value =>
             {
@@ -366,11 +366,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             data.Canvas = _canvas;
         }
 
-        BatchLayerData(tool, data, _data);
+        BatchLayerData(tool, data, Id, _data);
 
         return data;
 
-        static void BatchLayerData(ToolBase tool, ToolData data, DocumentModel document)
+        static void BatchLayerData(ToolBase tool, ToolData data, Guid id, DocumentModel document)
         {
             var requestRaster = (tool.DataFlags & RequestedData.Raster) != RequestedData.None;
             var requestVector = (tool.DataFlags & RequestedData.Vector) != RequestedData.None;
@@ -385,7 +385,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 return;
             }
 
-            var layer = LayerService.Current.Get((Guid)layerId)!;
+            var layer = LayerService.Current.Get(id, (ulong)layerId)!;
             if (requestRaster && layer.IsRaster())
             {
                 if (layer.Locked && !tool.DataFlags.HasFlag(RequestedData.RasterR))
@@ -466,7 +466,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             return;
         }
 
-        var layer = LayerService.Current.Get((Guid)layerId)!;
+        var layer = LayerService.Current.Get(Id, (ulong)layerId)!;
         if (layer.Locked)
         {
             Cursor = new Cursor(StandardCursorType.No);

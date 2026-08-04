@@ -44,7 +44,7 @@ public partial class MarkPanelViewModel : ViewModelBase
                             else if (value.Count == 1)
                             {
                                 var markId = value.First();
-                                var mark = DocumentService.Current.GetMark(documentId, markId)!;
+                                var mark = LayerService.Current.GetMark(documentId, markId)!;
 
                                 if (mark is BlockMarkModel block)
                                 {

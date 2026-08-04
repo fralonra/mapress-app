@@ -47,6 +47,7 @@ public abstract partial class BrushToolBase<T>(
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
+        // TODO: fix
         if (modifiers.HasFlag(KeyModifiers.Control))
         {
             switch (key)

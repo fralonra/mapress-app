@@ -55,7 +55,7 @@ public partial class LabelPanelViewModel : ViewModelBase
                                 {
                                     SymbolModel? symbol = null;
 
-                                    var mark = DocumentService.Current.GetMark(documentId, markId)!;
+                                    var mark = LayerService.Current.GetMark(documentId, markId)!;
                                     var symbol_id = mark.GetSymbolId();
                                     var symbol_set_id = mark.GetSymbolSetId();
                                     if (symbol_id is not null && symbol_set_id is not null)

@@ -37,7 +37,7 @@ public abstract partial class MarkViewModel : ViewModelBase
                 new RemoveMarkAction("Remove mark")
                 {
                     DocumentId = (Guid)workspace.CurrentDocumentId!,
-                    LayerId = (Guid)workspace.CurrentLayerId!,
+                    LayerId = (ulong)workspace.CurrentLayerId!,
                     MarkId = Id
                 });
 

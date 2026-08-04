@@ -1052,6 +1052,8 @@ static class _UniFFILib {
     
     
     
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1222,6 +1224,17 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_document_add_layer(ulong @ptr,ulong @layer,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_document_add_mark(ulong @ptr,ulong @layerId,ulong @mark,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3663,6 +3676,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_document_add_mark(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_document_get_height(
     );
 
@@ -5162,6 +5186,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_add_mark();
+            if (checksum != 24234) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_add_mark` checksum `24234`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_get_height();
             if (checksum != 6817) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_get_height` checksum `6817`, library returned `{checksum}`");
@@ -6325,6 +6355,8 @@ class FfiConverterTypeBlockElement: FfiConverter<BlockElement, ulong> {
 public interface IDocument {
     /// <exception cref="Exception"></exception>
     void AddLayer(Layer @layer);
+    /// <exception cref="Exception"></exception>
+    void AddMark(ulong @layerId, Mark @mark);
     ushort GetHeight();
     /// <exception cref="Exception"></exception>
     Layer GetLayer(ulong @id);
@@ -6443,6 +6475,16 @@ public class Document : IDocument, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_document_add_layer(thisPtr, FfiConverterTypeLayer.INSTANCE.Lower(@layer), ref _status)
+));
+    }
+    
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void AddMark(ulong @layerId, Mark @mark) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_document_add_mark(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@layerId), FfiConverterTypeMark.INSTANCE.Lower(@mark), ref _status)
 ));
     }
     

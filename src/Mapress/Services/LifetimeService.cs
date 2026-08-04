@@ -106,9 +106,9 @@ public sealed class LifetimeService
             {
                 var service = DocumentService.Current;
                 var layerId = service.TryNewLayerRaster(docId);
-                if (layerId is Guid id)
+                if (layerId is ulong id)
                 {
-                    var layer = LayerService.Current.Get(id)!;
+                    var layer = LayerService.Current.Get(docId, id)!;
                     if (layer is RasterLayerModel model)
                     {
                         model.TrySetPalette(PaletteService.Current.List().First().Value.Data);

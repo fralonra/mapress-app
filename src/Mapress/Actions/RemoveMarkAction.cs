@@ -9,12 +9,12 @@ public sealed class RemoveMarkAction(string label) : ActionBase(label)
     private Mark? _mark;
 
     public required Guid DocumentId;
-    public required Guid LayerId;
+    public required ulong LayerId;
     public required ulong MarkId;
 
     public override void Execute()
     {
-        _mark = DocumentService.Current.GetMark(DocumentId, MarkId)?.Data;
+        _mark = LayerService.Current.GetMark(DocumentId, MarkId)?.Data;
         DocumentService.Current.TryRemoveMark(DocumentId, LayerId, MarkId);
     }
 

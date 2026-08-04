@@ -61,7 +61,7 @@ impl Document {
             return Err(Error::MarkAlreadyExisted(mark.id));
         }
 
-        if self.mark_layer_map.read().get(&mark.id).is_some() {
+        if self.mark_layer_map.read().contains_key(&mark.id) {
             return Err(Error::MarkAlreadyExisted(mark.id));
         }
 
@@ -78,14 +78,7 @@ impl Document {
             unreachable!()
         }
 
-        if self
-            .mark_layer_map
-            .write()
-            .insert(mark.id, layer_id)
-            .is_some()
-        {
-            unreachable!()
-        }
+        self.mark_layer_map.write().insert(mark.id, layer_id);
 
         Ok(())
     }

@@ -108,13 +108,15 @@ public partial class ToolBoxViewModel : ViewModelBase
 
     private void SetMode()
     {
-        if (WorkspaceService.Current.CurrentLayerId is Guid id)
+        if (WorkspaceService.Current.CurrentDocumentId is Guid documentId &&
+            WorkspaceService.Current.CurrentLayerId is ulong layerId)
         {
-            if (LayerService.Current.IsRaster(id))
+            var layer = LayerService.Current.Get(documentId, layerId);
+            if (layer?.IsRaster() ?? false)
             {
                 Mode = ToolKind.Raster;
             }
-            else if (LayerService.Current.IsVector(id))
+            else if (layer?.IsVector() ?? false)
             {
                 Mode = ToolKind.Vector;
             }
