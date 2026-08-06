@@ -83,6 +83,8 @@ public sealed class MarkService
         marks.Remove(mark!);
 
         _documentMarkMap[documentId].Remove(markId);
+
+        LabelService.Current.Remove(documentId, markId);
     }
 
     public void RemoveFromLayer(Guid documentId, ulong layerId)

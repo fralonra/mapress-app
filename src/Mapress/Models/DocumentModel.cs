@@ -87,6 +87,12 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
+    public void TryMoveLayer(ulong from, ulong to)
+    {
+        Data.MoveLayer(from, to);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
     public ulong? TryNewLayerRaster()
     {
         return Data.NewLayerRaster();

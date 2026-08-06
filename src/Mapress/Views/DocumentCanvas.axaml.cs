@@ -3,7 +3,6 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Mapress.Common;
 using Mapress.Controls;
 using Mapress.Services;
 using Mapress.ViewModels;
@@ -20,13 +19,13 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
     {
         InitializeComponent();
 
-        DrawingArea.KeyDown += DrawingAreaKeyDown;
-        DrawingArea.KeyUp += DrawingAreaKeyUp;
-        DrawingArea.PaperPointerDown += DrawingAreaPaperPointerDown;
-        DrawingArea.PaperPointerMove += DrawingAreaPaperPointerMove;
-        DrawingArea.PaperPointerUp += DrawingAreaPaperPointerUp;
-        DrawingArea.PointerEntered += DrawingAreaPointerEntered;
-        DrawingArea.PointerWheelChanged += DrawingAreaPointerWheelChanged;
+        DrawingArea.KeyDown += OnDrawingAreaKeyDown;
+        DrawingArea.KeyUp += OnDrawingAreaKeyUp;
+        DrawingArea.PaperPointerDown += OnDrawingAreaPaperPointerDown;
+        DrawingArea.PaperPointerMove += OnDrawingAreaPaperPointerMove;
+        DrawingArea.PaperPointerUp += OnDrawingAreaPaperPointerUp;
+        DrawingArea.PointerEntered += OnDrawingAreaPointerEntered;
+        DrawingArea.PointerWheelChanged += OnDrawingAreaPointerWheelChanged;
 
         var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
@@ -60,7 +59,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         ViewModel?.SetViewport(DrawingArea.Bounds);
     }
 
-    private void DrawingAreaKeyDown(object? sender, KeyEventArgs e)
+    private void OnDrawingAreaKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyModifiers.HasFlag(KeyModifiers.None))
         {
@@ -109,12 +108,12 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         ViewModel?.HandleKeyDown(e.Key, e.KeyModifiers);
     }
 
-    private void DrawingAreaKeyUp(object? sender, KeyEventArgs e)
+    private void OnDrawingAreaKeyUp(object? sender, KeyEventArgs e)
     {
         ViewModel?.HandleKeyUp(e.Key, e.KeyModifiers);
     }
 
-    private void DrawingAreaPaperPointerDown(object? sender, PaperPointerEventArgs e)
+    private void OnDrawingAreaPaperPointerDown(object? sender, PaperPointerEventArgs e)
     {
         if (ViewModel?.HandlePaperPointerDown(e.Position) ?? false)
         {
@@ -122,7 +121,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         }
     }
 
-    private void DrawingAreaPaperPointerMove(object? sender, PaperPointerEventArgs e)
+    private void OnDrawingAreaPaperPointerMove(object? sender, PaperPointerEventArgs e)
     {
         if (ViewModel?.HandlePaperPointerMove(e.Position) ?? false)
         {
@@ -130,7 +129,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         }
     }
 
-    private void DrawingAreaPaperPointerUp(object? sender, PaperPointerEventArgs e)
+    private void OnDrawingAreaPaperPointerUp(object? sender, PaperPointerEventArgs e)
     {
         if (ViewModel?.HandlePaperPointerUp(e.Position) ?? false)
         {
@@ -138,12 +137,12 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         }
     }
 
-    private void DrawingAreaPointerEntered(object? sender, PointerEventArgs e)
+    private void OnDrawingAreaPointerEntered(object? sender, PointerEventArgs e)
     {
         ViewModel?.HandlePointerEntered(e.GetPosition(DrawingArea));
     }
 
-    private void DrawingAreaPointerWheelChanged(object? sender, PointerWheelEventArgs e)
+    private void OnDrawingAreaPointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
         if (e.Delta.Y != 0 && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {

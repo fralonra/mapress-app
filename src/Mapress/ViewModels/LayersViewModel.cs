@@ -67,6 +67,17 @@ public partial class LayersViewModel : ViewModelBase
         Disposables.Add(layersPipeline);
     }
 
+    public void MoveLayer(int from, int to)
+    {
+        var action = new MoveLayerAction("Move layer")
+        {
+            DocumentId = DocumentId,
+            From = from,
+            To = to
+        };
+        ActionService.Current?.ExecuteCommand(action);
+    }
+
     [ReactiveCommand]
     private async Task NewRasterLayerAsync()
     {

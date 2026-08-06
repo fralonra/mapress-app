@@ -112,6 +112,15 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     }
 
     /// <exception cref="Backend.Exception"></exception>
+    public void TryMoveLayer(Guid documentId, int from, int to)
+    {
+        var document = Get(documentId)!;
+        document.TryMoveLayer((ulong)from, (ulong)to);
+
+        _layerMap[documentId].Move(from, to);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
     public ulong? TryNewLayerRaster(Guid documentId)
     {
         var document = Get(documentId)!;
@@ -161,7 +170,6 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         Get(documentId)?.TryRemoveMark(markId);
 
         MarkService.Current.Remove(documentId, layerId, markId);
-        LabelService.Current.Remove(documentId, markId);
 
         DeselectMark(documentId, markId);
     }

@@ -135,6 +135,24 @@ impl Document {
         self.inner.read().size.0
     }
 
+    fn move_layer(&self, from: u64, to: u64) -> Result<(), Error> {
+        let layers = &mut self.inner.write().layers;
+
+        let from = from as usize;
+        if from >= layers.len() {
+            return Err(Error::InvalidIndex(from as u64, layers.len() as u64));
+        }
+
+        let to = to as usize;
+        if to >= layers.len() {
+            return Err(Error::InvalidIndex(to as u64, layers.len() as u64));
+        }
+
+        layers.move_index(from, to);
+
+        Ok(())
+    }
+
     fn new_layer_raster(&self) -> Result<LayerId, Error> {
         self.new_layer(true)
     }

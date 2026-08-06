@@ -42,5 +42,6 @@
     <ProjectReference Include="..\Mapress.ResourcePacker\Mapress.ResourcePacker.csproj" />
     <ProjectReference Include="..\Mapress.Settings\Mapress.Settings.csproj" />
     <ProjectReference Include="..\Mapress.Tool\Mapress.Tool.csproj" />
+    <ProjectReference Include="..\Mapress.UIKit\Mapress.UIKit.csproj" />
   </ItemGroup>
 </Project>

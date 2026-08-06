@@ -34,11 +34,11 @@ public sealed class WorkspaceService : NotifyPropChanged
             {
                 field = value;
 
-                CurrentDocument?.PropertyChanged -= DocumentPropChanged;
+                CurrentDocument?.PropertyChanged -= OnDocumentPropChanged;
                 if (value is Guid id)
                 {
                     CurrentDocument = DocumentService.Current.Get(id);
-                    CurrentDocument?.PropertyChanged += DocumentPropChanged;
+                    CurrentDocument?.PropertyChanged += OnDocumentPropChanged;
                 }
                 else
                 {
@@ -105,11 +105,11 @@ public sealed class WorkspaceService : NotifyPropChanged
             {
                 field = value;
 
-                CurrentProject?.PropertyChanged -= ProjectPropChanged;
+                CurrentProject?.PropertyChanged -= OnProjectPropChanged;
                 if (value is Guid id)
                 {
                     CurrentProject = ProjectService.Current.Get(id);
-                    CurrentProject?.PropertyChanged += ProjectPropChanged;
+                    CurrentProject?.PropertyChanged += OnProjectPropChanged;
                 }
                 else
                 {
@@ -126,7 +126,7 @@ public sealed class WorkspaceService : NotifyPropChanged
 
     private WorkspaceService() { }
 
-    private void DocumentPropChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnDocumentPropChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
@@ -136,7 +136,7 @@ public sealed class WorkspaceService : NotifyPropChanged
         }
     }
 
-    private void ProjectPropChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnProjectPropChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {

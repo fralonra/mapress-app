@@ -7,11 +7,15 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using Mapress.Common;
 using Mapress.Services;
 using Mapress.Tool;
 
 namespace Mapress.Controls;
+
+public class PaperPointerEventArgs(RoutedEvent routedEvent, Point position) : RoutedEventArgs(routedEvent)
+{
+    public Point Position { get; set; } = position;
+}
 
 public sealed class DrawingArea : Control
 {

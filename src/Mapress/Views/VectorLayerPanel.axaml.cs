@@ -9,16 +9,14 @@ public partial class VectorLayerPanel : UserControl
     {
         InitializeComponent();
 
-        ListBox.PointerPressed += ListBoxPointerPressed;
+        ListBox.PointerPressed += OnListBoxPointerPressed;
     }
 
-    private void ListBoxPointerPressed(object? sender, PointerPressedEventArgs e)
+    private void OnListBoxPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         var listbox = (ListBox)sender!;
 
-        var point = e.GetCurrentPoint(listbox);
-        var clickedElement = listbox.InputHitTest(point.Position);
-
+        var clickedElement = listbox.InputHitTest(e.GetPosition(listbox));
         if (clickedElement is null)
         {
             listbox.SelectedItem = null;

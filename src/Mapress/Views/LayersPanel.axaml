@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LayersViewModel">
 
@@ -10,11 +11,12 @@
         Margin="8"
         RowDefinitions="*, Auto"
         RowSpacing="8">
-        <ListBox
+        <ui:DraggableList
+            x:Name="LayerList"
             Grid.Row="0"
             ItemsSource="{Binding Layers}"
             SelectedItem="{Binding SelectedLayer}">
-            <ListBox.ItemTemplate>
+            <ui:DraggableList.ItemTemplate>
                 <DataTemplate>
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <materialIcons:MaterialIcon IsVisible="{Binding IsVector}" Kind="Layers" />
@@ -34,8 +36,8 @@
                         <TextBox Text="{Binding Name}" />
                     </StackPanel>
                 </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+            </ui:DraggableList.ItemTemplate>
+        </ui:DraggableList>
 
         <StackPanel
             Grid.Row="1"

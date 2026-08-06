@@ -1054,6 +1054,8 @@ static class _UniFFILib {
     
     
     
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1301,6 +1303,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_fn_method_document_get_width(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_document_move_layer(ulong @ptr,ulong @from,ulong @to,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3753,6 +3766,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_document_move_layer(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_document_new_layer_raster(
     );
 
@@ -5228,6 +5252,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_move_layer();
+            if (checksum != 65274) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_move_layer` checksum `65274`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_new_layer_raster();
             if (checksum != 64649) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_new_layer_raster` checksum `64649`, library returned `{checksum}`");
@@ -6366,6 +6396,8 @@ public interface IDocument {
     string GetName();
     ushort GetWidth();
     /// <exception cref="Exception"></exception>
+    void MoveLayer(ulong @from, ulong @to);
+    /// <exception cref="Exception"></exception>
     ulong NewLayerRaster();
     /// <exception cref="Exception"></exception>
     ulong NewLayerVector();
@@ -6538,6 +6570,16 @@ public class Document : IDocument, IDisposable {
     _UniFFILib.uniffi_backend_fn_method_document_get_width(thisPtr,  ref _status)
 )));
     }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void MoveLayer(ulong @from, ulong @to) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_document_move_layer(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@from), FfiConverterUInt64.INSTANCE.Lower(@to), ref _status)
+));
+    }
+    
     
     
     /// <exception cref="Exception"></exception>

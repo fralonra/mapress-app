@@ -2,6 +2,7 @@ using System;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
 using Mapress.Services;
+using Mapress.UIKit.Controls;
 using Mapress.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
@@ -13,6 +14,8 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
     public LayersPanel()
     {
         InitializeComponent();
+
+        LayerList.ItemMoved += OnLayerListItemMoved;
 
         var vmPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
@@ -37,5 +40,10 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
 
             vmPipeline.DisposeWith(d);
         });
+    }
+
+    private void OnLayerListItemMoved(object? sender, ItemMovedEventArgs e)
+    {
+        ViewModel?.MoveLayer(e.From, e.To);
     }
 }
