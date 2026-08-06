@@ -7,21 +7,46 @@ using DynamicData.Binding;
 using Mapress.Actions;
 using Mapress.Services;
 using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
 public partial class ActionBarViewModel : ViewModelBase
 {
     private IDisposable? _historyPipeline;
+    private IDisposable? _historyCursorPipeline;
 
     public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
 
     private ReadOnlyObservableCollection<ActionViewModel> _history;
     public ReadOnlyObservableCollection<ActionViewModel> History => _history;
 
+    [Reactive] private int _currentHistory = -1;
 
     public ActionBarViewModel()
     {
+        this.WhenAnyValue(x => x.CurrentHistory)
+            .Subscribe(value =>
+            {
+                var service = ActionService.Current;
+                if (service is null)
+                {
+                    return;
+                }
+
+                while (service.Cursor != value)
+                {
+                    if (service.Cursor > value)
+                    {
+                        service.Undo();
+                    }
+                    else
+                    {
+                        service.Redo();
+                    }
+                }
+            });
+
         var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
@@ -31,9 +56,9 @@ public partial class ActionBarViewModel : ViewModelBase
 
                 if (value is Guid documentId)
                 {
-                    var action = DocumentService.Current.GetActions(documentId);
+                    var service = DocumentService.Current.GetActions(documentId);
 
-                    _historyPipeline = action.History()
+                    _historyPipeline = service.History()
                         .ToObservableChangeSet()
                         .Transform(x =>
                         {
@@ -42,16 +67,29 @@ public partial class ActionBarViewModel : ViewModelBase
                             {
                                 label = actionBase.Label;
                             }
-                            return new ActionViewModel(x, label, false);
+                            return new ActionViewModel(x, label);
                         })
                         .ObserveOn(RxApp.MainThreadScheduler)
                         .Bind(out _history)
                         .Subscribe();
+                    _historyCursorPipeline = service
+                        .WhenAnyValue(x => x.Cursor)
+                        .Subscribe(value =>
+                        {
+                            for (var i = 0; i < History.Count; i++)
+                            {
+                                History[i].IsCurrent = i == value;
+                                History[i].IsDone = i <= value;
+                            }
+
+                            CurrentHistory = value;
+                        });
                 }
             });
         this.WhenActivated(d =>
         {
             _historyPipeline?.DisposeWith(d);
+            _historyCursorPipeline?.DisposeWith(d);
             documentPipeline.DisposeWith(d);
         });
     }

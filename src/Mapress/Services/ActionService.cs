@@ -29,6 +29,11 @@ public sealed class ActionService : NotifyPropChanged
         }
     }
 
+    public ActionService()
+    {
+        Cursor = Count - 1;
+    }
+
     public void ExecuteCommand(IAction command)
     {
         command.Execute();
@@ -46,6 +51,7 @@ public sealed class ActionService : NotifyPropChanged
         {
             _actions.Add(command);
             Cursor = Count - 1;
+            OnPropChanged(nameof(Cursor));
             OnPropChanged(nameof(CanUndo));
         }
     }
@@ -63,6 +69,7 @@ public sealed class ActionService : NotifyPropChanged
         }
 
         Cursor += 1;
+        OnPropChanged(nameof(Cursor));
 
         _actions.ElementAt(Cursor).Execute();
 
@@ -80,6 +87,7 @@ public sealed class ActionService : NotifyPropChanged
         _actions.ElementAt(Cursor).Undo();
 
         Cursor -= 1;
+        OnPropChanged(nameof(Cursor));
 
         OnPropChanged(nameof(CanUndo));
         OnPropChanged(nameof(CanRedo));

@@ -13,8 +13,16 @@
         <Style Selector="Button:disabled /template/ ContentPresenter">
             <Setter Property="Background" Value="Transparent" />
         </Style>
+
         <Style Selector="FlyoutPresenter">
             <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="FlyoutPresenter TextBlock.undone">
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="FontStyle" Value="Italic" />
+        </Style>
+        <Style Selector="FlyoutPresenter TextBlock.current">
+            <Setter Property="FontWeight" Value="Bold" />
         </Style>
     </UserControl.Styles>
 
@@ -41,10 +49,13 @@
         <Button Content="{materialIcons:MaterialIconExt Kind=History}" ToolTip.Tip="History">
             <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedLeft">
-                    <ListBox ItemsSource="{Binding History}">
+                    <ListBox ItemsSource="{Binding History}" SelectedIndex="{Binding CurrentHistory}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Label}" />
+                                <TextBlock
+                                    Classes.current="{Binding IsCurrent}"
+                                    Classes.undone="{Binding !IsDone}"
+                                    Text="{Binding Label}" />
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
