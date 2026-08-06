@@ -22,6 +22,7 @@ public partial class ActionBarViewModel : ViewModelBase
     public ReadOnlyObservableCollection<ActionViewModel> History => _history;
 
     [Reactive] private int _currentHistory = -1;
+    [Reactive] private bool _isUnchanged;
 
     public ActionBarViewModel()
     {
@@ -45,6 +46,8 @@ public partial class ActionBarViewModel : ViewModelBase
                         service.Redo();
                     }
                 }
+
+                IsUnchanged = value == -1;
             });
 
         var documentPipeline = WorkspaceService.Current
@@ -92,5 +95,11 @@ public partial class ActionBarViewModel : ViewModelBase
             _historyCursorPipeline?.DisposeWith(d);
             documentPipeline.DisposeWith(d);
         });
+    }
+
+    [ReactiveCommand]
+    private void Reset()
+    {
+        CurrentHistory = -1;
     }
 }

@@ -49,16 +49,21 @@
         <Button Content="{materialIcons:MaterialIconExt Kind=History}" ToolTip.Tip="History">
             <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedLeft">
-                    <ListBox ItemsSource="{Binding History}" SelectedIndex="{Binding CurrentHistory}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock
-                                    Classes.current="{Binding IsCurrent}"
-                                    Classes.undone="{Binding !IsDone}"
-                                    Text="{Binding Label}" />
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
+                    <StackPanel>
+                        <Button Padding="12" Command="{Binding ResetCommand}">
+                            <TextBlock Classes.current="{Binding IsUnchanged}" Text="[Unchanged]" />
+                        </Button>
+                        <ListBox ItemsSource="{Binding History}" SelectedIndex="{Binding CurrentHistory}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock
+                                        Classes.current="{Binding IsCurrent}"
+                                        Classes.undone="{Binding !IsDone}"
+                                        Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
                 </Flyout>
             </Button.Flyout>
         </Button>
