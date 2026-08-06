@@ -1,6 +1,7 @@
 using System;
-using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
+using System.Reactive.Linq;
 using Mapress.Actions;
 using Mapress.Common;
 
@@ -8,11 +9,13 @@ namespace Mapress.Services;
 
 public sealed class ActionService : NotifyPropChanged
 {
-    private readonly Stack<IAction> _redoStack = new();
-    private readonly Stack<IAction> _undoStack = new();
+    private readonly ObservableCollection<IAction> _actions = [];
 
-    public bool CanRedo => _redoStack.Count > 0;
-    public bool CanUndo => _undoStack.Count > 0;
+    public int Count => _actions.Count;
+    public int Cursor { get; private set; }
+
+    public bool CanRedo => Count > 0 && Cursor < Count - 1;
+    public bool CanUndo => Count > 0 && Cursor >= 0;
 
     public static ActionService? Current
     {
@@ -30,14 +33,26 @@ public sealed class ActionService : NotifyPropChanged
     {
         command.Execute();
 
-        _redoStack.Clear();
-        OnPropChanged(nameof(CanRedo));
-
-        if (_undoStack.FirstOrDefault() != command)
+        if (Cursor < Count - 1)
         {
-            _undoStack.Push(command);
+            while (Cursor < Count - 1)
+            {
+                _actions.RemoveAt(Count - 1);
+            }
+            OnPropChanged(nameof(CanRedo));
+        }
+
+        if (_actions.ElementAtOrDefault(Cursor) != command)
+        {
+            _actions.Add(command);
+            Cursor = Count - 1;
             OnPropChanged(nameof(CanUndo));
         }
+    }
+
+    public ReadOnlyObservableCollection<IAction> History()
+    {
+        return new(_actions);
     }
 
     public void Redo()
@@ -47,11 +62,11 @@ public sealed class ActionService : NotifyPropChanged
             return;
         }
 
-        var command = _redoStack.Pop();
-        command.Execute();
-        OnPropChanged(nameof(CanRedo));
+        Cursor += 1;
 
-        _undoStack.Push(command);
+        _actions.ElementAt(Cursor).Execute();
+
+        OnPropChanged(nameof(CanRedo));
         OnPropChanged(nameof(CanUndo));
     }
 
@@ -62,11 +77,11 @@ public sealed class ActionService : NotifyPropChanged
             return;
         }
 
-        var command = _undoStack.Pop();
-        command.Undo();
-        OnPropChanged(nameof(CanUndo));
+        _actions.ElementAt(Cursor).Undo();
 
-        _redoStack.Push(command);
+        Cursor -= 1;
+
+        OnPropChanged(nameof(CanUndo));
         OnPropChanged(nameof(CanRedo));
     }
 }
