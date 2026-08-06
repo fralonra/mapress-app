@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -16,6 +15,8 @@ public class ItemMovedEventArgs(RoutedEvent routedEvent, int from, int to) : Rou
 
 public sealed class DraggableList : ListBox
 {
+    private static readonly double MinDragDistance = 4;
+
     public static readonly RoutedEvent<ItemMovedEventArgs> ItemMovedEvent =
     RoutedEvent.Register<DraggableList, ItemMovedEventArgs>(nameof(ItemMoved), RoutingStrategies.Bubble);
     public event EventHandler<ItemMovedEventArgs> ItemMoved
@@ -24,10 +25,13 @@ public sealed class DraggableList : ListBox
         remove => RemoveHandler(ItemMovedEvent, value);
     }
 
+    private bool _isDragging;
+
     private int? _from;
     private int? _to;
 
     private ListBoxItem? _hoveredItem;
+    private PointerPressedEventArgs? _pressedEvent;
 
     protected override Type StyleKeyOverride => typeof(DraggableList);
 
@@ -35,11 +39,19 @@ public sealed class DraggableList : ListBox
     {
         DragDrop.SetAllowDrop(this, true);
         DragDrop.AddDragOverHandler(this, DragOver);
-        AddHandler(PointerPressedEvent, OnPointerPressedHandlerAsync, RoutingStrategies.Tunnel);
+
+        AddHandler(PointerPressedEvent, OnPointerPressedHandler, RoutingStrategies.Tunnel);
+        AddHandler(PointerReleasedEvent, OnPointerReleasedHandler, RoutingStrategies.Tunnel);
+        PointerMoved += OnPointerMovedHandlerAsync;
     }
 
     private void DragOver(object? sender, DragEventArgs e)
     {
+        if (!_isDragging || _pressedEvent is null)
+        {
+            return;
+        }
+
         var item = ((Visual?)e.Source).FindAncestorOfType<ListBoxItem>();
         if (item != _hoveredItem && _hoveredItem is not null)
         {
@@ -85,24 +97,31 @@ public sealed class DraggableList : ListBox
         _hoveredItem.Classes.Set("insert-below", !isTopHalf);
     }
 
-    private async Task OnPointerPressedHandlerAsync(object? sender, PointerPressedEventArgs e)
+    private async void OnPointerMovedHandlerAsync(object? sender, PointerEventArgs e)
     {
-        if (!e.Pointer.IsPrimary)
+        if (_isDragging || _pressedEvent is null)
         {
             return;
         }
 
-        var item = ((Visual?)e.Source).FindAncestorOfType<ListBoxItem>();
+        var pressedPosition = _pressedEvent.GetPosition(this);
+        var currentPosition = e.GetPosition(this);
+        if (Math.Abs(currentPosition.X - pressedPosition.X) <= MinDragDistance ||
+            Math.Abs(currentPosition.Y - pressedPosition.Y) <= MinDragDistance)
+        {
+            return;
+        }
+
+        var item = ((Visual?)_pressedEvent.Source).FindAncestorOfType<ListBoxItem>();
         if (item is null)
         {
             return;
         }
 
-        _hoveredItem = item;
+        _isDragging = true;
         _from = IndexFromContainer(item);
-        _to = _from;
 
-        var result = await DragDrop.DoDragDropAsync(e, new DataTransfer(), DragDropEffects.Copy | DragDropEffects.Move);
+        var result = await DragDrop.DoDragDropAsync(_pressedEvent, new DataTransfer(), DragDropEffects.Move);
 
         if (result == DragDropEffects.Move)
         {
@@ -120,8 +139,27 @@ public sealed class DraggableList : ListBox
             _to = null;
 
             ClearIndicator();
+            _isDragging = false;
             _hoveredItem = null;
+            _pressedEvent = null;
         }
+    }
+
+    private void OnPointerPressedHandler(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.Pointer.IsPrimary)
+        {
+            return;
+        }
+
+        _pressedEvent = e;
+    }
+
+    private void OnPointerReleasedHandler(object? sender, PointerEventArgs e)
+    {
+        _isDragging = false;
+        _hoveredItem = null;
+        _pressedEvent = null;
     }
 
     private void ClearIndicator()
