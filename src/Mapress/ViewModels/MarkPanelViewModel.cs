@@ -23,13 +23,11 @@ public partial class MarkPanelViewModel : ViewModelBase
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
             {
-                if (value is null)
+                _marksPipeline?.Dispose();
+                _marksPipeline = null;
+
+                if (value is Guid documentId)
                 {
-                    _marksPipeline?.Dispose();
-                }
-                else
-                {
-                    var documentId = (Guid)value;
                     _marksPipeline = DocumentService.Current.GetSelectedMarks(documentId)
                         .ToObservableChangeSet()
                         .ToCollection()

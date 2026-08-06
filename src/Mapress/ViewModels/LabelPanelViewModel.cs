@@ -24,13 +24,11 @@ public partial class LabelPanelViewModel : ViewModelBase
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
             {
-                if (value is null)
+                _labelsPipeline?.Dispose();
+                _labelsPipeline = null;
+
+                if (value is Guid documentId)
                 {
-                    _labelsPipeline?.Dispose();
-                }
-                else
-                {
-                    var documentId = (Guid)value;
                     _labelsPipeline = DocumentService.Current.GetSelectedMarks(documentId)
                         .ToObservableChangeSet()
                         .ToCollection()

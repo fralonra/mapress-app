@@ -75,13 +75,11 @@ public partial class ToolBoxViewModel : ViewModelBase
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
             {
-                if (value is null)
+                _selectedMarkPipeline?.Dispose();
+                _selectedMarkPipeline = null;
+
+                if (value is Guid documentId)
                 {
-                    _selectedMarkPipeline?.Dispose();
-                }
-                else
-                {
-                    var documentId = (Guid)value;
                     _selectedMarkPipeline = DocumentService.Current.GetSelectedMarks(documentId)
                         .ToObservableChangeSet()
                         .ToCollection()
