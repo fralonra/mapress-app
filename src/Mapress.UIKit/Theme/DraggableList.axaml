@@ -1,0 +1,26 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Mapress.UIKit">
+
+    <ControlTheme
+        x:Key="{x:Type ui:DraggableList}"
+        BasedOn="{StaticResource {x:Type ListBox}}"
+        TargetType="ui:DraggableList">
+
+        <Setter Property="ItemContainerTheme">
+            <ControlTheme BasedOn="{StaticResource {x:Type ListBoxItem}}" TargetType="ListBoxItem">
+                <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+
+                <Style Selector="^.insert-above">
+                    <Setter Property="BorderThickness" Value="0,2,0,0" />
+                </Style>
+                <Style Selector="^.insert-below">
+                    <Setter Property="BorderThickness" Value="0,0,0,2" />
+                </Style>
+            </ControlTheme>
+        </Setter>
+
+    </ControlTheme>
+
+</ResourceDictionary>
