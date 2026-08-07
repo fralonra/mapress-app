@@ -79,13 +79,13 @@ public sealed class DraggableList : ListBox
         }
         else
         {
-            if (_from < index)
+            if (_from > index)
             {
-                _to = index;
+                _to = index + 1;
             }
             else
             {
-                _to = index + 1;
+                _to = index;
             }
         }
 
