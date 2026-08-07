@@ -140,6 +140,7 @@ public partial class LayersViewModel : ViewModelBase
                 new RemoveLayerAction("Remove layer")
                 {
                     DocumentId = DocumentId,
+                    Index = (ulong)Layers.IndexOf(SelectedLayer),
                     LayerId = SelectedLayer.Id
                 });
 

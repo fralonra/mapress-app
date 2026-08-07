@@ -21,7 +21,7 @@ pub struct Document {
 
 #[uniffi::export]
 impl Document {
-    fn add_layer(&self, layer: &Layer) -> Result<(), Error> {
+    fn add_layer(&self, index: u64, layer: &Layer) -> Result<(), Error> {
         if self.layer_id_factory.write().take_up(layer.id).is_err() {
             return Err(Error::LayerAlreadyExisted(layer.id));
         }
@@ -47,7 +47,8 @@ impl Document {
             .inner
             .write()
             .layers
-            .insert(layer.id, layer.inner.clone())
+            .insert_before(index as usize, layer.id, layer.inner.clone())
+            .1
             .is_some()
         {
             unreachable!()
@@ -56,7 +57,7 @@ impl Document {
         Ok(())
     }
 
-    fn add_mark(&self, layer_id: LayerId, mark: &Mark) -> Result<(), Error> {
+    fn add_mark(&self, layer_id: LayerId, index: u64, mark: &Mark) -> Result<(), Error> {
         if self.mark_id_factory.write().take_up(mark.id).is_err() {
             return Err(Error::MarkAlreadyExisted(mark.id));
         }
@@ -74,7 +75,12 @@ impl Document {
             return Err(Error::UnmatchedLayerType);
         };
 
-        if data.marks.insert(mark.id, mark.inner.clone()).is_some() {
+        if data
+            .marks
+            .insert_before(index as usize, mark.id, mark.inner.clone())
+            .1
+            .is_some()
+        {
             unreachable!()
         }
 

@@ -1227,7 +1227,7 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     void uniffi_backend_fn_method_document_add_layer(ulong @ptr,ulong @layer,ref UniffiRustCallStatus _uniffi_out_err
+     void uniffi_backend_fn_method_document_add_layer(ulong @ptr,ulong @index,ulong @layer,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -1238,7 +1238,7 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     void uniffi_backend_fn_method_document_add_mark(ulong @ptr,ulong @layerId,ulong @mark,ref UniffiRustCallStatus _uniffi_out_err
+     void uniffi_backend_fn_method_document_add_mark(ulong @ptr,ulong @layerId,ulong @index,ulong @mark,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -5229,14 +5229,14 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_add_layer();
-            if (checksum != 25363) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_add_layer` checksum `25363`, library returned `{checksum}`");
+            if (checksum != 15437) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_add_layer` checksum `15437`, library returned `{checksum}`");
             }
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_add_mark();
-            if (checksum != 24234) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_add_mark` checksum `24234`, library returned `{checksum}`");
+            if (checksum != 40551) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_add_mark` checksum `40551`, library returned `{checksum}`");
             }
         }
         {
@@ -6414,9 +6414,9 @@ class FfiConverterTypeBlockElement: FfiConverter<BlockElement, ulong> {
 
 public interface IDocument {
     /// <exception cref="Exception"></exception>
-    void AddLayer(Layer @layer);
+    void AddLayer(ulong @index, Layer @layer);
     /// <exception cref="Exception"></exception>
-    void AddMark(ulong @layerId, Mark @mark);
+    void AddMark(ulong @layerId, ulong @index, Mark @mark);
     ushort GetHeight();
     /// <exception cref="Exception"></exception>
     Layer GetLayer(ulong @id);
@@ -6533,20 +6533,20 @@ public class Document : IDocument, IDisposable {
 
     
     /// <exception cref="Exception"></exception>
-    public void AddLayer(Layer @layer) {
+    public void AddLayer(ulong @index, Layer @layer) {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_document_add_layer(thisPtr, FfiConverterTypeLayer.INSTANCE.Lower(@layer), ref _status)
+    _UniFFILib.uniffi_backend_fn_method_document_add_layer(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), FfiConverterTypeLayer.INSTANCE.Lower(@layer), ref _status)
 ));
     }
     
     
     
     /// <exception cref="Exception"></exception>
-    public void AddMark(ulong @layerId, Mark @mark) {
+    public void AddMark(ulong @layerId, ulong @index, Mark @mark) {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_document_add_mark(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@layerId), FfiConverterTypeMark.INSTANCE.Lower(@mark), ref _status)
+    _UniFFILib.uniffi_backend_fn_method_document_add_mark(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@layerId), FfiConverterUInt64.INSTANCE.Lower(@index), FfiConverterTypeMark.INSTANCE.Lower(@mark), ref _status)
 ));
     }
     

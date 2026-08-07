@@ -63,15 +63,15 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public void TryAddLayer(Layer layer)
+    public void TryAddLayer(ulong index, Layer layer)
     {
-        Data.AddLayer(layer);
+        Data.AddLayer(index, layer);
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public void TryAddMark(ulong layerId, Mark mark)
+    public void TryAddMark(ulong layerId, ulong index, Mark mark)
     {
-        Data.AddMark(layerId, mark);
+        Data.AddMark(layerId, index, mark);
     }
 
     /// <exception cref="Backend.Exception"></exception>

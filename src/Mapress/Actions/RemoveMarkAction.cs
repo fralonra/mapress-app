@@ -9,6 +9,7 @@ public sealed class RemoveMarkAction(string label) : ActionBase(label)
     private Mark? _mark;
 
     public required Guid DocumentId;
+    public required ulong Index;
     public required ulong LayerId;
     public required ulong MarkId;
 
@@ -25,6 +26,6 @@ public sealed class RemoveMarkAction(string label) : ActionBase(label)
             throw new ApplicationException($"Failed to undo {typeof(RemoveMarkAction)}: mark is null");
         }
 
-        DocumentService.Current.TryAddMark(DocumentId, LayerId, _mark);
+        DocumentService.Current.TryAddMark(DocumentId, LayerId, Index, _mark);
     }
 }

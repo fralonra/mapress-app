@@ -33,11 +33,14 @@ public abstract partial class MarkViewModel : ViewModelBase
         if (result == true)
         {
             var workspace = WorkspaceService.Current;
+            var documentId = (Guid)workspace.CurrentDocumentId!;
+            var layerId = (ulong)workspace.CurrentLayerId!;
             ActionService.Current?.ExecuteCommand(
                 new RemoveMarkAction("Remove mark")
                 {
-                    DocumentId = (Guid)workspace.CurrentDocumentId!,
-                    LayerId = (ulong)workspace.CurrentLayerId!,
+                    DocumentId = documentId,
+                    Index = (ulong)LayerService.Current.GetMarkIndex(documentId, layerId, Id),
+                    LayerId = layerId,
                     MarkId = Id
                 });
 

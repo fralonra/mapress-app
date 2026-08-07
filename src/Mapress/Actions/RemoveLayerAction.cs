@@ -9,6 +9,7 @@ public sealed class RemoveLayerAction(string label) : ActionBase(label)
     private Layer? _layer;
 
     public required Guid DocumentId;
+    public required ulong Index;
     public required ulong LayerId;
 
     public override void Execute()
@@ -24,6 +25,6 @@ public sealed class RemoveLayerAction(string label) : ActionBase(label)
             throw new ApplicationException($"Failed to undo {typeof(RemoveLayerAction)}: layer is null");
         }
 
-        DocumentService.Current.TryAddLayer(DocumentId, _layer);
+        DocumentService.Current.TryAddLayer(DocumentId, Index, _layer);
     }
 }

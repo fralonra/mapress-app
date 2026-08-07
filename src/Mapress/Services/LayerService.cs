@@ -20,6 +20,11 @@ public sealed class LayerService
         return _layerMap.GetValueOrDefault(documentId)?.GetValueOrDefault(layerId);
     }
 
+    public int GetMarkIndex(Guid documentId, ulong layerId, ulong markId)
+    {
+        return _markMap[documentId][layerId].IndexOf(markId);
+    }
+
     public ReadOnlyObservableCollection<ulong> GetMarks(Guid documentId, ulong layerId)
     {
         return new(_markMap[documentId][layerId]);
@@ -69,6 +74,16 @@ public sealed class LayerService
         MarkService.Current.Register(documentId, mark);
 
         _markMap[documentId][layerId].Add(mark.GetId());
+    }
+
+    public void RegisterMarkAtIndex(Guid documentId, ulong layerId, ulong index, Mark mark)
+    {
+        RegisterMark(documentId, layerId, mark);
+
+        if ((ulong)_markMap[documentId][layerId].Count - 1 != index)
+        {
+            _markMap[documentId][layerId].Move(_markMap[documentId][layerId].Count - 1, (int)index);
+        }
     }
 
     public void Remove(Guid documentId, ulong layerId)

@@ -90,21 +90,26 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public void TryAddLayer(Guid documentId, Layer layer)
+    public void TryAddLayer(Guid documentId, ulong index, Layer layer)
     {
         var document = Get(documentId)!;
-        document.TryAddLayer(layer);
+        document.TryAddLayer(index, layer);
 
         RegisterLayer(documentId, layer);
+
+        if ((ulong)_layerMap[documentId].Count - 1 != index)
+        {
+            _layerMap[documentId].Move(_layerMap[documentId].Count - 1, (int)index);
+        }
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public void TryAddMark(Guid documentId, ulong layerId, Mark mark)
+    public void TryAddMark(Guid documentId, ulong layerId, ulong index, Mark mark)
     {
         var document = Get(documentId)!;
-        document.TryAddMark(layerId, mark);
+        document.TryAddMark(layerId, index, mark);
 
-        LayerService.Current.RegisterMark(documentId, layerId, mark);
+        LayerService.Current.RegisterMarkAtIndex(documentId, layerId, index, mark);
     }
 
     /// <exception cref="Backend.Exception"></exception>
