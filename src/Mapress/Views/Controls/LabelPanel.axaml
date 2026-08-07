@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:Mapress.Controls"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LabelPanelViewModel">
 
@@ -22,6 +23,29 @@
                         Maximum="96"
                         Minimum="4"
                         Value="{Binding FontSize}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="1">
+                        <ToggleButton
+                            Command="{Binding AlignLeftCommand}"
+                            Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignLeft}"
+                            IsChecked="{Binding IsAlignLeft}"
+                            ToolTip.Tip="Align to Left" />
+                        <ToggleButton
+                            Command="{Binding AlignRightCommand}"
+                            Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignRight}"
+                            IsChecked="{Binding IsAlignRight}"
+                            ToolTip.Tip="Align to Right" />
+                        <ToggleButton
+                            Command="{Binding AlignTopCommand}"
+                            Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignTop}"
+                            IsChecked="{Binding IsAlignTop}"
+                            ToolTip.Tip="Align to Top" />
+                        <ToggleButton
+                            Command="{Binding AlignBottomCommand}"
+                            Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignBottom}"
+                            IsChecked="{Binding IsAlignBottom}"
+                            ToolTip.Tip="Align to Bottom" />
+                    </StackPanel>
                 </StackPanel>
 
             </DataTemplate>

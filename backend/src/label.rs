@@ -3,7 +3,7 @@ use std::sync::Arc;
 use mapress_core::{styles::label::LabelStyle, vector::mark};
 use parking_lot::RwLock;
 
-use crate::color::Color;
+use crate::{color::Color, label_position::LabelPosition};
 
 #[derive(uniffi::Object)]
 pub struct Label {
@@ -34,6 +34,10 @@ impl Label {
             .style
             .as_ref()
             .map(|style| style.font.size)
+    }
+
+    fn get_position(&self) -> LabelPosition {
+        LabelPosition::from(&self.inner.read().position)
     }
 
     fn get_text(&self) -> String {
@@ -73,6 +77,9 @@ impl Label {
         }
     }
 
+    fn set_position(&self, position: LabelPosition) {
+        self.inner.write().position = position.into();
+    }
     fn set_text(&self, text: String) {
         self.inner.write().text = text;
     }

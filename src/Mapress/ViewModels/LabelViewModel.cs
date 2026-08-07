@@ -17,6 +17,7 @@ public partial class LabelViewModel : ViewModelBase
     private readonly LabelStyle? _symbolStyle;
 
     private ModifyLabelAction? _action;
+    private LabelModel _data;
     private bool _syncAction = false;
     private bool _syncModel = false;
 
@@ -24,11 +25,18 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private double _fontSize;
     [Reactive] private string _text;
 
+    [Reactive] private bool _isAlignLeft;
+    [Reactive] private bool _isAlignTop;
+    [Reactive] private bool _isAlignRight;
+    [Reactive] private bool _isAlignBottom;
+
     public LabelViewModel(Guid documentId, ulong markId, LabelModel data, LabelStyle? symbolStyle)
     {
         _documentId = documentId;
         _markId = markId;
         _symbolStyle = symbolStyle;
+
+        _data = data;
 
         // TODO match family
         FontFamily = data.FontFamily ?? _symbolStyle?.Family ?? string.Empty;
@@ -116,6 +124,38 @@ public partial class LabelViewModel : ViewModelBase
                     _syncAction = true;
                 }
             });
+        var positionPipeline = data
+            .WhenAnyValue(x => x.Position)
+            .Subscribe(value =>
+            {
+                switch (value)
+                {
+                    case LabelPosition.AlignBottom(_):
+                        IsAlignLeft = false;
+                        IsAlignTop = false;
+                        IsAlignRight = false;
+                        IsAlignBottom = true;
+                        break;
+                    case LabelPosition.AlignLeft(_):
+                        IsAlignLeft = true;
+                        IsAlignTop = false;
+                        IsAlignRight = false;
+                        IsAlignBottom = false;
+                        break;
+                    case LabelPosition.AlignRight(_):
+                        IsAlignLeft = false;
+                        IsAlignTop = false;
+                        IsAlignRight = true;
+                        IsAlignBottom = false;
+                        break;
+                    case LabelPosition.AlignTop(_):
+                        IsAlignLeft = false;
+                        IsAlignTop = true;
+                        IsAlignRight = false;
+                        IsAlignBottom = false;
+                        break;
+                }
+            });
         var textPipeline = data
             .WhenAnyValue(x => x.Text)
             .Subscribe(value => Text = value);
@@ -124,6 +164,7 @@ public partial class LabelViewModel : ViewModelBase
             .WhenAnyValue(
                 x => x.FontFamily,
                 x => x.FontSize,
+                x => x.Position,
                 x => x.Text
             )
             .Subscribe(_ => CanvasService.Current.RequestRedraw());
@@ -131,6 +172,7 @@ public partial class LabelViewModel : ViewModelBase
         {
             fontFamilyPipeline.DisposeWith(d);
             fontSizePipeline.DisposeWith(d);
+            positionPipeline.DisposeWith(d);
             textPipeline.DisposeWith(d);
             redrawPipeline.DisposeWith(d);
         });
@@ -142,6 +184,13 @@ public partial class LabelViewModel : ViewModelBase
 
         _syncAction = true;
         _syncModel = true;
+    }
+
+    private void EmitPositionChange(LabelPosition position)
+    {
+        SetupAction("Change label's position", LabelModificationType.Position);
+        _action?.SetPosition(position, _data);
+        ActionService.Current?.ExecuteCommand(_action!);
     }
 
     private void SetupAction(string label, LabelModificationType type)
@@ -156,5 +205,29 @@ public partial class LabelViewModel : ViewModelBase
                 SymbolStyle = _symbolStyle
             };
         }
+    }
+
+    [ReactiveCommand]
+    private void AlignBottom()
+    {
+        EmitPositionChange(new LabelPosition.AlignBottom(4));
+    }
+
+    [ReactiveCommand]
+    private void AlignLeft()
+    {
+        EmitPositionChange(new LabelPosition.AlignLeft(4));
+    }
+
+    [ReactiveCommand]
+    private void AlignRight()
+    {
+        EmitPositionChange(new LabelPosition.AlignRight(4));
+    }
+
+    [ReactiveCommand]
+    private void AlignTop()
+    {
+        EmitPositionChange(new LabelPosition.AlignTop(4));
     }
 }

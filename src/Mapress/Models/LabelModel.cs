@@ -31,6 +31,18 @@ public class LabelModel(Label data) : NotifyPropChanged
             }
         }
     }
+    public LabelPosition Position
+    {
+        get => Data.GetPosition();
+        set
+        {
+            if (Position != value)
+            {
+                Data.SetPosition(value);
+                OnPropChanged();
+            }
+        }
+    }
     public string Text
     {
         get => Data.GetText();

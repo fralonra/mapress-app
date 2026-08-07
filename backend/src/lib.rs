@@ -9,6 +9,7 @@ mod gradient;
 mod hit_test;
 mod io;
 mod label;
+mod label_position;
 mod label_style;
 mod layer;
 mod mark;

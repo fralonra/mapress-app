@@ -1058,6 +1058,10 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1766,6 +1770,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     RustBuffer uniffi_backend_fn_method_label_get_position(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      RustBuffer uniffi_backend_fn_method_label_get_text(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1800,6 +1815,17 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_label_set_font_size(ulong @ptr,double @size,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_label_set_position(ulong @ptr,RustBuffer @position,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4120,6 +4146,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_label_get_position(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_label_get_text(
     );
 
@@ -4154,6 +4191,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_checksum_method_label_set_font_size(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_set_position(
     );
 
     #if NET8_0_OR_GREATER
@@ -5462,6 +5510,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_position();
+            if (checksum != 2736) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_position` checksum `2736`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_text();
             if (checksum != 1223) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_text` checksum `1223`, library returned `{checksum}`");
@@ -5483,6 +5537,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_font_size();
             if (checksum != 49186) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_font_size` checksum `49186`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_position();
+            if (checksum != 36030) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_position` checksum `36030`, library returned `{checksum}`");
             }
         }
         {
@@ -6850,10 +6910,12 @@ public interface ILabel {
     Color? GetFill();
     string? GetFontFamily();
     double? GetFontSize();
+    LabelPosition GetPosition();
     string GetText();
     void SetFill(Color @fill);
     void SetFontFamily(string @family);
     void SetFontSize(double @size);
+    void SetPosition(LabelPosition @position);
     void SetText(string @text);
 }
 public class Label : ILabel, IDisposable {
@@ -6969,6 +7031,14 @@ public class Label : ILabel, IDisposable {
     }
     
     
+    public LabelPosition GetPosition() {
+        return CallWithPointer(thisPtr => FfiConverterTypeLabelPosition.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_get_position(thisPtr,  ref _status)
+)));
+    }
+    
+    
     public string GetText() {
         return CallWithPointer(thisPtr => FfiConverterString.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
@@ -6999,6 +7069,15 @@ public class Label : ILabel, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_label_set_font_size(thisPtr, FfiConverterDouble.INSTANCE.Lower(@size), ref _status)
+));
+    }
+    
+    
+    
+    public void SetPosition(LabelPosition @position) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_set_position(thisPtr, FfiConverterTypeLabelPosition.INSTANCE.Lower(@position), ref _status)
 ));
     }
     
@@ -10253,6 +10332,104 @@ class FfiConverterTypeGradientFormula: FfiConverterRustBuffer<GradientFormula> {
         switch (value) {
             case GradientFormula.Linear: stream.WriteInt(1); break;
             default: throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeGradientFormula.Write()", value));
+        }
+    }
+}
+
+
+
+
+
+
+
+public record LabelPosition {
+    
+    public record AlignLeft (
+        double V1
+    ) : LabelPosition {}
+    
+    public record AlignTop (
+        double V1
+    ) : LabelPosition {}
+    
+    public record AlignRight (
+        double V1
+    ) : LabelPosition {}
+    
+    public record AlignBottom (
+        double V1
+    ) : LabelPosition {}
+    
+
+    
+}
+
+class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
+    public static FfiConverterRustBuffer<LabelPosition> INSTANCE = new FfiConverterTypeLabelPosition();
+
+    public override LabelPosition Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1:
+                return new LabelPosition.AlignLeft(
+                    FfiConverterDouble.INSTANCE.Read(stream)
+                );
+            case 2:
+                return new LabelPosition.AlignTop(
+                    FfiConverterDouble.INSTANCE.Read(stream)
+                );
+            case 3:
+                return new LabelPosition.AlignRight(
+                    FfiConverterDouble.INSTANCE.Read(stream)
+                );
+            case 4:
+                return new LabelPosition.AlignBottom(
+                    FfiConverterDouble.INSTANCE.Read(stream)
+                );
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(LabelPosition value) {
+        switch (value) {
+            case LabelPosition.AlignLeft variant_value:
+                return 4
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.V1);
+            case LabelPosition.AlignTop variant_value:
+                return 4
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.V1);
+            case LabelPosition.AlignRight variant_value:
+                return 4
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.V1);
+            case LabelPosition.AlignBottom variant_value:
+                return 4
+                    + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.V1);
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.AllocationSize()", value));
+        }
+    }
+
+    public override void Write(LabelPosition value, BigEndianStream stream) {
+        switch (value) {
+            case LabelPosition.AlignLeft variant_value:
+                stream.WriteInt(1);
+                FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            case LabelPosition.AlignTop variant_value:
+                stream.WriteInt(2);
+                FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            case LabelPosition.AlignRight variant_value:
+                stream.WriteInt(3);
+                FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            case LabelPosition.AlignBottom variant_value:
+                stream.WriteInt(4);
+                FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.Write()", value));
         }
     }
 }
