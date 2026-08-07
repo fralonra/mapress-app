@@ -83,6 +83,28 @@ impl Layer {
         self.inner.read().is_vector()
     }
 
+    fn move_mark(&self, from: u64, to: u64) -> Result<(), Error> {
+        let LayerData::Vector(data) = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        let marks = &mut data.marks;
+
+        let from = from as usize;
+        if from >= marks.len() {
+            return Err(Error::InvalidIndex(from as u64, marks.len() as u64));
+        }
+
+        let to = to as usize;
+        if to >= marks.len() {
+            return Err(Error::InvalidIndex(to as u64, marks.len() as u64));
+        }
+
+        marks.move_index(from, to);
+
+        Ok(())
+    }
+
     fn set_name(&self, name: String) {
         self.inner.write().name = name;
     }

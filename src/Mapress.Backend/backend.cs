@@ -1056,6 +1056,8 @@ static class _UniFFILib {
     
     
     
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1941,6 +1943,17 @@ static class _UniFFILib {
     public static extern
 #endif
      sbyte uniffi_backend_fn_method_layer_is_vector(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_layer_move_mark(ulong @ptr,ulong @from,ulong @to,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4272,6 +4285,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_layer_move_mark(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_layer_set_name(
     );
 
@@ -5525,6 +5549,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_layer_is_vector();
             if (checksum != 59386) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_is_vector` checksum `59386`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_layer_move_mark();
+            if (checksum != 788) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_move_mark` checksum `788`, library returned `{checksum}`");
             }
         }
         {
@@ -7028,6 +7058,8 @@ public interface ILayer {
     bool GetVisible();
     bool IsRaster();
     bool IsVector();
+    /// <exception cref="Exception"></exception>
+    void MoveMark(ulong @from, ulong @to);
     void SetName(string @name);
     void SetOpacity(double @opacity);
     /// <exception cref="Exception"></exception>
@@ -7205,6 +7237,16 @@ public class Layer : ILayer, IDisposable {
     _UniFFILib.uniffi_backend_fn_method_layer_is_vector(thisPtr,  ref _status)
 )));
     }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void MoveMark(ulong @from, ulong @to) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_layer_move_mark(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@from), FfiConverterUInt64.INSTANCE.Lower(@to), ref _status)
+));
+    }
+    
     
     
     public void SetName(string @name) {

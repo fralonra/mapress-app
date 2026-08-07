@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:VectorLayerViewModel">
 
@@ -19,13 +20,13 @@
             <TextBlock Text="Vector" />
         </StackPanel>
 
-        <ListBox
-            x:Name="ListBox"
+        <ui:DraggableList
+            x:Name="MarkList"
             Grid.Row="1"
             ItemsSource="{Binding Marks}"
             SelectedItems="{Binding SelectedMarks}"
             SelectionMode="Multiple">
-            <ListBox.ItemTemplate>
+            <ui:DraggableList.ItemTemplate>
                 <DataTemplate>
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
                         <ContentControl Grid.Column="0" Content="{Binding}">
@@ -55,8 +56,8 @@
                         </StackPanel>
                     </Grid>
                 </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+            </ui:DraggableList.ItemTemplate>
+        </ui:DraggableList>
 
     </Grid>
 

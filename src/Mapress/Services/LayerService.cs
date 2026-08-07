@@ -15,9 +15,14 @@ public sealed class LayerService
 
     private LayerService() { }
 
-    public LayerModel? Get(Guid documentId, ulong id)
+    public LayerModel? Get(Guid documentId, ulong layerId)
     {
-        return _layerMap.GetValueOrDefault(documentId)?.GetValueOrDefault(id);
+        return _layerMap.GetValueOrDefault(documentId)?.GetValueOrDefault(layerId);
+    }
+
+    public ReadOnlyObservableCollection<ulong> GetMarks(Guid documentId, ulong layerId)
+    {
+        return new(_markMap[documentId][layerId]);
     }
 
     public ulong Register(Guid documentId, Layer data)
@@ -39,26 +44,63 @@ public sealed class LayerService
         }
         _layerMap[documentId].Add(model.Id, model);
 
-        if (!_markMap.ContainsKey(documentId))
-        {
-            _markMap.Add(documentId, []);
-        }
-
         if (model is VectorLayerModel vm)
         {
+            if (!_markMap.ContainsKey(documentId))
+            {
+                _markMap.Add(documentId, new([]));
+            }
+            if (!_markMap[documentId].ContainsKey(model.Id))
+            {
+                _markMap[documentId].Add(model.Id, new([]));
+            }
+
             foreach (var mark in vm.TryGetMarks())
             {
-                MarkService.Current.Register(documentId, model.Id, mark);
+                RegisterMark(documentId, model.Id, mark);
             }
         }
 
         return model.Id;
     }
 
-    public void Remove(Guid documentId, ulong id)
+    public void RegisterMark(Guid documentId, ulong layerId, Mark mark)
     {
-        _layerMap[documentId].Remove(id);
+        MarkService.Current.Register(documentId, mark);
 
-        MarkService.Current.RemoveFromLayer(documentId, id);
+        _markMap[documentId][layerId].Add(mark.GetId());
+    }
+
+    public void Remove(Guid documentId, ulong layerId)
+    {
+        _layerMap[documentId].Remove(layerId);
+
+        if (!_markMap.GetValueOrDefault(documentId)?.ContainsKey(layerId) ?? false)
+        {
+            return;
+        }
+
+        var marks = _markMap[documentId][layerId];
+        foreach (var markId in marks)
+        {
+            RemoveMark(documentId, layerId, markId);
+        }
+
+        _markMap[documentId].Remove(layerId);
+    }
+
+    public void RemoveMark(Guid documentId, ulong layerId, ulong markId)
+    {
+        MarkService.Current.Remove(documentId, markId);
+
+        _markMap[documentId][layerId].Remove(markId);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryMoveMark(Guid documentId, ulong layerId, int from, int to)
+    {
+        Get(documentId, layerId)!.TryMoveMark((ulong)from, (ulong)to);
+
+        _markMap[documentId][layerId].Move(from, to);
     }
 }

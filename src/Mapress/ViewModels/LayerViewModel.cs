@@ -7,6 +7,7 @@ using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
 using DynamicData.Kernel;
+using Mapress.Actions;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -178,10 +179,11 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                     _syncViewModel = true;
                 });
 
-            var marksPipeline = MarkService.Current.GetMarks(documentId, id)
+            var marksPipeline = LayerService.Current.GetMarks(documentId, id)
                 .ToObservableChangeSet()
-                .Transform(mark =>
+                .Transform(markId =>
                 {
+                    var mark = MarkService.Current.Get(documentId, markId);
                     if (mark is BlockMarkModel block)
                     {
                         return (MarkViewModel)new BlockMarkViewModel(block);
@@ -237,5 +239,17 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
             Disposables.Add(marksPipeline);
             Disposables.Add(selectedMarksPipeline);
         }
+    }
+
+    public void MoveMark(int from, int to)
+    {
+        var action = new MoveMarkAction("Move Mark")
+        {
+            DocumentId = DocumentId,
+            LayerId = Id,
+            From = from,
+            To = to
+        };
+        ActionService.Current?.ExecuteCommand(action);
     }
 }

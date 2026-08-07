@@ -67,6 +67,12 @@ public abstract class LayerModel(Layer data) : NotifyPropChanged
     {
         return Data.IsVector();
     }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryMoveMark(ulong from, ulong to)
+    {
+        Data.MoveMark(from, to);
+    }
 }
 
 public sealed class RasterLayerModel(

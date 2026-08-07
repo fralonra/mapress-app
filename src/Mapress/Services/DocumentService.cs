@@ -72,10 +72,6 @@ public class DocumentService : StoreServiceBase<DocumentModel>
 
     public ReadOnlyObservableCollection<ulong> GetLayers(Guid id)
     {
-        if (!_layerMap.ContainsKey(id))
-        {
-            _layerMap.Add(id, new([]));
-        }
         return new(_layerMap[id]);
     }
 
@@ -108,7 +104,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         var document = Get(documentId)!;
         document.TryAddMark(layerId, mark);
 
-        MarkService.Current.Register(documentId, layerId, mark);
+        LayerService.Current.RegisterMark(documentId, layerId, mark);
     }
 
     /// <exception cref="Backend.Exception"></exception>
@@ -169,7 +165,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     {
         Get(documentId)?.TryRemoveMark(markId);
 
-        MarkService.Current.Remove(documentId, layerId, markId);
+        LayerService.Current.RemoveMark(documentId, layerId, markId);
 
         DeselectMark(documentId, markId);
     }

@@ -11,6 +11,7 @@
         Margin="8"
         RowDefinitions="*, Auto"
         RowSpacing="8">
+
         <ui:DraggableList
             x:Name="LayerList"
             Grid.Row="0"
@@ -60,6 +61,7 @@
                 Content="{materialIcons:MaterialIconExt Kind=DeleteOutline}"
                 ToolTip.Tip="Remove Selected Layer" />
         </StackPanel>
+
     </Grid>
 
 </UserControl>
