@@ -1,8 +1,11 @@
 using System;
+using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Mapress.Actions;
+using Mapress.Algorithm;
+using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Views;
@@ -13,13 +16,16 @@ namespace Mapress.ViewModels;
 
 public abstract partial class MarkViewModel : ViewModelBase
 {
-    public ulong Id { get; }
+    protected MarkModel _data;
+
+    public ulong Id => _data.Id;
 
     [Reactive] private string _name = string.Empty;
 
     public MarkViewModel(MarkModel data)
     {
-        Id = data.Id;
+        _data = data;
+
         Name = $"Mark {Id}";
     }
 
@@ -57,8 +63,44 @@ public sealed partial class LabelMarkViewModel(LabelMarkModel data) : MarkViewMo
 {
 }
 
-public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewModel(data)
+public sealed partial class LineMarkViewModel : MarkViewModel
 {
+    [Reactive] private double _simplifyEpsilon = 1;
+
+    public LineMarkViewModel(LineMarkModel data) : base(data)
+    {
+        var pathPipeline = data
+            .WhenAnyValue(x => x.Path)
+            .Subscribe(value => CanvasService.Current.RequestRedraw());
+        this.WhenActivated(d => pathPipeline.DisposeWith(d));
+
+        Disposables.Add(pathPipeline);
+    }
+
+    [ReactiveCommand]
+    private void Simplify()
+    {
+        if (_data is LineMarkModel model)
+        {
+            (double, double)[] path = [.. model.Path.Select(point => (point.X, point.Y))];
+            var simplified = RamerDouglasPeucker.Simplify(new ReadOnlySpan<(double, double)>(path), SimplifyEpsilon);
+
+            if (simplified is null)
+            {
+                return;
+            }
+
+            var command = new ModifyLineAction("Simplify Line")
+            {
+                DocumentId = (Guid)WorkspaceService.Current.CurrentDocumentId!,
+                MarkId = Id
+            };
+            command.SetPath([.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
+
+            ActionService.Current?.ExecuteCommand(command);
+            CanvasService.Current.RequestRedraw();
+        }
+    }
 }
 
 public sealed partial class PointMarkViewModel : MarkViewModel
