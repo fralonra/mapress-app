@@ -143,8 +143,6 @@ public partial class LayersViewModel : ViewModelBase
                     Index = (ulong)Layers.IndexOf(SelectedLayer),
                     LayerId = SelectedLayer.Id
                 });
-
-            CanvasService.Current.RequestRedraw();
         }
     }
 }

@@ -54,6 +54,8 @@ public sealed class ActionService : NotifyPropChanged
             OnPropChanged(nameof(Cursor));
             OnPropChanged(nameof(CanUndo));
         }
+
+        CanvasService.Current.RequestRedraw();
     }
 
     public ReadOnlyObservableCollection<IAction> History()
@@ -75,6 +77,8 @@ public sealed class ActionService : NotifyPropChanged
 
         OnPropChanged(nameof(CanRedo));
         OnPropChanged(nameof(CanUndo));
+
+        CanvasService.Current.RequestRedraw();
     }
 
     public void Undo()
@@ -91,5 +95,7 @@ public sealed class ActionService : NotifyPropChanged
 
         OnPropChanged(nameof(CanUndo));
         OnPropChanged(nameof(CanRedo));
+
+        CanvasService.Current.RequestRedraw();
     }
 }

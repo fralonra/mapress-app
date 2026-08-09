@@ -49,8 +49,6 @@ public abstract partial class MarkViewModel : ViewModelBase
                     LayerId = layerId,
                     MarkId = Id
                 });
-
-            CanvasService.Current.RequestRedraw();
         }
     }
 }
@@ -63,19 +61,9 @@ public sealed partial class LabelMarkViewModel(LabelMarkModel data) : MarkViewMo
 {
 }
 
-public sealed partial class LineMarkViewModel : MarkViewModel
+public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewModel(data)
 {
     [Reactive] private double _simplifyEpsilon = 1;
-
-    public LineMarkViewModel(LineMarkModel data) : base(data)
-    {
-        var pathPipeline = data
-            .WhenAnyValue(x => x.Path)
-            .Subscribe(value => CanvasService.Current.RequestRedraw());
-        this.WhenActivated(d => pathPipeline.DisposeWith(d));
-
-        Disposables.Add(pathPipeline);
-    }
 
     [ReactiveCommand]
     private void Simplify()
@@ -98,18 +86,22 @@ public sealed partial class LineMarkViewModel : MarkViewModel
             command.SetPath([.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
 
             ActionService.Current?.ExecuteCommand(command);
-            CanvasService.Current.RequestRedraw();
         }
     }
 }
 
 public sealed partial class PointMarkViewModel : MarkViewModel
 {
+    private IAction? _action;
+    private readonly Guid _documentId;
+
     [Reactive] private double _x;
     [Reactive] private double _y;
 
     public PointMarkViewModel(PointMarkModel data) : base(data)
     {
+        _documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+
         var position = data.Position;
         X = position.X;
         Y = position.Y;
@@ -118,9 +110,34 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                 x => x.X,
                 x => x.Y
             )
-            .Throttle(TimeSpan.Zero)
+            .Throttle(TimeSpan.FromMilliseconds(16))
             .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(_ => data.Position = new(X, Y));
+            .Subscribe(_ =>
+            {
+                var position = new Point(X, Y);
+                var lastPosition = data.Position;
+                if (!lastPosition.Equals(position))
+                {
+                    if (_action is not MoveAction)
+                    {
+                        _action = new MoveAction("Move Object")
+                        {
+                            DocumentId = _documentId,
+                            MarkId = data.Id,
+                        };
+                    }
+
+                    if (_action is MoveAction action)
+                    {
+                        action.Translate(
+                            position.X - lastPosition.X,
+                            position.Y - lastPosition.Y
+                        );
+
+                        ActionService.Current?.ExecuteCommand(action);
+                    }
+                }
+            });
 
         var positionPipeline = data
             .WhenAnyValue(x => x.Position)
@@ -130,11 +147,6 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                 {
                     X = value.X;
                     Y = value.Y;
-                }
-                else
-                {
-                    // Emitted by user interactions from this control
-                    CanvasService.Current.RequestRedraw();
                 }
             });
         this.WhenActivated(d => positionPipeline.DisposeWith(d));

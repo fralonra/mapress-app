@@ -128,7 +128,6 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         if (ActionService.Current is ActionService service)
         {
             service.Redo();
-            CanvasService.Current.RequestRedraw();
         }
     }
 
@@ -177,7 +176,6 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         if (ActionService.Current is ActionService service)
         {
             service.Undo();
-            CanvasService.Current.RequestRedraw();
         }
     }
 }
