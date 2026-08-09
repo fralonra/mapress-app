@@ -30,6 +30,7 @@ public partial class ToolBoxViewModel : ViewModelBase
         [
             new ZoomTool(),
             new SelectTool(),
+            new NodeTool(),
             new BrushTool(),
             new SculptTool(),
             new BulldozerTool(),

@@ -9,12 +9,6 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.Tools;
 
-public enum SelectMode
-{
-    HitTest,
-    Move,
-}
-
 public sealed partial class SelectTool : ToolWithChangingCursorBase
 {
     public const string ToolKey = "Select";
@@ -26,17 +20,16 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
 
     [Reactive] private ulong? _hitTestedId;
     [Reactive] private ulong? _hoveredId;
-    [Reactive] private SelectMode _mode = SelectMode.HitTest;
 
     public override string CursorKey
     {
         get
         {
-            if (Mode == SelectMode.Move && HoveredId == HitTestedId)
+            if (HitTestedId is not null && HitTestedId == HoveredId)
             {
-                return Name + SelectMode.Move.ToString();
+                return Name + "Move";
             }
-            return Name + SelectMode.HitTest.ToString();
+            return Name + "HitTest";
         }
     }
 
@@ -50,29 +43,16 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
     {
         CursorNeedReticle = false;
         CursorOffset = PixelPoint.Origin;
-        DisplayLineSegments = true;
 
-        this.WhenAnyValue(x => x.HitTestedId)
-            .Subscribe(value =>
-            {
-                if (value is null)
-                {
-                    Mode = SelectMode.HitTest;
-                }
-                else
-                {
-                    Mode = SelectMode.Move;
-                }
-            });
         this.WhenAnyValue(
                 x => x.HitTestedId,
-                x => x.HoveredId,
-                x => x.Mode
+                x => x.HoveredId
             )
             .Throttle(TimeSpan.Zero)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ =>
             {
-                if (Mode == SelectMode.Move && HoveredId == HitTestedId)
+                if (HitTestedId is not null && HitTestedId == HoveredId)
                 {
                     Cursor = MaterialIconKind.CursorMove;
                 }
@@ -86,21 +66,20 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
     public override bool OnMotion(Point position, ToolData data)
     {
         var modified = false;
-        if (Mode != SelectMode.Move)
+        if (HitTestedId is null)
         {
             return modified;
         }
 
-        var workspace = WorkspaceService.Current;
-        var documentId = workspace.CurrentDocumentId;
+        var documentId = WorkspaceService.Current.CurrentDocumentId;
         if (documentId is null)
         {
             return modified;
         }
 
-        if (_isDragging && HitTestedId is not null && _lastMousePosition is not null)
+        if (_isDragging && _lastMousePosition is not null)
         {
-            _action ??= new MoveAction("Move Objects")
+            _action ??= new MoveAction("Move Object")
             {
                 DocumentId = (Guid)documentId,
                 MarkId = (ulong)HitTestedId,
@@ -120,7 +99,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
         }
         else
         {
-            HoveredId = HitTest(position);
+            HoveredId = HitTestService.HitTestMark((Guid)documentId, position);
         }
 
         _lastMousePosition = position;
@@ -131,19 +110,18 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
     {
         _lastMousePosition = position;
 
-        var id = HitTest(position);
+        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+        var id = HitTestService.HitTestMark(documentId, position);
         if (id is ulong markId)
         {
             if (markId != HitTestedId)
             {
-                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
                 DocumentService.Current.DeselecAllMarks(documentId);
                 DocumentService.Current.SelectMark(documentId, markId);
             }
         }
         else
         {
-            var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
             DocumentService.Current.DeselecAllMarks(documentId);
         }
 
@@ -159,20 +137,11 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
         _isDragging = false;
         _lastMousePosition = null;
 
+        HitTestedId = null;
+        HoveredId = null;
+
         _action = null;
 
         return false;
-    }
-
-    private static ulong? HitTest(Point position)
-    {
-        var workspace = WorkspaceService.Current;
-        var documentId = workspace.CurrentDocumentId;
-        if (documentId is null)
-        {
-            return null;
-        }
-
-        return workspace.GetDocumentViewModel((Guid)documentId)?.HitTest(position);
     }
 }
