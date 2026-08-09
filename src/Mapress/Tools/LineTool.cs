@@ -49,7 +49,19 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
     )
     {
         DisplayLineSegments = true;
-        NotifySelectedMarks = true;
+    }
+
+    public override void OnActivated()
+    {
+        var workspace = WorkspaceService.Current;
+        var documentId = workspace.CurrentDocumentId;
+        if (documentId is null)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.GetSelectedMarks((Guid)documentId);
+        SetMarks((Guid)documentId, [.. selectedMarks]);
     }
 
     public override void OnDeactivated()
@@ -109,8 +121,7 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
     {
         _isPointerPressed = true;
 
-        var workspace = WorkspaceService.Current;
-        var documentId = workspace.CurrentDocumentId;
+        var documentId = WorkspaceService.Current.CurrentDocumentId;
         if (documentId is null)
         {
             return false;
@@ -122,7 +133,6 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
         }
 
         var pendingStraightLine = _isCtrlPressed && _straightLineStartPoint is not null;
-
         if (!pendingStraightLine)
         {
             var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
