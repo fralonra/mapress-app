@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
@@ -202,6 +203,35 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 );
             });
         return [.. bboxes];
+    }
+
+    public Point[]? GetHighlightNodes()
+    {
+        List<Point> nodes = [];
+
+        foreach (var markId in _data.SelectedMarks)
+        {
+            var mark = MarkService.Current.Get(Id, markId)!;
+            if (mark is BlockMarkModel block)
+            {
+                // TODO
+            }
+            else if (mark is LineMarkModel line)
+            {
+                foreach (var index in line.SelectedNodes)
+                {
+                    var point = line.Path[index];
+                    nodes.Add(new(point.X, point.Y));
+                }
+            }
+        }
+
+        if (nodes.Count == 0)
+        {
+            return null;
+        }
+
+        return [.. nodes];
     }
 
     public Point[][]? GetLineSegments()

@@ -14,6 +14,32 @@ public sealed class MarkService
 
     private MarkService() { }
 
+    public void DeselectAllNods(Guid documentId, ulong markId)
+    {
+        var mark = Get(documentId, markId);
+        if (mark is BlockMarkModel block)
+        {
+            block.SelectedNodes.Clear();
+        }
+        else if (mark is LineMarkModel line)
+        {
+            line.SelectedNodes.Clear();
+        }
+    }
+
+    public void DeselectNode(Guid documentId, ulong markId, int index)
+    {
+        var mark = Get(documentId, markId);
+        if (mark is BlockMarkModel block)
+        {
+            block.SelectedNodes.Remove(index);
+        }
+        else if (mark is LineMarkModel line)
+        {
+            line.SelectedNodes.Remove(index);
+        }
+    }
+
     public MarkModel? Get(Guid documentId, ulong markId)
     {
         return _markMap.GetValueOrDefault(documentId)?.GetValueOrDefault(markId);
@@ -55,5 +81,18 @@ public sealed class MarkService
         _markMap[documentId].Remove(markId);
 
         LabelService.Current.Remove(documentId, markId);
+    }
+
+    public void SelectNode(Guid documentId, ulong markId, int index)
+    {
+        var mark = Get(documentId, markId);
+        if (mark is BlockMarkModel block)
+        {
+            block.SelectedNodes.Add(index);
+        }
+        else if (mark is LineMarkModel line)
+        {
+            line.SelectedNodes.Add(index);
+        }
     }
 }

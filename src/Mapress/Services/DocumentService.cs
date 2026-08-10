@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
@@ -9,10 +7,6 @@ namespace Mapress.Services;
 
 public class DocumentService : StoreServiceBase<DocumentModel>
 {
-    // private readonly Dictionary<Guid, ActionService> _actionsMap = [];
-    // private readonly Dictionary<Guid, ObservableCollection<ulong>> _layerMap = [];
-    // private readonly Dictionary<Guid, ObservableCollection<ulong>> _selectedMarkMap = [];
-
     public static DocumentService Current { get; } = new();
 
     private DocumentService() { }
@@ -30,14 +24,10 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     {
         var id = base.Register(data);
 
-        // _layerMap.Add(id, new([]));
         foreach (var layer in data.GetLayers())
         {
             RegisterLayer(id, layer);
         }
-
-        // _actionsMap.Add(id, new());
-        // _selectedMarkMap.Add(id, []);
 
         return id;
     }
@@ -48,10 +38,6 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         {
             LayerService.Current.Remove(id, layerId);
         }
-        // _layerMap.Remove(id);
-
-        // _actionsMap.Remove(id);
-        // _selectedMarkMap.Remove(id);
 
         base.Remove(id);
     }
@@ -66,25 +52,6 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         Get(documentId)!.SelectedMarks.Remove(markId);
     }
 
-    // public ActionService GetActions(Guid id)
-    // {
-    //     return Get(id)!.Action;
-    // }
-
-    // public ReadOnlyObservableCollection<ulong> GetLayers(Guid id)
-    // {
-    //     return new(_layerMap[id]);
-    // }
-
-    // public ReadOnlyObservableCollection<ulong> GetSelectedMarks(Guid id)
-    // {
-    //     if (!_selectedMarkMap.ContainsKey(id))
-    //     {
-    //         _selectedMarkMap.Add(id, new([]));
-    //     }
-    //     return new(_selectedMarkMap[id]);
-    // }
-
     public void SelectMark(Guid documentId, ulong markId)
     {
         Get(documentId)!.SelectedMarks.Add(markId);
@@ -97,11 +64,6 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         document.TryAddLayer(index, layer);
 
         RegisterLayerAtIndex(documentId, (int)index, layer);
-
-        // if ((ulong)_layerMap[documentId].Count - 1 != index)
-        // {
-        //     _layerMap[documentId].Move(_layerMap[documentId].Count - 1, (int)index);
-        // }
     }
 
     /// <exception cref="Backend.Exception"></exception>

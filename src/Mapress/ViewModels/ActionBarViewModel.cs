@@ -61,7 +61,7 @@ public partial class ActionBarViewModel : ViewModelBase
                 {
                     var service = DocumentService.Current.Get(documentId)!.Action;
 
-                    _historyPipeline = service.History()
+                    _historyPipeline = service.History
                         .ToObservableChangeSet()
                         .Transform(x =>
                         {

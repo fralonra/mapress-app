@@ -67,11 +67,13 @@ public sealed class DrawingArea : Control
     private readonly IBrush _brushAuxiliary;
     private readonly Pen _penAuxiliary;
     private readonly Pen _penAuxiliaryDash;
+    private readonly Pen _penHighlight;
 
     private WriteableBitmap? _bitmap;
     private Rect _documentBounds;
 
     private Rect[]? _bboxes;
+    private Point[]? _highlightNodes;
     private Point[][]? _lineSegments;
     private AuxiliaryPrimitive[]? _toolAuxiliaries;
 
@@ -140,6 +142,7 @@ public sealed class DrawingArea : Control
         {
             DashStyle = new DashStyle([4, 2], 0)
         };
+        _penHighlight = new Pen(Brushes.DodgerBlue, 2.0);
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
@@ -195,6 +198,7 @@ public sealed class DrawingArea : Control
         RenderBoundingBoxes(context);
         RenderLineSegements(context);
         RenderToolAuxiliaries(context);
+        RenderHighlightNodes(context);
     }
 
     public void RequestRedraw()
@@ -226,6 +230,11 @@ public sealed class DrawingArea : Control
 
         using var lockedBitmap = _bitmap.Lock();
         Marshal.Copy(rgbaData, 0, lockedBitmap.Address, rgbaData.Length);
+    }
+
+    public void UpdateHighlightNodes(Point[]? nodes)
+    {
+        _highlightNodes = nodes;
     }
 
     public void UpdateLineSegments(Point[][]? segments)
@@ -293,6 +302,26 @@ public sealed class DrawingArea : Control
         if (_bitmap is not null)
         {
             context.DrawImage(_bitmap, _documentBounds);
+        }
+    }
+
+    private void RenderHighlightNodes(DrawingContext context)
+    {
+        if (_highlightNodes is null)
+        {
+            return;
+        }
+
+        var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
+        foreach (var node in _highlightNodes)
+        {
+            var center = PaperToViewport(node);
+            var rect = new Rect(
+                center.X - handleSize * 0.5,
+                center.Y - handleSize * 0.5,
+                handleSize, handleSize
+            );
+            context.DrawRectangle(_brushAuxiliary, _penHighlight, rect);
         }
     }
 

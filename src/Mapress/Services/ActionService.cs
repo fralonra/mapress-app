@@ -10,6 +10,7 @@ namespace Mapress.Services;
 public sealed class ActionService : NotifyPropChanged
 {
     private readonly ObservableCollection<IAction> _actions = [];
+    public ReadOnlyObservableCollection<IAction> History { get; init; }
 
     public int Count => _actions.Count;
     public int Cursor { get; private set; }
@@ -31,6 +32,7 @@ public sealed class ActionService : NotifyPropChanged
 
     public ActionService()
     {
+        History = new(_actions);
         Cursor = Count - 1;
     }
 
@@ -56,11 +58,6 @@ public sealed class ActionService : NotifyPropChanged
         }
 
         CanvasService.Current.RequestRedraw();
-    }
-
-    public ReadOnlyObservableCollection<IAction> History()
-    {
-        return new(_actions);
     }
 
     public void Redo()

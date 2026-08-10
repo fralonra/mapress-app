@@ -1,7 +1,12 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using Avalonia;
+using Avalonia.Input;
+using DynamicData;
+using DynamicData.Binding;
 using Mapress.Actions;
+using Mapress.Models;
 using Mapress.Services;
 using Material.Icons;
 using ReactiveUI;
@@ -15,9 +20,14 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
 
     private MoveNodeAction? _moveAction;
 
+    private bool _isCtrlPressed;
     private bool _isDragging;
     private Point? _lastMousePosition;
-    private int? _nodeIndex;
+
+    private readonly ObservableCollection<int> _nodeIndexes = [];
+    public ReadOnlyObservableCollection<int> NodeIndexes { get; init; }
+
+    public bool IsSingleNodeSelected => _nodeIndexes.Count == 1;
 
     [Reactive] private ulong? _hitTestedId;
     [Reactive] private int? _hoveredNodeIndex;
@@ -45,6 +55,29 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
     {
         DisplayLineSegments = true;
 
+        NodeIndexes = new(_nodeIndexes);
+
+        _nodeIndexes
+            .ToObservableChangeSet()
+            .Subscribe(value =>
+            {
+                if (HitTestedId is null)
+                {
+                    return;
+                }
+
+                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                var mark = MarkService.Current.Get(documentId, (ulong)HitTestedId)!;
+                if (mark is BlockMarkModel block)
+                {
+                    block.SelectedNodes.Clone(value);
+                }
+                else if (mark is LineMarkModel line)
+                {
+                    line.SelectedNodes.Clone(value);
+                }
+            });
+
         this.WhenAnyValue(
                 x => x.HitTestedId,
                 x => x.HoveredNodeIndex
@@ -64,6 +97,16 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
             });
     }
 
+    public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
+    {
+        _isCtrlPressed = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);
+    }
+
+    public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
+    {
+        _isCtrlPressed = !(key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl));
+    }
+
     public override bool OnMotion(Point position, ToolData data)
     {
         var modified = false;
@@ -78,13 +121,13 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
             return modified;
         }
 
-        if (_isDragging && _nodeIndex is not null && _lastMousePosition is not null)
+        if (_isDragging && IsSingleNodeSelected && _lastMousePosition is not null)
         {
             _moveAction ??= new MoveNodeAction("Move Node")
             {
                 DocumentId = (Guid)documentId,
                 MarkId = (ulong)HitTestedId,
-                NodeIndex = (int)_nodeIndex
+                NodeIndex = _nodeIndexes[0]
             };
 
             var lastPosition = _lastMousePosition.Value;
@@ -122,16 +165,17 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
         {
             if (markId != HitTestedId)
             {
+                _nodeIndexes.Clear();
                 DocumentService.Current.DeselecAllMarks(documentId);
                 DocumentService.Current.SelectMark(documentId, markId);
             }
         }
         else
         {
+            _nodeIndexes.Clear();
             DocumentService.Current.DeselecAllMarks(documentId);
         }
 
-        _nodeIndex = null;
         HitTestedId = id;
         HoveredNodeIndex = null;
 
@@ -143,12 +187,20 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
                 documentId, (ulong)HitTestedId, position,
                 SettingService.Current.AppSettings.NodeHandleSize * 0.5
             );
-            _nodeIndex = result?.Item1;
-            HoveredNodeIndex = _nodeIndex;
+            HoveredNodeIndex = result?.Item1;
 
-            if (_nodeIndex is not null)
+            if (HoveredNodeIndex is int index)
             {
-                _isDragging = true;
+                if (!_isCtrlPressed)
+                {
+                    _nodeIndexes.Clear();
+                }
+                _nodeIndexes.Add(index);
+
+                if (IsSingleNodeSelected)
+                {
+                    _isDragging = true;
+                }
             }
         }
 

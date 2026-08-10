@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
@@ -9,8 +7,6 @@ namespace Mapress.Services;
 
 public sealed class ProjectService : StoreServiceBase<ProjectModel>
 {
-    // private readonly Dictionary<Guid, ObservableCollection<Guid>> _documentMap = [];
-
     public static ProjectService Current { get; } = new();
 
     private ProjectService() { }
@@ -28,12 +24,10 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
     {
         var id = base.Register(data);
 
-        // var docs = new ObservableCollection<Guid>([]);
         foreach (var document in data.GetDocuments())
         {
             RegisterDocument(id, document);
         }
-        // _documentMap.Add(id, docs);
 
         return id;
     }
@@ -44,25 +38,9 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
         {
             DocumentService.Current.Remove(documentId);
         }
-        // _documentMap.Remove(id);
 
         base.Remove(id);
     }
-
-    // public ReadOnlyObservableCollection<Guid> GetDocuments(Guid id)
-    // {
-    //     return new(_documentMap[id]);
-    // }
-
-    // public Guid GetDocumentIdOfIndex(Guid id, ulong index)
-    // {
-    //     return _documentMap[id][(int)index];
-    // }
-
-    // public bool HasDocument(Guid projectId, Guid documentId)
-    // {
-    //     return _documentMap[projectId].Contains(documentId);
-    // }
 
     public Guid? NewDocument(Guid id)
     {
@@ -96,7 +74,6 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
     {
         var project = Get(projectId)!;
 
-        // var documents = project.Documents;
         var index = project.Documents
             .Select((id, idx) => new { id, idx })
             .FirstOrDefault(x => x.id == documentId)?.idx ?? -1;

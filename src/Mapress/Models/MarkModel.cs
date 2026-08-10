@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Mapress.Backend;
 using Mapress.Common;
 
@@ -47,6 +48,7 @@ public abstract class MarkModel(Mark data) : NotifyPropChanged
 
 public sealed class BlockMarkModel(Mark data) : MarkModel(data)
 {
+    public ObservableCollection<int> SelectedNodes = [];
 }
 
 public sealed class LabelMarkModel(Mark data) : MarkModel(data)
@@ -55,6 +57,8 @@ public sealed class LabelMarkModel(Mark data) : MarkModel(data)
 
 public sealed class LineMarkModel(Mark data) : MarkModel(data)
 {
+    public ObservableCollection<int> SelectedNodes = [];
+
     public Point[] Path
     {
         get => Data.GetLineGeo();

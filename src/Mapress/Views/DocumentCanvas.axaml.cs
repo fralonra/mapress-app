@@ -164,6 +164,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             // TODO: caches
             DrawingArea.UpdateBoundingBoxes(ViewModel.GetBoundingBoxes());
             DrawingArea.UpdateLineSegments(ViewModel.GetLineSegments());
+            DrawingArea.UpdateHighlightNodes(ViewModel.GetHighlightNodes());
 
             DrawingArea.RequestRedraw();
         }
