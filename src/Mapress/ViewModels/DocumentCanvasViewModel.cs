@@ -162,7 +162,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         var layerPipeline = _data
             .WhenAnyValue(x => x.Layer)
             .Subscribe(_ => SetCursor());
-        var selectedMarksPipeline = DocumentService.Current.GetSelectedMarks(id)
+        var selectedMarksPipeline = DocumentService.Current.Get(id)!.SelectedMarks
             .ToObservableChangeSet()
             .ToCollection()
             .Subscribe(value => SelectedMarks = [.. value]);

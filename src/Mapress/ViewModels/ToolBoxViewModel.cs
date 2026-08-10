@@ -81,7 +81,7 @@ public partial class ToolBoxViewModel : ViewModelBase
 
                 if (value is Guid documentId)
                 {
-                    _selectedMarkPipeline = DocumentService.Current.GetSelectedMarks(documentId)
+                    _selectedMarkPipeline = DocumentService.Current.Get(documentId)!.SelectedMarks
                         .ToObservableChangeSet()
                         .ToCollection()
                         .Subscribe(value =>

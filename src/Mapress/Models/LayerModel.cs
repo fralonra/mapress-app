@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using Mapress.Backend;
 using Mapress.Common;
 
@@ -67,12 +68,6 @@ public abstract class LayerModel(Layer data) : NotifyPropChanged
     {
         return Data.IsVector();
     }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public void TryMoveMark(ulong from, ulong to)
-    {
-        Data.MoveMark(from, to);
-    }
 }
 
 public sealed class RasterLayerModel(
@@ -122,9 +117,17 @@ public sealed class RasterLayerModel(
 
 public sealed class VectorLayerModel(Layer data) : LayerModel(data)
 {
+    public ObservableCollection<ulong> Marks { get; } = [];
+
     /// <exception cref="Backend.Exception"></exception>
     public Mark[] TryGetMarks()
     {
         return [.. Data.GetMarks()];
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryMoveMark(ulong from, ulong to)
+    {
+        Data.MoveMark(from, to);
     }
 }

@@ -1,12 +1,18 @@
 using System;
+using System.Collections.ObjectModel;
 using Mapress.Backend;
 using Mapress.Common;
+using Mapress.Services;
 
 namespace Mapress.Models;
 
 public sealed class DocumentModel(Document data) : NotifyPropChanged
 {
     public Document Data { get; } = data;
+
+    public ActionService Action { get; } = new();
+    public ObservableCollection<ulong> Layers = [];
+    public ObservableCollection<ulong> SelectedMarks = [];
 
     public ulong? Layer
     {

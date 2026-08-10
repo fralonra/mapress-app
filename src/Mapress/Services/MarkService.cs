@@ -8,7 +8,7 @@ namespace Mapress.Services;
 
 public sealed class MarkService
 {
-    private readonly Dictionary<Guid, Dictionary<ulong, MarkModel>> _documentMarkMap = [];
+    private readonly Dictionary<Guid, Dictionary<ulong, MarkModel>> _markMap = [];
 
     public static MarkService Current { get; } = new();
 
@@ -16,7 +16,7 @@ public sealed class MarkService
 
     public MarkModel? Get(Guid documentId, ulong markId)
     {
-        return _documentMarkMap.GetValueOrDefault(documentId)?.GetValueOrDefault(markId);
+        return _markMap.GetValueOrDefault(documentId)?.GetValueOrDefault(markId);
     }
 
     public void Register(Guid documentId, Mark mark)
@@ -43,16 +43,16 @@ public sealed class MarkService
             throw new UnreachableException("THIS SHOULD NOT HAPPEN");
         }
 
-        if (!_documentMarkMap.ContainsKey(documentId))
+        if (!_markMap.ContainsKey(documentId))
         {
-            _documentMarkMap.Add(documentId, []);
+            _markMap.Add(documentId, []);
         }
-        _documentMarkMap[documentId].Add(model.Id, model);
+        _markMap[documentId].Add(model.Id, model);
     }
 
     public void Remove(Guid documentId, ulong markId)
     {
-        _documentMarkMap[documentId].Remove(markId);
+        _markMap[documentId].Remove(markId);
 
         LabelService.Current.Remove(documentId, markId);
     }

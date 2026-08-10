@@ -60,7 +60,7 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
             return;
         }
 
-        var selectedMarks = DocumentService.Current.GetSelectedMarks((Guid)documentId);
+        var selectedMarks = DocumentService.Current.Get((Guid)documentId)!.SelectedMarks;
         SetMarks((Guid)documentId, [.. selectedMarks]);
     }
 

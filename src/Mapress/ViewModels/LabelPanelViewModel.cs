@@ -29,7 +29,7 @@ public partial class LabelPanelViewModel : ViewModelBase
 
                 if (value is Guid documentId)
                 {
-                    _labelsPipeline = DocumentService.Current.GetSelectedMarks(documentId)
+                    _labelsPipeline = DocumentService.Current.Get(documentId)!.SelectedMarks
                         .ToObservableChangeSet()
                         .ToCollection()
                         .Subscribe(value =>

@@ -40,7 +40,7 @@ public partial class LayersViewModel : ViewModelBase
         this.WhenAnyValue(x => x.SelectedLayer)
             .Subscribe(value => _document.Layer = value?.Id);
 
-        var layersPipeline = DocumentService.Current.GetLayers(documentId)
+        var layersPipeline = DocumentService.Current.Get(documentId)!.Layers
             .ToObservableChangeSet()
             .Transform(id =>
             {

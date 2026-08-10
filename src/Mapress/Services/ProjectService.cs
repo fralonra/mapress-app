@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Mapress.Backend;
 using Mapress.Models;
 
 namespace Mapress.Services;
 
 public sealed class ProjectService : StoreServiceBase<ProjectModel>
 {
-    private readonly Dictionary<Guid, ObservableCollection<Guid>> _documentMap = [];
+    // private readonly Dictionary<Guid, ObservableCollection<Guid>> _documentMap = [];
 
     public static ProjectService Current { get; } = new();
 
@@ -27,46 +28,45 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
     {
         var id = base.Register(data);
 
-        var docs = new ObservableCollection<Guid>([]);
-        foreach (var doc in data.GetDocuments())
+        // var docs = new ObservableCollection<Guid>([]);
+        foreach (var document in data.GetDocuments())
         {
-            var documentId = DocumentService.Current.Register(new(doc));
-            docs.Add(documentId);
+            RegisterDocument(id, document);
         }
-        _documentMap.Add(id, docs);
+        // _documentMap.Add(id, docs);
 
         return id;
     }
 
     public override void Remove(Guid id)
     {
-        foreach (var documentId in _documentMap[id])
+        foreach (var documentId in Get(id)!.Documents.ToArray())
         {
             DocumentService.Current.Remove(documentId);
         }
-        _documentMap.Remove(id);
+        // _documentMap.Remove(id);
 
         base.Remove(id);
     }
 
-    public ReadOnlyObservableCollection<Guid> GetDocuments(Guid id)
-    {
-        return new(_documentMap[id]);
-    }
+    // public ReadOnlyObservableCollection<Guid> GetDocuments(Guid id)
+    // {
+    //     return new(_documentMap[id]);
+    // }
 
-    public Guid GetDocumentIdOfIndex(Guid id, ulong index)
-    {
-        return _documentMap[id][(int)index];
-    }
+    // public Guid GetDocumentIdOfIndex(Guid id, ulong index)
+    // {
+    //     return _documentMap[id][(int)index];
+    // }
 
-    public bool HasDocument(Guid projectId, Guid documentId)
-    {
-        return _documentMap[projectId].Contains(documentId);
-    }
+    // public bool HasDocument(Guid projectId, Guid documentId)
+    // {
+    //     return _documentMap[projectId].Contains(documentId);
+    // }
 
-    public Guid? NewDocument(Guid projectId)
+    public Guid? NewDocument(Guid id)
     {
-        var project = Get(projectId)!;
+        var project = Get(id)!;
 
         try
         {
@@ -79,7 +79,7 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
                 document.SetHeight(SettingService.Current.AppSettings.DocumentHeight);
 
                 var documentId = DocumentService.Current.Register(new(document));
-                _documentMap.GetValueOrDefault(projectId)!.Add(documentId);
+                Get(id)!.Documents.Add(documentId);
 
                 return documentId;
             }
@@ -96,8 +96,8 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
     {
         var project = Get(projectId)!;
 
-        var documents = _documentMap.GetValueOrDefault(projectId)!;
-        var index = documents
+        // var documents = project.Documents;
+        var index = project.Documents
             .Select((id, idx) => new { id, idx })
             .FirstOrDefault(x => x.id == documentId)?.idx ?? -1;
 
@@ -109,9 +109,16 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
         try
         {
             project.TryRemoveDocument((ulong)index);
-            documents.Remove(documentId);
+            project.Documents.Remove(documentId);
             DocumentService.Current.Remove(documentId);
         }
         catch (Backend.Exception) { }
+    }
+
+    private void RegisterDocument(Guid id, Document document)
+    {
+        var documentId = DocumentService.Current.Register(new(document));
+
+        Get(id)!.Documents.Add(documentId);
     }
 }

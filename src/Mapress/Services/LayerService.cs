@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
 
@@ -9,7 +10,7 @@ namespace Mapress.Services;
 public sealed class LayerService
 {
     private readonly Dictionary<Guid, Dictionary<ulong, LayerModel>> _layerMap = [];
-    private readonly Dictionary<Guid, Dictionary<ulong, ObservableCollection<ulong>>> _markMap = [];
+    // private readonly Dictionary<Guid, Dictionary<ulong, ObservableCollection<ulong>>> _markMap = [];
 
     public static LayerService Current { get; } = new();
 
@@ -20,15 +21,15 @@ public sealed class LayerService
         return _layerMap.GetValueOrDefault(documentId)?.GetValueOrDefault(layerId);
     }
 
-    public int GetMarkIndex(Guid documentId, ulong layerId, ulong markId)
-    {
-        return _markMap[documentId][layerId].IndexOf(markId);
-    }
+    // public int GetMarkIndex(Guid documentId, ulong layerId, ulong markId)
+    // {
+    //     return _markMap[documentId][layerId].IndexOf(markId);
+    // }
 
-    public ReadOnlyObservableCollection<ulong> GetMarks(Guid documentId, ulong layerId)
-    {
-        return new(_markMap[documentId][layerId]);
-    }
+    // public ReadOnlyObservableCollection<ulong> GetMarks(Guid documentId, ulong layerId)
+    // {
+    //     return new(_markMap[documentId][layerId]);
+    // }
 
     public ulong Register(Guid documentId, Layer data)
     {
@@ -51,14 +52,14 @@ public sealed class LayerService
 
         if (model is VectorLayerModel vm)
         {
-            if (!_markMap.ContainsKey(documentId))
-            {
-                _markMap.Add(documentId, new([]));
-            }
-            if (!_markMap[documentId].ContainsKey(model.Id))
-            {
-                _markMap[documentId].Add(model.Id, new([]));
-            }
+            // if (!_markMap.ContainsKey(documentId))
+            // {
+            //     _markMap.Add(documentId, new([]));
+            // }
+            // if (!_markMap[documentId].ContainsKey(model.Id))
+            // {
+            //     _markMap[documentId].Add(model.Id, new([]));
+            // }
 
             foreach (var mark in vm.TryGetMarks())
             {
@@ -73,49 +74,46 @@ public sealed class LayerService
     {
         MarkService.Current.Register(documentId, mark);
 
-        _markMap[documentId][layerId].Add(mark.GetId());
+        var model = (VectorLayerModel)Get(documentId, layerId)!;
+        model.Marks.Add(mark.GetId());
     }
 
-    public void RegisterMarkAtIndex(Guid documentId, ulong layerId, ulong index, Mark mark)
+    public void RegisterMarkAtIndex(Guid documentId, ulong layerId, int index, Mark mark)
     {
-        RegisterMark(documentId, layerId, mark);
+        MarkService.Current.Register(documentId, mark);
 
-        if ((ulong)_markMap[documentId][layerId].Count - 1 != index)
-        {
-            _markMap[documentId][layerId].Move(_markMap[documentId][layerId].Count - 1, (int)index);
-        }
+        var model = (VectorLayerModel)Get(documentId, layerId)!;
+        model.Marks.Insert(index, mark.GetId());
     }
 
     public void Remove(Guid documentId, ulong layerId)
     {
+        var layer = Get(documentId, layerId);
+        if (layer is VectorLayerModel model)
+        {
+            foreach (var markId in model.Marks.ToArray())
+            {
+                RemoveMark(documentId, layerId, markId);
+            }
+        }
+
         _layerMap[documentId].Remove(layerId);
-
-        if (!_markMap.GetValueOrDefault(documentId)?.ContainsKey(layerId) ?? false)
-        {
-            return;
-        }
-
-        var marks = _markMap[documentId][layerId];
-        foreach (var markId in marks)
-        {
-            RemoveMark(documentId, layerId, markId);
-        }
-
-        _markMap[documentId].Remove(layerId);
+        // _markMap[documentId].Remove(layerId);
     }
 
     public void RemoveMark(Guid documentId, ulong layerId, ulong markId)
     {
         MarkService.Current.Remove(documentId, markId);
 
-        _markMap[documentId][layerId].Remove(markId);
+        var model = (VectorLayerModel)Get(documentId, layerId)!;
+        model.Marks.Remove(markId);
     }
 
     /// <exception cref="Backend.Exception"></exception>
     public void TryMoveMark(Guid documentId, ulong layerId, int from, int to)
     {
-        Get(documentId, layerId)!.TryMoveMark((ulong)from, (ulong)to);
-
-        _markMap[documentId][layerId].Move(from, to);
+        var model = (VectorLayerModel)Get(documentId, layerId)!;
+        model.TryMoveMark((ulong)from, (ulong)to);
+        model.Marks.Move(from, to);
     }
 }

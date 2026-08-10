@@ -23,7 +23,7 @@ public sealed class ActionService : NotifyPropChanged
         {
             if (WorkspaceService.Current.CurrentDocumentId is Guid id)
             {
-                return DocumentService.Current.GetActions(id);
+                return DocumentService.Current.Get(id)?.Action;
             }
             return null;
         }

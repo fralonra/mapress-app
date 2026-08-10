@@ -179,7 +179,8 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                     _syncViewModel = true;
                 });
 
-            var marksPipeline = LayerService.Current.GetMarks(documentId, id)
+            var model = (VectorLayerModel)LayerService.Current.Get(documentId, id)!;
+            var marksPipeline = model.Marks
                 .ToObservableChangeSet()
                 .Transform(markId =>
                 {
@@ -206,7 +207,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                 .ObserveOn(RxApp.MainThreadScheduler)
                 .Bind(out _marks)
                 .Subscribe();
-            var selectedMarksPipeline = DocumentService.Current.GetSelectedMarks(documentId)
+            var selectedMarksPipeline = DocumentService.Current.Get(documentId)!.SelectedMarks
                 .ToObservableChangeSet()
                 .Transform(id =>
                 {

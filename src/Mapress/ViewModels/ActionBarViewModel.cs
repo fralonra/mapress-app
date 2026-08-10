@@ -59,7 +59,7 @@ public partial class ActionBarViewModel : ViewModelBase
 
                 if (value is Guid documentId)
                 {
-                    var service = DocumentService.Current.GetActions(documentId);
+                    var service = DocumentService.Current.Get(documentId)!.Action;
 
                     _historyPipeline = service.History()
                         .ToObservableChangeSet()

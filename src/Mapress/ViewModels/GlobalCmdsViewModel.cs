@@ -49,7 +49,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             {
                 if (value is Guid id)
                 {
-                    Actions = DocumentService.Current.GetActions(id);
+                    Actions = DocumentService.Current.Get(id)!.Action;
                 }
                 else
                 {

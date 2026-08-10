@@ -40,7 +40,7 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
         var authorPipeline = _data
             .WhenAnyValue(x => x.Author)
             .Subscribe(value => Author = value);
-        var documentsPipeline = ProjectService.Current.GetDocuments(id)
+        var documentsPipeline = ProjectService.Current.Get(id)!.Documents
             .ToObservableChangeSet()
             .Transform(id => new DocumentViewModel(id)!)
             .ObserveOn(RxApp.MainThreadScheduler)

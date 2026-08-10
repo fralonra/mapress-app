@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
@@ -41,11 +42,18 @@ public abstract partial class MarkViewModel : ViewModelBase
             var workspace = WorkspaceService.Current;
             var documentId = (Guid)workspace.CurrentDocumentId!;
             var layerId = (ulong)workspace.CurrentLayerId!;
+            var layer = LayerService.Current.Get(documentId, layerId)!;
+
+            if (layer is not VectorLayerModel model)
+            {
+                throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+            }
+
             ActionService.Current?.ExecuteCommand(
                 new RemoveMarkAction("Remove mark")
                 {
                     DocumentId = documentId,
-                    Index = (ulong)LayerService.Current.GetMarkIndex(documentId, layerId, Id),
+                    Index = (ulong)model.Marks.IndexOf(Id),
                     LayerId = layerId,
                     MarkId = Id
                 });

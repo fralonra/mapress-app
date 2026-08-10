@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using Mapress.Backend;
 using Mapress.Common;
 
@@ -7,6 +8,8 @@ namespace Mapress.Models;
 public sealed class ProjectModel(Project data) : NotifyPropChanged
 {
     public Project Data { get; } = data;
+
+    public ObservableCollection<Guid> Documents = [];
 
     public Guid? Document
     {

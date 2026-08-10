@@ -28,7 +28,7 @@ public partial class MarkPanelViewModel : ViewModelBase
 
                 if (value is Guid documentId)
                 {
-                    _marksPipeline = DocumentService.Current.GetSelectedMarks(documentId)
+                    _marksPipeline = DocumentService.Current.Get(documentId)!.SelectedMarks
                         .ToObservableChangeSet()
                         .ToCollection()
                         .Subscribe(value =>

@@ -166,7 +166,7 @@ public sealed class WorkspaceService : NotifyPropChanged
         }
 
         var service = ProjectService.Current;
-        foreach (var documentId in service.GetDocuments(id))
+        foreach (var documentId in service.Get(id)!.Documents)
         {
             CloseDocument(documentId);
         }
@@ -198,7 +198,7 @@ public sealed class WorkspaceService : NotifyPropChanged
             throw new ApplicationException($"No actived project found");
         }
 
-        if (!ProjectService.Current.HasDocument((Guid)CurrentProjectId, id))
+        if (!ProjectService.Current.Get((Guid)CurrentProjectId)!.Documents.Contains(id))
         {
             // TODO: set current project???
             throw new ApplicationException($"Document {id} not found in project {CurrentProjectId}");
@@ -222,9 +222,9 @@ public sealed class WorkspaceService : NotifyPropChanged
             CloseProject(prevId);
         }
 
-        foreach (var documentId in ProjectService.Current.GetDocuments(id))
+        foreach (var documentId in ProjectService.Current.Get(id)!.Documents)
         {
-            foreach (var layerId in DocumentService.Current.GetLayers(documentId))
+            foreach (var layerId in DocumentService.Current.Get(documentId)!.Layers)
             {
                 var layer = LayerService.Current.Get(documentId, layerId)!;
                 if (layer is RasterLayerModel model)
