@@ -3,8 +3,6 @@ using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Input;
-using DynamicData;
-using DynamicData.Binding;
 using Mapress.Actions;
 using Mapress.Models;
 using Mapress.Services;
@@ -14,7 +12,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.Tools;
 
-public sealed partial class NodeTool : ToolWithChangingCursorBase
+public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Node";
 
@@ -24,10 +22,11 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
     private bool _isDragging;
     private Point? _lastMousePosition;
 
-    private readonly ObservableCollection<int> _nodeIndexes = [];
+    private ObservableCollection<int>? _internalNodeIndexes;
+    private ObservableCollection<int> _nodeIndexes = [];
     public ReadOnlyObservableCollection<int> NodeIndexes { get; init; }
 
-    public bool IsSingleNodeSelected => _nodeIndexes.Count == 1;
+    public bool IsSingleNodeSelected => NodeIndexes?.Count == 1;
 
     [Reactive] private ulong? _hitTestedId;
     [Reactive] private int? _hoveredNodeIndex;
@@ -44,7 +43,6 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
         }
     }
 
-
     public NodeTool() : base(
         ToolKey,
         ToolKind.Vector,
@@ -57,27 +55,40 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
 
         NodeIndexes = new(_nodeIndexes);
 
-        _nodeIndexes
-            .ToObservableChangeSet()
+        this.WhenAnyValue(x => x.HitTestedId)
             .Subscribe(value =>
             {
-                if (HitTestedId is null)
+                _internalNodeIndexes?.Clear();
+                _nodeIndexes.Clear();
+                if (value is null)
                 {
+                    _internalNodeIndexes = null;
                     return;
                 }
 
                 var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-                var mark = MarkService.Current.Get(documentId, (ulong)HitTestedId)!;
+                var mark = MarkService.Current.Get(documentId, (ulong)value)!;
                 if (mark is BlockMarkModel block)
                 {
-                    block.SelectedNodes.Clone(value);
+                    _internalNodeIndexes = block.SelectedNodes;
+
+                    _nodeIndexes.Clear();
+                    foreach (var index in _internalNodeIndexes)
+                    {
+                        _nodeIndexes.Add(index);
+                    }
                 }
                 else if (mark is LineMarkModel line)
                 {
-                    line.SelectedNodes.Clone(value);
+                    _internalNodeIndexes = line.SelectedNodes;
+
+                    _nodeIndexes.Clear();
+                    foreach (var index in _internalNodeIndexes)
+                    {
+                        _nodeIndexes.Add(index);
+                    }
                 }
             });
-
         this.WhenAnyValue(
                 x => x.HitTestedId,
                 x => x.HoveredNodeIndex
@@ -165,14 +176,12 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
         {
             if (markId != HitTestedId)
             {
-                _nodeIndexes.Clear();
                 DocumentService.Current.DeselecAllMarks(documentId);
                 DocumentService.Current.SelectMark(documentId, markId);
             }
         }
         else
         {
-            _nodeIndexes.Clear();
             DocumentService.Current.DeselecAllMarks(documentId);
         }
 
@@ -193,10 +202,12 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
             {
                 if (!_isCtrlPressed)
                 {
+                    _internalNodeIndexes!.Clear();
                     _nodeIndexes.Clear();
                 }
-                if (!_nodeIndexes.Contains(index))
+                if (!_internalNodeIndexes!.Contains(index))
                 {
+                    _internalNodeIndexes!.Add(index);
                     _nodeIndexes.Add(index);
                 }
 
@@ -218,5 +229,24 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
         _moveAction = null;
 
         return false;
+    }
+
+    public void SetMarks(Guid documentId, ulong[]? marks)
+    {
+        if (marks is null || marks.Length != 1)
+        {
+            HitTestedId = null;
+            return;
+        }
+
+        if (marks[0] is ulong id)
+        {
+            if (HitTestedId == id)
+            {
+                return;
+            }
+
+            HitTestedId = id;
+        }
     }
 }

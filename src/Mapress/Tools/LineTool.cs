@@ -219,22 +219,21 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
 
     public void SetMarks(Guid documentId, ulong[]? marks)
     {
-        if (marks?.Length == 0)
+        if (marks is null || marks.Length == 0)
         {
             MarkId = null;
             return;
         }
 
         // TODO: support multiple marks
-        var markId = marks?.First();
-        if (markId is ulong id)
+        if (marks[0] is ulong id)
         {
             if (MarkId == id)
             {
                 return;
             }
 
-            var mark = MarkService.Current.Get(documentId, id)!;
+            var mark = MarkService.Current.Get(documentId, id);
             if (mark is LineMarkModel model)
             {
                 var path = model.Path;
@@ -251,11 +250,11 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
                     _endPoint = new Point(endPoint.X, endPoint.Y);
                 }
 
-                if (_action?.MarkId != markId)
+                if (_action?.MarkId != id)
                 {
                     _action = null;
                 }
-                MarkId = markId;
+                MarkId = id;
 
                 return;
             }
