@@ -79,7 +79,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase
 
         if (_isDragging && _lastMousePosition is not null)
         {
-            _action ??= new MoveAction("Move Object")
+            _action ??= new MoveAction("Move object")
             {
                 DocumentId = (Guid)documentId,
                 MarkId = (ulong)HitTestedId,

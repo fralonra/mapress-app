@@ -193,7 +193,6 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
             _action ??= new LineAction("Edit line")
             {
                 DocumentId = (Guid)documentId,
-                LayerId = data.Vector.Id,
                 MarkId = MarkId,
             };
         }

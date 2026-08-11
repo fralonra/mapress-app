@@ -244,7 +244,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
 
     public void MoveMark(int from, int to)
     {
-        var action = new MoveMarkAction("Move Mark")
+        var action = new MoveMarkAction("Move mark")
         {
             DocumentId = DocumentId,
             LayerId = Id,

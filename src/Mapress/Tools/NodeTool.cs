@@ -123,7 +123,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
 
         if (_isDragging && IsSingleNodeSelected && _lastMousePosition is not null)
         {
-            _moveAction ??= new MoveNodeAction("Move Node")
+            _moveAction ??= new MoveNodeAction("Move node")
             {
                 DocumentId = (Guid)documentId,
                 MarkId = (ulong)HitTestedId,
@@ -195,7 +195,10 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase
                 {
                     _nodeIndexes.Clear();
                 }
-                _nodeIndexes.Add(index);
+                if (!_nodeIndexes.Contains(index))
+                {
+                    _nodeIndexes.Add(index);
+                }
 
                 if (IsSingleNodeSelected)
                 {

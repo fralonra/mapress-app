@@ -14,7 +14,7 @@ public sealed class MarkService
 
     private MarkService() { }
 
-    public void DeselectAllNods(Guid documentId, ulong markId)
+    public void DeselectAllNodes(Guid documentId, ulong markId)
     {
         var mark = Get(documentId, markId);
         if (mark is BlockMarkModel block)
@@ -88,11 +88,17 @@ public sealed class MarkService
         var mark = Get(documentId, markId);
         if (mark is BlockMarkModel block)
         {
-            block.SelectedNodes.Add(index);
+            if (!block.SelectedNodes.Contains(index))
+            {
+                block.SelectedNodes.Add(index);
+            }
         }
         else if (mark is LineMarkModel line)
         {
-            line.SelectedNodes.Add(index);
+            if (!line.SelectedNodes.Contains(index))
+            {
+                line.SelectedNodes.Add(index);
+            }
         }
     }
 }

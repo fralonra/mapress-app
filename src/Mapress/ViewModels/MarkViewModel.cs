@@ -86,7 +86,7 @@ public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewMode
                 return;
             }
 
-            var command = new ModifyLineAction("Simplify Line")
+            var command = new ModifyLineAction("Simplify line")
             {
                 DocumentId = (Guid)WorkspaceService.Current.CurrentDocumentId!,
                 MarkId = Id
@@ -128,7 +128,7 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                 {
                     if (_action is not MoveAction)
                     {
-                        _action = new MoveAction("Move Object")
+                        _action = new MoveAction("Move object")
                         {
                             DocumentId = _documentId,
                             MarkId = data.Id,
