@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Mapress.Models;
 using Mapress.Services;
 
@@ -46,11 +47,19 @@ public sealed class MoveAction(string label) : ActionBase(label)
 
         if (mark.IsBlock()) { }
         else if (mark.IsLabel()) { }
-        else if (mark.IsLine()) { }
-        else if (mark is PointMarkModel model)
+        else if (mark is LineMarkModel line)
         {
-            var position = model.Position;
-            model.Position = new(position.X + x, position.Y + y);
+            var path = line.Path.ToArray();
+            for (var i = 0; i < path.Length; i++)
+            {
+                path[i] = new(path[i].X + x, path[i].Y + y);
+            }
+            line.Path = path;
+        }
+        else if (mark is PointMarkModel point)
+        {
+            var position = point.Position;
+            point.Position = new(position.X + x, position.Y + y);
         }
     }
 }

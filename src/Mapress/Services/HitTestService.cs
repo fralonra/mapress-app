@@ -16,30 +16,32 @@ public sealed class HitTestService
     public static (int, Backend.Point)? HitTestNode(Guid documentId, ulong markId, Point position, double threshold)
     {
         var mark = MarkService.Current.Get(documentId, markId);
-        if (mark is null)
+        if (mark is null || (!mark.IsBlock() && !mark.IsLine()))
         {
             return null;
         }
 
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        if (viewModel is null)
         {
-            if (mark is BlockMarkModel model)
-            {
-                // TODO
-            }
+            return null;
         }
 
+        if (mark is BlockMarkModel block)
         {
-            if (mark is LineMarkModel model)
+            // TODO
+        }
+        else if (mark is LineMarkModel line)
+        {
+            var path = line.Path;
+            for (var i = 0; i < path.Length; i++)
             {
-                var path = model.Path;
-                for (var i = 0; i < path.Length; i++)
+                var point = path[i];
+                if (position.X <= point.X + threshold && position.X >= point.X - threshold &&
+                    position.Y <= point.Y + threshold && position.Y >= point.Y - threshold
+                )
                 {
-                    var point = path[i];
-                    if (position.X <= point.X + threshold && position.X >= point.X - threshold &&
-                        position.Y <= point.Y + threshold && position.Y >= point.Y - threshold)
-                    {
-                        return (i, point);
-                    }
+                    return (i, point);
                 }
             }
         }
