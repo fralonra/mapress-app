@@ -26,8 +26,6 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     private ObservableCollection<int> _nodeIndexes = [];
     public ReadOnlyObservableCollection<int> NodeIndexes { get; init; }
 
-    public bool IsSingleNodeSelected => NodeIndexes?.Count == 1;
-
     [Reactive] private ulong? _hitTestedId;
     [Reactive] private int? _hoveredNodeIndex;
 
@@ -132,7 +130,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             return modified;
         }
 
-        if (_isDragging && IsSingleNodeSelected && _lastMousePosition is not null)
+        if (_isDragging && NodeIndexes.Count > 0 && _lastMousePosition is not null)
         {
             _moveAction ??= new MoveNodeAction("Move node")
             {
@@ -170,55 +168,67 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     {
         _lastMousePosition = position;
 
+        var needHitTestMark = true;
+
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-        var id = HitTestService.HitTestMark(documentId, position);
-        if (id is ulong markId)
+
+        if (HitTestedId is ulong markId)
         {
-            if (markId != HitTestedId)
+            if (!_isCtrlPressed)
             {
-                DocumentService.Current.DeselecAllMarks(documentId);
-                DocumentService.Current.SelectMark(documentId, markId);
+                _internalNodeIndexes!.Clear();
+                _nodeIndexes.Clear();
             }
-        }
-        else
-        {
-            DocumentService.Current.DeselecAllMarks(documentId);
-        }
 
-        HitTestedId = id;
-        HoveredNodeIndex = null;
-
-        _isDragging = id is not null;
-
-        if (HitTestedId is not null)
-        {
             var result = HitTestService.HitTestNode(
-                documentId, (ulong)HitTestedId, position,
+                documentId, markId, position,
                 SettingService.Current.AppSettings.NodeHandleSize * 0.5
             );
-            HoveredNodeIndex = result?.Item1;
 
-            if (HoveredNodeIndex is int index)
+            var newIndex = result?.Item1;
+            if (newIndex is int index)
             {
-                if (!_isCtrlPressed)
+                if (_isCtrlPressed && _nodeIndexes.Contains(index))
                 {
-                    _internalNodeIndexes!.Clear();
-                    _nodeIndexes.Clear();
+                    _internalNodeIndexes!.Remove(index);
+                    _nodeIndexes.Remove(index);
                 }
-                if (!_internalNodeIndexes!.Contains(index))
+                else if (!_nodeIndexes!.Contains(index))
                 {
                     _internalNodeIndexes!.Add(index);
                     _nodeIndexes.Add(index);
                 }
 
-                if (IsSingleNodeSelected)
+                if (NodeIndexes.Count > 0)
                 {
                     _isDragging = true;
                 }
+
+                needHitTestMark = false;
             }
         }
 
-        return _isDragging;
+        if (needHitTestMark)
+        {
+            var id = HitTestService.HitTestMark(documentId, position);
+            if (id is ulong hitTestedId)
+            {
+                if (hitTestedId != HitTestedId)
+                {
+                    DocumentService.Current.DeselecAllMarks(documentId);
+                    DocumentService.Current.SelectMark(documentId, hitTestedId);
+                }
+            }
+            else
+            {
+                DocumentService.Current.DeselecAllMarks(documentId);
+            }
+
+            HitTestedId = id;
+            HoveredNodeIndex = null;
+        }
+
+        return true;
     }
 
     public override bool OnPointerUp(Point position, ToolData data)
