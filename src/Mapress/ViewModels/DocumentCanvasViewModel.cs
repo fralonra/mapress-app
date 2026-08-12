@@ -223,6 +223,12 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                     var point = line.Path[index];
                     nodes.Add(new(point.X, point.Y));
                 }
+
+                if (line.HighlightNode is int nodeIndex && !line.SelectedNodes.Contains(nodeIndex))
+                {
+                    var point = line.Path[nodeIndex];
+                    nodes.Add(new(point.X, point.Y));
+                }
             }
         }
 

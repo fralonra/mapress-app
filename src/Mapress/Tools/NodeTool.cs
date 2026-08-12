@@ -90,6 +90,27 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                     }
                 }
             });
+        this.WhenAnyValue(x => x.HoveredNodeIndex)
+            .Subscribe(value =>
+            {
+                if (HitTestedId is null)
+                {
+                    return;
+                }
+
+                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                var mark = MarkService.Current.Get(documentId, (ulong)HitTestedId)!;
+                if (mark is BlockMarkModel block)
+                {
+                    block.HighlightNode = value;
+                    CanvasService.Current.RequestRedraw();
+                }
+                else if (mark is LineMarkModel line)
+                {
+                    line.HighlightNode = value;
+                    CanvasService.Current.RequestRedraw();
+                }
+            });
         this.WhenAnyValue(
                 x => x.HitTestedId,
                 x => x.HoveredNodeIndex
