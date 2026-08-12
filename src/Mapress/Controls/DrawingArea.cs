@@ -380,15 +380,24 @@ public sealed class DrawingArea : Control
             }
             else if (auxiliary is AuxiliaryRect rect)
             {
-                context.DrawRectangle(null, _penAuxiliary, rect.Data);
+                context.DrawRectangle(
+                    null, _penAuxiliary,
+                    new(PaperToViewport(rect.Data.TopLeft), PaperToViewport(rect.Data.BottomRight))
+                );
             }
             else if (auxiliary is AuxiliaryRectDash rectDash)
             {
-                context.DrawRectangle(null, _penAuxiliaryDash, rectDash.Data);
+                context.DrawRectangle(
+                    null, _penAuxiliaryDash,
+                    new(PaperToViewport(rectDash.Data.TopLeft), PaperToViewport(rectDash.Data.BottomRight))
+                );
             }
             else if (auxiliary is AuxiliaryRectSolid rectSolid)
             {
-                context.DrawRectangle(_brushAuxiliary, _penAuxiliary, rectSolid.Data);
+                context.DrawRectangle(
+                    _brushAuxiliary, _penAuxiliary,
+                    new(PaperToViewport(rectSolid.Data.TopLeft), PaperToViewport(rectSolid.Data.BottomRight))
+                );
             }
         }
     }

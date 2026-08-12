@@ -8,7 +8,7 @@ public sealed class MoveNodeAction(string label) : ActionBase(label)
 {
     public required Guid DocumentId;
     public required ulong MarkId;
-    public required int NodeIndex;
+    public required int[] NodeIndexes;
 
     private double _translateX;
     private double _translateY;
@@ -18,7 +18,7 @@ public sealed class MoveNodeAction(string label) : ActionBase(label)
 
     public override void Execute()
     {
-        Move(DocumentId, MarkId, NodeIndex, _translateX, _translateY);
+        Move(DocumentId, MarkId, NodeIndexes, _translateX, _translateY);
 
         _undoTranslateX -= _translateX;
         _undoTranslateY -= _translateY;
@@ -26,7 +26,7 @@ public sealed class MoveNodeAction(string label) : ActionBase(label)
 
     public override void Undo()
     {
-        Move(DocumentId, MarkId, NodeIndex, _undoTranslateX, _undoTranslateY);
+        Move(DocumentId, MarkId, NodeIndexes, _undoTranslateX, _undoTranslateY);
 
         _translateX = -_undoTranslateX;
         _translateY = -_undoTranslateY;
@@ -40,7 +40,7 @@ public sealed class MoveNodeAction(string label) : ActionBase(label)
         _translateY = y;
     }
 
-    private static void Move(Guid documentId, ulong markId, int nodeIndex, double x, double y)
+    private static void Move(Guid documentId, ulong markId, int[] nodeIndexes, double x, double y)
     {
         var mark = MarkService.Current.Get(documentId, markId) ??
             throw new ApplicationException($"Cannot find mark {markId}");
@@ -49,7 +49,11 @@ public sealed class MoveNodeAction(string label) : ActionBase(label)
         else if (mark is LineMarkModel model)
         {
             var path = model.Path;
-            path[nodeIndex] = new(path[nodeIndex].X + x, path[nodeIndex].Y + y);
+            foreach (var index in nodeIndexes)
+            {
+                path[index] = new(path[index].X + x, path[index].Y + y);
+            }
+
             model.Path = path;
         }
     }

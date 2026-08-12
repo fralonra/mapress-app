@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Mapress.Models;
 
@@ -47,5 +48,40 @@ public sealed class HitTestService
         }
 
         return null;
+    }
+
+    public static (int, Backend.Point)[]? HitTestNodes(Guid documentId, ulong markId, Rect rect)
+    {
+        var mark = MarkService.Current.Get(documentId, markId);
+        if (mark is null || (!mark.IsBlock() && !mark.IsLine()))
+        {
+            return null;
+        }
+
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        if (viewModel is null)
+        {
+            return null;
+        }
+
+        List<(int, Backend.Point)> res = [];
+        if (mark is BlockMarkModel block)
+        {
+            // TODO
+        }
+        else if (mark is LineMarkModel line)
+        {
+            var path = line.Path;
+            for (var i = 0; i < path.Length; i++)
+            {
+                var point = path[i];
+                if (rect.Contains(new Point(point.X, point.Y)))
+                {
+                    res.Add((i, point));
+                }
+            }
+        }
+
+        return res.Count != 0 ? [.. res] : null;
     }
 }

@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Mapress.Actions;
 using Mapress.Models;
 using Mapress.Services;
+using Mapress.Tool;
 using Material.Icons;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -20,7 +21,9 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
     private bool _isCtrlPressed;
     private bool _isDragging;
+
     private Point? _lastMousePosition;
+    private Point? _draggingStartPosition;
 
     private ObservableCollection<int>? _internalNodeIndexes;
     private ObservableCollection<int> _nodeIndexes = [];
@@ -130,56 +133,73 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             return modified;
         }
 
-        if (_isDragging && NodeIndexes.Count > 0 && _lastMousePosition is not null)
+        if (_isDragging)
         {
-            _moveAction ??= new MoveNodeAction("Move node")
+            if (NodeIndexes.Count > 0 && _lastMousePosition is not null)
             {
-                DocumentId = (Guid)documentId,
-                MarkId = (ulong)HitTestedId,
-                NodeIndex = _nodeIndexes[0]
-            };
+                if (_moveAction is null)
+                {
+                    var label = NodeIndexes.Count == 1 ? "Move node" : "Move nodes";
+                    _moveAction = new MoveNodeAction(label)
+                    {
+                        DocumentId = (Guid)documentId,
+                        MarkId = (ulong)HitTestedId,
+                        NodeIndexes = [.. _nodeIndexes]
+                    };
+                }
 
-            var lastPosition = _lastMousePosition.Value;
-            if (!lastPosition.Equals(position))
-            {
-                _moveAction.Translate(
-                    position.X - lastPosition.X,
-                    position.Y - lastPosition.Y
-                );
-                modified = true;
+                var lastPosition = _lastMousePosition.Value;
+                if (!lastPosition.Equals(position))
+                {
+                    _moveAction.Translate(
+                        position.X - lastPosition.X,
+                        position.Y - lastPosition.Y
+                    );
+                    modified = true;
 
-                ActionService.Current?.ExecuteCommand(_moveAction);
+                    ActionService.Current?.ExecuteCommand(_moveAction);
+                }
             }
+            else if (_draggingStartPosition is Point startPosition)
+            {
+                var topLeft = new Point(
+                   Math.Min(startPosition.X, position.X), Math.Min(startPosition.Y, position.Y)
+               );
+                var bottomRight = new Point(
+                    Math.Max(startPosition.X, position.X), Math.Max(startPosition.Y, position.Y)
+                );
+                var rect = new AuxiliaryRect(new(topLeft, bottomRight));
+                CanvasService.Current.SetToolAuxiliaries([rect]);
+
+                modified = true;
+            }
+
+            _lastMousePosition = position;
         }
         else
         {
             var result = HitTestService.HitTestNode(
-                (Guid)documentId, (ulong)HitTestedId, position,
-                SettingService.Current.AppSettings.NodeHandleSize * 0.5
-            );
+               (Guid)documentId, (ulong)HitTestedId, position,
+               SettingService.Current.AppSettings.NodeHandleSize * 0.5
+           );
             HoveredNodeIndex = result?.Item1;
         }
 
-        _lastMousePosition = position;
         return modified;
     }
 
     public override bool OnPointerDown(Point position, ToolData data)
     {
+        _isDragging = true;
+
+        _draggingStartPosition = position;
         _lastMousePosition = position;
 
         var needHitTestMark = true;
-
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
 
         if (HitTestedId is ulong markId)
         {
-            if (!_isCtrlPressed)
-            {
-                _internalNodeIndexes!.Clear();
-                _nodeIndexes.Clear();
-            }
-
             var result = HitTestService.HitTestNode(
                 documentId, markId, position,
                 SettingService.Current.AppSettings.NodeHandleSize * 0.5
@@ -188,23 +208,34 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             var newIndex = result?.Item1;
             if (newIndex is int index)
             {
-                if (_isCtrlPressed && _nodeIndexes.Contains(index))
+                if (_isCtrlPressed)
                 {
-                    _internalNodeIndexes!.Remove(index);
-                    _nodeIndexes.Remove(index);
+                    if (_nodeIndexes.Contains(index))
+                    {
+                        _internalNodeIndexes!.Remove(index);
+                        _nodeIndexes.Remove(index);
+                    }
+                    else
+                    {
+                        _internalNodeIndexes!.Add(index);
+                        _nodeIndexes.Add(index);
+                    }
                 }
                 else if (!_nodeIndexes!.Contains(index))
                 {
+                    _internalNodeIndexes!.Clear();
+                    _nodeIndexes.Clear();
+
                     _internalNodeIndexes!.Add(index);
                     _nodeIndexes.Add(index);
                 }
 
-                if (NodeIndexes.Count > 0)
-                {
-                    _isDragging = true;
-                }
-
                 needHitTestMark = false;
+            }
+            else if (!_isCtrlPressed)
+            {
+                _internalNodeIndexes!.Clear();
+                _nodeIndexes.Clear();
             }
         }
 
@@ -233,12 +264,50 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
     public override bool OnPointerUp(Point position, ToolData data)
     {
+        var modified = false;
+
+        if (HitTestedId is ulong markId && NodeIndexes.Count == 0 && !_isCtrlPressed &&
+            _draggingStartPosition is Point startPosition)
+        {
+            if (Math.Abs(startPosition.X - position.X) > 1 &&
+                Math.Abs(startPosition.Y - position.Y) > 1)
+            {
+                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                var topLeft = new Point(
+                        Math.Min(startPosition.X, position.X), Math.Min(startPosition.Y, position.Y)
+                    );
+                var bottomRight = new Point(
+                    Math.Max(startPosition.X, position.X), Math.Max(startPosition.Y, position.Y)
+                );
+                var result = HitTestService.HitTestNodes(
+                    documentId, markId, new(topLeft, bottomRight)
+                );
+
+                _internalNodeIndexes!.Clear();
+                _nodeIndexes.Clear();
+
+                if (result is not null)
+                {
+                    foreach (var item in result)
+                    {
+                        _internalNodeIndexes!.Add(item.Item1);
+                        _nodeIndexes.Add(item.Item1);
+                    }
+                    modified = true;
+                }
+
+                CanvasService.Current.SetToolAuxiliaries(null);
+            }
+        }
+
         _isDragging = false;
+
+        _draggingStartPosition = null;
         _lastMousePosition = null;
 
         _moveAction = null;
 
-        return false;
+        return modified;
     }
 
     public void SetMarks(Guid documentId, ulong[]? marks)

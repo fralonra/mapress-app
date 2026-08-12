@@ -226,12 +226,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             }
         }
 
-        if (nodes.Count == 0)
-        {
-            return null;
-        }
-
-        return [.. nodes];
+        return nodes.Count != 0 ? [.. nodes] : null;
     }
 
     public Point[][]? GetLineSegments()
