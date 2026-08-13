@@ -56,7 +56,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             _data.RegisterConfig(key, view);
         }
 
-        _data.Tools
+        var toolsPipeline = _data.Tools
             .ToObservableChangeSet()
             .Filter(tool => tool is ToolBase)
             .Transform(tool => (ToolBase)tool)
@@ -71,6 +71,24 @@ public partial class ToolBoxViewModel : ViewModelBase
                 {
                     tool.IsVisible = tool.Kind.HasFlag(Mode);
                 }
+            });
+
+        var toolPipeline = _data.WhenAnyValue(x => x.Tool)
+            .Subscribe(value =>
+            {
+                if (value is not IToolWithMarkNotify notifier)
+                {
+                    return;
+                }
+
+                var documentId = WorkspaceService.Current.CurrentDocumentId;
+                if (documentId is null)
+                {
+                    return;
+                }
+
+                var selectedMarks = DocumentService.Current.Get((Guid)documentId)!.SelectedMarks;
+                notifier.SetMarks((Guid)documentId, [.. selectedMarks]);
             });
 
         var documentPipeline = WorkspaceService.Current
@@ -103,6 +121,8 @@ public partial class ToolBoxViewModel : ViewModelBase
             _selectedMarkPipeline?.DisposeWith(d);
             documentPipeline.DisposeWith(d);
             layerPipeline.DisposeWith(d);
+            toolPipeline.DisposeWith(d);
+            toolsPipeline.DisposeWith(d);
         });
     }
 

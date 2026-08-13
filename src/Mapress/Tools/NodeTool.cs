@@ -280,7 +280,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             HoveredNodeIndex = null;
         }
 
-        return false;
+        return true;
     }
 
     public override bool OnPointerUp(Point position, ToolData data)

@@ -97,21 +97,54 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
 
     public override bool OnMotion(Point position, ToolData data)
     {
-        if (_action is null)
+        if (!_isPointerPressed)
         {
-            return false;
-        }
+            if (MarkId is ulong markId)
+            {
+                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                var mark = MarkService.Current.Get(documentId, markId)!;
+                if (mark is not LineMarkModel line)
+                {
+                    return false;
+                }
 
-        if (!_isCtrlPressed && _isPointerPressed)
-        {
-            return Apply(position);
-        }
+                var prevHighlightNode = line.HighlightNode;
+                line.HighlightNode = null;
 
-        if (_isCtrlPressed && _straightLineStartPoint is Point point)
+                var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
+                if (_startPoint is Point sp &&
+                    new Rect(
+                        sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
+                        handleSize, handleSize
+                    ).Contains(position))
+                {
+                    line.HighlightNode = 0;
+                }
+                else if (_endPoint is Point ep &&
+                    new Rect(
+                        ep.X - handleSize * 0.5, ep.Y - handleSize * 0.5,
+                        handleSize, handleSize
+                    ).Contains(position))
+                {
+                    line.HighlightNode = line.Path.Length - 1;
+                }
+
+                return prevHighlightNode != line.HighlightNode;
+            }
+        }
+        else
         {
-            var line = new AuxiliaryLine([point, position]);
-            CanvasService.Current.SetToolAuxiliaries([line]);
-            return true;
+            if (!_isCtrlPressed)
+            {
+                return Apply(position);
+            }
+
+            if (_isCtrlPressed && _straightLineStartPoint is Point point)
+            {
+                var line = new AuxiliaryLine([point, position]);
+                CanvasService.Current.SetToolAuxiliaries([line]);
+                return true;
+            }
         }
 
         return false;

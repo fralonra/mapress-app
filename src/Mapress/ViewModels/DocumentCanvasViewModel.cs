@@ -24,10 +24,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private bool _syncModel = true;
     private bool _syncUI = false;
 
-
     public Guid Id { get; }
 
-    [Reactive] private ulong[]? _selectedMarks;
 
     [Reactive] private Size _canvasSize;
     [Reactive] private Rect _viewport;
@@ -122,7 +120,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 CalcScrollBarProps();
             });
         this.WhenAnyValue(
-                x => x.SelectedMarks,
                 x => x.Viewport,
                 x => x.Paper,
                 x => x.Scale,
@@ -163,10 +160,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         var layerPipeline = _data
             .WhenAnyValue(x => x.Layer)
             .Subscribe(_ => SetCursor());
-        var selectedMarksPipeline = DocumentService.Current.Get(id)!.SelectedMarks
-            .ToObservableChangeSet()
-            .ToCollection()
-            .Subscribe(value => SelectedMarks = [.. value]);
         var toolPipeline = ToolService.Current
            .WhenAnyValue(x => x.Tool)
            .Subscribe(_ => SetCursor());
@@ -174,24 +167,23 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         {
             cursorPipeline.DisposeWith(d);
             layerPipeline.DisposeWith(d);
-            selectedMarksPipeline.DisposeWith(d);
             toolPipeline.DisposeWith(d);
         });
 
         Disposables.Add(cursorPipeline);
         Disposables.Add(layerPipeline);
-        Disposables.Add(selectedMarksPipeline);
+        // Disposables.Add(selectedMarksPipeline);
         Disposables.Add(toolPipeline);
     }
 
     public Rect[]? GetBoundingBoxes()
     {
-        if (SelectedMarks is null)
+        if (_data.SelectedMarks.Count == 0)
         {
             return null;
         }
 
-        var bboxes = SelectedMarks
+        var bboxes = _data.SelectedMarks
             .Select(value =>
             {
                 var bounds = _backend.GetBoundingBox(value);
@@ -207,6 +199,13 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Point[]? GetHighlightNodes()
     {
+        if (_data.SelectedMarks.Count == 0 ||
+            ToolService.Current.Tool is null ||
+            !ToolService.Current.Tool.DisplayLineSegments)
+        {
+            return null;
+        }
+
         List<Point> nodes = [];
 
         foreach (var markId in _data.SelectedMarks)
@@ -237,14 +236,14 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Point[][]? GetLineSegments()
     {
-        if (SelectedMarks is null ||
+        if (_data.SelectedMarks.Count == 0 ||
             ToolService.Current.Tool is null ||
             !ToolService.Current.Tool.DisplayLineSegments)
         {
             return null;
         }
 
-        var segments = SelectedMarks
+        var segments = _data.SelectedMarks
             .Select(value => MarkService.Current.Get(Id, value))
             .Where(x => x is LineMarkModel)
             .Select(value =>

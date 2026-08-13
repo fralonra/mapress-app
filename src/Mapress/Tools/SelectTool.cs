@@ -50,10 +50,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         CursorNeedReticle = false;
         CursorOffset = PixelPoint.Origin;
 
-        this.WhenAnyValue(
-                x => x._selectedMarks,
-                x => x.HoveredId
-            )
+        this.WhenAnyValue(x => x.HoveredId)
             .Throttle(TimeSpan.Zero)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ =>
@@ -172,13 +169,13 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
 
         HoveredId = id;
 
-        return false;
+        return true;
     }
 
     public override bool OnPointerUp(Point position, ToolData data)
     {
         var modified = false;
-        if (!_isCtrlPressed && _draggingStartPosition is Point startPosition)
+        if (!_isCtrlPressed && _action is null && _draggingStartPosition is Point startPosition)
         {
             if (Math.Abs(startPosition.X - position.X) > 1 &&
                 Math.Abs(startPosition.Y - position.Y) > 1)
