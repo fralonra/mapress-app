@@ -22,8 +22,8 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     private bool _isCtrlPressed;
     private bool _isDragging;
 
-    private Point? _lastMousePosition;
     private Point? _draggingStartPosition;
+    private Point? _lastMousePosition;
 
     private ObservableCollection<int>? _internalNodeIndexes;
     private ObservableCollection<int> _nodeIndexes = [];
@@ -280,7 +280,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             HoveredNodeIndex = null;
         }
 
-        return true;
+        return false;
     }
 
     public override bool OnPointerUp(Point position, ToolData data)

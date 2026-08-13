@@ -45,6 +45,11 @@ public sealed class BackendService(ushort width, ushort height)
         return _backend.HitTest(x, y);
     }
 
+    public HitTestResult[] HitTestMany(double x1, double y1, double x2, double y2)
+    {
+        return _backend.HitTestMany(x1, y1, x2, y2);
+    }
+
     public void RenderDocument(Guid id)
     {
         _backend.RenderDocument(DocumentService.Current.Get(id)!.Data, _resources);

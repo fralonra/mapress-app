@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use mapress_backend_skia::{BackendTrait, SkiaBackend};
 use mapress_cartographer::cartographer::Cartographer;
-use mapress_core::{primitives::Point, vector::mark::MarkId};
+use mapress_core::{primitives, vector::mark::MarkId};
 use parking_lot::RwLock;
 
 use crate::{document::Document, hit_test::HitTestResult, primitive::Rect, resources::Resources};
@@ -34,11 +34,21 @@ impl RustBackend {
     fn hit_test(&self, x: f64, y: f64) -> Option<HitTestResult> {
         self.inner
             .read()
-            .hit_test(Point::new(x, y))
+            .hit_test(primitives::Point::new(x, y))
             .map(|result| HitTestResult::from(result))
     }
 
-    fn hit_test_many(&self, x1: f64, y1: f64, x2: f64, y2: f64) {}
+    fn hit_test_many(&self, x1: f64, y1: f64, x2: f64, y2: f64) -> Vec<HitTestResult> {
+        self.inner
+            .read()
+            .hit_test_many(primitives::Rect::new(
+                primitives::Point::new(x1, y1),
+                primitives::Point::new(x2, y2),
+            ))
+            .into_iter()
+            .map(|result| HitTestResult::from(result))
+            .collect::<Vec<HitTestResult>>()
+    }
 
     fn render_document(&self, doc: &Document, resource: &Resources) {
         let mut catrographer = self.inner.write();

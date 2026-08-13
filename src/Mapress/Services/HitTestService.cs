@@ -14,6 +14,11 @@ public sealed class HitTestService
         return WorkspaceService.Current.GetDocumentViewModel(documentId)?.HitTest(position);
     }
 
+    public static ulong[]? HitTestMarks(Guid documentId, Rect rect)
+    {
+        return WorkspaceService.Current.GetDocumentViewModel(documentId)?.HitTestMany(rect);
+    }
+
     public static (int, Backend.Point)? HitTestNode(Guid documentId, ulong markId, Point position, double threshold)
     {
         var mark = MarkService.Current.Get(documentId, markId);

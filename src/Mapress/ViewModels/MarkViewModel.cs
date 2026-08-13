@@ -131,7 +131,7 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                         _action = new MoveAction("Move object")
                         {
                             DocumentId = _documentId,
-                            MarkId = data.Id,
+                            MarkIds = [data.Id],
                         };
                     }
 

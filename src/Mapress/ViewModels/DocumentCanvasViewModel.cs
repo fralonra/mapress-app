@@ -320,6 +320,16 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         return _backend.HitTest(position.X, position.Y)?.Mark;
     }
 
+    public ulong[] HitTestMany(Rect rect)
+    {
+        return HitTestMany(rect.Left, rect.Top, rect.Right, rect.Bottom);
+    }
+
+    public ulong[] HitTestMany(double x1, double y1, double x2, double y2)
+    {
+        return [.. _backend.HitTestMany(x1, y1, x2, y2).Select(res => res.Mark)];
+    }
+
     public byte[] RenderDocument()
     {
         var paper = Paper * Scale;

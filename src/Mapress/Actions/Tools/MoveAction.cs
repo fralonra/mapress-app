@@ -8,7 +8,7 @@ namespace Mapress.Actions;
 public sealed class MoveAction(string label) : ActionBase(label)
 {
     public required Guid DocumentId;
-    public required ulong MarkId;
+    public required ulong[] MarkIds;
 
     private double _translateX;
     private double _translateY;
@@ -18,7 +18,7 @@ public sealed class MoveAction(string label) : ActionBase(label)
 
     public override void Execute()
     {
-        Move(DocumentId, MarkId, _translateX, _translateY);
+        Move(DocumentId, MarkIds, _translateX, _translateY);
 
         _undoTranslateX -= _translateX;
         _undoTranslateY -= _translateY;
@@ -26,7 +26,7 @@ public sealed class MoveAction(string label) : ActionBase(label)
 
     public override void Undo()
     {
-        Move(DocumentId, MarkId, _undoTranslateX, _undoTranslateY);
+        Move(DocumentId, MarkIds, _undoTranslateX, _undoTranslateY);
 
         _translateX = -_undoTranslateX;
         _translateY = -_undoTranslateY;
@@ -40,26 +40,29 @@ public sealed class MoveAction(string label) : ActionBase(label)
         _translateY = y;
     }
 
-    private static void Move(Guid documentId, ulong markId, double x, double y)
+    private static void Move(Guid documentId, ulong[] markIds, double x, double y)
     {
-        var mark = MarkService.Current.Get(documentId, markId) ??
-            throw new ApplicationException($"Cannot find mark {markId}");
+        foreach (var markId in markIds)
+        {
+            var mark = MarkService.Current.Get(documentId, markId) ??
+                throw new ApplicationException($"Cannot find mark {markId}");
 
-        if (mark.IsBlock()) { }
-        else if (mark.IsLabel()) { }
-        else if (mark is LineMarkModel line)
-        {
-            var path = line.Path.ToArray();
-            for (var i = 0; i < path.Length; i++)
+            if (mark.IsBlock()) { }
+            else if (mark.IsLabel()) { }
+            else if (mark is LineMarkModel line)
             {
-                path[i] = new(path[i].X + x, path[i].Y + y);
+                var path = line.Path.ToArray();
+                for (var i = 0; i < path.Length; i++)
+                {
+                    path[i] = new(path[i].X + x, path[i].Y + y);
+                }
+                line.Path = path;
             }
-            line.Path = path;
-        }
-        else if (mark is PointMarkModel point)
-        {
-            var position = point.Position;
-            point.Position = new(position.X + x, position.Y + y);
+            else if (mark is PointMarkModel point)
+            {
+                var position = point.Position;
+                point.Position = new(position.X + x, position.Y + y);
+            }
         }
     }
 }

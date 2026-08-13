@@ -209,12 +209,7 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
     {
         _isPointerPressed = false;
 
-        if (_action is null || _isCtrlPressed)
-        {
-            return false;
-        }
-
-        return Apply(position);
+        return false;
     }
 
     public void SetMarks(Guid documentId, ulong[]? marks)

@@ -1143,7 +1143,7 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     void uniffi_backend_fn_method_rustbackend_hit_test_many(ulong @ptr,double @x1,double @y1,double @x2,double @y2,ref UniffiRustCallStatus _uniffi_out_err
+     RustBuffer uniffi_backend_fn_method_rustbackend_hit_test_many(ulong @ptr,double @x1,double @y1,double @x2,double @y2,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -5241,8 +5241,8 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_hit_test_many();
-            if (checksum != 21333) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_hit_test_many` checksum `21333`, library returned `{checksum}`");
+            if (checksum != 17223) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_hit_test_many` checksum `17223`, library returned `{checksum}`");
             }
         }
         {
@@ -8776,7 +8776,7 @@ public interface IRustBackend {
     Rect GetBoundingBox(ulong @markId);
     Rect GetBoundingBoxMany(ulong[] @markIds);
     HitTestResult? HitTest(double @x, double @y);
-    void HitTestMany(double @x1, double @y1, double @x2, double @y2);
+    HitTestResult[] HitTestMany(double @x1, double @y1, double @x2, double @y2);
     void RenderDocument(Document @doc, Resources @resource);
     void Scale(double @scale);
     void SetPivot(double @x, double @y);
@@ -8901,13 +8901,12 @@ public class RustBackend : IRustBackend, IDisposable {
     }
     
     
-    public void HitTestMany(double @x1, double @y1, double @x2, double @y2) {
-        CallWithPointer(thisPtr =>
+    public HitTestResult[] HitTestMany(double @x1, double @y1, double @x2, double @y2) {
+        return CallWithPointer(thisPtr => FfiConverterSequenceTypeHitTestResult.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_rustbackend_hit_test_many(thisPtr, FfiConverterDouble.INSTANCE.Lower(@x1), FfiConverterDouble.INSTANCE.Lower(@y1), FfiConverterDouble.INSTANCE.Lower(@x2), FfiConverterDouble.INSTANCE.Lower(@y2), ref _status)
-));
+)));
     }
-    
     
     
     public void RenderDocument(Document @doc, Resources @resource) {
@@ -9704,6 +9703,32 @@ class FfiConverterTypePoint: FfiConverterRustBuffer<Point> {
     public override void Write(Point value, BigEndianStream stream) {
             FfiConverterDouble.INSTANCE.Write(value.X, stream);
             FfiConverterDouble.INSTANCE.Write(value.Y, stream);
+    }
+}
+
+
+
+public record Polygon (
+    Point[] Exterior
+) {
+}
+
+class FfiConverterTypePolygon: FfiConverterRustBuffer<Polygon> {
+    public static FfiConverterTypePolygon INSTANCE = new FfiConverterTypePolygon();
+
+    public override Polygon Read(BigEndianStream stream) {
+        return new Polygon(
+            Exterior: FfiConverterSequenceTypePoint.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(Polygon value) {
+        return 0
+            + FfiConverterSequenceTypePoint.INSTANCE.AllocationSize(value.Exterior);
+    }
+
+    public override void Write(Polygon value, BigEndianStream stream) {
+            FfiConverterSequenceTypePoint.INSTANCE.Write(value.Exterior, stream);
     }
 }
 
@@ -11348,6 +11373,52 @@ class FfiConverterSequenceTypeSymbol: FfiConverterRustBuffer<Symbol[]> {
 
         stream.WriteInt(value.Length);
         var writerFn = FfiConverterTypeSymbol.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+
+
+
+class FfiConverterSequenceTypeHitTestResult: FfiConverterRustBuffer<HitTestResult[]> {
+    public static FfiConverterSequenceTypeHitTestResult INSTANCE = new FfiConverterSequenceTypeHitTestResult();
+
+    public override HitTestResult[]  Read(BigEndianStream stream) {
+        var length = stream.ReadInt();
+        if (length == 0) {
+            return [];
+        }
+
+        var result = new HitTestResult[length];
+        var readFn = FfiConverterTypeHitTestResult.INSTANCE.Read;
+        for (int i = 0; i < length; i++) {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(HitTestResult[]  value) {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeHitTestResult.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(HitTestResult[] value, BigEndianStream stream) {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null) {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeHitTestResult.INSTANCE.Write;
         value.ForEach(item => writerFn(item, stream));
     }
 }
