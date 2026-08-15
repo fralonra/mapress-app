@@ -5,8 +5,6 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Input;
-using DynamicData;
-using DynamicData.Binding;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tools;
@@ -243,14 +241,30 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             return null;
         }
 
-        var segments = _data.SelectedMarks
+        List<Point[]> segments = [];
+
+        var marks = _data.SelectedMarks
             .Select(value => MarkService.Current.Get(Id, value))
-            .Where(x => x is LineMarkModel)
-            .Select(value =>
+            .Where(x => x is BlockMarkModel || x is LineMarkModel);
+        foreach (var mark in marks)
+        {
+            if (mark is BlockMarkModel block)
             {
-                var model = (LineMarkModel)value!;
-                return model.Path.Select(value => new Point(value.X, value.Y)).ToArray();
-            });
+                var interiors = block.Interiors
+                    .Select(value => value.Select(value => new Point(value.X, value.Y)));
+                foreach (var interior in interiors)
+                {
+                    segments.Add([.. interior]);
+                }
+
+                segments.Add([.. block.Exterior.Select(value => new Point(value.X, value.Y))]);
+            }
+            else if (mark is LineMarkModel line)
+            {
+                segments.Add([.. line.Path.Select(value => new Point(value.X, value.Y))]);
+            }
+        }
+
         return [.. segments];
     }
 

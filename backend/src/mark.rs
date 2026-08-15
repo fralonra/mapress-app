@@ -20,6 +20,76 @@ pub struct Mark {
 
 #[uniffi::export]
 impl Mark {
+    fn add_block_interior(&self, interior: Vec<Point>) -> Result<(), Error> {
+        let MarkData::Block { geo, .. } = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        geo.interiors_push(primitives::Line::from(
+            interior
+                .into_iter()
+                .map(|point| (point.x, point.y))
+                .collect::<Vec<(f64, f64)>>(),
+        ));
+        Ok(())
+    }
+
+    fn get_block_exterior(&self) -> Result<Vec<Point>, Error> {
+        let MarkData::Block { geo, .. } = &self.inner.read().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        Ok(geo
+            .exterior()
+            .0
+            .iter()
+            .map(|coord| Point {
+                x: coord.x,
+                y: coord.y,
+            })
+            .collect::<Vec<Point>>())
+    }
+
+    fn get_block_interior(&self, index: u64) -> Result<Vec<Point>, Error> {
+        let MarkData::Block { geo, .. } = &self.inner.read().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        let interiors = geo.interiors();
+        if index as usize >= interiors.len() {
+            return Err(Error::InvalidIndex(index, interiors.len() as u64));
+        }
+
+        Ok(interiors[index as usize]
+            .0
+            .iter()
+            .map(|coord| Point {
+                x: coord.x,
+                y: coord.y,
+            })
+            .collect::<Vec<Point>>())
+    }
+
+    fn get_block_interiors(&self) -> Result<Vec<Vec<Point>>, Error> {
+        let MarkData::Block { geo, .. } = &self.inner.read().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        Ok(geo
+            .interiors()
+            .iter()
+            .map(|line| {
+                line.0
+                    .iter()
+                    .map(|coord| Point {
+                        x: coord.x,
+                        y: coord.y,
+                    })
+                    .collect::<Vec<Point>>()
+            })
+            .collect::<Vec<Vec<Point>>>())
+    }
+
     fn get_id(&self) -> MarkId {
         self.id
     }
@@ -112,6 +182,23 @@ impl Mark {
         }
     }
 
+    fn remove_block_interior(&self, index: u64) -> Result<(), Error> {
+        let MarkData::Block { geo, .. } = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        let mut interiors = geo
+            .interiors()
+            .iter()
+            .cloned()
+            .collect::<Vec<primitives::Line>>();
+        interiors.remove(index as usize);
+
+        *geo = primitives::Polygon::new(geo.exterior().clone(), interiors);
+
+        Ok(())
+    }
+
     fn remove_label(&self) -> Result<(), Error> {
         match &mut self.inner.write().data {
             MarkData::Block { label, .. } => *label = None,
@@ -123,6 +210,43 @@ impl Mark {
             _ => {}
         }
 
+        Ok(())
+    }
+
+    fn set_block_exterior(&self, exterior: Vec<Point>) -> Result<(), Error> {
+        let MarkData::Block { geo, .. } = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        geo.exterior_mut(|ext| {
+            *ext = primitives::Line::from(
+                exterior
+                    .into_iter()
+                    .map(|point| (point.x, point.y))
+                    .collect::<Vec<(f64, f64)>>(),
+            );
+        });
+        Ok(())
+    }
+
+    fn set_block_interior(&self, index: u64, interior: Vec<Point>) -> Result<(), Error> {
+        let MarkData::Block { geo, .. } = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        let interiors = geo.interiors();
+        if index as usize >= interiors.len() {
+            return self.add_block_interior(interior);
+        }
+
+        geo.interiors_mut(|int| {
+            int[index as usize] = primitives::Line::from(
+                interior
+                    .into_iter()
+                    .map(|point| (point.x, point.y))
+                    .collect::<Vec<(f64, f64)>>(),
+            );
+        });
         Ok(())
     }
 

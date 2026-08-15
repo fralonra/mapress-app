@@ -31,6 +31,9 @@
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
                         <ContentControl Grid.Column="0" Content="{Binding}">
                             <ContentControl.DataTemplates>
+                                <DataTemplate DataType="vm:BlockMarkViewModel">
+                                    <materialIcons:MaterialIcon Kind="VectorSquare" />
+                                </DataTemplate>
                                 <DataTemplate DataType="vm:LineMarkViewModel">
                                     <materialIcons:MaterialIcon Kind="VectorLine" />
                                 </DataTemplate>

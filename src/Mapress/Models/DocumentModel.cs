@@ -1,4 +1,3 @@
-using System;
 using System.Collections.ObjectModel;
 using Mapress.Backend;
 using Mapress.Common;
@@ -108,6 +107,25 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     public ulong? TryNewLayerVector()
     {
         return Data.NewLayerVector();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong? TryNewBlock(ulong layerId, Point[] exterior)
+    {
+        var id = Data.NewBlock(layerId);
+        if (id is ulong markId)
+        {
+            var mark = Data.GetMark(markId);
+            if (mark is null)
+            {
+                Serilog.Log.Error($"Cannot access mark {markId}");
+                return null;
+            }
+
+            mark.SetBlockExterior(exterior);
+        }
+
+        return id;
     }
 
     /// <exception cref="Backend.Exception"></exception>

@@ -112,8 +112,6 @@ public sealed class LineAction(string label) : ActionBase(label)
         return true;
     }
 
-    // public bool ReplacePoint(int index, Avalonia.Point position) { }
-
     private void SetOriginalIfNeeded()
     {
         if (MarkId is null && LayerId is null)

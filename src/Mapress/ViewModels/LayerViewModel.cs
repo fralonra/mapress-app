@@ -179,8 +179,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                     _syncViewModel = true;
                 });
 
-            var model = (VectorLayerModel)LayerService.Current.Get(documentId, id)!;
-            var marksPipeline = model.Marks
+            var marksPipeline = data.Marks
                 .ToObservableChangeSet()
                 .Transform(markId =>
                 {
