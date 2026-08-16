@@ -63,6 +63,31 @@ public abstract partial class MarkViewModel : ViewModelBase
 
 public sealed partial class BlockMarkViewModel(BlockMarkModel data) : MarkViewModel(data)
 {
+    [Reactive] private double _simplifyEpsilon = 1;
+
+    [ReactiveCommand]
+    private void Simplify()
+    {
+        if (_data is BlockMarkModel model)
+        {
+            (double, double)[] path = [.. model.Exterior.Select(point => (point.X, point.Y))];
+            var simplified = RamerDouglasPeucker.Simplify(new ReadOnlySpan<(double, double)>(path), SimplifyEpsilon);
+
+            if (simplified is null)
+            {
+                return;
+            }
+
+            var command = new ModifyBlockAction("Simplify block")
+            {
+                DocumentId = (Guid)WorkspaceService.Current.CurrentDocumentId!,
+                MarkId = Id
+            };
+            command.SetPath([.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
+
+            ActionService.Current?.ExecuteCommand(command);
+        }
+    }
 }
 
 public sealed partial class LabelMarkViewModel(LabelMarkModel data) : MarkViewModel(data)

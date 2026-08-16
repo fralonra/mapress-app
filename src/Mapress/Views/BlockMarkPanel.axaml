@@ -2,11 +2,32 @@
     x:Class="Mapress.Views.BlockMarkPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BlockMarkViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBlock VerticalAlignment="Center" Text="Block" />
+        <SplitButton
+            Command="{Binding SimplifyCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=VectorBezier}"
+            ToolTip.Tip="Simplify Path">
+            <SplitButton.Flyout>
+                <MenuFlyout Placement="RightEdgeAlignedTop">
+                    <StackPanel Orientation="Horizontal">
+                        <Label
+                            VerticalAlignment="Center"
+                            Content="Epsilon"
+                            Target="SimplifyEpsilon" />
+                        <NumericUpDown
+                            x:Name="SimplifyEpsilon"
+                            VerticalContentAlignment="Center"
+                            Minimum="0"
+                            Value="{Binding SimplifyEpsilon}" />
+                    </StackPanel>
+                </MenuFlyout>
+            </SplitButton.Flyout>
+        </SplitButton>
     </StackPanel>
 
 </UserControl>
