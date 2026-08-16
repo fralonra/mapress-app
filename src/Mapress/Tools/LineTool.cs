@@ -99,6 +99,13 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
     {
         if (!_isPointerPressed)
         {
+            if (_isCtrlPressed && _straightLineStartPoint is Point point)
+            {
+                var line = new AuxiliaryLine([point, position]);
+                CanvasService.Current.SetToolAuxiliaries([line]);
+                return true;
+            }
+
             if (MarkId is ulong markId)
             {
                 var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
@@ -132,19 +139,9 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
                 return prevHighlightNode != line.HighlightNode;
             }
         }
-        else
+        else if (!_isCtrlPressed)
         {
-            if (!_isCtrlPressed)
-            {
-                return Apply(position);
-            }
-
-            if (_isCtrlPressed && _straightLineStartPoint is Point point)
-            {
-                var line = new AuxiliaryLine([point, position]);
-                CanvasService.Current.SetToolAuxiliaries([line]);
-                return true;
-            }
+            return Apply(position);
         }
 
         return false;
