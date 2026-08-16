@@ -4,7 +4,7 @@ use aict::{Factory, FactoryBuilder};
 use mapress_core::{
     document,
     layer::{self, LayerData, LayerId},
-    primitives::{Line, Point},
+    primitives::{Line, Point, Polygon},
     vector::mark::{self, MarkId},
 };
 use parking_lot::RwLock;
@@ -165,6 +165,35 @@ impl Document {
 
     fn new_layer_vector(&self) -> Result<LayerId, Error> {
         self.new_layer(false)
+    }
+
+    fn new_block(&self, layer_id: LayerId) -> Result<MarkId, Error> {
+        let document = self.inner.read();
+        let Some(layer) = document.layers.get(&layer_id) else {
+            return Err(Error::InvalidLayerId(layer_id));
+        };
+
+        let LayerData::Vector(data) = &mut layer.write().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        let id = self.mark_id_factory.write().next()?;
+        if data
+            .marks
+            .insert(
+                id,
+                Arc::new(RwLock::new(mark::Mark::new_block(id, Polygon::empty()))),
+            )
+            .is_some()
+        {
+            unreachable!()
+        }
+
+        if self.mark_layer_map.write().insert(id, layer_id).is_some() {
+            unreachable!()
+        }
+
+        Ok(id)
     }
 
     fn new_line(&self, layer_id: LayerId) -> Result<MarkId, Error> {

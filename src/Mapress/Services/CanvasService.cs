@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Avalonia;
 using Mapress.Common;
 using Mapress.Models;
@@ -8,6 +9,8 @@ namespace Mapress.Services;
 
 public sealed class CanvasService : NotifyPropChanged
 {
+    public readonly List<Point> HighlightNodes = [];
+
     public bool CursorFlag
     {
         get;

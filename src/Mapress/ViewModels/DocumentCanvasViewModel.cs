@@ -170,7 +170,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         Disposables.Add(cursorPipeline);
         Disposables.Add(layerPipeline);
-        // Disposables.Add(selectedMarksPipeline);
         Disposables.Add(toolPipeline);
     }
 
@@ -197,13 +196,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Point[]? GetHighlightNodes()
     {
-        if (_data.SelectedMarks.Count == 0 ||
-            ToolService.Current.Tool is null ||
-            !ToolService.Current.Tool.DisplayLineSegments)
-        {
-            return null;
-        }
-
         List<Point> nodes = [];
 
         foreach (var markId in _data.SelectedMarks)
@@ -228,6 +220,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 }
             }
         }
+
+        nodes.AddRange(CanvasService.Current.HighlightNodes);
 
         return nodes.Count != 0 ? [.. nodes] : null;
     }

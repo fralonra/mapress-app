@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia;
@@ -24,9 +23,6 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
     private bool _isPointerPressed;
     private bool _isShiftPressed;
 
-    // private bool _isPrependMode;
-
-    // private Point? _endPoint;
     private Point? _startPoint;
     private Point? _straightBlockStartPoint;
 
@@ -62,25 +58,15 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
             .ToCollection()
             .Subscribe(value =>
             {
-                AuxiliaryRectSolid? startRect = null;
-                if (_startPoint is Point position)
-                {
-                    var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
-                    startRect = new AuxiliaryRectSolid(new(
-                        position.X - handleSize * 0.5,
-                        position.Y - handleSize * 0.5,
-                        handleSize, handleSize
-                    ));
-                }
-
+                var canvas = CanvasService.Current;
                 if (value.Count < 2)
                 {
-                    CanvasService.Current.SetToolAuxiliaries(startRect is null ? null : [startRect]);
+                    canvas.SetToolAuxiliaries(null);
                 }
                 else
                 {
                     var line = new AuxiliaryLine([.. value]);
-                    CanvasService.Current.SetToolAuxiliaries(startRect is null ? [line] : [line, startRect]);
+                    canvas.SetToolAuxiliaries([line]);
                 }
             });
     }
@@ -105,7 +91,6 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
         _isCtrlPressed = false;
         _isPointerPressed = false;
 
-        // _endPoint = null;
         _startPoint = null;
         _straightBlockStartPoint = null;
 
@@ -134,6 +119,33 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
             return false;
         }
 
+        if (_startPoint is Point sp && _auxiliaryPath.Count > 2)
+        {
+            var highlightNodes = CanvasService.Current.HighlightNodes;
+            var alreadyContained = highlightNodes.Contains(sp);
+
+            var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
+            if (new Rect(
+                    sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
+                    handleSize, handleSize
+                ).Contains(position))
+            {
+                highlightNodes.Add(sp);
+                if (!alreadyContained)
+                {
+                    CanvasService.Current.RequestRedraw();
+                }
+            }
+            else
+            {
+                highlightNodes.Clear();
+                if (alreadyContained)
+                {
+                    CanvasService.Current.RequestRedraw();
+                }
+            }
+        }
+
         if (!_isCtrlPressed && _isPointerPressed)
         {
             return Draft(position);
@@ -141,7 +153,7 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
 
         if (_isCtrlPressed && _straightBlockStartPoint is Point point)
         {
-            if (_auxiliaryPath.LastOrDefault() != point)
+            if (_auxiliaryPath.Count > 0 && _auxiliaryPath.LastOrDefault() != point)
             {
                 _auxiliaryPath.RemoveAt(_auxiliaryPath.Count - 1);
             }
@@ -170,35 +182,6 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
         var pendingStraightBlock = _isCtrlPressed && _straightBlockStartPoint is not null;
         if (!pendingStraightBlock)
         {
-            // var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
-            // if (_startPoint is Point sp &&
-            //     new Rect(
-            //         sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
-            //         handleSize, handleSize
-            //     ).Contains(position))
-            // {
-            //     _isPrependMode = true;
-
-            //     if (_isCtrlPressed)
-            //     {
-            //         _straightBlockStartPoint = _startPoint;
-            //     }
-            // }
-            // else if (_endPoint is Point ep &&
-            //     new Rect(
-            //         ep.X - handleSize * 0.5, ep.Y - handleSize * 0.5,
-            //         handleSize, handleSize
-            //     ).Contains(position))
-            // {
-            //     _isPrependMode = false;
-
-            //     if (_isCtrlPressed)
-            //     {
-            //         _straightBlockStartPoint = _endPoint;
-            //     }
-            // }
-            // else
-            // {
             _action = new BlockAction("Add block")
             {
                 DocumentId = (Guid)documentId,
@@ -207,7 +190,6 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
                 SymbolSetId = SymbolSetId,
             };
 
-            // _isPrependMode = false;
             _startPoint = position;
             MarkId = null;
 
@@ -217,15 +199,6 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
             }
 
             _action.AppendPoint(position);
-
-            // if (_isPrependMode)
-            // {
-            //     _action?.PrependPoint(position);
-            // }
-            // else
-            // {
-            //     _action?.AppendPoint(position);
-            // }
         }
         else
         {
@@ -330,6 +303,7 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
         _startPoint = null;
 
         _auxiliaryPath.Clear();
+        CanvasService.Current.HighlightNodes.Clear();
 
         return true;
     }
@@ -365,31 +339,4 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
 
         return modified;
     }
-
-    // private bool DraftInterior(Point position)
-    // {
-    //     var modified = false;
-    //     if (_action is null)
-    //     {
-    //         return modified;
-    //     }
-
-    //     modified = _action.AppendPoint(position);
-
-    //     if (modified)
-    //     {
-    //         if (_isCtrlPressed)
-    //         {
-    //             _straightBlockStartPoint = position;
-    //         }
-    //         else
-    //         {
-    //             _straightBlockStartPoint = null;
-    //         }
-
-    //         _auxiliaryPath.Add(position);
-    //     }
-
-    //     return modified;
-    // }
 }
