@@ -196,8 +196,8 @@ public sealed class DrawingArea : Control
         }
 
         RenderBoundingBoxes(context);
-        RenderLineSegements(context);
         RenderToolAuxiliaries(context);
+        RenderLineSegements(context);
         RenderHighlightNodes(context);
     }
 

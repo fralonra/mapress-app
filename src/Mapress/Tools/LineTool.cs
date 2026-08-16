@@ -97,24 +97,14 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
 
     public override bool OnMotion(Point position, ToolData data)
     {
-        if (!_isPointerPressed)
+        var modified = false;
+
+        if (MarkId is ulong markId)
         {
-            if (_isCtrlPressed && _straightLineStartPoint is Point point)
+            var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+            var mark = MarkService.Current.Get(documentId, markId)!;
+            if (mark is LineMarkModel line)
             {
-                var line = new AuxiliaryLine([point, position]);
-                CanvasService.Current.SetToolAuxiliaries([line]);
-                return true;
-            }
-
-            if (MarkId is ulong markId)
-            {
-                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-                var mark = MarkService.Current.Get(documentId, markId)!;
-                if (mark is not LineMarkModel line)
-                {
-                    return false;
-                }
-
                 var prevHighlightNode = line.HighlightNode;
                 line.HighlightNode = null;
 
@@ -136,7 +126,20 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
                     line.HighlightNode = line.Path.Length - 1;
                 }
 
-                return prevHighlightNode != line.HighlightNode;
+                if (prevHighlightNode != line.HighlightNode)
+                {
+                    modified = true;
+                }
+            }
+        }
+
+        if (!_isPointerPressed)
+        {
+            if (_isCtrlPressed && _straightLineStartPoint is Point point)
+            {
+                var line = new AuxiliaryLine([point, position]);
+                CanvasService.Current.SetToolAuxiliaries([line]);
+                modified = true;
             }
         }
         else if (!_isCtrlPressed)
@@ -144,7 +147,7 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
             return Apply(position);
         }
 
-        return false;
+        return modified;
     }
 
     public override bool OnPointerDown(Point position, ToolData data)
