@@ -45,16 +45,25 @@ public sealed class MoveNodeAction(string label) : ActionBase(label)
         var mark = MarkService.Current.Get(documentId, markId) ??
             throw new ApplicationException($"Cannot find mark {markId}");
 
-        if (mark.IsBlock()) { }
-        else if (mark is LineMarkModel model)
+        if (mark is BlockMarkModel block)
         {
-            var path = model.Path;
+            var path = block.Exterior;
             foreach (var index in nodeIndexes)
             {
                 path[index] = new(path[index].X + x, path[index].Y + y);
             }
 
-            model.Path = path;
+            block.Exterior = path;
+        }
+        else if (mark is LineMarkModel line)
+        {
+            var path = line.Path;
+            foreach (var index in nodeIndexes)
+            {
+                path[index] = new(path[index].X + x, path[index].Y + y);
+            }
+
+            line.Path = path;
         }
     }
 }

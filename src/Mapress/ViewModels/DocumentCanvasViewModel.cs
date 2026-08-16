@@ -203,7 +203,17 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             var mark = MarkService.Current.Get(Id, markId)!;
             if (mark is BlockMarkModel block)
             {
-                // TODO
+                foreach (var index in block.SelectedNodes)
+                {
+                    var point = block.Exterior[index];
+                    nodes.Add(new(point.X, point.Y));
+                }
+
+                if (block.HighlightNode is int nodeIndex && !block.SelectedNodes.Contains(nodeIndex))
+                {
+                    var point = block.Exterior[nodeIndex];
+                    nodes.Add(new(point.X, point.Y));
+                }
             }
             else if (mark is LineMarkModel line)
             {

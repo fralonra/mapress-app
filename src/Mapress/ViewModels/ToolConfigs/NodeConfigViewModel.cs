@@ -52,14 +52,19 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 var mark = MarkService.Current.Get(documentId, markId)!;
                 if (mark is BlockMarkModel block)
                 {
-                    // TODO
+                    var index = _tool.NodeIndexes.First();
+                    var path = block.Exterior;
+                    var node = path[index];
+                    path[index] = new(X, Y);
+                    path = [.. path];
                 }
                 else if (mark is LineMarkModel line)
                 {
                     var index = _tool.NodeIndexes.First();
-                    var node = line.Path[index];
-                    line.Path[index] = new(X, Y);
-                    line.Path = [.. line.Path];
+                    var path = line.Path;
+                    var node = path[index];
+                    path[index] = new(X, Y);
+                    path = [.. path];
                 }
             });
 
@@ -79,7 +84,9 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                     var mark = MarkService.Current.Get(documentId, markId)!;
                     if (mark is BlockMarkModel block)
                     {
-                        // TODO
+                        var node = block.Exterior[value.First()];
+                        X = node.X;
+                        Y = node.Y;
                     }
                     else if (mark is LineMarkModel line)
                     {
@@ -111,41 +118,63 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
         var markId = (ulong)_tool!.HitTestedId!;
 
+        Backend.Point[]? path = null;
+
         var mark = MarkService.Current.Get(documentId, markId)!;
         if (mark is BlockMarkModel block)
         {
-            // TODO
+            path = block.Exterior;
         }
         else if (mark is LineMarkModel line)
         {
             // Always add new node after first selected node
             // Unless the selected node is the last one
-            var path = line.Path;
-            Trace.Assert(path.Length > 1, "Invalid line path");
+            path = line.Path;
+        }
 
-            var selectedIndex = _tool.NodeIndexes.First();
-            var selectedPoint = path[selectedIndex];
-            var index = selectedIndex + 1;
+        if (path is null)
+        {
+            return;
+        }
 
-            Avalonia.Point point;
-            if (selectedIndex == path.Length - 1)
+        Trace.Assert(path.Length > 1, "Invalid line path");
+
+        var selectedIndex = _tool.NodeIndexes.First();
+        var selectedPoint = path[selectedIndex];
+        var index = selectedIndex + 1;
+
+        Avalonia.Point point;
+        if (selectedIndex == path.Length - 1)
+        {
+            index -= 1;
+            var lastPoint = path[selectedIndex - 1];
+            point = new(
+                (selectedPoint.X + lastPoint.X) * 0.5,
+                (selectedPoint.Y + lastPoint.Y) * 0.5
+            );
+        }
+        else
+        {
+            var nextPoint = path[selectedIndex + 1];
+            point = new(
+                (selectedPoint.X + nextPoint.X) * 0.5,
+                (selectedPoint.Y + nextPoint.Y) * 0.5
+            );
+        }
+
+        if (mark is BlockMarkModel)
+        {
+            var action = new BlockAction("Add node")
             {
-                index -= 1;
-                var lastPoint = path[selectedIndex - 1];
-                point = new(
-                    (selectedPoint.X + lastPoint.X) * 0.5,
-                    (selectedPoint.Y + lastPoint.Y) * 0.5
-                );
-            }
-            else
-            {
-                var nextPoint = path[selectedIndex + 1];
-                point = new(
-                    (selectedPoint.X + nextPoint.X) * 0.5,
-                    (selectedPoint.Y + nextPoint.Y) * 0.5
-                );
-            }
+                DocumentId = documentId,
+                MarkId = markId
+            };
+            action.InsertPoint(index, point);
 
+            ActionService.Current?.ExecuteCommand(action);
+        }
+        else if (mark is LineMarkModel)
+        {
             var action = new LineAction("Add node")
             {
                 DocumentId = documentId,
@@ -154,9 +183,10 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             action.InsertPoint(index, point);
 
             ActionService.Current?.ExecuteCommand(action);
-            MarkService.Current.DeselectAllNodes(documentId, markId);
-            MarkService.Current.SelectNode(documentId, markId, index);
         }
+
+        MarkService.Current.DeselectAllNodes(documentId, markId);
+        MarkService.Current.SelectNode(documentId, markId, index);
     }
 
     [ReactiveCommand]
@@ -171,27 +201,41 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
         var markId = (ulong)_tool!.HitTestedId!;
 
         var mark = MarkService.Current.Get(documentId, markId)!;
-        if (mark is BlockMarkModel block)
-        {
-            // TODO
-        }
-        else if (mark.IsLine())
+        if (mark.IsBlock() || mark.IsLine())
         {
             var indexes = _tool.NodeIndexes.ToList();
             indexes.Sort();
             indexes.Reverse();
 
-            var action = new LineAction("Remove node")
+            if (mark is BlockMarkModel)
             {
-                DocumentId = documentId,
-                MarkId = markId
-            };
-            foreach (var index in indexes)
+                var action = new BlockAction("Remove node")
+                {
+                    DocumentId = documentId,
+                    MarkId = markId
+                };
+                foreach (var index in indexes)
+                {
+                    action.RemovePoint(index);
+                }
+
+                ActionService.Current?.ExecuteCommand(action);
+            }
+            else if (mark is LineMarkModel)
             {
-                action.RemovePoint(index);
+                var action = new LineAction("Remove node")
+                {
+                    DocumentId = documentId,
+                    MarkId = markId
+                };
+                foreach (var index in indexes)
+                {
+                    action.RemovePoint(index);
+                }
+
+                ActionService.Current?.ExecuteCommand(action);
             }
 
-            ActionService.Current?.ExecuteCommand(action);
             MarkService.Current.DeselectAllNodes(documentId, markId);
         }
     }

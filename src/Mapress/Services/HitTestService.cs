@@ -35,7 +35,17 @@ public sealed class HitTestService
 
         if (mark is BlockMarkModel block)
         {
-            // TODO
+            var path = block.Exterior;
+            for (var i = 0; i < path.Length; i++)
+            {
+                var point = path[i];
+                if (position.X <= point.X + threshold && position.X >= point.X - threshold &&
+                    position.Y <= point.Y + threshold && position.Y >= point.Y - threshold
+                )
+                {
+                    return (i, point);
+                }
+            }
         }
         else if (mark is LineMarkModel line)
         {
