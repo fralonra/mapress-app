@@ -1,7 +1,5 @@
 using System;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Drawing;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
@@ -18,11 +16,7 @@ namespace Mapress.ViewModels;
 
 public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 {
-    // private readonly ObservableCollection<SymbolViewModel> _nodes;
-    // public ReadOnlyObservableCollection<SymbolViewModel> Nodes { get; }
-
     [Reactive] private bool _hasNodeSelected;
-    // [Reactive] private bool _isPairOfNodes;
     [Reactive] private bool _isSingleNode;
     [Reactive] private double _x;
     [Reactive] private double _y;

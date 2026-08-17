@@ -27,6 +27,16 @@
                 </DataTemplate>
             </ComboBox.ItemTemplate>
         </ComboBox>
+
+        <Label
+            VerticalAlignment="Center"
+            Content="Interiors (CTRL)"
+            IsVisible="{Binding CanEditInteriors}"
+            Target="Mode" />
+        <ToggleSwitch
+            x:Name="Mode"
+            IsChecked="{Binding IsInteriorMode}"
+            IsVisible="{Binding CanEditInteriors}" />
     </StackPanel>
 
 </UserControl>

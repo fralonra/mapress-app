@@ -10,10 +10,12 @@ using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tool;
 using Material.Icons;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 
 namespace Mapress.Tools;
 
-public sealed class BlockTool : ToolBase, IToolWithMarkNotify
+public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Block";
 
@@ -21,14 +23,12 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
 
     private bool _isCtrlPressed;
     private bool _isPointerPressed;
-    private bool _isShiftPressed;
 
     private Point? _startPoint;
     private Point? _straightBlockStartPoint;
 
     private readonly ObservableCollection<Point> _auxiliaryPath = [];
 
-    public ulong? MarkId;
     public ulong? SymbolId;
     public Guid? SymbolSetId
     {
@@ -43,6 +43,9 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
         }
     }
 
+    [Reactive] private bool _isInteriorMode;
+    [Reactive] private ulong? _markId;
+
     public BlockTool() : base(
         ToolKey,
         ToolKind.Vector,
@@ -52,6 +55,9 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
     )
     {
         DisplayLineSegments = true;
+
+        this.WhenAnyValue(x => x.MarkId)
+            .Subscribe(value => IsInteriorMode = false);
 
         _auxiliaryPath
             .ToObservableChangeSet()
@@ -182,16 +188,29 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
         var pendingStraightBlock = _isCtrlPressed && _straightBlockStartPoint is not null;
         if (!pendingStraightBlock)
         {
-            _action = new BlockAction("Add block")
+            if (!IsInteriorMode)
             {
-                DocumentId = (Guid)documentId,
-                LayerId = data.Vector.Id,
-                SymbolId = SymbolId,
-                SymbolSetId = SymbolSetId,
-            };
+                _action = new BlockAction("Add block")
+                {
+                    DocumentId = (Guid)documentId,
+                    LayerId = data.Vector.Id,
+                    SymbolId = SymbolId,
+                    SymbolSetId = SymbolSetId,
+                };
+
+                MarkId = null;
+            }
+            else
+            {
+                _action = new BlockAction("Edit block")
+                {
+                    DocumentId = (Guid)documentId,
+                    MarkId = MarkId,
+                    IsInteriorMode = IsInteriorMode
+                };
+            }
 
             _startPoint = position;
-            MarkId = null;
 
             if (_isCtrlPressed)
             {
@@ -212,12 +231,6 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
                 return Apply();
             }
         }
-
-        _action ??= new BlockAction("Edit block")
-        {
-            DocumentId = (Guid)documentId,
-            MarkId = MarkId,
-        };
 
         if (pendingStraightBlock)
         {
@@ -263,25 +276,8 @@ public sealed class BlockTool : ToolBase, IToolWithMarkNotify
             var mark = MarkService.Current.Get(documentId, id);
             if (mark is BlockMarkModel model)
             {
-                // var path = model.Path;
-
-                // var startPoint = path.FirstOrDefault();
-                // if (startPoint is not null)
-                // {
-                //     _startPoint = new Point(startPoint.X, startPoint.Y);
-                // }
-
-                // var endPoint = path.LastOrDefault();
-                // if (endPoint is not null)
-                // {
-                //     _endPoint = new Point(endPoint.X, endPoint.Y);
-                // }
-
-                // if (_action?.MarkId != id)
-                // {
-                //     _action = null;
-                // }
-                // MarkId = id;
+                _action = null;
+                MarkId = id;
 
                 return;
             }

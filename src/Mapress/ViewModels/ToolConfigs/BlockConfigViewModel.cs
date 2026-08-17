@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Services;
 using Mapress.Tools;
@@ -15,6 +16,8 @@ public partial class BlockConfigViewModel : ToolConfigViewModelBase<BlockTool>
     private readonly ObservableCollection<SymbolViewModel> _symbols;
     public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
 
+    [Reactive] private bool _canEditInteriors;
+    [Reactive] private bool _isInteriorMode;
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
     public BlockConfigViewModel() : base(BlockTool.ToolKey)
@@ -43,6 +46,8 @@ public partial class BlockConfigViewModel : ToolConfigViewModelBase<BlockTool>
             _selectedSymbol = Symbols.FirstOrDefault();
         }
 
+        this.WhenAnyValue(x => x.IsInteriorMode)
+            .Subscribe(value => _tool.IsInteriorMode = value);
         this.WhenAnyValue(x => x.SelectedSymbol)
             .Subscribe(value =>
             {
@@ -51,5 +56,15 @@ public partial class BlockConfigViewModel : ToolConfigViewModelBase<BlockTool>
                 service.LastBlockSymbol = _selectedSymbol?.SymbolId;
                 service.LastBlockSymbolSet = _selectedSymbol?.SymbolSetId;
             });
+
+        var markPipeline = _tool.WhenAnyValue(x => x.MarkId)
+            .Subscribe(value => CanEditInteriors = value is not null);
+        var modePipeline = _tool.WhenAnyValue(x => x.IsInteriorMode)
+            .Subscribe(value => IsInteriorMode = value);
+        this.WhenActivated(d =>
+        {
+            markPipeline.DisposeWith(d);
+            modePipeline.DisposeWith(d);
+        });
     }
 }

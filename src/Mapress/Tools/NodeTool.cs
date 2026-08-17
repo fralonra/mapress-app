@@ -17,6 +17,18 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 {
     public const string ToolKey = "Node";
 
+    public override string CursorKey
+    {
+        get
+        {
+            if (HitTestedId is not null && HoveredNodeIndex is not null)
+            {
+                return Name + "Move";
+            }
+            return Name + "HitTest";
+        }
+    }
+
     private MoveNodeAction? _moveAction;
 
     private bool _isCtrlPressed;
@@ -31,18 +43,6 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
     [Reactive] private ulong? _hitTestedId;
     [Reactive] private int? _hoveredNodeIndex;
-
-    public override string CursorKey
-    {
-        get
-        {
-            if (HitTestedId is not null && HoveredNodeIndex is not null)
-            {
-                return Name + "Move";
-            }
-            return Name + "HitTest";
-        }
-    }
 
     public NodeTool() : base(
         ToolKey,

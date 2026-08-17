@@ -16,17 +16,6 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
 {
     public const string ToolKey = "Select";
 
-    private MoveAction? _action;
-
-    private bool _isCtrlPressed;
-    private bool _isDragging;
-
-    private Point? _draggingStartPosition;
-    private Point? _lastMousePosition;
-    private List<ulong> _selectedMarks = [];
-
-    [Reactive] private ulong? _hoveredId;
-
     public override string CursorKey
     {
         get
@@ -38,6 +27,17 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
             return Name + "HitTest";
         }
     }
+
+    private MoveAction? _action;
+
+    private bool _isCtrlPressed;
+    private bool _isDragging;
+
+    private Point? _draggingStartPosition;
+    private Point? _lastMousePosition;
+    private List<ulong> _selectedMarks = [];
+
+    [Reactive] private ulong? _hoveredId;
 
     public SelectTool() : base(
         ToolKey,

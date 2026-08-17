@@ -24,7 +24,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Guid Id { get; }
 
-
     [Reactive] private Size _canvasSize;
     [Reactive] private Rect _viewport;
 
