@@ -47,8 +47,8 @@ public sealed class MoveAction(string label) : ActionBase(label)
             var mark = MarkService.Current.Get(documentId, markId) ??
                 throw new ApplicationException($"Cannot find mark {markId}");
 
-            if (mark.IsBlock()) { }
-            else if (mark.IsLabel()) { }
+            if (mark is BlockMarkModel) { }
+            else if (mark is LabelMarkModel) { }
             else if (mark is LineMarkModel line)
             {
                 var path = line.Path.ToArray();

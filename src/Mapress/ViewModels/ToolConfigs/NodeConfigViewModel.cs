@@ -195,7 +195,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
         var markId = (ulong)_tool!.HitTestedId!;
 
         var mark = MarkService.Current.Get(documentId, markId)!;
-        if (mark.IsBlock() || mark.IsLine())
+        if (mark is BlockMarkModel || mark is LineMarkModel)
         {
             var indexes = _tool.NodeIndexes.ToList();
             indexes.Sort();

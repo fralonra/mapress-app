@@ -22,7 +22,7 @@ public sealed class HitTestService
     public static (int, Backend.Point)? HitTestNode(Guid documentId, ulong markId, Point position, double threshold)
     {
         var mark = MarkService.Current.Get(documentId, markId);
-        if (mark is null || (!mark.IsBlock() && !mark.IsLine()))
+        if (mark is null || (mark is not BlockMarkModel && mark is not LineMarkModel))
         {
             return null;
         }
@@ -68,7 +68,7 @@ public sealed class HitTestService
     public static (int, Backend.Point)[]? HitTestNodes(Guid documentId, ulong markId, Rect rect)
     {
         var mark = MarkService.Current.Get(documentId, markId);
-        if (mark is null || (!mark.IsBlock() && !mark.IsLine()))
+        if (mark is null || (mark is not BlockMarkModel && mark is not LineMarkModel))
         {
             return null;
         }

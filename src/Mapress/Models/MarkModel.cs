@@ -25,26 +25,6 @@ public abstract class MarkModel(Mark data) : NotifyPropChanged
     {
         return Data.GetSymbolSetId();
     }
-
-    public bool IsBlock()
-    {
-        return Data.IsBlock();
-    }
-
-    public bool IsLabel()
-    {
-        return Data.IsLabel();
-    }
-
-    public bool IsLine()
-    {
-        return Data.IsLine();
-    }
-
-    public bool IsPoint()
-    {
-        return Data.IsPoint();
-    }
 }
 
 public sealed class BlockMarkModel(Mark data) : MarkModel(data)
