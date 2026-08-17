@@ -216,9 +216,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         _draggingStartPosition = position;
         _lastMousePosition = position;
 
-        var needHitTestMark = true;
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-
         if (HitTestedId is ulong markId)
         {
             var result = HitTestService.HitTestNode(
@@ -250,34 +248,12 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                     _internalNodeIndexes!.Add(index);
                     _nodeIndexes.Add(index);
                 }
-
-                needHitTestMark = false;
             }
             else if (!_isCtrlPressed)
             {
                 _internalNodeIndexes!.Clear();
                 _nodeIndexes.Clear();
             }
-        }
-
-        if (needHitTestMark)
-        {
-            var id = HitTestService.HitTestMark(documentId, position);
-            if (id is ulong hitTestedId)
-            {
-                if (hitTestedId != HitTestedId)
-                {
-                    DocumentService.Current.DeselecAllMarks(documentId);
-                    DocumentService.Current.SelectMark(documentId, hitTestedId);
-                }
-            }
-            else
-            {
-                DocumentService.Current.DeselecAllMarks(documentId);
-            }
-
-            HitTestedId = id;
-            HoveredNodeIndex = null;
         }
 
         return true;
@@ -319,6 +295,24 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
                 CanvasService.Current.SetToolAuxiliaries(null);
             }
+        }
+
+        if (NodeIndexes.Count == 0)
+        {
+            var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+            var id = HitTestService.HitTestMark(documentId, position);
+            if (id != HitTestedId)
+            {
+                DocumentService.Current.DeselecAllMarks(documentId);
+                if (id is ulong hitTestedId)
+                {
+                    DocumentService.Current.SelectMark(documentId, hitTestedId);
+                }
+                modified = true;
+            }
+
+            HitTestedId = id;
+            HoveredNodeIndex = null;
         }
 
         _isDragging = false;
