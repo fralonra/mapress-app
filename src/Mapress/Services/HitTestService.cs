@@ -35,15 +35,25 @@ public sealed class HitTestService
 
         if (mark is BlockMarkModel block)
         {
+            int i = 0;
             var path = block.Exterior;
-            for (var i = 0; i < path.Length; i++)
+            for (; i < path.Length; i++)
             {
-                var point = path[i];
-                if (position.X <= point.X + threshold && position.X >= point.X - threshold &&
-                    position.Y <= point.Y + threshold && position.Y >= point.Y - threshold
-                )
+                if (HitTest(position, path[i], threshold))
                 {
-                    return (i, point);
+                    return (i, path[i]);
+                }
+            }
+
+            foreach (var interior in block.Interiors)
+            {
+                for (var j = 0; j < interior.Length; j++)
+                {
+                    i++;
+                    if (HitTest(position, path[i], threshold))
+                    {
+                        return (i, path[i]);
+                    }
                 }
             }
         }
@@ -52,17 +62,20 @@ public sealed class HitTestService
             var path = line.Path;
             for (var i = 0; i < path.Length; i++)
             {
-                var point = path[i];
-                if (position.X <= point.X + threshold && position.X >= point.X - threshold &&
-                    position.Y <= point.Y + threshold && position.Y >= point.Y - threshold
-                )
+                if (HitTest(position, path[i], threshold))
                 {
-                    return (i, point);
+                    return (i, path[i]);
                 }
             }
         }
 
         return null;
+
+        static bool HitTest(Point p1, Backend.Point p2, double threshold)
+        {
+            return p1.X <= p2.X + threshold && p1.X >= p2.X - threshold &&
+                p1.Y <= p2.Y + threshold && p1.Y >= p2.Y - threshold;
+        }
     }
 
     public static (int, Backend.Point)[]? HitTestNodes(Guid documentId, ulong markId, Rect rect)
@@ -82,7 +95,29 @@ public sealed class HitTestService
         List<(int, Backend.Point)> res = [];
         if (mark is BlockMarkModel block)
         {
-            // TODO
+            int i = 0;
+            var exterior = block.Exterior;
+            for (; i < exterior.Length; i++)
+            {
+                var point = exterior[i];
+                if (rect.Contains(new Point(point.X, point.Y)))
+                {
+                    res.Add((i, point));
+                }
+            }
+
+            foreach (var interior in block.Interiors)
+            {
+                for (var j = 0; j < interior.Length; j++)
+                {
+                    i++;
+                    var point = interior[j];
+                    if (rect.Contains(new Point(point.X, point.Y)))
+                    {
+                        res.Add((i, point));
+                    }
+                }
+            }
         }
         else if (mark is LineMarkModel line)
         {

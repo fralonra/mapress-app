@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
@@ -10,23 +11,30 @@ public sealed class ModifyBlockAction(string label) : ActionBase(label)
     public required Guid DocumentId;
     public required ulong MarkId;
 
-    private Point[]? _originalPath;
-    private Point[]? _pendingPath;
+    private Point[]? _originalExterior;
+    private Point[]? _pendingExterior;
+
+    private Dictionary<int, Point[]> _originalInterirors = [];
+    private Dictionary<int, Point[]> _pendingInterirors = [];
 
     public override void Execute()
     {
-        if (_pendingPath is null)
-        {
-            throw new ApplicationException("ModifyBlockAction data not set");
-        }
-
         var mark = MarkService.Current.Get(DocumentId, MarkId) ??
             throw new ApplicationException($"Cannot find mark {MarkId}");
 
         if (mark is BlockMarkModel model)
         {
-            _originalPath = model.Exterior;
-            model.Exterior = _pendingPath;
+            if (_pendingExterior is not null)
+            {
+                _originalExterior = model.Exterior;
+                model.Exterior = _pendingExterior;
+            }
+
+            foreach (var interior in _pendingInterirors)
+            {
+                _originalInterirors[interior.Key] = model.Interiors[interior.Key];
+                model.TrySetInterior((ulong)interior.Key, interior.Value);
+            }
         }
         else
         {
@@ -36,17 +44,20 @@ public sealed class ModifyBlockAction(string label) : ActionBase(label)
 
     public override void Undo()
     {
-        if (_originalPath is null)
-        {
-            throw new ApplicationException("ModifyBlockAction data not set");
-        }
-
         var mark = MarkService.Current.Get(DocumentId, MarkId) ??
             throw new ApplicationException($"Cannot find mark {MarkId}");
 
         if (mark is BlockMarkModel model)
         {
-            model.Exterior = _originalPath;
+            if (_originalExterior is not null)
+            {
+                model.Exterior = _originalExterior;
+            }
+
+            foreach (var interior in _originalInterirors)
+            {
+                model.TrySetInterior((ulong)interior.Key, interior.Value);
+            }
         }
         else
         {
@@ -54,8 +65,13 @@ public sealed class ModifyBlockAction(string label) : ActionBase(label)
         }
     }
 
-    public void SetPath(Point[] path)
+    public void SetExterior(Point[] exterior)
     {
-        _pendingPath = path;
+        _pendingExterior = exterior;
+    }
+
+    public void SetInterior(int index, Point[] interior)
+    {
+        _pendingInterirors[index] = interior;
     }
 }

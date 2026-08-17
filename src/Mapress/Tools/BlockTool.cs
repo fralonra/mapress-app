@@ -274,7 +274,7 @@ public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
             }
 
             var mark = MarkService.Current.Get(documentId, id);
-            if (mark is BlockMarkModel model)
+            if (mark is BlockMarkModel)
             {
                 _action = null;
                 MarkId = id;

@@ -70,20 +70,41 @@ public sealed partial class BlockMarkViewModel(BlockMarkModel data) : MarkViewMo
     {
         if (_data is BlockMarkModel model)
         {
-            (double, double)[] path = [.. model.Exterior.Select(point => (point.X, point.Y))];
-            var simplified = RamerDouglasPeucker.Simplify(new ReadOnlySpan<(double, double)>(path), SimplifyEpsilon);
-
-            if (simplified is null)
-            {
-                return;
-            }
-
+            var hasChanged = false;
             var command = new ModifyBlockAction("Simplify block")
             {
                 DocumentId = (Guid)WorkspaceService.Current.CurrentDocumentId!,
                 MarkId = Id
             };
-            command.SetPath([.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
+
+            {
+                (double, double)[] path = [.. model.Exterior.Select(point => (point.X, point.Y))];
+                var simplified = RamerDouglasPeucker.Simplify(new ReadOnlySpan<(double, double)>(path), SimplifyEpsilon);
+
+                if (simplified is not null)
+                {
+                    command.SetExterior([.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
+                    hasChanged = true;
+                }
+            }
+
+            for (var i = 0; i < model.Interiors.Length; i++)
+            {
+                var interior = model.Interiors[i];
+                (double, double)[] path = [.. interior.Select(point => (point.X, point.Y))];
+                var simplified = RamerDouglasPeucker.Simplify(new ReadOnlySpan<(double, double)>(path), SimplifyEpsilon);
+
+                if (simplified is not null)
+                {
+                    command.SetInterior(i, [.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
+                    hasChanged = true;
+                }
+            }
+
+            if (!hasChanged)
+            {
+                return;
+            }
 
             ActionService.Current?.ExecuteCommand(command);
         }
