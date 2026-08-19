@@ -110,13 +110,25 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
         var markId = (ulong)_tool!.HitTestedId!;
+        var selectedIndex = _tool.NodeIndexes.First();
+        ulong? interiorIndex = null;
 
         Backend.Point[]? path = null;
 
         var mark = MarkService.Current.Get(documentId, markId)!;
         if (mark is BlockMarkModel block)
         {
-            path = block.Exterior;
+            var idx = block.GetIndexOfInterior(selectedIndex);
+            if (idx is null)
+            {
+                path = block.Exterior;
+            }
+            else
+            {
+                interiorIndex = (ulong)idx.Value.Item1;
+                selectedIndex = idx.Value.Item2;
+                path = block.TryGetInterior((ulong)interiorIndex);
+            }
         }
         else if (mark is LineMarkModel line)
         {
@@ -132,14 +144,13 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
         Trace.Assert(path.Length > 1, "Invalid line path");
 
-        var selectedIndex = _tool.NodeIndexes.First();
         var selectedPoint = path[selectedIndex];
-        var index = selectedIndex + 1;
+        var insertIndex = selectedIndex + 1;
 
         Avalonia.Point point;
         if (selectedIndex == path.Length - 1)
         {
-            index -= 1;
+            insertIndex -= 1;
             var lastPoint = path[selectedIndex - 1];
             point = new(
                 (selectedPoint.X + lastPoint.X) * 0.5,
@@ -162,7 +173,12 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 DocumentId = documentId,
                 MarkId = markId
             };
-            action.InsertPoint(index, point);
+            if (interiorIndex is ulong idx)
+            {
+                action.IsInteriorMode = true;
+                action.InteriorIndex = idx;
+            }
+            action.InsertPoint(insertIndex, point);
 
             ActionService.Current?.ExecuteCommand(action);
         }
@@ -173,13 +189,13 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 DocumentId = documentId,
                 MarkId = markId
             };
-            action.InsertPoint(index, point);
+            action.InsertPoint(insertIndex, point);
 
             ActionService.Current?.ExecuteCommand(action);
         }
 
         MarkService.Current.DeselectAllNodes(documentId, markId);
-        MarkService.Current.SelectNode(documentId, markId, index);
+        MarkService.Current.SelectNode(documentId, markId, _tool.NodeIndexes.First() + 1);
     }
 
     [ReactiveCommand]

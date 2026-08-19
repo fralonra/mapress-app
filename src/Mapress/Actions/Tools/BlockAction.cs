@@ -171,6 +171,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
                 if (InteriorIndex is ulong index)
                 {
                     _originalPath = model.TryGetInterior(index);
+                    _path = [.. _originalPath];
                 }
                 else
                 {

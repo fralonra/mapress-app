@@ -45,12 +45,33 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
         }
     }
 
+    public (int, int)? GetIndexOfInterior(int index)
+    {
+        if (index < Exterior.Length)
+        {
+            return null;
+        }
+
+        int i = index - Exterior.Length;
+        for (var m = 0; m < Interiors.Length; m++)
+        {
+            var interior = Interiors[m];
+            i -= interior.Length;
+            if (i < 0)
+            {
+                return (m, i + interior.Length);
+            }
+        }
+
+        return null;
+    }
+
     public Point[][] Interiors
     {
         get => Data.GetBlockInteriors();
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public Point[] TryGetInterior(ulong index)
     {
         return Data.GetBlockInterior(index);
@@ -59,22 +80,15 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
     /// <exception cref="System.IndexOutOfRangeException"></exception>
     public Point? TryGetNode(int index)
     {
+        var idx = GetIndexOfInterior(index);
+        if (idx is not null)
+        {
+            return Interiors[idx.Value.Item1][idx.Value.Item2];
+        }
+
         if (index < Exterior.Length)
         {
             return Exterior[index];
-        }
-
-        int i = index - Exterior.Length;
-        for (var m = 0; m < Interiors.Length; m++)
-        {
-            var interior = Interiors[m];
-            i -= interior.Length;
-            if (i >= 0)
-            {
-                continue;
-            }
-
-            return interior[i + interior.Length];
         }
 
         return null;
@@ -83,43 +97,42 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
     /// <exception cref="System.IndexOutOfRangeException"></exception>
     public void TrySetNode(int index, Point point)
     {
-        if (index < Exterior.Length)
+        var idx = GetIndexOfInterior(index);
+        if (idx is not null)
         {
-            var path = Exterior;
-            path[index] = point;
-            Data.SetBlockExterior(path);
-            return;
-        }
-
-        int i = index - Exterior.Length;
-        for (var m = 0; m < Interiors.Length; m++)
-        {
-            var interior = Interiors[m];
-            i -= interior.Length;
-            if (i >= 0)
-            {
-                continue;
-            }
-
-            if (i + interior.Length == 0)
+            var interior = Interiors[idx.Value.Item1];
+            var pointIndex = idx.Value.Item2;
+            if (pointIndex == 0)
             {
                 // Manually close path
                 interior[^1] = point;
             }
-            interior[i + interior.Length] = point;
+            interior[pointIndex] = point;
 
-            Data.SetBlockInterior((ulong)m, interior);
+            Data.SetBlockInterior((ulong)idx.Value.Item1, interior);
             return;
+        }
+
+        if (index < Exterior.Length)
+        {
+            var path = Exterior;
+            if (index == 0)
+            {
+                // Manually close path
+                path[^1] = point;
+            }
+            path[index] = point;
+            Data.SetBlockExterior(path);
         }
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public void TryRemoveInterior(ulong index)
     {
         Data.RemoveBlockInterior(index);
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public void TrySetInterior(ulong index, Point[] interior)
     {
         Data.SetBlockInterior(index, interior);
