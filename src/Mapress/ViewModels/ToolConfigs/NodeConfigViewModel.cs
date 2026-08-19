@@ -16,6 +16,8 @@ namespace Mapress.ViewModels;
 
 public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 {
+    private bool _syncTool = true;
+
     [Reactive] private bool _hasNodeSelected;
     [Reactive] private bool _isSingleNode;
     [Reactive] private double _x;
@@ -32,10 +34,11 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 x => x.X,
                 x => x.Y
             )
-            .Throttle(TimeSpan.FromMilliseconds(16))
+            // .Skip(1)
+            // .Throttle(TimeSpan.FromMilliseconds(16))
             .Subscribe(_ =>
             {
-                if (!HasNodeSelected || _tool.HitTestedId is null)
+                if (!_syncTool || !HasNodeSelected || _tool.HitTestedId is null)
                 {
                     return;
                 }
@@ -47,10 +50,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 if (mark is BlockMarkModel block)
                 {
                     var index = _tool.NodeIndexes.First();
-                    var path = block.Exterior;
-                    var node = path[index];
-                    path[index] = new(X, Y);
-                    path = [.. path];
+                    block.TrySetNode(index, new(X, Y));
                 }
                 else if (mark is LineMarkModel line)
                 {
@@ -67,6 +67,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             .ToCollection()
             .Subscribe(value =>
             {
+                _syncTool = false;
                 HasNodeSelected = value.Count > 0;
                 IsSingleNode = value.Count == 1;
 
@@ -78,7 +79,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                     var mark = MarkService.Current.Get(documentId, markId)!;
                     if (mark is BlockMarkModel block)
                     {
-                        var node = block.Exterior[value.First()];
+                        var node = block.TryGetNode(value.First())!;
                         X = node.X;
                         Y = node.Y;
                     }
@@ -94,11 +95,9 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                     X = 0;
                     Y = 0;
                 }
+                _syncTool = true;
             });
-        this.WhenActivated(d =>
-        {
-            indexesPipeline.DisposeWith(d);
-        });
+        this.WhenActivated(d => indexesPipeline.DisposeWith(d));
     }
 
     [ReactiveCommand]

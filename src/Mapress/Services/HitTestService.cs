@@ -49,11 +49,12 @@ public sealed class HitTestService
             {
                 for (var j = 0; j < interior.Length; j++)
                 {
-                    i++;
-                    if (HitTest(position, path[i], threshold))
+                    if (HitTest(position, interior[j], threshold))
                     {
-                        return (i, path[i]);
+                        return (i, interior[j]);
                     }
+
+                    i++;
                 }
             }
         }
@@ -110,12 +111,13 @@ public sealed class HitTestService
             {
                 for (var j = 0; j < interior.Length; j++)
                 {
-                    i++;
                     var point = interior[j];
                     if (rect.Contains(new Point(point.X, point.Y)))
                     {
                         res.Add((i, point));
                     }
+
+                    i++;
                 }
             }
         }

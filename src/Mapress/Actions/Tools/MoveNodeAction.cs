@@ -47,13 +47,11 @@ public sealed class MoveNodeAction(string label) : ActionBase(label)
 
         if (mark is BlockMarkModel block)
         {
-            var path = block.Exterior;
             foreach (var index in nodeIndexes)
             {
-                path[index] = new(path[index].X + x, path[index].Y + y);
+                var node = block.TryGetNode(index)!;
+                block.TrySetNode(index, new(node.X + x, node.Y + y));
             }
-
-            block.Exterior = path;
         }
         else if (mark is LineMarkModel line)
         {

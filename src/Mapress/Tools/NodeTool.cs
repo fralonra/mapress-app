@@ -130,6 +130,12 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             });
     }
 
+    public override void OnDeactivated()
+    {
+        _internalNodeIndexes?.Clear();
+        _nodeIndexes.Clear();
+    }
+
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
         _isCtrlPressed = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);

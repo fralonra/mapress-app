@@ -234,8 +234,7 @@ impl Mark {
             return Err(Error::UnmatchedMarkType);
         };
 
-        let interiors = geo.interiors();
-        if index as usize >= interiors.len() {
+        if index as usize >= geo.interiors().len() {
             return self.add_block_interior(interior);
         }
 

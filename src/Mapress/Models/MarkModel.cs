@@ -56,6 +56,63 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
         return Data.GetBlockInterior(index);
     }
 
+    /// <exception cref="System.IndexOutOfRangeException"></exception>
+    public Point? TryGetNode(int index)
+    {
+        if (index < Exterior.Length)
+        {
+            return Exterior[index];
+        }
+
+        int i = index - Exterior.Length;
+        for (var m = 0; m < Interiors.Length; m++)
+        {
+            var interior = Interiors[m];
+            i -= interior.Length;
+            if (i >= 0)
+            {
+                continue;
+            }
+
+            return interior[i + interior.Length];
+        }
+
+        return null;
+    }
+
+    /// <exception cref="System.IndexOutOfRangeException"></exception>
+    public void TrySetNode(int index, Point point)
+    {
+        if (index < Exterior.Length)
+        {
+            var path = Exterior;
+            path[index] = point;
+            Data.SetBlockExterior(path);
+            return;
+        }
+
+        int i = index - Exterior.Length;
+        for (var m = 0; m < Interiors.Length; m++)
+        {
+            var interior = Interiors[m];
+            i -= interior.Length;
+            if (i >= 0)
+            {
+                continue;
+            }
+
+            if (i + interior.Length == 0)
+            {
+                // Manually close path
+                interior[^1] = point;
+            }
+            interior[i + interior.Length] = point;
+
+            Data.SetBlockInterior((ulong)m, interior);
+            return;
+        }
+    }
+
     /// <exception cref="Backend.Exception"></exception>
     public void TryRemoveInterior(ulong index)
     {

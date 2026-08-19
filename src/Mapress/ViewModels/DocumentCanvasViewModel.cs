@@ -204,52 +204,14 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             {
                 foreach (var index in block.SelectedNodes)
                 {
-                    if (index < block.Exterior.Length)
-                    {
-                        var point = block.Exterior[index];
-                        nodes.Add(new(point.X, point.Y));
-                    }
-                    else
-                    {
-                        int i = index - block.Exterior.Length;
-                        for (var m = 0; m < block.Interiors.Length; m++)
-                        {
-                            var interior = block.Interiors[m];
-                            i -= interior.Length;
-                            if (i >= 0)
-                            {
-                                continue;
-                            }
-
-                            var point = interior[i + interior.Length];
-                            nodes.Add(new(point.X, point.Y));
-                        }
-                    }
+                    var point = block.TryGetNode(index)!;
+                    nodes.Add(new(point.X, point.Y));
                 }
 
                 if (block.HighlightNode is int nodeIndex && !block.SelectedNodes.Contains(nodeIndex))
                 {
-                    if (nodeIndex < block.Exterior.Length)
-                    {
-                        var point = block.Exterior[nodeIndex];
-                        nodes.Add(new(point.X, point.Y));
-                    }
-                    else
-                    {
-                        int i = nodeIndex - block.Exterior.Length;
-                        for (var m = 0; m < block.Interiors.Length; m++)
-                        {
-                            var interior = block.Interiors[m];
-                            i -= interior.Length;
-                            if (i >= 0)
-                            {
-                                continue;
-                            }
-
-                            var point = interior[i + interior.Length];
-                            nodes.Add(new(point.X, point.Y));
-                        }
-                    }
+                    var point = block.TryGetNode(nodeIndex)!;
+                    nodes.Add(new(point.X, point.Y));
                 }
             }
             else if (mark is LineMarkModel line)
