@@ -60,6 +60,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
             }
             else
             {
+                InteriorIndex = _mark?.GetBlockInteriorCount();
                 _mark?.AddBlockInterior([.. _path]);
             }
         }
@@ -76,41 +77,42 @@ public sealed class BlockAction(string label) : ActionBase(label)
             throw new ApplicationException($"Failed to undo {typeof(BlockAction)} mark id is null");
         }
 
-        if (_originalPath is null)
+        if (!IsInteriorMode)
         {
-            if (LayerId is not ulong layerId)
+            if (_originalPath is null)
             {
-                throw new ApplicationException("LayerId must be specified when creating a new block");
-            }
-
-            DocumentService.Current.TryRemoveMark(DocumentId, layerId, (ulong)MarkId);
-            DocumentService.Current.DeselectMark(DocumentId, (ulong)MarkId);
-
-            MarkId = null;
-        }
-        else
-        {
-            if (IsInteriorMode)
-            {
-                if (InteriorIndex is ulong index)
-                {
-                    if (_originalPath is null)
-                    {
-                        _mark?.RemoveBlockInterior(index);
-                    }
-                    else
-                    {
-                        _mark?.SetBlockInterior(index, [.. _originalPath]);
-                    }
-                }
-                else
+                if (LayerId is not ulong layerId)
                 {
                     throw new ApplicationException("LayerId must be specified when creating a new block");
                 }
+
+                DocumentService.Current.TryRemoveMark(DocumentId, layerId, (ulong)MarkId);
+                DocumentService.Current.DeselectMark(DocumentId, (ulong)MarkId);
+
+                MarkId = null;
             }
             else
             {
                 _mark?.SetBlockExterior([.. _originalPath]);
+            }
+        }
+        else
+        {
+            if (InteriorIndex is ulong index)
+            {
+                if (_originalPath is null)
+                {
+                    _mark?.RemoveBlockInterior(index);
+                    InteriorIndex = null;
+                }
+                else
+                {
+                    _mark?.SetBlockInterior(index, [.. _originalPath]);
+                }
+            }
+            else
+            {
+                throw new ApplicationException("InteriorIndex must be specified when removing an interior");
             }
         }
 

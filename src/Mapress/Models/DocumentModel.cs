@@ -67,49 +67,49 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
         return Data.GetLayers();
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public void TryAddLayer(ulong index, Layer layer)
     {
         Data.AddLayer(index, layer);
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public void TryAddMark(ulong layerId, ulong index, Mark mark)
     {
         Data.AddMark(layerId, index, mark);
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public Layer? TryGetLayer(ulong id)
     {
         return Data.GetLayer(id);
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public Mark? TryGetMark(ulong id)
     {
         return Data.GetMark(id);
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public void TryMoveLayer(ulong from, ulong to)
     {
         Data.MoveLayer(from, to);
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public ulong? TryNewLayerRaster()
     {
         return Data.NewLayerRaster();
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public ulong? TryNewLayerVector()
     {
         return Data.NewLayerVector();
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public ulong? TryNewBlock(ulong layerId, Point[] exterior)
     {
         var id = Data.NewBlock(layerId);
@@ -128,7 +128,7 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
         return id;
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public ulong? TryNewLine(ulong layerId, Point[] path)
     {
         var id = Data.NewLine(layerId);
@@ -147,7 +147,7 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
         return id;
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public ulong? TryNewPoint(ulong layerId, Avalonia.Point position)
     {
         var id = Data.NewPoint(layerId);
@@ -166,13 +166,13 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
         return id;
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public void TryRemoveLayer(ulong id)
     {
         Data.RemoveLayer(id);
     }
 
-    /// <exception cref="Backend.Exception"></exception>
+    /// <exception cref="Exception"></exception>
     public void TryRemoveMark(ulong id)
     {
         Data.RemoveMark(id);

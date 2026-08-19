@@ -70,6 +70,14 @@ impl Mark {
             .collect::<Vec<Point>>())
     }
 
+    fn get_block_interior_count(&self) -> Result<u64, Error> {
+        let MarkData::Block { geo, .. } = &self.inner.read().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        Ok(geo.interiors().len() as u64)
+    }
+
     fn get_block_interiors(&self) -> Result<Vec<Vec<Point>>, Error> {
         let MarkData::Block { geo, .. } = &self.inner.read().data else {
             return Err(Error::UnmatchedMarkType);

@@ -1078,6 +1078,8 @@ static class _UniFFILib {
     
     
     
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -2106,6 +2108,17 @@ static class _UniFFILib {
     public static extern
 #endif
      RustBuffer uniffi_backend_fn_method_mark_get_block_interior(ulong @ptr,ulong @index,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_backend_fn_method_mark_get_block_interior_count(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4536,6 +4549,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_mark_get_block_interior_count(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_mark_get_block_interiors(
     );
 
@@ -5855,6 +5879,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_get_block_interior();
             if (checksum != 59772) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_get_block_interior` checksum `59772`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_get_block_interior_count();
+            if (checksum != 14519) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_get_block_interior_count` checksum `14519`, library returned `{checksum}`");
             }
         }
         {
@@ -7889,6 +7919,8 @@ public interface IMark {
     /// <exception cref="Exception"></exception>
     Point[] GetBlockInterior(ulong @index);
     /// <exception cref="Exception"></exception>
+    ulong GetBlockInteriorCount();
+    /// <exception cref="Exception"></exception>
     Point[][] GetBlockInteriors();
     ulong GetId();
     Label? GetLabel();
@@ -8031,6 +8063,15 @@ public class Mark : IMark, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterSequenceTypePoint.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_mark_get_block_interior(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), ref _status)
+)));
+    }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public ulong GetBlockInteriorCount() {
+        return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_get_block_interior_count(thisPtr,  ref _status)
 )));
     }
     
