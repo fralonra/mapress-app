@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
@@ -108,7 +110,17 @@ public sealed class LineAction(string label) : ActionBase(label)
     {
         SetOriginalIfNeeded();
 
+        if (_path.Count < 2)
+        {
+            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+        }
+
         _path.RemoveAt(index);
+        if (_path.Count == 1)
+        {
+            _path.Add(_path.First());
+        }
+
         return true;
     }
 

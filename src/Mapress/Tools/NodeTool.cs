@@ -38,7 +38,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     private Point? _lastMousePosition;
 
     private ObservableCollection<int>? _internalNodeIndexes;
-    private ObservableCollection<int> _nodeIndexes = [];
+    private readonly ObservableCollection<int> _nodeIndexes = [];
     public ReadOnlyObservableCollection<int> NodeIndexes { get; init; }
 
     [Reactive] private ulong? _hitTestedId;
@@ -166,12 +166,12 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             {
                 if (_moveAction is null)
                 {
-                    var label = NodeIndexes.Count == 1 ? "Move node" : "Move nodes";
+                    var label = _internalNodeIndexes!.Count == 1 ? "Move node" : "Move nodes";
                     _moveAction = new MoveNodeAction(label)
                     {
                         DocumentId = (Guid)documentId,
                         MarkId = (ulong)HitTestedId,
-                        NodeIndexes = [.. _nodeIndexes]
+                        NodeIndexes = [.. _internalNodeIndexes!]
                     };
                 }
 
