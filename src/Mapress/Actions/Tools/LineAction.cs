@@ -116,7 +116,7 @@ public sealed class LineAction(string label) : ActionBase(label)
         }
 
         _path.RemoveAt(index);
-        if (_path.Count == 1)
+        while (_path.Count < 2)
         {
             _path.Add(_path.First());
         }
