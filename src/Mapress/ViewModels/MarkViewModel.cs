@@ -71,9 +71,11 @@ public sealed partial class BlockMarkViewModel(BlockMarkModel data) : MarkViewMo
         if (_data is BlockMarkModel model)
         {
             var hasChanged = false;
+
+            var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
             var command = new ModifyBlockAction("Simplify block")
             {
-                DocumentId = (Guid)WorkspaceService.Current.CurrentDocumentId!,
+                DocumentId = documentId,
                 MarkId = Id
             };
 
@@ -106,6 +108,7 @@ public sealed partial class BlockMarkViewModel(BlockMarkModel data) : MarkViewMo
                 return;
             }
 
+            MarkService.Current.DeselectAllNodes(documentId, Id);
             ActionService.Current?.ExecuteCommand(command);
         }
     }
