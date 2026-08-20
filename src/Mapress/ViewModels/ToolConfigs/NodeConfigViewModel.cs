@@ -16,10 +16,13 @@ namespace Mapress.ViewModels;
 
 public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 {
+    private readonly IObservable<bool> _hasSingleInteriorSelected;
+
     private bool _syncTool = true;
 
     [Reactive] private bool _hasNodeSelected;
     [Reactive] private bool _isSingleNode;
+    [Reactive] private ulong? _selectedInteriorIndex;
     [Reactive] private double _x;
     [Reactive] private double _y;
 
@@ -29,6 +32,8 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
         {
             return;
         }
+
+        _hasSingleInteriorSelected = this.WhenAnyValue(x => x.SelectedInteriorIndex, (ulong? value) => value is not null);
 
         this.WhenAnyValue(
                 x => x.X,
@@ -68,33 +73,73 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             .Subscribe(value =>
             {
                 _syncTool = false;
+
                 HasNodeSelected = value.Count > 0;
                 IsSingleNode = value.Count == 1;
 
-                if (IsSingleNode)
+                if (_tool.HitTestedId is ulong markId)
                 {
                     var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-                    var markId = (ulong)_tool.HitTestedId!;
-
                     var mark = MarkService.Current.Get(documentId, markId)!;
-                    if (mark is BlockMarkModel block)
+
+                    if (IsSingleNode)
                     {
-                        var node = block.TryGetNode(value.First())!;
-                        X = node.X;
-                        Y = node.Y;
+                        if (mark is BlockMarkModel block)
+                        {
+                            var node = block.TryGetNode(value.First())!;
+                            X = node.X;
+                            Y = node.Y;
+                        }
+                        else if (mark is LineMarkModel line)
+                        {
+                            var node = line.Path[value.First()];
+                            X = node.X;
+                            Y = node.Y;
+                        }
                     }
-                    else if (mark is LineMarkModel line)
+                    else
                     {
-                        var node = line.Path[value.First()];
-                        X = node.X;
-                        Y = node.Y;
+                        X = 0;
+                        Y = 0;
+                    }
+
+                    if (mark is BlockMarkModel model)
+                    {
+                        for (var i = 0; i < value.Count; i++)
+                        {
+                            var idx = model.GetIndexOfInterior(value.ElementAt(i));
+                            if (idx is null)
+                            {
+                                SelectedInteriorIndex = null;
+                                break;
+                            }
+                            else
+                            {
+                                var newInterior = (ulong)idx.Value.Item1;
+                                if (SelectedInteriorIndex is null)
+                                {
+                                    SelectedInteriorIndex = newInterior;
+                                }
+                                else if (SelectedInteriorIndex != newInterior)
+                                {
+                                    SelectedInteriorIndex = null;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        SelectedInteriorIndex = null;
                     }
                 }
                 else
                 {
+                    SelectedInteriorIndex = null;
                     X = 0;
                     Y = 0;
                 }
+
                 _syncTool = true;
             });
         this.WhenActivated(d => indexesPipeline.DisposeWith(d));
@@ -198,6 +243,21 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
         MarkService.Current.DeselectAllNodes(documentId, markId);
         MarkService.Current.SelectNode(documentId, markId, _tool.NodeIndexes.First() + 1);
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasSingleInteriorSelected))]
+    private void RemoveInterior()
+    {
+        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+        var markId = (ulong)_tool!.HitTestedId!;
+        var action = new RemoveBlockInteriorAction("Remove interior ring")
+        {
+            DocumentId = documentId,
+            Index = (ulong)SelectedInteriorIndex!,
+            MarkId = markId
+        };
+
+        ActionService.Current?.ExecuteCommand(action);
     }
 
     [ReactiveCommand]

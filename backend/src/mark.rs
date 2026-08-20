@@ -162,6 +162,31 @@ impl Mark {
             .map(|symbol_ref| symbol_ref.symbol_set.to_string())
     }
 
+    fn insert_block_interior(&self, index: u64, interior: Vec<Point>) -> Result<(), Error> {
+        let MarkData::Block { geo, .. } = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        let mut interiors = geo
+            .interiors()
+            .iter()
+            .cloned()
+            .collect::<Vec<primitives::Line>>();
+        interiors.insert(
+            index as usize,
+            primitives::Line::from(
+                interior
+                    .into_iter()
+                    .map(|point| (point.x, point.y))
+                    .collect::<Vec<(f64, f64)>>(),
+            ),
+        );
+
+        *geo = primitives::Polygon::new(geo.exterior().clone(), interiors);
+
+        Ok(())
+    }
+
     fn is_block(&self) -> bool {
         self.inner.read().is_block()
     }

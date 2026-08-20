@@ -38,7 +38,7 @@ public sealed class ModifyBlockAction(string label) : ActionBase(label)
         }
         else
         {
-            throw new ApplicationException($"Mark {MarkId} is not a line");
+            throw new ApplicationException($"Mark {MarkId} is not a block");
         }
     }
 
@@ -61,7 +61,7 @@ public sealed class ModifyBlockAction(string label) : ActionBase(label)
         }
         else
         {
-            throw new ApplicationException($"Mark {MarkId} is not a line");
+            throw new ApplicationException($"Mark {MarkId} is not a block");
         }
     }
 

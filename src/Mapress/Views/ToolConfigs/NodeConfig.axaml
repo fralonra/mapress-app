@@ -28,6 +28,7 @@
                 VerticalContentAlignment="Center"
                 Value="{Binding Y}" />
         </StackPanel>
+
         <StackPanel IsVisible="{Binding HasNodeSelected}" Orientation="Horizontal">
             <Button
                 Command="{Binding AddNodeCommand}"
@@ -38,6 +39,12 @@
                 Content="{materialIcons:MaterialIconExt Kind=VectorPointMinus}"
                 ToolTip.Tip="Remove Selected Node" />
         </StackPanel>
+
+        <Button
+            Command="{Binding RemoveInteriorCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=VectorSquareMinus}"
+            IsVisible="{Binding SelectedInteriorIndex, Converter={x:Static ObjectConverters.IsNotNull}}"
+            ToolTip.Tip="Remove Selected Interior Ring" />
     </StackPanel>
 
 </UserControl>

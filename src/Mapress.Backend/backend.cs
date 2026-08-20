@@ -1080,6 +1080,8 @@ static class _UniFFILib {
     
     
     
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -2196,6 +2198,17 @@ static class _UniFFILib {
     public static extern
 #endif
      RustBuffer uniffi_backend_fn_method_mark_get_symbol_set_id(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_mark_insert_block_interior(ulong @ptr,ulong @index,RustBuffer @interior,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4637,6 +4650,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_mark_insert_block_interior(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_mark_is_block(
     );
 
@@ -5927,6 +5951,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_get_symbol_set_id();
             if (checksum != 43568) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_get_symbol_set_id` checksum `43568`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_insert_block_interior();
+            if (checksum != 63896) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_insert_block_interior` checksum `63896`, library returned `{checksum}`");
             }
         }
         {
@@ -7930,6 +7960,8 @@ public interface IMark {
     Point GetPointGeo();
     ulong? GetSymbolId();
     string? GetSymbolSetId();
+    /// <exception cref="Exception"></exception>
+    void InsertBlockInterior(ulong @index, Point[] @interior);
     bool IsBlock();
     bool IsLabel();
     bool IsLine();
@@ -8133,6 +8165,16 @@ public class Mark : IMark, IDisposable {
     _UniFFILib.uniffi_backend_fn_method_mark_get_symbol_set_id(thisPtr,  ref _status)
 )));
     }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void InsertBlockInterior(ulong @index, Point[] @interior) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_insert_block_interior(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), FfiConverterSequenceTypePoint.INSTANCE.Lower(@interior), ref _status)
+));
+    }
+    
     
     
     public bool IsBlock() {
