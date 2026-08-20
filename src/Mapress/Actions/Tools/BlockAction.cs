@@ -57,11 +57,37 @@ public sealed class BlockAction(string label) : ActionBase(label)
 
         if (_pendingExterior is not null)
         {
+            while (_pendingExterior!.Count < 3)
+            {
+                var lastPoint = _pendingExterior.LastOrDefault();
+                if (lastPoint is null)
+                {
+                    _pendingExterior.Add(_originalExterior!.Last());
+                }
+                else
+                {
+                    _pendingExterior.Add(lastPoint);
+                }
+            }
+
             _mark?.SetBlockExterior([.. _pendingExterior]);
         }
 
         foreach (var interior in _pendingInterirors)
         {
+            while (interior.Value.Count < 3)
+            {
+                var lastPoint = interior.Value.LastOrDefault();
+                if (lastPoint is null)
+                {
+                    interior.Value.Add(_originalInterirors[interior.Key].Last());
+                }
+                else
+                {
+                    interior.Value.Add(lastPoint);
+                }
+            }
+
             if (_originalInterirors.ContainsKey(interior.Key))
             {
                 _mark?.SetBlockInterior(interior.Key, [.. interior.Value]);
@@ -161,17 +187,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
     {
         SetOriginalExteriorIfNeeded();
 
-        if (_pendingExterior!.Count < 3)
-        {
-            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
-        }
-
         _pendingExterior!.RemoveAt(index);
-        while (_pendingExterior!.Count < 3)
-        {
-            _pendingExterior!.Add(_pendingExterior!.First());
-        }
-
         return true;
     }
 
@@ -179,18 +195,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
     {
         SetOriginalInteriorIfNeeded(interiorIndex);
 
-        var pendingInterior = _pendingInterirors[interiorIndex]!;
-        if (pendingInterior.Count < 3)
-        {
-            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
-        }
-
-        pendingInterior.RemoveAt(index);
-        while (pendingInterior.Count < 3)
-        {
-            pendingInterior.Add(pendingInterior.First());
-        }
-
+        _pendingInterirors[interiorIndex].RemoveAt(index);
         return true;
     }
 
@@ -201,18 +206,25 @@ public sealed class BlockAction(string label) : ActionBase(label)
             throw new ApplicationException("LayerId must be specified when creating a new block");
         }
 
-        if (MarkId is ulong markId && _mark is null)
+        if (MarkId is ulong markId)
         {
-            var mark = MarkService.Current.Get(DocumentId, markId) ??
-                throw new ApplicationException($"Cannot find block mark {markId}");
-            if (mark is not BlockMarkModel model)
+            if (_mark is null)
             {
-                throw new ApplicationException($"Mark {markId} is not a block");
+                var mark = MarkService.Current.Get(DocumentId, markId) ??
+                    throw new ApplicationException($"Cannot find block mark {markId}");
+                if (mark is not BlockMarkModel model)
+                {
+                    throw new ApplicationException($"Mark {markId} is not a block");
+                }
+
+                _mark = model.Data;
             }
 
-            _mark = model.Data;
-            _originalExterior = model.Exterior;
-            _pendingExterior = [.. _originalExterior];
+            if (_pendingExterior is null)
+            {
+                _originalExterior = _mark.GetBlockExterior();
+                _pendingExterior = [.. _originalExterior];
+            }
         }
     }
 
@@ -223,30 +235,36 @@ public sealed class BlockAction(string label) : ActionBase(label)
             throw new ApplicationException("MarkId must be specified when creating a block interior");
         }
 
-        if (MarkId is ulong markId && _mark is null)
+        if (MarkId is ulong markId)
         {
-            var mark = MarkService.Current.Get(DocumentId, markId) ??
-                throw new ApplicationException($"Cannot find block mark {markId}");
-            if (mark is not BlockMarkModel model)
+            if (_mark is null)
             {
-                throw new ApplicationException($"Mark {markId} is not a block");
-            }
-
-            _mark = model.Data;
-
-            var interiorCount = _mark.GetBlockInteriorCount();
-            if (interiorIndex < interiorCount)
-            {
-                var path = model.TryGetInterior(interiorIndex);
-                if (path is not null)
+                var mark = MarkService.Current.Get(DocumentId, markId) ??
+                    throw new ApplicationException($"Cannot find block mark {markId}");
+                if (mark is not BlockMarkModel model)
                 {
-                    _originalInterirors[interiorIndex] = path;
-                    _pendingInterirors[interiorIndex] = [.. path];
-                    return;
+                    throw new ApplicationException($"Mark {markId} is not a block");
                 }
+
+                _mark = model.Data;
             }
 
-            _pendingInterirors[interiorIndex] = [];
+            if (!_pendingInterirors.ContainsKey(interiorIndex))
+            {
+                var interiorCount = _mark.GetBlockInteriorCount();
+                if (interiorIndex < interiorCount)
+                {
+                    var path = _mark.GetBlockInterior(interiorIndex);
+                    if (path is not null)
+                    {
+                        _originalInterirors[interiorIndex] = path;
+                        _pendingInterirors[interiorIndex] = [.. path];
+                        return;
+                    }
+                }
+
+                _pendingInterirors[interiorIndex] = [];
+            }
         }
     }
 }

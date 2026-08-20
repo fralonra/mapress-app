@@ -218,16 +218,25 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             indexes.Sort();
             indexes.Reverse();
 
-            if (mark is BlockMarkModel)
+            if (mark is BlockMarkModel block)
             {
                 var action = new BlockAction("Remove node")
                 {
                     DocumentId = documentId,
                     MarkId = markId
                 };
+
                 foreach (var index in indexes)
                 {
-                    action.RemovePoint(index);
+                    var idx = block.GetIndexOfInterior(index);
+                    if (idx is null)
+                    {
+                        action.RemovePoint(index);
+                    }
+                    else
+                    {
+                        action.RemoveInteriorPoint((ulong)idx.Value.Item1, idx.Value.Item2);
+                    }
                 }
 
                 ActionService.Current?.ExecuteCommand(action);
