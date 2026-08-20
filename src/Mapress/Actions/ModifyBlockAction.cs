@@ -14,8 +14,8 @@ public sealed class ModifyBlockAction(string label) : ActionBase(label)
     private Point[]? _originalExterior;
     private Point[]? _pendingExterior;
 
-    private Dictionary<int, Point[]> _originalInterirors = [];
-    private Dictionary<int, Point[]> _pendingInterirors = [];
+    private readonly Dictionary<int, Point[]> _originalInterirors = [];
+    private readonly Dictionary<int, Point[]> _pendingInterirors = [];
 
     public override void Execute()
     {

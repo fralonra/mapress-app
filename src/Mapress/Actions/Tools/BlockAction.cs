@@ -11,8 +11,6 @@ namespace Mapress.Actions;
 public sealed class BlockAction(string label) : ActionBase(label)
 {
     public required Guid DocumentId;
-    public ulong? InteriorIndex;
-    public bool IsInteriorMode;
     public ulong? LayerId;
     public ulong? MarkId;
     public ulong? SymbolId;
@@ -20,8 +18,11 @@ public sealed class BlockAction(string label) : ActionBase(label)
 
     private Mark? _mark;
 
-    private Point[]? _originalPath;
-    private List<Point> _path = [];
+    private Point[]? _originalExterior;
+    private List<Point>? _pendingExterior;
+
+    private readonly Dictionary<ulong, Point[]> _originalInterirors = [];
+    private readonly Dictionary<ulong, List<Point>> _pendingInterirors = [];
 
     public override void Execute()
     {
@@ -54,21 +55,21 @@ public sealed class BlockAction(string label) : ActionBase(label)
         else _mark ??= MarkService.Current.Get(DocumentId, (ulong)MarkId)?.Data ??
                 throw new ApplicationException($"Cannot find block mark {MarkId}");
 
-        if (IsInteriorMode)
+        if (_pendingExterior is not null)
         {
-            if (InteriorIndex is ulong index)
+            _mark?.SetBlockExterior([.. _pendingExterior]);
+        }
+
+        foreach (var interior in _pendingInterirors)
+        {
+            if (_originalInterirors.ContainsKey(interior.Key))
             {
-                _mark?.SetBlockInterior(index, [.. _path]);
+                _mark?.SetBlockInterior(interior.Key, [.. interior.Value]);
             }
             else
             {
-                InteriorIndex = _mark?.GetBlockInteriorCount();
-                _mark?.AddBlockInterior([.. _path]);
+                _mark?.AddBlockInterior([.. interior.Value]);
             }
-        }
-        else
-        {
-            _mark?.SetBlockExterior([.. _path]);
         }
     }
 
@@ -79,9 +80,9 @@ public sealed class BlockAction(string label) : ActionBase(label)
             throw new ApplicationException($"Failed to undo {typeof(BlockAction)} mark id is null");
         }
 
-        if (!IsInteriorMode)
+        if (_originalExterior is null)
         {
-            if (_originalPath is null)
+            if (_pendingInterirors.Keys.Count == 0)
             {
                 if (LayerId is not ulong layerId)
                 {
@@ -93,29 +94,28 @@ public sealed class BlockAction(string label) : ActionBase(label)
 
                 MarkId = null;
             }
-            else
-            {
-                _mark?.SetBlockExterior([.. _originalPath]);
-            }
         }
         else
         {
-            if (InteriorIndex is ulong index)
+            _mark?.SetBlockExterior([.. _originalExterior]);
+        }
+
+        foreach (var interior in _originalInterirors)
+        {
+            _mark?.SetBlockInterior(interior.Key, [.. interior.Value]);
+        }
+
+        var indexes = _pendingInterirors.Keys.ToList();
+        indexes.Sort();
+        indexes.Reverse();
+        foreach (var interiorIndex in indexes)
+        {
+            if (_originalInterirors.ContainsKey(interiorIndex))
             {
-                if (_originalPath is null)
-                {
-                    _mark?.RemoveBlockInterior(index);
-                    InteriorIndex = null;
-                }
-                else
-                {
-                    _mark?.SetBlockInterior(index, [.. _originalPath]);
-                }
+                continue;
             }
-            else
-            {
-                throw new ApplicationException("InteriorIndex must be specified when removing an interior");
-            }
+
+            _mark?.RemoveBlockInterior(interiorIndex);
         }
 
         _mark = null;
@@ -123,55 +123,86 @@ public sealed class BlockAction(string label) : ActionBase(label)
 
     public bool AppendPoint(Avalonia.Point position)
     {
-        // We need to know the actual node count
-        // before setting insertion index
-        SetOriginalIfNeeded();
+        return InsertPoint(_pendingExterior?.Count ?? 0, position);
+    }
 
-        return InsertPoint(_path.Count, position);
+    public bool AppendInteriorPoint(ulong interiorIndex, Avalonia.Point position)
+    {
+        return InsertInteriorPoint(
+            interiorIndex,
+            _pendingInterirors.GetValueOrDefault(interiorIndex)?.Count ?? 0,
+            position
+        );
     }
 
     public bool InsertPoint(int index, Avalonia.Point position)
     {
-        SetOriginalIfNeeded();
+        SetOriginalExteriorIfNeeded();
+
+        // TODO: duplacte check
+        var point = new Point(position.X, position.Y);
+        _pendingExterior ??= [];
+        _pendingExterior.Insert(index, point);
+
+        return true;
+    }
+
+    public bool InsertInteriorPoint(ulong interiorIndex, int index, Avalonia.Point position)
+    {
+        SetOriginalInteriorIfNeeded(interiorIndex);
 
         var point = new Point(position.X, position.Y);
-        _path.Insert(index, point);
+        _pendingInterirors[interiorIndex].Insert(index, point);
 
         return true;
     }
 
     public bool RemovePoint(int index)
     {
-        SetOriginalIfNeeded();
+        SetOriginalExteriorIfNeeded();
 
-        if (_path.Count < 3)
+        if (_pendingExterior!.Count < 3)
         {
             throw new UnreachableException("THIS SHOULD NOT HAPPEN");
         }
 
-        _path.RemoveAt(index);
-        while (_path.Count < 3)
+        _pendingExterior!.RemoveAt(index);
+        while (_pendingExterior!.Count < 3)
         {
-            _path.Add(_path.First());
+            _pendingExterior!.Add(_pendingExterior!.First());
         }
 
         return true;
     }
 
-    private void SetOriginalIfNeeded()
+    public bool RemoveInteriorPoint(ulong interiorIndex, int index)
+    {
+        SetOriginalInteriorIfNeeded(interiorIndex);
+
+        var pendingInterior = _pendingInterirors[interiorIndex]!;
+        if (pendingInterior.Count < 3)
+        {
+            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+        }
+
+        pendingInterior.RemoveAt(index);
+        while (pendingInterior.Count < 3)
+        {
+            pendingInterior.Add(pendingInterior.First());
+        }
+
+        return true;
+    }
+
+    private void SetOriginalExteriorIfNeeded()
     {
         if (MarkId is null && LayerId is null)
         {
             throw new ApplicationException("LayerId must be specified when creating a new block");
         }
 
-        if (MarkId is ulong markId)
+        if (MarkId is ulong markId && _mark is null)
         {
-            if (_mark is not null)
-            {
-                return;
-            }
-
             var mark = MarkService.Current.Get(DocumentId, markId) ??
                 throw new ApplicationException($"Cannot find block mark {markId}");
             if (mark is not BlockMarkModel model)
@@ -180,23 +211,42 @@ public sealed class BlockAction(string label) : ActionBase(label)
             }
 
             _mark = model.Data;
-            if (IsInteriorMode)
+            _originalExterior = model.Exterior;
+            _pendingExterior = [.. _originalExterior];
+        }
+    }
+
+    private void SetOriginalInteriorIfNeeded(ulong interiorIndex)
+    {
+        if (MarkId is null)
+        {
+            throw new ApplicationException("MarkId must be specified when creating a block interior");
+        }
+
+        if (MarkId is ulong markId && _mark is null)
+        {
+            var mark = MarkService.Current.Get(DocumentId, markId) ??
+                throw new ApplicationException($"Cannot find block mark {markId}");
+            if (mark is not BlockMarkModel model)
             {
-                if (InteriorIndex is ulong index)
+                throw new ApplicationException($"Mark {markId} is not a block");
+            }
+
+            _mark = model.Data;
+
+            var interiorCount = _mark.GetBlockInteriorCount();
+            if (interiorIndex < interiorCount)
+            {
+                var path = model.TryGetInterior(interiorIndex);
+                if (path is not null)
                 {
-                    _originalPath = model.TryGetInterior(index);
-                    _path = [.. _originalPath];
-                }
-                else
-                {
-                    _originalPath = null;
+                    _originalInterirors[interiorIndex] = path;
+                    _pendingInterirors[interiorIndex] = [.. path];
+                    return;
                 }
             }
-            else
-            {
-                _originalPath = model.Exterior;
-                _path = [.. _originalPath];
-            }
+
+            _pendingInterirors[interiorIndex] = [];
         }
     }
 }

@@ -175,10 +175,12 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             };
             if (interiorIndex is ulong idx)
             {
-                action.IsInteriorMode = true;
-                action.InteriorIndex = idx;
+                action.InsertInteriorPoint(idx, insertIndex, point);
             }
-            action.InsertPoint(insertIndex, point);
+            else
+            {
+                action.InsertPoint(insertIndex, point);
+            }
 
             ActionService.Current?.ExecuteCommand(action);
         }

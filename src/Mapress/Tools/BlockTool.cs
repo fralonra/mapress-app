@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using Avalonia;
 using Avalonia.Input;
@@ -26,6 +27,8 @@ public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
 
     private Point? _startPoint;
     private Point? _straightBlockStartPoint;
+
+    private ulong? _interiorIndex;
 
     private readonly ObservableCollection<Point> _auxiliaryPath = [];
 
@@ -206,7 +209,6 @@ public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
                 {
                     DocumentId = (Guid)documentId,
                     MarkId = MarkId,
-                    IsInteriorMode = IsInteriorMode
                 };
             }
 
@@ -217,7 +219,21 @@ public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
                 _straightBlockStartPoint = position;
             }
 
-            _action.AppendPoint(position);
+            if (IsInteriorMode)
+            {
+                var mark = MarkService.Current.Get((Guid)documentId, (ulong)MarkId!);
+                if (mark is not BlockMarkModel model)
+                {
+                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+                }
+
+                _interiorIndex = model.Data.GetBlockInteriorCount();
+                _action.AppendInteriorPoint((ulong)_interiorIndex, position);
+            }
+            else
+            {
+                _action.AppendPoint(position);
+            }
         }
         else
         {
@@ -298,15 +314,12 @@ public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
         _action = null;
         _startPoint = null;
 
+        _interiorIndex = null;
+
         _auxiliaryPath.Clear();
         CanvasService.Current.HighlightNodes.Clear();
 
         return true;
-    }
-
-    private void Cancel()
-    {
-
     }
 
     private bool Draft(Point position)
@@ -317,7 +330,14 @@ public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
             return modified;
         }
 
-        modified = _action.AppendPoint(position);
+        if (IsInteriorMode)
+        {
+            modified = _action.AppendInteriorPoint((ulong)_interiorIndex!, position);
+        }
+        else
+        {
+            modified = _action.AppendPoint(position);
+        }
 
         if (modified)
         {
