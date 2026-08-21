@@ -1,9 +1,8 @@
 using System;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using Mapress.Controls;
 using Mapress.Services;
 using Mapress.Tools;
 using ReactiveUI;
@@ -11,14 +10,13 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class BlockConfigViewModel : ToolConfigViewModelBase<BlockTool>
+public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
 {
-    private readonly ObservableCollection<SymbolViewModel> _symbols;
-    public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
+    [Reactive] private bool _hasMarkSelected;
+    [Reactive] private SymbolViewModel? _selectedSymbol;
 
     [Reactive] private bool _canEditInteriors;
     [Reactive] private bool _isInteriorMode;
-    [Reactive] private SymbolViewModel? _selectedSymbol;
 
     public BlockConfigViewModel() : base(BlockTool.ToolKey)
     {
@@ -28,22 +26,17 @@ public partial class BlockConfigViewModel : ToolConfigViewModelBase<BlockTool>
         }
 
         var service = SymbolSetService.Current;
-        _symbols = new ObservableCollection<SymbolViewModel>(
-            service.SymbolBlocks().Select(x => new SymbolViewModel(x))
-        );
-        Symbols = new(_symbols);
-
-        Trace.Assert(Symbols.Count > 0, "No usable symbols found");
+        var symbols = BlockSymbolSelect.Symbols;
 
         if (service.LastBlockSymbol is ulong symbolId &&
             service.LastBlockSymbolSet is Guid symbolSetId)
         {
-            _selectedSymbol = Symbols
+            _selectedSymbol = symbols
                 .FirstOrDefault(x => x.SymbolSetId == symbolSetId && x.SymbolId == symbolId);
         }
         else
         {
-            _selectedSymbol = Symbols.FirstOrDefault();
+            _selectedSymbol = symbols.FirstOrDefault();
         }
 
         this.WhenAnyValue(x => x.IsInteriorMode)

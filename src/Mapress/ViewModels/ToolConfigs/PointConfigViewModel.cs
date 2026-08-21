@@ -1,10 +1,6 @@
 using System;
 using System.Linq;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
-using DynamicData;
-using DynamicData.Binding;
-using Mapress.Actions;
 using Mapress.Controls;
 using Mapress.Services;
 using Mapress.Tools;
@@ -13,11 +9,8 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class PointConfigViewModel : ToolConfigViewModelBase<PointTool>
+public partial class PointConfigViewModel : SymbolConfigViewModelBase<PointTool>
 {
-    private readonly IObservable<bool> _hasMarkSelectedFlag;
-    private IDisposable? _marksPipeline;
-
     [Reactive] private bool _hasMarkSelected;
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
@@ -27,8 +20,6 @@ public partial class PointConfigViewModel : ToolConfigViewModelBase<PointTool>
         {
             return;
         }
-
-        _hasMarkSelectedFlag = this.WhenAnyValue(x => x.HasMarkSelected, (bool value) => value);
 
         var service = SymbolSetService.Current;
         var symbols = PointSymbolSelect.Symbols;
@@ -52,49 +43,5 @@ public partial class PointConfigViewModel : ToolConfigViewModelBase<PointTool>
                 service.LastPointSymbol = _selectedSymbol?.SymbolId;
                 service.LastPointSymbolSet = _selectedSymbol?.SymbolSetId;
             });
-
-        var documentPipeline = WorkspaceService.Current
-            .WhenAnyValue(x => x.CurrentDocumentId)
-            .Subscribe(value =>
-            {
-                _marksPipeline?.Dispose();
-                _marksPipeline = null;
-
-                if (value is Guid documentId)
-                {
-                    _marksPipeline = DocumentService.Current.Get(documentId)!.SelectedMarks
-                        .ToObservableChangeSet()
-                        .ToCollection()
-                        .Subscribe(value =>
-                        {
-                            HasMarkSelected = value.Count > 0;
-                        });
-                }
-            });
-        this.WhenActivated(d =>
-        {
-            _marksPipeline?.DisposeWith(d);
-            documentPipeline.DisposeWith(d);
-        });
-    }
-
-    [ReactiveCommand(CanExecute = nameof(_hasMarkSelectedFlag))]
-    private void ToggleLabel()
-    {
-        if (!HasMarkSelected)
-        {
-            return;
-        }
-
-        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-        var marks = DocumentService.Current.Get(documentId)!.SelectedMarks;
-
-        var action = new ToggleMarkLabelAction("Toggle Labels")
-        {
-            DocumentId = documentId,
-            MarkIds = [.. marks]
-        };
-
-        ActionService.Current?.ExecuteCommand(action);
     }
 }

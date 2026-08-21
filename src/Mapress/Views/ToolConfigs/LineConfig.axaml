@@ -2,6 +2,8 @@
     x:Class="Mapress.Views.LineConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LineConfigViewModel">
 
@@ -10,12 +12,8 @@
             VerticalAlignment="Center"
             Content="Symbol"
             Target="Symbol" />
-        <ComboBox
-            x:Name="Symbol"
-            ItemsSource="{Binding Symbols}"
-            PlaceholderText="Select a symbol"
-            SelectedItem="{Binding SelectedSymbol}">
-            <ComboBox.ItemTemplate>
+        <c:LineSymbolSelect PlaceholderText="Select a symbol" SelectedItem="{Binding SelectedSymbol}">
+            <c:LineSymbolSelect.ItemTemplate>
                 <DataTemplate x:DataType="vm:SymbolViewModel">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <Image
@@ -25,8 +23,13 @@
                         <TextBlock VerticalAlignment="Center" Text="{Binding Desc}" />
                     </StackPanel>
                 </DataTemplate>
-            </ComboBox.ItemTemplate>
-        </ComboBox>
+            </c:LineSymbolSelect.ItemTemplate>
+        </c:LineSymbolSelect>
+
+        <Button
+            Command="{Binding ToggleLabelCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=Label}"
+            ToolTip.Tip="Toggle Labels" />
     </StackPanel>
 
 </UserControl>
