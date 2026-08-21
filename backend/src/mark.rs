@@ -34,6 +34,20 @@ impl Mark {
         Ok(())
     }
 
+    fn add_label(&self, data: Arc<Label>) -> Result<(), Error> {
+        match &mut self.inner.write().data {
+            MarkData::Block { label, .. } => *label = Some(data.inner.clone()),
+            MarkData::Label(_) => {
+                return Err(Error::UnmatchedMarkType);
+            }
+            MarkData::Line { label, .. } => *label = Some(data.inner.clone()),
+            MarkData::Point { label, .. } => *label = Some(data.inner.clone()),
+            _ => {}
+        }
+
+        Ok(())
+    }
+
     fn get_block_exterior(&self) -> Result<Vec<Point>, Error> {
         let MarkData::Block { geo, .. } = &self.inner.read().data else {
             return Err(Error::UnmatchedMarkType);

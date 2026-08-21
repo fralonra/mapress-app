@@ -7,7 +7,7 @@ use crate::{color::Color, label_position::LabelPosition};
 
 #[derive(uniffi::Object)]
 pub struct Label {
-    inner: Arc<RwLock<mark::Label>>,
+    pub inner: Arc<RwLock<mark::Label>>,
 }
 
 #[uniffi::export]
