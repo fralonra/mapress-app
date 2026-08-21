@@ -25,6 +25,7 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private double _fontSize;
     [Reactive] private string _text;
 
+    [Reactive] private bool _isAlignCenter;
     [Reactive] private bool _isAlignLeft;
     [Reactive] private bool _isAlignTop;
     [Reactive] private bool _isAlignRight;
@@ -128,33 +129,11 @@ public partial class LabelViewModel : ViewModelBase
             .WhenAnyValue(x => x.Position)
             .Subscribe(value =>
             {
-                switch (value)
-                {
-                    case LabelPosition.AlignBottom(_):
-                        IsAlignLeft = false;
-                        IsAlignTop = false;
-                        IsAlignRight = false;
-                        IsAlignBottom = true;
-                        break;
-                    case LabelPosition.AlignLeft(_):
-                        IsAlignLeft = true;
-                        IsAlignTop = false;
-                        IsAlignRight = false;
-                        IsAlignBottom = false;
-                        break;
-                    case LabelPosition.AlignRight(_):
-                        IsAlignLeft = false;
-                        IsAlignTop = false;
-                        IsAlignRight = true;
-                        IsAlignBottom = false;
-                        break;
-                    case LabelPosition.AlignTop(_):
-                        IsAlignLeft = false;
-                        IsAlignTop = true;
-                        IsAlignRight = false;
-                        IsAlignBottom = false;
-                        break;
-                }
+                IsAlignCenter = value is LabelPosition.AlignCenter;
+                IsAlignLeft = value is LabelPosition.AlignLeft;
+                IsAlignTop = value is LabelPosition.AlignTop;
+                IsAlignRight = value is LabelPosition.AlignRight;
+                IsAlignBottom = value is LabelPosition.AlignBottom;
             });
         var textPipeline = data
             .WhenAnyValue(x => x.Text)
@@ -205,6 +184,12 @@ public partial class LabelViewModel : ViewModelBase
                 SymbolStyle = _symbolStyle
             };
         }
+    }
+
+    [ReactiveCommand]
+    private void AlignCenter()
+    {
+        EmitPositionChange(new LabelPosition.AlignCenter());
     }
 
     [ReactiveCommand]

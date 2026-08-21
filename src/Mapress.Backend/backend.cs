@@ -10758,6 +10758,9 @@ class FfiConverterTypeGradientFormula: FfiConverterRustBuffer<GradientFormula> {
 
 public record LabelPosition {
     
+    public record AlignCenter: LabelPosition {}
+    
+    
     public record AlignLeft (
         double V1
     ) : LabelPosition {}
@@ -10785,18 +10788,21 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
         var value = stream.ReadInt();
         switch (value) {
             case 1:
+                return new LabelPosition.AlignCenter(
+                );
+            case 2:
                 return new LabelPosition.AlignLeft(
                     FfiConverterDouble.INSTANCE.Read(stream)
                 );
-            case 2:
+            case 3:
                 return new LabelPosition.AlignTop(
                     FfiConverterDouble.INSTANCE.Read(stream)
                 );
-            case 3:
+            case 4:
                 return new LabelPosition.AlignRight(
                     FfiConverterDouble.INSTANCE.Read(stream)
                 );
-            case 4:
+            case 5:
                 return new LabelPosition.AlignBottom(
                     FfiConverterDouble.INSTANCE.Read(stream)
                 );
@@ -10807,6 +10813,8 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
 
     public override int AllocationSize(LabelPosition value) {
         switch (value) {
+            case LabelPosition.AlignCenter variant_value:
+                return 4;
             case LabelPosition.AlignLeft variant_value:
                 return 4
                     + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.V1);
@@ -10826,20 +10834,23 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
 
     public override void Write(LabelPosition value, BigEndianStream stream) {
         switch (value) {
-            case LabelPosition.AlignLeft variant_value:
+            case LabelPosition.AlignCenter variant_value:
                 stream.WriteInt(1);
-                FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
                 break;
-            case LabelPosition.AlignTop variant_value:
+            case LabelPosition.AlignLeft variant_value:
                 stream.WriteInt(2);
                 FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
                 break;
-            case LabelPosition.AlignRight variant_value:
+            case LabelPosition.AlignTop variant_value:
                 stream.WriteInt(3);
                 FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
                 break;
-            case LabelPosition.AlignBottom variant_value:
+            case LabelPosition.AlignRight variant_value:
                 stream.WriteInt(4);
+                FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            case LabelPosition.AlignBottom variant_value:
+                stream.WriteInt(5);
                 FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
                 break;
             default:

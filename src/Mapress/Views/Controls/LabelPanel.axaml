@@ -26,6 +26,11 @@
 
                     <StackPanel Orientation="Horizontal" Spacing="1">
                         <ToggleButton
+                            Command="{Binding AlignCenterCommand}"
+                            Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignCenter}"
+                            IsChecked="{Binding IsAlignCenter}"
+                            ToolTip.Tip="Align to Center" />
+                        <ToggleButton
                             Command="{Binding AlignLeftCommand}"
                             Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignLeft}"
                             IsChecked="{Binding IsAlignLeft}"
