@@ -10,7 +10,7 @@ using Material.Icons;
 
 namespace Mapress.Tools;
 
-public sealed class LineTool : ToolBase, IToolWithMarkNotify
+public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Line";
 
@@ -26,19 +26,6 @@ public sealed class LineTool : ToolBase, IToolWithMarkNotify
     private Point? _straightLineStartPoint;
 
     public ulong? MarkId;
-    public ulong? SymbolId;
-    public Guid? SymbolSetId
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field = value;
-                SymbolId = null;
-            }
-        }
-    }
 
     public LineTool() : base(
         ToolKey,

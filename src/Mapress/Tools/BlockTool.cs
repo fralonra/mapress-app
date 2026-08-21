@@ -16,7 +16,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.Tools;
 
-public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
+public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Block";
 
@@ -31,20 +31,6 @@ public sealed partial class BlockTool : ToolBase, IToolWithMarkNotify
     private ulong? _interiorIndex;
 
     private readonly ObservableCollection<Point> _auxiliaryPath = [];
-
-    public ulong? SymbolId;
-    public Guid? SymbolSetId
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field = value;
-                SymbolId = null;
-            }
-        }
-    }
 
     [Reactive] private bool _isInteriorMode;
     [Reactive] private ulong? _markId;

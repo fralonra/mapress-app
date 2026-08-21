@@ -6,23 +6,9 @@ using Material.Icons;
 
 namespace Mapress.Tools;
 
-public sealed class PointTool : ToolBase
+public sealed class PointTool : SymbolToolBase
 {
     public const string ToolKey = "Point";
-
-    public ulong? SymbolId;
-    public Guid? SymbolSetId
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field = value;
-                SymbolId = null;
-            }
-        }
-    }
 
     public PointTool() : base(
         ToolKey,
