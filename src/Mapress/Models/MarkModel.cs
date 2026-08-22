@@ -5,11 +5,19 @@ using Mapress.Common;
 
 namespace Mapress.Models;
 
-public abstract class MarkModel(Mark data) : NotifyPropChanged
+public abstract class MarkModel : NotifyPropChanged
 {
-    public Mark Data { get; } = data;
+    public Mark Data { get; }
+    public bool HasLabel { get; private set; }
 
     public ulong Id => Data.GetId();
+
+    public MarkModel(Mark data)
+    {
+        Data = data;
+
+        HasLabel = GetLabel() is not null;
+    }
 
     public Label? GetLabel()
     {
@@ -24,6 +32,30 @@ public abstract class MarkModel(Mark data) : NotifyPropChanged
     public string? GetSymbolSetId()
     {
         return Data.GetSymbolSetId();
+    }
+
+    public void NewLabel()
+    {
+        Data.NewLabel();
+
+        HasLabel = true;
+        OnPropChanged(nameof(HasLabel));
+    }
+
+    public void RemoveLabel()
+    {
+        Data.RemoveLabel();
+
+        HasLabel = false;
+        OnPropChanged(nameof(HasLabel));
+    }
+
+    public void SetLabel(Label label)
+    {
+        Data.AddLabel(label);
+
+        HasLabel = true;
+        OnPropChanged(nameof(HasLabel));
     }
 }
 

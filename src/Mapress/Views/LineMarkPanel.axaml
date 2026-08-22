@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LineMarkViewModel">
 
@@ -13,7 +14,7 @@
             Content="{materialIcons:MaterialIconExt Kind=VectorBezier}"
             ToolTip.Tip="Simplify Path">
             <SplitButton.Flyout>
-                <MenuFlyout Placement="RightEdgeAlignedTop">
+                <Flyout Placement="BottomEdgeAlignedLeft">
                     <StackPanel Orientation="Horizontal">
                         <Label
                             VerticalAlignment="Center"
@@ -25,9 +26,27 @@
                             Minimum="0"
                             Value="{Binding SimplifyEpsilon}" />
                     </StackPanel>
-                </MenuFlyout>
+                </Flyout>
             </SplitButton.Flyout>
         </SplitButton>
+
+        <ToggleSplitButton
+            Command="{Binding ToggleLabelCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=FormatText}"
+            IsChecked="{Binding LabelViewModel, Converter={x:Static ObjectConverters.IsNotNull}}"
+            ToolTip.Tip="Toggle Label">
+            <ToggleSplitButton.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                    <ContentControl Content="{Binding LabelViewModel}">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:LabelViewModel">
+                                <v:LabelPanel />
+                            </DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
+                </Flyout>
+            </ToggleSplitButton.Flyout>
+        </ToggleSplitButton>
     </StackPanel>
 
 </UserControl>

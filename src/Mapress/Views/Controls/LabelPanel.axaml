@@ -5,56 +5,48 @@
     xmlns:c="using:Mapress.Controls"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
-    x:DataType="vm:LabelPanelViewModel">
+    x:DataType="vm:LabelViewModel">
 
-    <ContentControl Content="{Binding SubViewModel}">
-        <ContentControl.DataTemplates>
-            <DataTemplate DataType="vm:LabelViewModel">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBox
+            VerticalAlignment="Center"
+            PlaceholderText="Label Text"
+            Text="{Binding Text}" />
+        <c:FontSelect VerticalAlignment="Center" SelectedItem="{Binding FontFamily}" />
+        <NumericUpDown
+            VerticalContentAlignment="Center"
+            FormatString="0"
+            Maximum="96"
+            Minimum="4"
+            Value="{Binding FontSize}" />
 
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <TextBox
-                        VerticalAlignment="Center"
-                        PlaceholderText="Label Text"
-                        Text="{Binding Text}" />
-                    <c:FontSelect VerticalAlignment="Center" SelectedItem="{Binding FontFamily}" />
-                    <NumericUpDown
-                        VerticalContentAlignment="Center"
-                        FormatString="0"
-                        Maximum="96"
-                        Minimum="4"
-                        Value="{Binding FontSize}" />
-
-                    <StackPanel Orientation="Horizontal" Spacing="1">
-                        <ToggleButton
-                            Command="{Binding AlignCenterCommand}"
-                            Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignCenter}"
-                            IsChecked="{Binding IsAlignCenter}"
-                            ToolTip.Tip="Align to Center" />
-                        <ToggleButton
-                            Command="{Binding AlignLeftCommand}"
-                            Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignLeft}"
-                            IsChecked="{Binding IsAlignLeft}"
-                            ToolTip.Tip="Align to Left" />
-                        <ToggleButton
-                            Command="{Binding AlignRightCommand}"
-                            Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignRight}"
-                            IsChecked="{Binding IsAlignRight}"
-                            ToolTip.Tip="Align to Right" />
-                        <ToggleButton
-                            Command="{Binding AlignTopCommand}"
-                            Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignTop}"
-                            IsChecked="{Binding IsAlignTop}"
-                            ToolTip.Tip="Align to Top" />
-                        <ToggleButton
-                            Command="{Binding AlignBottomCommand}"
-                            Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignBottom}"
-                            IsChecked="{Binding IsAlignBottom}"
-                            ToolTip.Tip="Align to Bottom" />
-                    </StackPanel>
-                </StackPanel>
-
-            </DataTemplate>
-        </ContentControl.DataTemplates>
-    </ContentControl>
+        <StackPanel Orientation="Horizontal" Spacing="1">
+            <ToggleButton
+                Command="{Binding AlignCenterCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignCenter}"
+                IsChecked="{Binding IsAlignCenter}"
+                ToolTip.Tip="Align to Center" />
+            <ToggleButton
+                Command="{Binding AlignLeftCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignLeft}"
+                IsChecked="{Binding IsAlignLeft}"
+                ToolTip.Tip="Align to Left" />
+            <ToggleButton
+                Command="{Binding AlignRightCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignRight}"
+                IsChecked="{Binding IsAlignRight}"
+                ToolTip.Tip="Align to Right" />
+            <ToggleButton
+                Command="{Binding AlignTopCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignTop}"
+                IsChecked="{Binding IsAlignTop}"
+                ToolTip.Tip="Align to Top" />
+            <ToggleButton
+                Command="{Binding AlignBottomCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignBottom}"
+                IsChecked="{Binding IsAlignBottom}"
+                ToolTip.Tip="Align to Bottom" />
+        </StackPanel>
+    </StackPanel>
 
 </UserControl>

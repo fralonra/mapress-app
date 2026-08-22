@@ -78,9 +78,9 @@ public sealed class MarkService
 
     public void Remove(Guid documentId, ulong markId)
     {
-        _markMap[documentId].Remove(markId);
-
         LabelService.Current.Remove(documentId, markId);
+
+        _markMap[documentId].Remove(markId);
     }
 
     public void SelectNode(Guid documentId, ulong markId, int index)

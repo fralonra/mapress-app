@@ -2,6 +2,7 @@
     x:Class="Mapress.Views.PointMarkPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:PointMarkViewModel">
@@ -25,7 +26,23 @@
             VerticalContentAlignment="Center"
             Value="{Binding Y}" />
 
-        <v:LabelPanel />
+        <ToggleSplitButton
+            Command="{Binding ToggleLabelCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=FormatText}"
+            IsChecked="{Binding LabelViewModel, Converter={x:Static ObjectConverters.IsNotNull}}"
+            ToolTip.Tip="Toggle Label">
+            <ToggleSplitButton.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                    <ContentControl Content="{Binding LabelViewModel}">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:LabelViewModel">
+                                <v:LabelPanel />
+                            </DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
+                </Flyout>
+            </ToggleSplitButton.Flyout>
+        </ToggleSplitButton>
     </StackPanel>
 
 </UserControl>

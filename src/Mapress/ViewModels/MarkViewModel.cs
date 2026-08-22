@@ -21,6 +21,7 @@ public abstract partial class MarkViewModel : ViewModelBase
 
     public ulong Id => _data.Id;
 
+    [Reactive] private LabelViewModel? _labelViewModel;
     [Reactive] private string _name = string.Empty;
 
     public MarkViewModel(MarkModel data)
@@ -28,6 +29,45 @@ public abstract partial class MarkViewModel : ViewModelBase
         _data = data;
 
         Name = $"Mark {Id}";
+
+        var labelPipeline = data.WhenAnyValue(x => x.HasLabel)
+            .Throttle(TimeSpan.FromMicroseconds(16))
+            .Subscribe(value =>
+            {
+                if (value)
+                {
+                    var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                    var model = LabelService.Current.GetOrRegister(documentId, Id)!;
+
+                    SymbolModel? symbol = null;
+
+                    var symbol_id = data.GetSymbolId();
+                    var symbol_set_id = data.GetSymbolSetId();
+                    if (symbol_id is not null && symbol_set_id is not null)
+                    {
+                        if (Guid.TryParse(symbol_set_id, out Guid id))
+                        {
+                            var symbol_set = SymbolSetService.Current.Get(id);
+                            var data = symbol_set?.GetSymbol((ulong)symbol_id);
+                            if (data is not null)
+                            {
+                                symbol = new SymbolModel(data);
+                            }
+                        }
+                    }
+
+                    LabelViewModel = new LabelViewModel(documentId, Id, model, symbol?.GetLabelStyle());
+                }
+                else
+                {
+                    LabelViewModel?.Dispose();
+                    LabelViewModel = null;
+                }
+            });
+
+        this.WhenActivated(d => labelPipeline.DisposeWith(d));
+
+        Disposables.Add(labelPipeline);
     }
 
     [ReactiveCommand]
@@ -58,6 +98,20 @@ public abstract partial class MarkViewModel : ViewModelBase
                     MarkId = Id
                 });
         }
+    }
+
+    [ReactiveCommand]
+    private void ToggleLabel()
+    {
+        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+
+        var action = new ToggleMarkLabelAction("Toggle Labels")
+        {
+            DocumentId = documentId,
+            MarkIds = [Id]
+        };
+
+        ActionService.Current?.ExecuteCommand(action);
     }
 }
 
