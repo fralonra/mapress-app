@@ -7,6 +7,9 @@ namespace Mapress.Actions;
 
 public enum LabelModificationType
 {
+    DecorationLineThrough,
+    DecorationOverline,
+    DecorationUnderline,
     FontFamily,
     FontSize,
     Position,
@@ -15,11 +18,17 @@ public enum LabelModificationType
 
 public sealed class ModifyLabelAction(string label) : ActionBase(label)
 {
+    private bool? _originalDecorationLineThrough;
+    private bool? _originalDecorationOverline;
+    private bool? _originalDecorationUnderline;
     private string? _originalFontFamily;
     private double? _originalFontSize;
     private LabelPosition? _originalPosition;
     private string? _originalText;
 
+    private bool? _pendingDecorationLineThrough;
+    private bool? _pendingDecorationOverline;
+    private bool? _pendingDecorationUnderline;
     private string? _pendingFontFamily;
     private double? _pendingFontSize;
     private LabelPosition? _pendingPosition;
@@ -34,6 +43,51 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     {
         switch (Type)
         {
+            case LabelModificationType.DecorationLineThrough:
+                if (Type != LabelModificationType.DecorationLineThrough)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_pendingDecorationLineThrough is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.DecorationLineThrough = (bool)_pendingDecorationLineThrough;
+                }
+                break;
+            case LabelModificationType.DecorationOverline:
+                if (Type != LabelModificationType.DecorationOverline)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_pendingDecorationOverline is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.DecorationOverline = (bool)_pendingDecorationOverline;
+                }
+                break;
+            case LabelModificationType.DecorationUnderline:
+                if (Type != LabelModificationType.DecorationUnderline)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_pendingDecorationUnderline is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.DecorationUnderline = (bool)_pendingDecorationUnderline;
+                }
+                break;
             case LabelModificationType.FontFamily:
                 if (Type != LabelModificationType.FontFamily)
                 {
@@ -105,6 +159,54 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     {
         switch (Type)
         {
+            case LabelModificationType.DecorationLineThrough:
+                if (Type != LabelModificationType.DecorationLineThrough)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_originalDecorationLineThrough is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.DecorationLineThrough = (bool)_originalDecorationLineThrough;
+                }
+                break;
+            case LabelModificationType.DecorationOverline:
+                if (Type != LabelModificationType.DecorationOverline)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_originalDecorationOverline is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.DecorationOverline = (bool)_originalDecorationOverline;
+                }
+                break;
+            case LabelModificationType.DecorationUnderline:
+                if (Type != LabelModificationType.DecorationUnderline)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_originalDecorationUnderline is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.DecorationUnderline = (bool)_originalDecorationUnderline;
+                }
+                break;
             case LabelModificationType.FontFamily:
                 if (Type != LabelModificationType.FontFamily)
                 {
@@ -170,6 +272,39 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                 }
                 break;
         }
+    }
+
+    public void SetDecorationLineThrough(bool decorationLineThrough, LabelModel data)
+    {
+        if (Type != LabelModificationType.DecorationLineThrough)
+        {
+            throw new ApplicationException("Unmatched LabelModificationType");
+        }
+
+        _originalDecorationLineThrough ??= data.DecorationLineThrough ?? SymbolStyle?.LineThrough;
+        _pendingDecorationLineThrough = decorationLineThrough;
+    }
+
+    public void SetDecorationOverline(bool decorationOverline, LabelModel data)
+    {
+        if (Type != LabelModificationType.DecorationOverline)
+        {
+            throw new ApplicationException("Unmatched LabelModificationType");
+        }
+
+        _originalDecorationOverline ??= data.DecorationOverline ?? SymbolStyle?.Overline;
+        _pendingDecorationOverline = decorationOverline;
+    }
+
+    public void SetDecorationUnderline(bool decorationUnderline, LabelModel data)
+    {
+        if (Type != LabelModificationType.DecorationUnderline)
+        {
+            throw new ApplicationException("Unmatched LabelModificationType");
+        }
+
+        _originalDecorationUnderline ??= data.DecorationUnderline ?? SymbolStyle?.Underline;
+        _pendingDecorationUnderline = decorationUnderline;
     }
 
     public void SetFontFamily(string fontFamily, LabelModel data)

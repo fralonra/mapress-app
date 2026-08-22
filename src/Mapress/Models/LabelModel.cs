@@ -7,6 +7,42 @@ public class LabelModel(Label data) : NotifyPropChanged
 {
     public Label Data { get; } = data;
 
+    public bool? DecorationLineThrough
+    {
+        get => Data.GetDecorationLineThrough();
+        set
+        {
+            if (DecorationLineThrough != value && value is not null)
+            {
+                Data.SetDecorationLineThrough((bool)value);
+                OnPropChanged();
+            }
+        }
+    }
+    public bool? DecorationOverline
+    {
+        get => Data.GetDecorationOverline();
+        set
+        {
+            if (DecorationOverline != value && value is not null)
+            {
+                Data.SetDecorationOverline((bool)value);
+                OnPropChanged();
+            }
+        }
+    }
+    public bool? DecorationUnderline
+    {
+        get => Data.GetDecorationUnderline();
+        set
+        {
+            if (DecorationUnderline != value && value is not null)
+            {
+                Data.SetDecorationUnderline((bool)value);
+                OnPropChanged();
+            }
+        }
+    }
     public string? FontFamily
     {
         get => Data.GetFontFamily();

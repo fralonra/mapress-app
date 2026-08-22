@@ -31,6 +31,10 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private bool _isAlignRight;
     [Reactive] private bool _isAlignBottom;
 
+    [Reactive] private bool _isLineThrough;
+    [Reactive] private bool _isUnderline;
+    [Reactive] private bool _isOverline;
+
     public LabelViewModel(Guid documentId, ulong markId, LabelModel data, LabelStyle? symbolStyle)
     {
         _documentId = documentId;
@@ -43,6 +47,10 @@ public partial class LabelViewModel : ViewModelBase
         FontFamily = data.FontFamily ?? _symbolStyle?.Family ?? string.Empty;
         FontSize = data.FontSize ?? _symbolStyle?.Size ?? 0;
         Text = data.Text;
+
+        IsLineThrough = data.DecorationLineThrough ?? _symbolStyle?.LineThrough ?? false;
+        IsOverline = data.DecorationOverline ?? _symbolStyle?.Overline ?? false;
+        IsUnderline = data.DecorationUnderline ?? _symbolStyle?.Underline ?? false;
 
         this.WhenAnyValue(x => x.FontFamily)
             .Subscribe(value =>
@@ -89,6 +97,33 @@ public partial class LabelViewModel : ViewModelBase
                 ActionService.Current?.ExecuteCommand(_action!);
             });
 
+        var decorationLineThroughPipeline = data
+            .WhenAnyValue(x => x.DecorationLineThrough)
+            .Subscribe(value =>
+            {
+                if (value is not null)
+                {
+                    IsLineThrough = (bool)value;
+                }
+            });
+        var decorationOverlinePipeline = data
+            .WhenAnyValue(x => x.DecorationOverline)
+            .Subscribe(value =>
+            {
+                if (value is not null)
+                {
+                    IsOverline = (bool)value;
+                }
+            });
+        var decorationUnderlinePipeline = data
+            .WhenAnyValue(x => x.DecorationUnderline)
+            .Subscribe(value =>
+            {
+                if (value is not null)
+                {
+                    IsUnderline = (bool)value;
+                }
+            });
         var fontFamilyPipeline = data
             .WhenAnyValue(x => x.FontFamily)
             .Subscribe(value =>
@@ -139,27 +174,24 @@ public partial class LabelViewModel : ViewModelBase
             .WhenAnyValue(x => x.Text)
             .Subscribe(value => Text = value);
 
-        var redrawPipeline = data
-            .WhenAnyValue(
-                x => x.FontFamily,
-                x => x.FontSize,
-                x => x.Position,
-                x => x.Text
-            )
-            .Subscribe(_ => CanvasService.Current.RequestRedraw());
         this.WhenActivated(d =>
         {
+            decorationLineThroughPipeline.DisposeWith(d);
+            decorationOverlinePipeline.DisposeWith(d);
+            decorationUnderlinePipeline.DisposeWith(d);
             fontFamilyPipeline.DisposeWith(d);
             fontSizePipeline.DisposeWith(d);
             positionPipeline.DisposeWith(d);
             textPipeline.DisposeWith(d);
-            redrawPipeline.DisposeWith(d);
         });
 
+        Disposables.Add(decorationLineThroughPipeline);
+        Disposables.Add(decorationOverlinePipeline);
+        Disposables.Add(decorationUnderlinePipeline);
         Disposables.Add(fontFamilyPipeline);
         Disposables.Add(fontSizePipeline);
+        Disposables.Add(positionPipeline);
         Disposables.Add(textPipeline);
-        Disposables.Add(redrawPipeline);
 
         _syncAction = true;
         _syncModel = true;
@@ -214,5 +246,35 @@ public partial class LabelViewModel : ViewModelBase
     private void AlignTop()
     {
         EmitPositionChange(new LabelPosition.AlignTop(4));
+    }
+
+    [ReactiveCommand]
+    private void LineThrough()
+    {
+        _action = null;
+        SetupAction("Change label's decoration: [line through]", LabelModificationType.DecorationLineThrough);
+
+        _action?.SetDecorationLineThrough(IsLineThrough, _data);
+        ActionService.Current?.ExecuteCommand(_action!);
+    }
+
+    [ReactiveCommand]
+    private void Overline()
+    {
+        _action = null;
+        SetupAction("Change label's decoration: [overline]", LabelModificationType.DecorationOverline);
+
+        _action?.SetDecorationOverline(IsOverline, _data);
+        ActionService.Current?.ExecuteCommand(_action!);
+    }
+
+    [ReactiveCommand]
+    private void Underline()
+    {
+        _action = null;
+        SetupAction("Change label's decoration: [underline]", LabelModificationType.DecorationUnderline);
+
+        _action?.SetDecorationUnderline(IsUnderline, _data);
+        ActionService.Current?.ExecuteCommand(_action!);
     }
 }

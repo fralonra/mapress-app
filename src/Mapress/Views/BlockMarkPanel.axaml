@@ -7,6 +7,12 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BlockMarkViewModel">
 
+    <UserControl.Styles>
+        <Style Selector="FlyoutPresenter">
+            <Setter Property="MaxWidth" Value="9999" />
+        </Style>
+    </UserControl.Styles>
+
     <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBlock VerticalAlignment="Center" Text="Block" />
         <SplitButton

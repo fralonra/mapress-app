@@ -12,6 +12,30 @@ pub struct Label {
 
 #[uniffi::export]
 impl Label {
+    fn get_decoration_line_through(&self) -> Option<bool> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| style.decoration.line_through)
+    }
+
+    fn get_decoration_overline(&self) -> Option<bool> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| style.decoration.overline)
+    }
+
+    fn get_decoration_underline(&self) -> Option<bool> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| style.decoration.underline)
+    }
+
     fn get_fill(&self) -> Option<Color> {
         self.inner
             .read()
@@ -42,6 +66,39 @@ impl Label {
 
     fn get_text(&self) -> String {
         self.inner.read().text.clone()
+    }
+
+    fn set_decoration_line_through(&self, line_through: bool) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.decoration.line_through = line_through;
+        }
+    }
+
+    fn set_decoration_overline(&self, overline: bool) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.decoration.overline = overline;
+        }
+    }
+
+    fn set_decoration_underline(&self, underline: bool) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.decoration.underline = underline;
+        }
     }
 
     fn set_fill(&self, fill: Color) {

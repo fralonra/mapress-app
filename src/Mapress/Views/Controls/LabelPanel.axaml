@@ -47,6 +47,24 @@
                 IsChecked="{Binding IsAlignBottom}"
                 ToolTip.Tip="Align to Bottom" />
         </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="1">
+            <ToggleButton
+                Command="{Binding LineThroughCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatStrikethrough}"
+                IsChecked="{Binding IsLineThrough}"
+                ToolTip.Tip="Strikethrough" />
+            <ToggleButton
+                Command="{Binding OverlineCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatOverline}"
+                IsChecked="{Binding IsOverline}"
+                ToolTip.Tip="Overline" />
+            <ToggleButton
+                Command="{Binding UnderlineCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatUnderline}"
+                IsChecked="{Binding IsUnderline}"
+                ToolTip.Tip="Underline" />
+        </StackPanel>
     </StackPanel>
 
 </UserControl>
