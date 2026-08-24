@@ -7,6 +7,26 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LabelViewModel">
 
+    <UserControl.Styles>
+        <Style Selector="Button.checked">
+            <Setter Property="Background" Value="{DynamicResource ToggleButtonBackgroundChecked}" />
+            <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForegroundChecked}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ToggleButtonBorderBrushChecked}" />
+
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ToggleButtonBackgroundCheckedPointerOver}" />
+                <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForegroundCheckedPointerOver}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ToggleButtonBorderBrushCheckedPointerOver}" />
+            </Style>
+
+            <Style Selector="^:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ToggleButtonBackgroundCheckedPressed}" />
+                <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForegroundCheckedPressed}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ToggleButtonBorderBrushCheckedPressed}" />
+            </Style>
+        </Style>
+    </UserControl.Styles>
+
     <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBox
             VerticalAlignment="Center"
@@ -21,31 +41,39 @@
             Value="{Binding FontSize}" />
 
         <StackPanel Orientation="Horizontal" Spacing="1">
-            <ToggleButton
+            <Button
+                Classes.checked="{Binding IsAlignCenter}"
                 Command="{Binding AlignCenterCommand}"
                 Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignCenter}"
-                IsChecked="{Binding IsAlignCenter}"
                 ToolTip.Tip="Align to Center" />
-            <ToggleButton
+            <Button
+                Classes.checked="{Binding IsAlignLeft}"
                 Command="{Binding AlignLeftCommand}"
                 Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignLeft}"
-                IsChecked="{Binding IsAlignLeft}"
                 ToolTip.Tip="Align to Left" />
-            <ToggleButton
+            <Button
+                Classes.checked="{Binding IsAlignRight}"
                 Command="{Binding AlignRightCommand}"
                 Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignRight}"
-                IsChecked="{Binding IsAlignRight}"
                 ToolTip.Tip="Align to Right" />
-            <ToggleButton
+            <Button
+                Classes.checked="{Binding IsAlignTop}"
                 Command="{Binding AlignTopCommand}"
                 Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignTop}"
-                IsChecked="{Binding IsAlignTop}"
                 ToolTip.Tip="Align to Top" />
-            <ToggleButton
+            <Button
+                Classes.checked="{Binding IsAlignBottom}"
                 Command="{Binding AlignBottomCommand}"
                 Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignBottom}"
-                IsChecked="{Binding IsAlignBottom}"
                 ToolTip.Tip="Align to Bottom" />
+
+            <Button
+                Margin="4,0,0,0"
+                Classes.checked="{Binding IsFollow}"
+                Command="{Binding FollowCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatTextRotationAngleDown}"
+                IsVisible="{Binding IsLineMark}"
+                ToolTip.Tip="Put on Path" />
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="1">

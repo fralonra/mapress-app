@@ -10306,6 +10306,36 @@ class FfiConverterTypeHitTestResult: FfiConverterRustBuffer<HitTestResult> {
 
 
 
+public record LabelFollowConfig (
+    Point[] Path, 
+    bool Rotate
+) {
+}
+
+class FfiConverterTypeLabelFollowConfig: FfiConverterRustBuffer<LabelFollowConfig> {
+    public static FfiConverterTypeLabelFollowConfig INSTANCE = new FfiConverterTypeLabelFollowConfig();
+
+    public override LabelFollowConfig Read(BigEndianStream stream) {
+        return new LabelFollowConfig(
+            Path: FfiConverterSequenceTypePoint.INSTANCE.Read(stream),
+            Rotate: FfiConverterBoolean.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(LabelFollowConfig value) {
+        return 0
+            + FfiConverterSequenceTypePoint.INSTANCE.AllocationSize(value.Path)
+            + FfiConverterBoolean.INSTANCE.AllocationSize(value.Rotate);
+    }
+
+    public override void Write(LabelFollowConfig value, BigEndianStream stream) {
+            FfiConverterSequenceTypePoint.INSTANCE.Write(value.Path, stream);
+            FfiConverterBoolean.INSTANCE.Write(value.Rotate, stream);
+    }
+}
+
+
+
 public record LabelStyle (
     bool LineThrough, 
     bool Overline, 
@@ -11056,6 +11086,10 @@ public record LabelPosition {
         double V1
     ) : LabelPosition {}
     
+    public record Follow (
+        LabelFollowConfig V1
+    ) : LabelPosition {}
+    
 
     
 }
@@ -11085,6 +11119,10 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
                 return new LabelPosition.AlignBottom(
                     FfiConverterDouble.INSTANCE.Read(stream)
                 );
+            case 6:
+                return new LabelPosition.Follow(
+                    FfiConverterTypeLabelFollowConfig.INSTANCE.Read(stream)
+                );
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.Read()", value));
         }
@@ -11106,6 +11144,9 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
             case LabelPosition.AlignBottom variant_value:
                 return 4
                     + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.V1);
+            case LabelPosition.Follow variant_value:
+                return 4
+                    + FfiConverterTypeLabelFollowConfig.INSTANCE.AllocationSize(variant_value.V1);
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.AllocationSize()", value));
         }
@@ -11131,6 +11172,10 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
             case LabelPosition.AlignBottom variant_value:
                 stream.WriteInt(5);
                 FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            case LabelPosition.Follow variant_value:
+                stream.WriteInt(6);
+                FfiConverterTypeLabelFollowConfig.INSTANCE.Write(variant_value.V1, stream);
                 break;
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.Write()", value));

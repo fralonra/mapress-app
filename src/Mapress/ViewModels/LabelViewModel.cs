@@ -21,6 +21,8 @@ public partial class LabelViewModel : ViewModelBase
     private bool _syncAction = false;
     private bool _syncModel = false;
 
+    [Reactive] private bool _isLineMark;
+
     [Reactive] private string _fontFamily;
     [Reactive] private double _fontSize;
     [Reactive] private string _text;
@@ -30,6 +32,7 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private bool _isAlignTop;
     [Reactive] private bool _isAlignRight;
     [Reactive] private bool _isAlignBottom;
+    [Reactive] private bool _isFollow;
 
     [Reactive] private bool _isLineThrough;
     [Reactive] private bool _isUnderline;
@@ -42,6 +45,9 @@ public partial class LabelViewModel : ViewModelBase
         _symbolStyle = symbolStyle;
 
         _data = data;
+
+        var mark = MarkService.Current.Get(_documentId, _markId)!;
+        IsLineMark = mark is LineMarkModel line;
 
         // TODO match family
         FontFamily = data.FontFamily ?? _symbolStyle?.Family ?? string.Empty;
@@ -169,6 +175,7 @@ public partial class LabelViewModel : ViewModelBase
                 IsAlignTop = value is LabelPosition.AlignTop;
                 IsAlignRight = value is LabelPosition.AlignRight;
                 IsAlignBottom = value is LabelPosition.AlignBottom;
+                IsFollow = value is LabelPosition.Follow;
             });
         var textPipeline = data
             .WhenAnyValue(x => x.Text)
@@ -221,30 +228,72 @@ public partial class LabelViewModel : ViewModelBase
     [ReactiveCommand]
     private void AlignCenter()
     {
+        if (IsAlignCenter)
+        {
+            return;
+        }
         EmitPositionChange(new LabelPosition.AlignCenter());
     }
 
     [ReactiveCommand]
     private void AlignBottom()
     {
+        if (IsAlignBottom)
+        {
+            return;
+        }
         EmitPositionChange(new LabelPosition.AlignBottom(4));
+    }
+
+    [ReactiveCommand]
+    private void Follow()
+    {
+        if (IsFollow)
+        {
+            return;
+        }
+
+        Point[] path = [];
+        var mark = MarkService.Current.Get(_documentId, _markId)!;
+        if (mark is LineMarkModel line)
+        {
+            path = [.. line.Path];
+        }
+        else
+        {
+            // TODO
+        }
+
+        EmitPositionChange(new LabelPosition.Follow(new LabelFollowConfig(path, false)));
     }
 
     [ReactiveCommand]
     private void AlignLeft()
     {
+        if (IsAlignLeft)
+        {
+            return;
+        }
         EmitPositionChange(new LabelPosition.AlignLeft(4));
     }
 
     [ReactiveCommand]
     private void AlignRight()
     {
+        if (IsAlignRight)
+        {
+            return;
+        }
         EmitPositionChange(new LabelPosition.AlignRight(4));
     }
 
     [ReactiveCommand]
     private void AlignTop()
     {
+        if (IsAlignTop)
+        {
+            return;
+        }
         EmitPositionChange(new LabelPosition.AlignTop(4));
     }
 

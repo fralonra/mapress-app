@@ -1,4 +1,12 @@
-use mapress_core::{styles::label::LabelAlign, vector::mark};
+use mapress_core::{primitives::Line, styles::label::LabelAlign, vector::mark};
+
+use crate::primitive::Point;
+
+#[derive(uniffi::Record)]
+pub struct LabelFollowConfig {
+    path: Vec<Point>,
+    rotate: bool,
+}
 
 #[derive(uniffi::Enum)]
 pub enum LabelPosition {
@@ -7,6 +15,7 @@ pub enum LabelPosition {
     AlignTop(f64),
     AlignRight(f64),
     AlignBottom(f64),
+    Follow(LabelFollowConfig),
 }
 
 impl From<&mark::LabelPosition> for LabelPosition {
@@ -19,7 +28,19 @@ impl From<&mark::LabelPosition> for LabelPosition {
                 LabelAlign::Right(margin) => LabelPosition::AlignRight(*margin),
                 LabelAlign::Bottom(margin) => LabelPosition::AlignBottom(*margin),
             },
-            mark::LabelPosition::Follow(line_string) => todo!(),
+            mark::LabelPosition::Follow((path, rotate)) => {
+                LabelPosition::Follow(LabelFollowConfig {
+                    path: path
+                        .0
+                        .iter()
+                        .map(|coord| Point {
+                            x: coord.x,
+                            y: coord.y,
+                        })
+                        .collect::<Vec<Point>>(),
+                    rotate: *rotate,
+                })
+            }
             mark::LabelPosition::Static(point) => todo!(),
         }
     }
@@ -39,6 +60,16 @@ impl Into<mark::LabelPosition> for LabelPosition {
             LabelPosition::AlignBottom(margin) => {
                 mark::LabelPosition::Align(LabelAlign::Bottom(margin))
             }
+            LabelPosition::Follow(config) => mark::LabelPosition::Follow((
+                Line::from(
+                    config
+                        .path
+                        .into_iter()
+                        .map(|point| (point.x, point.y))
+                        .collect::<Vec<(f64, f64)>>(),
+                ),
+                config.rotate,
+            )),
         }
     }
 }
