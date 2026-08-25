@@ -24,6 +24,12 @@
             Maximum="{Binding SizeMax}"
             Minimum="{Binding SizeMin}"
             Value="{Binding Size}" />
+
+        <Label
+            VerticalAlignment="Center"
+            Content="Value"
+            Target="Value" />
+        <NumericUpDown VerticalContentAlignment="Center" Value="{Binding Value}" />
     </StackPanel>
 
 </UserControl>
