@@ -53,7 +53,13 @@
             <MenuItem Header="_Preferences" />
         </MenuItem>
 
-        <MenuItem Header="_View" />
+        <MenuItem Header="_View">
+            <MenuItem
+                Command="{Binding ToggleGridCommand}"
+                Header="Show Grid"
+                IsChecked="{Binding IsGridVisible}"
+                ToggleType="CheckBox" />
+        </MenuItem>
 
         <MenuItem Header="_Document" />
 

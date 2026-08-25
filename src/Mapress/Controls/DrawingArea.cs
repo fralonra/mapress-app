@@ -7,7 +7,6 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using Mapress.Services;
 using Mapress.Tool;
 
 namespace Mapress.Controls;
@@ -24,6 +23,21 @@ public sealed class DrawingArea : Control
             nameof(AutoRedraw),
             o => o.AutoRedraw,
             (o, v) => o.AutoRedraw = v);
+    public static readonly DirectProperty<DrawingArea, double> GridSpacingProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, double>(
+            nameof(GridSpacing),
+            o => o.GridSpacing,
+            (o, v) => o.GridSpacing = v);
+    public static readonly DirectProperty<DrawingArea, bool> GridVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, bool>(
+            nameof(GridVisible),
+            o => o.GridVisible,
+            (o, v) => o.GridVisible = v);
+    public static readonly DirectProperty<DrawingArea, double> NodeHandleSizeProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, double>(
+            nameof(NodeHandleSize),
+            o => o.NodeHandleSize,
+            (o, v) => o.NodeHandleSize = v);
     public static readonly DirectProperty<DrawingArea, double> ScaleProperty =
         AvaloniaProperty.RegisterDirect<DrawingArea, double>(
             nameof(Scale),
@@ -88,6 +102,48 @@ public sealed class DrawingArea : Control
             SetAndRaise(AutoRedrawProperty, ref field, value);
         }
     }
+    public double GridSpacing
+    {
+        get;
+        set
+        {
+            if (SetAndRaise(GridSpacingProperty, ref field, value))
+            {
+                if (GridVisible && AutoRedraw)
+                {
+                    RequestRedraw();
+                }
+            }
+        }
+    } = 1;
+    public bool GridVisible
+    {
+        get;
+        set
+        {
+            if (SetAndRaise(GridVisibleProperty, ref field, value))
+            {
+                if (AutoRedraw)
+                {
+                    RequestRedraw();
+                }
+            }
+        }
+    }
+    public double NodeHandleSize
+    {
+        get;
+        set
+        {
+            if (SetAndRaise(NodeHandleSizeProperty, ref field, value))
+            {
+                if (AutoRedraw)
+                {
+                    RequestRedraw();
+                }
+            }
+        }
+    } = 1;
     public double Scale
     {
         get;
@@ -199,6 +255,7 @@ public sealed class DrawingArea : Control
         RenderToolAuxiliaries(context);
         RenderLineSegements(context);
         RenderHighlightNodes(context);
+        RenderGrids(context);
     }
 
     public void RequestRedraw()
@@ -268,10 +325,17 @@ public sealed class DrawingArea : Control
 
     private Point PaperToViewport(Point origin)
     {
-        var x = (origin.X + Paper.Left) * Scale - Bounds.Left + Bounds.Width * 0.5 + Translate.X;
-        var y = (origin.Y + Paper.Top) * Scale - Bounds.Top + Bounds.Height * 0.5 + Translate.Y;
+        return new Point(PaperToViewportX(origin.X), PaperToViewportY(origin.Y));
+    }
 
-        return new Point(x, y);
+    private double PaperToViewportX(double value)
+    {
+        return (value + Paper.Left) * Scale - Bounds.Left + Bounds.Width * 0.5 + Translate.X;
+    }
+
+    private double PaperToViewportY(double value)
+    {
+        return (value + Paper.Top) * Scale - Bounds.Top + Bounds.Height * 0.5 + Translate.Y;
     }
 
     private void RenderBackground(DrawingContext context)
@@ -305,6 +369,39 @@ public sealed class DrawingArea : Control
         }
     }
 
+    private void RenderGrids(DrawingContext context)
+    {
+        if (!GridVisible)
+        {
+            return;
+        }
+
+        var paperLeft = PaperToViewportX(0);
+        var paperRight = PaperToViewportX(Paper.Width);
+        var paperTop = PaperToViewportY(0);
+        var paperBottom = PaperToViewportY(Paper.Height);
+
+        for (var i = 0.0; i < Paper.Width; i += GridSpacing)
+        {
+            var x = PaperToViewportX(i);
+            if (x <= paperLeft || x > paperRight)
+            {
+                continue;
+            }
+            context.DrawLine(_penAuxiliary, new(x, paperTop), new(x, paperBottom));
+        }
+
+        for (var i = 0.0; i < Paper.Height; i += GridSpacing)
+        {
+            var y = PaperToViewportY(i);
+            if (y <= paperTop || y > paperBottom)
+            {
+                continue;
+            }
+            context.DrawLine(_penAuxiliary, new(paperLeft, y), new(paperRight, y));
+        }
+    }
+
     private void RenderHighlightNodes(DrawingContext context)
     {
         if (_highlightNodes is null)
@@ -312,14 +409,13 @@ public sealed class DrawingArea : Control
             return;
         }
 
-        var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
         foreach (var node in _highlightNodes)
         {
             var center = PaperToViewport(node);
             var rect = new Rect(
-                center.X - handleSize * 0.5,
-                center.Y - handleSize * 0.5,
-                handleSize, handleSize
+                center.X - NodeHandleSize * 0.5,
+                center.Y - NodeHandleSize * 0.5,
+                NodeHandleSize, NodeHandleSize
             );
             context.DrawRectangle(_brushAuxiliary, _penHighlight, rect);
         }
@@ -332,7 +428,6 @@ public sealed class DrawingArea : Control
             return;
         }
 
-        var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
         foreach (var line in _lineSegments)
         {
             if (line is null)
@@ -347,9 +442,9 @@ public sealed class DrawingArea : Control
                 var point = line[i];
                 var center = PaperToViewport(point);
                 var rect = new Rect(
-                    center.X - handleSize * 0.5,
-                    center.Y - handleSize * 0.5,
-                    handleSize, handleSize
+                    center.X - NodeHandleSize * 0.5,
+                    center.Y - NodeHandleSize * 0.5,
+                    NodeHandleSize, NodeHandleSize
                 );
                 context.DrawRectangle(_brushAuxiliary, _penAuxiliary, rect);
             }

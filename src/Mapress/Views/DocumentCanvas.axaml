@@ -14,6 +14,9 @@
                 AutoRedraw="False"
                 Cursor="{Binding Cursor}"
                 Focusable="True"
+                GridSpacing="{Binding GridSpacing}"
+                GridVisible="{Binding GridVisible}"
+                NodeHandleSize="{Binding NodeHandleSize}"
                 Paper="{Binding Paper}"
                 Scale="{Binding Scale}"
                 Translate="{Binding Translate}" />

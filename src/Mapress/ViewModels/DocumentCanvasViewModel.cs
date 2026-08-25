@@ -39,6 +39,10 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     [Reactive] private double _scale = 1;
     [Reactive] private Vector _translate;
 
+    [Reactive] private double _gridSpacing = SettingService.Current.AppSettings.GridSpacing;
+    [Reactive] private bool _gridVisible;
+    [Reactive] private double _nodeHandleSize = SettingService.Current.AppSettings.NodeHandleSize;
+
     public DocumentCanvasViewModel(Guid id)
     {
         Id = id;
@@ -120,7 +124,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 x => x.Viewport,
                 x => x.Paper,
                 x => x.Scale,
-                x => x.Translate
+                x => x.Translate,
+                x => x.GridVisible
             )
             .Sample(TimeSpan.FromMilliseconds(16))
             .ObserveOn(RxApp.MainThreadScheduler)
@@ -372,6 +377,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     public void SetViewport(Rect bounds)
     {
         Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
+    }
+
+    public void ToggleGridVisibility()
+    {
+        GridVisible = !GridVisible;
     }
 
     public void TranslateCanvas(double x, double y)

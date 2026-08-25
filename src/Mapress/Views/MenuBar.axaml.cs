@@ -1,14 +1,17 @@
-using Avalonia.Controls;
 using Mapress.ViewModels;
+using ReactiveUI;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class MenuBar : UserControl
+public partial class MenuBar : ReactiveUserControl<MenuBarViewModel>
 {
     public MenuBar()
     {
         InitializeComponent();
 
-        DataContext = new MenuBarViewModel();
+        ViewModel = new MenuBarViewModel();
+
+        this.WhenActivated(d => { });
     }
 }
