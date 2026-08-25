@@ -34,6 +34,8 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private bool _isAlignBottom;
     [Reactive] private bool _isFollow;
 
+    [Reactive] private bool _orientToPath;
+
     [Reactive] private bool _isLineThrough;
     [Reactive] private bool _isUnderline;
     [Reactive] private bool _isOverline;
@@ -73,6 +75,15 @@ public partial class LabelViewModel : ViewModelBase
                 ActionService.Current?.ExecuteCommand(_action!);
 
                 _syncModel = true;
+            });
+        this.WhenAnyValue(x => x.OrientToPath)
+            .Subscribe(_ =>
+            {
+                if (!IsFollow)
+                {
+                    return;
+                }
+                SetupPositionFollowAction();
             });
         this.WhenAnyValue(x => x.FontSize)
             .Subscribe(value =>
@@ -225,6 +236,22 @@ public partial class LabelViewModel : ViewModelBase
         }
     }
 
+    private void SetupPositionFollowAction()
+    {
+        Point[] path = [];
+        var mark = MarkService.Current.Get(_documentId, _markId)!;
+        if (mark is LineMarkModel line)
+        {
+            path = [.. line.Path];
+        }
+        else
+        {
+            // TODO
+        }
+
+        EmitPositionChange(new LabelPosition.Follow(new LabelFollowConfig(path, OrientToPath)));
+    }
+
     [ReactiveCommand]
     private void AlignCenter()
     {
@@ -252,19 +279,7 @@ public partial class LabelViewModel : ViewModelBase
         {
             return;
         }
-
-        Point[] path = [];
-        var mark = MarkService.Current.Get(_documentId, _markId)!;
-        if (mark is LineMarkModel line)
-        {
-            path = [.. line.Path];
-        }
-        else
-        {
-            // TODO
-        }
-
-        EmitPositionChange(new LabelPosition.Follow(new LabelFollowConfig(path, false)));
+        SetupPositionFollowAction();
     }
 
     [ReactiveCommand]

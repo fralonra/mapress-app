@@ -73,7 +73,19 @@
                 Command="{Binding FollowCommand}"
                 Content="{materialIcons:MaterialIconExt Kind=FormatTextRotationAngleDown}"
                 IsVisible="{Binding IsLineMark}"
-                ToolTip.Tip="Put on Path" />
+                ToolTip.Tip="Put on Path">
+                <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                        <StackPanel Orientation="Horizontal">
+                            <Label
+                                VerticalAlignment="Center"
+                                Content="Orient to Path"
+                                Target="Orient" />
+                            <CheckBox x:Name="Orient" IsChecked="{Binding OrientToPath}" />
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="1">
