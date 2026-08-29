@@ -20,7 +20,9 @@
             TickFrequency="1"
             Value="{Binding Size}" />
         <NumericUpDown
+            Width="110"
             VerticalContentAlignment="Center"
+            FormatString="F0"
             Maximum="{Binding SizeMax}"
             Minimum="{Binding SizeMin}"
             Value="{Binding Size}" />
@@ -29,7 +31,12 @@
             VerticalAlignment="Center"
             Content="Value"
             Target="Value" />
-        <NumericUpDown VerticalContentAlignment="Center" Value="{Binding Value}" />
+        <NumericUpDown
+            x:Name="Value"
+            Width="120"
+            VerticalContentAlignment="Center"
+            FormatString="F2"
+            Value="{Binding Value}" />
     </StackPanel>
 
 </UserControl>

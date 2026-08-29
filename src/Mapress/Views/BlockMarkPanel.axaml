@@ -28,7 +28,10 @@
                             Target="SimplifyEpsilon" />
                         <NumericUpDown
                             x:Name="SimplifyEpsilon"
+                            Width="105"
                             VerticalContentAlignment="Center"
+                            FormatString="F0"
+                            Maximum="10"
                             Minimum="0"
                             Value="{Binding SimplifyEpsilon}" />
                     </StackPanel>

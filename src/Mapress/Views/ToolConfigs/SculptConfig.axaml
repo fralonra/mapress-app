@@ -30,7 +30,9 @@
             TickFrequency="1"
             Value="{Binding Size}" />
         <NumericUpDown
+            Width="110"
             VerticalContentAlignment="Center"
+            FormatString="F0"
             Maximum="{Binding SizeMax}"
             Minimum="{Binding SizeMin}"
             Value="{Binding Size}" />
@@ -41,7 +43,9 @@
             Target="Offset" />
         <NumericUpDown
             x:Name="Offset"
+            Width="120"
             VerticalContentAlignment="Center"
+            FormatString="F2"
             Value="{Binding Offset}" />
 
         <Label
@@ -60,7 +64,9 @@
             OffContent=""
             OnContent="" />
         <NumericUpDown
+            Width="120"
             VerticalContentAlignment="Center"
+            FormatString="F2"
             IsVisible="{Binding RestrictUpper}"
             Value="{Binding Max}" />
 
@@ -74,7 +80,9 @@
             OffContent=""
             OnContent="" />
         <NumericUpDown
+            Width="120"
             VerticalContentAlignment="Center"
+            FormatString="F2"
             IsVisible="{Binding RestrictLower}"
             Value="{Binding Min}" />
     </StackPanel>

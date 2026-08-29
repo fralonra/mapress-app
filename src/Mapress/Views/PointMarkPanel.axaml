@@ -21,6 +21,7 @@
             Target="X" />
         <NumericUpDown
             x:Name="X"
+            Width="120"
             VerticalContentAlignment="Center"
             Value="{Binding X}" />
         <Label
@@ -29,6 +30,7 @@
             Target="Y" />
         <NumericUpDown
             x:Name="Y"
+            Width="120"
             VerticalContentAlignment="Center"
             Value="{Binding Y}" />
 

@@ -20,7 +20,9 @@
             TickFrequency="1"
             Value="{Binding Size}" />
         <NumericUpDown
+            Width="110"
             VerticalContentAlignment="Center"
+            FormatString="F0"
             Maximum="{Binding SizeMax}"
             Minimum="{Binding SizeMin}"
             Value="{Binding Size}" />

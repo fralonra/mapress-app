@@ -12,7 +12,9 @@
             Target="Value" />
         <NumericUpDown
             x:Name="Value"
+            Width="120"
             VerticalContentAlignment="Center"
+            FormatString="F2"
             Value="{Binding Value}" />
 
         <Label
@@ -29,7 +31,9 @@
             TickFrequency="0.1"
             Value="{Binding Threshold}" />
         <NumericUpDown
+            Width="120"
             VerticalContentAlignment="Center"
+            FormatString="F2"
             Maximum="{Binding ThresholdMax}"
             Minimum="{Binding ThresholdMin}"
             Value="{Binding Threshold}" />
