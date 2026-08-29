@@ -8,6 +8,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 aict = "0.4.0"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
 mapress_backend_skia = { path = "../../../rust/mapress/crates/backend_skia" }
 mapress_cartographer = { path = "../../../rust/mapress/crates/cartographer", features = [
     "heap_alloc",
@@ -19,10 +20,10 @@ mapress_mpp = { path = "../../../rust/mapress/crates/mpp", features = [
     "heap_alloc",
 ] }
 parking_lot = "0.12.5"
+serde = "1.0.228"
+serde-saphyr = "0.0.28"
 uniffi = { version = "0.31.0", features = ["cli"] }
 uuid = "1.23.1"
-serde-saphyr = "0.0.28"
-serde = "1.0.228"
 
 [build-dependencies]
 uniffi = { version = "0.31.0", features = ["build"] }

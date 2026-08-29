@@ -1,11 +1,18 @@
-use std::sync::Arc;
+use std::{fs::File, sync::Arc};
 
+use image::{
+    ImageBuffer, Rgba,
+    codecs::png::{CompressionType, FilterType, PngEncoder},
+};
 use mapress_backend_skia::{BackendTrait, SkiaBackend};
 use mapress_cartographer::cartographer::Cartographer;
 use mapress_core::{primitives, vector::mark::MarkId};
 use parking_lot::RwLock;
 
-use crate::{document::Document, hit_test::HitTestResult, primitive::Rect, resources::Resources};
+use crate::{
+    document::Document, errors::Error, hit_test::HitTestResult, primitive::Rect,
+    resources::Resources,
+};
 
 #[derive(uniffi::Object)]
 struct RustBackend {
@@ -21,6 +28,36 @@ impl RustBackend {
         let inner = Arc::new(RwLock::new(inner));
 
         RustBackend { inner }
+    }
+
+    fn export_document_to_png(
+        &self,
+        doc: &Document,
+        resource: &Resources,
+        viewport: Rect,
+        path: String,
+    ) -> Result<(), Error> {
+        self.render_document(doc, resource);
+
+        let Some(buffer) = self.inner.read().backend().snapshot(Some(viewport.into())) else {
+            return Err(Error::Image(format!("No underlying pixels read")));
+        };
+
+        let document = doc.inner.read();
+        let Some::<ImageBuffer<Rgba<u8>, Vec<u8>>>(buffer) =
+            ImageBuffer::from_vec(document.size.0 as u32, document.size.1 as u32, buffer)
+        else {
+            return Err(Error::Image(format!("Image buffer is not big enough")));
+        };
+
+        let file = File::create(path)?;
+        // TODO: compression type
+        let encoder =
+            PngEncoder::new_with_quality(file, CompressionType::Best, FilterType::default());
+
+        buffer.write_with_encoder(encoder)?;
+
+        Ok(())
     }
 
     fn get_bounding_box(&self, mark_id: MarkId) -> Rect {

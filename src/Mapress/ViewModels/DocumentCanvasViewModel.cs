@@ -177,6 +177,26 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         Disposables.Add(toolPipeline);
     }
 
+    public void ExportrDocument(string path)
+    {
+        _backend.SetPivot(0, 0);
+        _backend.Scale(1);
+        _backend.Translate(0, 0);
+
+        _backend.RenderDocument(Id);
+
+        var viewport = new Backend.Rect(
+            0, 0,
+            _data.Width,
+            _data.Height
+        );
+
+        _backend.TryExportrDocument(Id, viewport, path);
+
+        _backend.Scale(Scale);
+        _backend.Translate(Translate.X, Translate.Y);
+    }
+
     public Rect[]? GetBoundingBoxes()
     {
         if (_data.SelectedMarks.Count == 0)

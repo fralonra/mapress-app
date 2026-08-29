@@ -79,4 +79,10 @@ public sealed class BackendService(ushort width, ushort height)
         _translateX = x;
         _translateY = y;
     }
+
+    /// <exception cref="Exception"></exception>
+    public void TryExportrDocument(Guid id, Rect viewport, string path)
+    {
+        _backend.ExportDocumentToPng(DocumentService.Current.Get(id)!.Data, _resources, viewport, path);
+    }
 }

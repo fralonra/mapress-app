@@ -12,8 +12,8 @@
         <KeyBinding Command="{Binding Cmds.NewProjectCB.Action}" Gesture="{Binding Cmds.NewProjectCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.OpenCB.Action}" Gesture="{Binding Cmds.OpenCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.SaveCB.Action}" Gesture="{Binding Cmds.SaveCB.Hotkey}" />
-        <!-- <KeyBinding Gesture="Ctrl+Shift+S" />
-        <KeyBinding Gesture="Ctrl+X" />-->
+        <!-- <KeyBinding Gesture="Ctrl+Shift+S" /> -->
+        <KeyBinding Command="{Binding Cmds.ExportCB.Action}" Gesture="{Binding Cmds.ExportCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.CloseEditorCB.Action}" Gesture="{Binding Cmds.CloseEditorCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.ExitAppCB.Action}" Gesture="{Binding Cmds.ExitAppCB.Hotkey}" />
 

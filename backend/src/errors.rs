@@ -8,6 +8,7 @@ use mapress_core::{
 #[derive(Debug, uniffi::Error)]
 pub enum Error {
     ErrorIdGeneration(String),
+    Image(String),
     Io(String),
     Mpp(String),
 
@@ -27,6 +28,12 @@ pub enum Error {
     UnmatchedMarkType,
     UnmatchedPatternType,
     UnmatchedSymbolType,
+}
+
+impl From<image::error::ImageError> for Error {
+    fn from(value: image::error::ImageError) -> Self {
+        Error::Image(value.to_string())
+    }
 }
 
 impl From<io::Error> for Error {
@@ -79,6 +86,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Error::ErrorIdGeneration(err) => write!(f, "Aict error: {err}"),
+            Error::Image(err) => write!(f, "Image error: {err}"),
             Error::Io(err) => write!(f, "IO error: {err}"),
             Error::Mpp(err) => write!(f, "Mpp error: {err}"),
 

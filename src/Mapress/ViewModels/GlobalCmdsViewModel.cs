@@ -22,6 +22,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
     [Reactive] public CommandBinding _closeEditorCB;
     [Reactive] public CommandBinding _exitAppCB;
+    [Reactive] public CommandBinding _exportCB;
     [Reactive] public CommandBinding _newProjectCB;
     [Reactive] public CommandBinding _openCB;
     [Reactive] public CommandBinding _redoCB;
@@ -60,6 +61,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
+        ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control), ExportCommand);
         NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
         OpenCB = new("_Open", new(Key.O, KeyModifiers.Control), OpenCommand);
         RedoCB = new("_Redo", new(Key.Y, KeyModifiers.Control), RedoCommand);
@@ -77,6 +79,54 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     private void ExitApp()
     {
         LifetimeService.Current.Shutdown();
+    }
+
+    [ReactiveCommand]
+    private async void Export()
+    {
+        var storage = LifetimeService.Current.MainWindow?.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+
+        var project = WorkspaceService.Current.CurrentProject;
+        if (project is null)
+        {
+            return;
+        }
+
+        var document = WorkspaceService.Current.CurrentDocument;
+        if (document is null)
+        {
+            return;
+        }
+
+        var folder = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents);
+        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Export Document",
+            FileTypeChoices = [new FilePickerFileType("Image Files") { Patterns = ["*.png"] }],
+            SuggestedFileName = $"{document.Name}.png",
+            SuggestedStartLocation = folder,
+        });
+
+        if (file is not null)
+        {
+            var path = file.Path.LocalPath;
+            try
+            {
+                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+                viewModel!.ExportrDocument(path);
+
+                Serilog.Log.Information($"Export document to {path}");
+            }
+            catch (Backend.Exception ex)
+            {
+                Serilog.Log.Error($"Failed to export document to {path}: {ex}");
+            }
+        }
     }
 
     [ReactiveCommand]
@@ -99,9 +149,9 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             FileTypeFilter = [new FilePickerFileType("Mapress Files") { Patterns = ["*.mpp"] }],
         });
 
-        if (files is not null)
+        if (files is not null && files.Count > 0)
         {
-            var path = files.FirstOrDefault()?.Path.AbsolutePath.ToString();
+            var path = files[0].Path.LocalPath;
             if (path is not null)
             {
                 try
@@ -157,7 +207,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         if (file is not null)
         {
-            var path = file.Path.AbsolutePath.ToString();
+            var path = file.Path.LocalPath;
             try
             {
                 project.TrySave(path);

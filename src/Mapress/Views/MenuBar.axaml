@@ -23,7 +23,10 @@
                 InputGesture="{Binding Cmds.SaveCB.Hotkey}" />
             <!-- <MenuItem Header="Save _As" InputGesture="{Binding Cmds.SaveAsCB.Hotkey}" /> -->
             <Separator />
-            <!-- <MenuItem Header="_Export" InputGesture="{Binding Cmds.ExportCB.Hotkey}" /> -->
+            <MenuItem
+                Command="{Binding Cmds.ExportCB.Action}"
+                Header="_Export"
+                InputGesture="{Binding Cmds.ExportCB.Hotkey}" />
             <Separator />
             <MenuItem Command="{Binding OpenProjectSettingsCommand}" Header="_Project Settings" />
             <Separator />
