@@ -257,7 +257,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             }
             else if (!_isCtrlPressed)
             {
-                _internalNodeIndexes!.Clear();
+                _internalNodeIndexes?.Clear();
                 _nodeIndexes.Clear();
             }
         }
@@ -286,7 +286,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                     documentId, markId, new(topLeft, bottomRight)
                 );
 
-                _internalNodeIndexes!.Clear();
+                _internalNodeIndexes?.Clear();
                 _nodeIndexes.Clear();
 
                 if (result is not null)
