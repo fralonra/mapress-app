@@ -10537,6 +10537,20 @@ public class Exception: UniffiException {
     }
     
     
+    public class Mpp : Exception {
+        // Members
+        public string @v1;
+
+        // Constructor
+        public Mpp(
+                string @v1) : base(
+                "@v1" + "=" + @v1) {
+
+            this.@v1 = @v1;
+        }
+    }
+    
+    
     public class LayerAlreadyExisted : Exception {
         // Members
         public ulong @v1;
@@ -10705,42 +10719,45 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
                 return new Exception.Io(
                     FfiConverterString.INSTANCE.Read(stream));
             case 3:
+                return new Exception.Mpp(
+                    FfiConverterString.INSTANCE.Read(stream));
+            case 4:
                 return new Exception.LayerAlreadyExisted(
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 4:
+            case 5:
                 return new Exception.MarkAlreadyExisted(
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 5:
-                return new Exception.DocumentLimitReached();
             case 6:
-                return new Exception.LayerLimitReached();
+                return new Exception.DocumentLimitReached();
             case 7:
+                return new Exception.LayerLimitReached();
+            case 8:
                 return new Exception.InvalidArgument(
                     FfiConverterString.INSTANCE.Read(stream),
                     FfiConverterString.INSTANCE.Read(stream));
-            case 8:
+            case 9:
                 return new Exception.InvalidIndex(
                     FfiConverterUInt64.INSTANCE.Read(stream),
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 9:
+            case 10:
                 return new Exception.InvalidLayerId(
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 10:
+            case 11:
                 return new Exception.InvalidMarkId(
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 11:
+            case 12:
                 return new Exception.InvalidSymbolId(
                     FfiConverterUInt64.INSTANCE.Read(stream));
-            case 12:
+            case 13:
                 return new Exception.InvalidUuid(
                     FfiConverterString.INSTANCE.Read(stream));
-            case 13:
-                return new Exception.UnmatchedLayerType();
             case 14:
-                return new Exception.UnmatchedMarkType();
+                return new Exception.UnmatchedLayerType();
             case 15:
-                return new Exception.UnmatchedPatternType();
+                return new Exception.UnmatchedMarkType();
             case 16:
+                return new Exception.UnmatchedPatternType();
+            case 17:
                 return new Exception.UnmatchedSymbolType();
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.Read()", value));
@@ -10755,6 +10772,10 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
                     + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v1);
 
             case Exception.Io variant_value:
+                return 4
+                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v1);
+
+            case Exception.Mpp variant_value:
                 return 4
                     + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v1);
 
@@ -10824,57 +10845,61 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
                 stream.WriteInt(2);
                 FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.LayerAlreadyExisted variant_value:
+            case Exception.Mpp variant_value:
                 stream.WriteInt(3);
-                FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
+                FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.MarkAlreadyExisted variant_value:
+            case Exception.LayerAlreadyExisted variant_value:
                 stream.WriteInt(4);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.DocumentLimitReached variant_value:
+            case Exception.MarkAlreadyExisted variant_value:
                 stream.WriteInt(5);
+                FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.LayerLimitReached variant_value:
+            case Exception.DocumentLimitReached variant_value:
                 stream.WriteInt(6);
                 break;
-            case Exception.InvalidArgument variant_value:
+            case Exception.LayerLimitReached variant_value:
                 stream.WriteInt(7);
+                break;
+            case Exception.InvalidArgument variant_value:
+                stream.WriteInt(8);
                 FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
                 FfiConverterString.INSTANCE.Write(variant_value.@v2, stream);
                 break;
             case Exception.InvalidIndex variant_value:
-                stream.WriteInt(8);
+                stream.WriteInt(9);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v2, stream);
                 break;
             case Exception.InvalidLayerId variant_value:
-                stream.WriteInt(9);
-                FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
-                break;
-            case Exception.InvalidMarkId variant_value:
                 stream.WriteInt(10);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.InvalidSymbolId variant_value:
+            case Exception.InvalidMarkId variant_value:
                 stream.WriteInt(11);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.InvalidUuid variant_value:
+            case Exception.InvalidSymbolId variant_value:
                 stream.WriteInt(12);
+                FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
+                break;
+            case Exception.InvalidUuid variant_value:
+                stream.WriteInt(13);
                 FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
                 break;
             case Exception.UnmatchedLayerType variant_value:
-                stream.WriteInt(13);
-                break;
-            case Exception.UnmatchedMarkType variant_value:
                 stream.WriteInt(14);
                 break;
-            case Exception.UnmatchedPatternType variant_value:
+            case Exception.UnmatchedMarkType variant_value:
                 stream.WriteInt(15);
                 break;
-            case Exception.UnmatchedSymbolType variant_value:
+            case Exception.UnmatchedPatternType variant_value:
                 stream.WriteInt(16);
+                break;
+            case Exception.UnmatchedSymbolType variant_value:
+                stream.WriteInt(17);
                 break;
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.Write()", value));

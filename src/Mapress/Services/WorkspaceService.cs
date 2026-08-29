@@ -204,15 +204,15 @@ public sealed class WorkspaceService : NotifyPropChanged
             throw new ApplicationException($"Document {id} not found in project {CurrentProjectId}");
         }
 
-        CurrentDocumentId = id;
-        CurrentProject!.Document = id;
-
         if (_docVmMap.ContainsKey(id))
         {
             return;
         }
 
         _docVmMap.Add(id, new DocumentCanvasViewModel(id));
+
+        CurrentDocumentId = id;
+        CurrentProject!.Document = id;
     }
 
     public void OpenProject(Guid id)

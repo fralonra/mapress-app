@@ -9,6 +9,7 @@ use mapress_core::{
 pub enum Error {
     ErrorIdGeneration(String),
     Io(String),
+    Mpp(String),
 
     LayerAlreadyExisted(LayerId),
     MarkAlreadyExisted(MarkId),
@@ -43,12 +44,21 @@ impl From<aict::Error<u64>> for Error {
 impl From<mapress_mpp::Error> for Error {
     fn from(value: mapress_mpp::Error) -> Self {
         match value {
+            mapress_mpp::Error::Binrw(error) => Error::Mpp(format!("{error}")),
             mapress_mpp::Error::InvalidFileName(path) => {
                 Error::Io(format!("Invalid file name: {path}"))
             }
             mapress_mpp::Error::Io(error) => Error::Io(error.to_string()),
-            mapress_mpp::Error::RmpEncode(error) => Error::Io(error.to_string()),
-            mapress_mpp::Error::RmpDecode(error) => Error::Io(error.to_string()),
+            mapress_mpp::Error::Pco(pco_error) => Error::Mpp(format!("{pco_error}")),
+            mapress_mpp::Error::MaxDocumentLimitReached => {
+                Error::Mpp(format!("Max document limit reached"))
+            }
+            mapress_mpp::Error::MaxLayerLimitReached => {
+                Error::Mpp(format!("Max layer limit reached"))
+            }
+            mapress_mpp::Error::MaxMarkLimitReached => {
+                Error::Mpp(format!("Max mark limit reached"))
+            }
         }
     }
 }
@@ -70,6 +80,7 @@ impl fmt::Display for Error {
         match self {
             Error::ErrorIdGeneration(err) => write!(f, "Aict error: {err}"),
             Error::Io(err) => write!(f, "IO error: {err}"),
+            Error::Mpp(err) => write!(f, "Mpp error: {err}"),
 
             Error::LayerAlreadyExisted(id) => write!(f, "Layer {id} already existed"),
             Error::MarkAlreadyExisted(id) => write!(f, "Mark {id} already existed"),

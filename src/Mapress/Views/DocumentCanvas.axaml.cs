@@ -56,7 +56,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
-        ViewModel?.SetViewport(DrawingArea.Bounds);
+        SetViewport();
     }
 
     private void OnDrawingAreaKeyDown(object? sender, KeyEventArgs e)
@@ -183,6 +183,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             ViewModel?.Dispose();
 
             ViewModel = WorkspaceService.Current.GetDocumentViewModel(id);
+            SetViewport();
         }
         else { }
     }
@@ -212,9 +213,12 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                 }
                 WorkspaceService.Current.OpenDocument((Guid)documentId!);
             }
-
-            SetDocument(documentId);
         }
         else { }
+    }
+
+    private void SetViewport()
+    {
+        ViewModel?.SetViewport(DrawingArea.Bounds);
     }
 }

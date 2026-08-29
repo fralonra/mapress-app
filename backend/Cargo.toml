@@ -15,7 +15,9 @@ mapress_cartographer = { path = "../../../rust/mapress/crates/cartographer", fea
 mapress_core = { path = "../../../rust/mapress/crates/core", features = [
     "heap_alloc_serde",
 ] }
-mapress_mpp = { path = "../../../rust/mapress/crates/mpp" }
+mapress_mpp = { path = "../../../rust/mapress/crates/mpp", features = [
+    "heap_alloc",
+] }
 parking_lot = "0.12.5"
 uniffi = { version = "0.31.0", features = ["cli"] }
 uuid = "1.23.1"
