@@ -183,6 +183,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                 .ToObservableChangeSet()
                 .Transform(markId =>
                 {
+                    // TODO: use simpler view model
                     var mark = MarkService.Current.Get(documentId, markId);
                     if (mark is BlockMarkModel block)
                     {

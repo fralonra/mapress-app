@@ -1,0 +1,10 @@
+<UserControl
+    x:Class="Mapress.Views.LabelConfig"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:LabelConfigViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8" />
+
+</UserControl>

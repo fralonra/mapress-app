@@ -1,4 +1,4 @@
-use mapress_core::{primitives::Point, styles::pattern};
+use mapress_core::{primitives, styles::pattern};
 
 use crate::color::Color;
 
@@ -78,7 +78,7 @@ impl Into<pattern::Pattern> for Pattern {
                 height,
             } => pattern::Pattern::Svg {
                 source,
-                pivot: Point::new(x, y),
+                pivot: primitives::Point::new(x, y),
                 width,
                 height,
             },

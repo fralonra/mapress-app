@@ -1,4 +1,4 @@
-use mapress_core::{primitives::Line, styles::label::LabelAlign, vector::mark};
+use mapress_core::{primitives, styles::label::LabelAlign, vector::mark};
 
 use crate::primitive::Point;
 
@@ -16,6 +16,7 @@ pub enum LabelPosition {
     AlignRight(f64),
     AlignBottom(f64),
     Follow(LabelFollowConfig),
+    Static(Point),
 }
 
 impl From<&mark::LabelPosition> for LabelPosition {
@@ -41,7 +42,7 @@ impl From<&mark::LabelPosition> for LabelPosition {
                     rotate: *rotate,
                 })
             }
-            mark::LabelPosition::Static(point) => todo!(),
+            mark::LabelPosition::Static(point) => LabelPosition::Static(Point::from(point)),
         }
     }
 }
@@ -61,7 +62,7 @@ impl Into<mark::LabelPosition> for LabelPosition {
                 mark::LabelPosition::Align(LabelAlign::Bottom(margin))
             }
             LabelPosition::Follow(config) => mark::LabelPosition::Follow((
-                Line::from(
+                primitives::Line::from(
                     config
                         .path
                         .into_iter()
@@ -70,6 +71,7 @@ impl Into<mark::LabelPosition> for LabelPosition {
                 ),
                 config.rotate,
             )),
+            LabelPosition::Static(point) => mark::LabelPosition::Static(point.into()),
         }
     }
 }

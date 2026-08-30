@@ -38,6 +38,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             new PointTool(),
             new LineTool(),
             new BlockTool(),
+            new LabelTool(),
         ]);
 
         var tools = new (string, Func<UserControl>)[]
@@ -51,6 +52,7 @@ public partial class ToolBoxViewModel : ViewModelBase
             (PointTool.ToolKey, () => new PointConfig()),
             (LineTool.ToolKey, () => new LineConfig()),
             (BlockTool.ToolKey, () => new BlockConfig()),
+            (LabelTool.ToolKey, () => new LabelConfig()),
         };
 
         foreach (var (key, view) in tools)

@@ -4,8 +4,8 @@ use aict::{Factory, FactoryBuilder};
 use mapress_core::{
     document,
     layer::{self, LayerData, LayerId},
-    primitives::{Line, Point, Polygon},
-    vector::mark::{self, MarkId},
+    primitives,
+    vector::mark::{self, Label, MarkId},
 };
 use parking_lot::RwLock;
 
@@ -182,7 +182,39 @@ impl Document {
             .marks
             .insert(
                 id,
-                Arc::new(RwLock::new(mark::Mark::new_block(id, Polygon::empty()))),
+                Arc::new(RwLock::new(mark::Mark::new_block(
+                    id,
+                    primitives::Polygon::empty(),
+                ))),
+            )
+            .is_some()
+        {
+            unreachable!()
+        }
+
+        if self.mark_layer_map.write().insert(id, layer_id).is_some() {
+            unreachable!()
+        }
+
+        Ok(id)
+    }
+
+    fn new_label(&self, layer_id: LayerId) -> Result<MarkId, Error> {
+        let document = self.inner.read();
+        let Some(layer) = document.layers.get(&layer_id) else {
+            return Err(Error::InvalidLayerId(layer_id));
+        };
+
+        let LayerData::Vector(data) = &mut layer.write().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        let id = self.mark_id_factory.write().next()?;
+        if data
+            .marks
+            .insert(
+                id,
+                Arc::new(RwLock::new(mark::Mark::new_label(id, Label::default()))),
             )
             .is_some()
         {
@@ -211,7 +243,10 @@ impl Document {
             .marks
             .insert(
                 id,
-                Arc::new(RwLock::new(mark::Mark::new_line(id, Line::empty()))),
+                Arc::new(RwLock::new(mark::Mark::new_line(
+                    id,
+                    primitives::Line::empty(),
+                ))),
             )
             .is_some()
         {
@@ -240,7 +275,10 @@ impl Document {
             .marks
             .insert(
                 id,
-                Arc::new(RwLock::new(mark::Mark::new_point(id, Point::new(0.0, 0.0)))),
+                Arc::new(RwLock::new(mark::Mark::new_point(
+                    id,
+                    primitives::Point::new(0.0, 0.0),
+                ))),
             )
             .is_some()
         {

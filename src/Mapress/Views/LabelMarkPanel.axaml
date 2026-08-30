@@ -2,11 +2,18 @@
     x:Class="Mapress.Views.LabelMarkPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LabelMarkViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock VerticalAlignment="Center" Text="Label" />
+        <ContentControl Content="{Binding LabelViewModel}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:LabelViewModel">
+                    <v:LabelPanel />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
     </StackPanel>
 
 </UserControl>

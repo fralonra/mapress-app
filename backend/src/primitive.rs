@@ -21,11 +21,11 @@ impl From<&primitives::Point> for Point {
     }
 }
 
-// impl Into<primitives::Point> for Point {
-//     fn into(self) -> primitives::Point {
-//         primitives::Point::new(self.x, self.y)
-//     }
-// }
+impl Into<primitives::Point> for Point {
+    fn into(self) -> primitives::Point {
+        primitives::Point::new(self.x, self.y)
+    }
+}
 
 #[derive(uniffi::Record)]
 pub struct Rect {

@@ -1098,6 +1098,8 @@ static class _UniFFILib {
     
     
     
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1378,6 +1380,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ulong uniffi_backend_fn_method_document_new_block(ulong @ptr,ulong @layerId,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_backend_fn_method_document_new_label(ulong @ptr,ulong @layerId,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4072,6 +4085,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_document_new_label(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_document_new_layer_raster(
     );
 
@@ -5774,6 +5798,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_new_label();
+            if (checksum != 35772) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_new_label` checksum `35772`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_new_layer_raster();
             if (checksum != 64649) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_new_layer_raster` checksum `64649`, library returned `{checksum}`");
@@ -7030,6 +7060,8 @@ public interface IDocument {
     /// <exception cref="Exception"></exception>
     ulong NewBlock(ulong @layerId);
     /// <exception cref="Exception"></exception>
+    ulong NewLabel(ulong @layerId);
+    /// <exception cref="Exception"></exception>
     ulong NewLayerRaster();
     /// <exception cref="Exception"></exception>
     ulong NewLayerVector();
@@ -7219,6 +7251,15 @@ public class Document : IDocument, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_document_new_block(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@layerId), ref _status)
+)));
+    }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public ulong NewLabel(ulong @layerId) {
+        return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_document_new_label(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@layerId), ref _status)
 )));
     }
     
@@ -11182,6 +11223,10 @@ public record LabelPosition {
         LabelFollowConfig V1
     ) : LabelPosition {}
     
+    public record Static (
+        Point V1
+    ) : LabelPosition {}
+    
 
     
 }
@@ -11215,6 +11260,10 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
                 return new LabelPosition.Follow(
                     FfiConverterTypeLabelFollowConfig.INSTANCE.Read(stream)
                 );
+            case 7:
+                return new LabelPosition.Static(
+                    FfiConverterTypePoint.INSTANCE.Read(stream)
+                );
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.Read()", value));
         }
@@ -11239,6 +11288,9 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
             case LabelPosition.Follow variant_value:
                 return 4
                     + FfiConverterTypeLabelFollowConfig.INSTANCE.AllocationSize(variant_value.V1);
+            case LabelPosition.Static variant_value:
+                return 4
+                    + FfiConverterTypePoint.INSTANCE.AllocationSize(variant_value.V1);
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.AllocationSize()", value));
         }
@@ -11268,6 +11320,10 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>{
             case LabelPosition.Follow variant_value:
                 stream.WriteInt(6);
                 FfiConverterTypeLabelFollowConfig.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            case LabelPosition.Static variant_value:
+                stream.WriteInt(7);
+                FfiConverterTypePoint.INSTANCE.Write(variant_value.V1, stream);
                 break;
             default:
                 throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeLabelPosition.Write()", value));

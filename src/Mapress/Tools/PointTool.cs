@@ -34,7 +34,7 @@ public sealed class PointTool : SymbolToolBase
             return false;
         }
 
-        var action = new PointAction("Add mark")
+        var action = new PointAction("Add point")
         {
             DocumentId = (Guid)documentId,
             LayerId = data.Vector.Id,

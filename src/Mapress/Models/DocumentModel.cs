@@ -129,6 +129,28 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     }
 
     /// <exception cref="Exception"></exception>
+    public ulong? TryNewLabel(ulong layerId, string text, Color fill, LabelPosition position)
+    {
+        var id = Data.NewLabel(layerId);
+        if (id is ulong markId)
+        {
+            var mark = Data.GetMark(markId);
+            if (mark is null)
+            {
+                Serilog.Log.Error($"Cannot access mark {markId}");
+                return null;
+            }
+
+            var label = mark.GetLabel()!;
+            label.SetText(text);
+            label.SetFill(fill);
+            label.SetPosition(position);
+        }
+
+        return id;
+    }
+
+    /// <exception cref="Exception"></exception>
     public ulong? TryNewLine(ulong layerId, Point[] path)
     {
         var id = Data.NewLine(layerId);
