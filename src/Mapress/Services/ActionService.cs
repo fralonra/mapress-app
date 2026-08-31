@@ -10,7 +10,7 @@ namespace Mapress.Services;
 public sealed class ActionService : NotifyPropChanged
 {
     private readonly ObservableCollection<IAction> _actions = [];
-    public ReadOnlyObservableCollection<IAction> History { get; init; }
+    public ReadOnlyObservableCollection<IAction> History { get; }
 
     public int Count => _actions.Count;
     public int Cursor { get; private set; }

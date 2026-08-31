@@ -13,46 +13,66 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
+public interface IToolBoxItem;
+
+public sealed class ToolBoxSeparatorViewModel : IToolBoxItem { }
+
+public sealed class ToolBoxToolViewModel(ToolBase tool) : IToolBoxItem
+{
+    public ToolBase Tool { get; } = tool;
+}
+
 public partial class ToolBoxViewModel : ViewModelBase
 {
     private readonly ToolService _data = ToolService.Current;
 
     private IDisposable? _selectedMarkPipeline;
 
-    private readonly ReadOnlyObservableCollection<ToolBase> _tools;
-    public ReadOnlyObservableCollection<ToolBase> Tools => _tools;
+    private readonly ObservableCollection<IToolBoxItem> _tools;
+    public ReadOnlyObservableCollection<IToolBoxItem> Tools { get; }
 
     [Reactive] private ToolKind _mode = ToolKind.Common;
 
     public ToolBoxViewModel()
     {
-        _data.AddTools(
+        _tools = new(
         [
-            new ZoomTool(),
-            new SelectTool(),
-            new NodeTool(),
-            new BrushTool(),
-            new SculptTool(),
-            new BulldozerTool(),
-            new BucketFillTool(),
-            new PointTool(),
-            new LineTool(),
-            new BlockTool(),
-            new LabelTool(),
+            new ToolBoxToolViewModel(new ZoomTool()),
+            new ToolBoxToolViewModel(new SelectTool()),
+            new ToolBoxSeparatorViewModel(),
+            new ToolBoxToolViewModel(new NodeTool()),
+            new ToolBoxToolViewModel(new PointTool()),
+            new ToolBoxToolViewModel(new LineTool()),
+            new ToolBoxToolViewModel(new BlockTool()),
+            new ToolBoxToolViewModel(new LabelTool()),
+            new ToolBoxSeparatorViewModel(),
+            new ToolBoxToolViewModel(new BrushTool()),
+            new ToolBoxToolViewModel(new SculptTool()),
+            new ToolBoxToolViewModel(new BulldozerTool()),
+            new ToolBoxToolViewModel(new BucketFillTool()),
         ]);
+        Tools = new(_tools);
+
+        foreach (var item in Tools)
+        {
+            if (item is ToolBoxToolViewModel tool)
+            {
+                _data.AddTool(tool.Tool);
+            }
+        }
 
         var tools = new (string, Func<UserControl>)[]
         {
             (ZoomTool.ToolKey, () => new ZoomConfig()),
             (NodeTool.ToolKey, () => new NodeConfig()),
-            (BrushTool.ToolKey, () => new BrushConfig()),
-            (SculptTool.ToolKey, () => new SculptConfig()),
-            (BulldozerTool.ToolKey, () => new BulldozerConfig()),
-            (BucketFillTool.ToolKey, () => new BucketFillConfig()),
             (PointTool.ToolKey, () => new PointConfig()),
             (LineTool.ToolKey, () => new LineConfig()),
             (BlockTool.ToolKey, () => new BlockConfig()),
             (LabelTool.ToolKey, () => new LabelConfig()),
+            (BrushTool.ToolKey, () => new BrushConfig()),
+            (SculptTool.ToolKey, () => new SculptConfig()),
+            (BulldozerTool.ToolKey, () => new BulldozerConfig()),
+            (BucketFillTool.ToolKey, () => new BucketFillConfig()),
         };
 
         foreach (var (key, view) in tools)
@@ -60,20 +80,15 @@ public partial class ToolBoxViewModel : ViewModelBase
             _data.RegisterConfig(key, view);
         }
 
-        var toolsPipeline = _data.Tools
-            .ToObservableChangeSet()
-            .Filter(tool => tool is ToolBase)
-            .Transform(tool => (ToolBase)tool)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Bind(out _tools)
-            .Subscribe();
-
         this.WhenAnyValue(x => x.Mode)
             .Subscribe(_ =>
             {
-                foreach (var tool in Tools)
+                foreach (var item in Tools)
                 {
-                    tool.IsVisible = tool.Kind.HasFlag(Mode);
+                    if (item is ToolBoxToolViewModel tool)
+                    {
+                        tool.Tool.IsVisible = tool.Tool.Kind.HasFlag(Mode);
+                    }
                 }
             });
 
@@ -126,7 +141,6 @@ public partial class ToolBoxViewModel : ViewModelBase
             documentPipeline.DisposeWith(d);
             layerPipeline.DisposeWith(d);
             toolPipeline.DisposeWith(d);
-            toolsPipeline.DisposeWith(d);
         });
     }
 

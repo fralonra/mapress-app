@@ -17,17 +17,21 @@
             </Style>
         </ItemsControl.Styles>
 
-        <ItemsControl.ItemTemplate>
-            <DataTemplate>
+        <ItemsControl.DataTemplates>
+            <DataTemplate DataType="vm:ToolBoxToolViewModel">
                 <Button
-                    Classes.activated="{Binding IsActivated}"
+                    Classes.activated="{Binding Tool.IsActivated}"
                     Command="{Binding $parent[ItemsControl].((vm:ToolBoxViewModel)DataContext).ActivateToolCommand}"
-                    CommandParameter="{Binding}"
-                    ToolTip.Tip="{Binding ToolTip}">
-                    <materialIcons:MaterialIcon Width="24" Kind="{Binding Icon}" />
+                    CommandParameter="{Binding Tool}"
+                    ToolTip.Tip="{Binding Tool.ToolTip}">
+                    <materialIcons:MaterialIcon Width="24" Kind="{Binding Tool.Icon}" />
                 </Button>
             </DataTemplate>
-        </ItemsControl.ItemTemplate>
+
+            <DataTemplate DataType="vm:ToolBoxSeparatorViewModel">
+                <Separator Margin="0" />
+            </DataTemplate>
+        </ItemsControl.DataTemplates>
     </ItemsControl>
 
 </UserControl>

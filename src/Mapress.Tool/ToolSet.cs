@@ -1,18 +1,11 @@
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 
 namespace Mapress.Tool;
 
-public sealed class ToolSet<T>
+public sealed class ToolSet<T>()
 {
-    private readonly ObservableCollection<ITool<T>> _tools = [];
-    public ReadOnlyObservableCollection<ITool<T>> Tools { get; }
-
-    public ToolSet()
-    {
-        Tools = new(_tools);
-    }
+    private readonly List<ITool<T>> _tools = [];
 
     public void AddTool(ITool<T> tool)
     {
@@ -23,10 +16,15 @@ public sealed class ToolSet<T>
     {
         foreach (var tool in tools)
         {
-            if (Tools.All(x => x.Name != tool.Name))
+            if (_tools.All(x => x.Name != tool.Name))
             {
                 AddTool(tool);
             }
         }
+    }
+
+    public ITool<T>? GetTool(string key)
+    {
+        return _tools.FirstOrDefault(x => x.Name == key);
     }
 }

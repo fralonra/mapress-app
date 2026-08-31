@@ -39,7 +39,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
     private ObservableCollection<int>? _internalNodeIndexes;
     private readonly ObservableCollection<int> _nodeIndexes = [];
-    public ReadOnlyObservableCollection<int> NodeIndexes { get; init; }
+    public ReadOnlyObservableCollection<int> NodeIndexes { get; }
 
     [Reactive] private ulong? _hitTestedId;
     [Reactive] private int? _hoveredNodeIndex;

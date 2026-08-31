@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
 using Avalonia.Controls;
 using Mapress.Common;
 using Mapress.Tool;
@@ -13,8 +11,6 @@ public sealed class ToolService : NotifyPropChanged
 {
     private readonly Dictionary<string, Func<Control>> _configs = [];
     private readonly ToolSet<ToolData> _toolSet = new();
-
-    public ReadOnlyObservableCollection<ITool<ToolData>> Tools => _toolSet.Tools;
 
     public ToolBase? Tool
     {
@@ -51,7 +47,7 @@ public sealed class ToolService : NotifyPropChanged
 
     public ITool<ToolData>? GetTool(string key)
     {
-        return _toolSet.Tools.FirstOrDefault(x => x.Name == key);
+        return _toolSet.GetTool(key);
     }
 
     public void RegisterConfig(string key, Func<Control> factory)
