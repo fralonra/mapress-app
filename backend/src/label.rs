@@ -3,7 +3,11 @@ use std::sync::Arc;
 use mapress_core::{styles::label::LabelStyle, vector::mark};
 use parking_lot::RwLock;
 
-use crate::{color::Color, label_position::LabelPosition};
+use crate::{
+    color::Color,
+    font::{FontSlant, FontWeight},
+    label_position::LabelPosition,
+};
 
 #[derive(uniffi::Object)]
 pub struct Label {
@@ -58,6 +62,22 @@ impl Label {
             .style
             .as_ref()
             .map(|style| style.font.size)
+    }
+
+    fn get_font_slant(&self) -> Option<FontSlant> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| FontSlant::from(style.font.slant))
+    }
+
+    fn get_font_weight(&self) -> Option<FontWeight> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| FontWeight::from(style.font.weight))
     }
 
     fn get_position(&self) -> LabelPosition {
@@ -131,6 +151,28 @@ impl Label {
 
         if let Some(style) = &mut label.style {
             style.font.size = size;
+        }
+    }
+
+    fn set_font_slant(&self, slant: FontSlant) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.font.slant = slant.into();
+        }
+    }
+
+    fn set_font_weight(&self, weight: FontWeight) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.font.weight = weight.into();
         }
     }
 

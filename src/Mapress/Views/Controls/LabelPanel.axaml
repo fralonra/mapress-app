@@ -32,7 +32,7 @@
             VerticalAlignment="Center"
             PlaceholderText="Label Text"
             Text="{Binding Text}" />
-        <c:FontSelect VerticalAlignment="Center" SelectedItem="{Binding FontFamily}" />
+        <c:FontSelect VerticalAlignment="Center" SelectedItem="{Binding SelectedFontFamily}" />
         <NumericUpDown
             Width="105"
             VerticalContentAlignment="Center"
@@ -40,6 +40,16 @@
             Maximum="96"
             Minimum="4"
             Value="{Binding FontSize}" />
+        <ComboBox
+            VerticalAlignment="Center"
+            ItemsSource="{Binding FontStyles}"
+            SelectedItem="{Binding SelectedFontStyle}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FontStyleViewModel">
+                    <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
 
         <StackPanel Orientation="Horizontal" Spacing="1">
             <Button

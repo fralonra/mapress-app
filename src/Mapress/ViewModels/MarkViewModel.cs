@@ -34,6 +34,8 @@ public abstract partial class MarkViewModel : ViewModelBase
             .Throttle(TimeSpan.FromMicroseconds(16))
             .Subscribe(value =>
             {
+                LabelViewModel?.Dispose();
+
                 if (value)
                 {
                     var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
@@ -60,7 +62,6 @@ public abstract partial class MarkViewModel : ViewModelBase
                 }
                 else
                 {
-                    LabelViewModel?.Dispose();
                     LabelViewModel = null;
                 }
             });

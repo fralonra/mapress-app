@@ -7,8 +7,6 @@ namespace Mapress.Services;
 
 public sealed class HitTestService
 {
-    public HitTestService() { }
-
     public static ulong? HitTestMark(Guid documentId, Point position)
     {
         return WorkspaceService.Current.GetDocumentViewModel(documentId)?.HitTest(position);

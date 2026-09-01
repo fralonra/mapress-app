@@ -1,8 +1,9 @@
 using System;
 using System.Collections;
-using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Avalonia.Media;
+using Mapress.Services;
 
 namespace Mapress.Controls;
 
@@ -18,7 +19,7 @@ public sealed class FontSelect : ComboBox
 
     public FontSelect()
     {
-        ItemsSource = FontManager.Current.SystemFonts
-            .Select(fontFamily => fontFamily.Name);
+        DisplayMemberBinding = new Binding(nameof(FontFamily.Name));
+        ItemsSource = FontService.SystemFonts;
     }
 }

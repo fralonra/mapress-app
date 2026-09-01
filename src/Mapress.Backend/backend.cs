@@ -1100,6 +1100,14 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1874,6 +1882,28 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     RustBuffer uniffi_backend_fn_method_label_get_font_slant(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_label_get_font_weight(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      RustBuffer uniffi_backend_fn_method_label_get_position(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -1952,6 +1982,28 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_label_set_font_size(ulong @ptr,double @size,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_label_set_font_slant(ulong @ptr,RustBuffer @slant,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_label_set_font_weight(ulong @ptr,RustBuffer @weight,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4459,6 +4511,28 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_label_get_font_slant(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_get_font_weight(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_label_get_position(
     );
 
@@ -4537,6 +4611,28 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_checksum_method_label_set_font_size(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_set_font_slant(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_label_set_font_weight(
     );
 
     #if NET8_0_OR_GREATER
@@ -6002,6 +6098,18 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_font_slant();
+            if (checksum != 52028) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_font_slant` checksum `52028`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_font_weight();
+            if (checksum != 54518) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_font_weight` checksum `54518`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_position();
             if (checksum != 2736) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_position` checksum `2736`, library returned `{checksum}`");
@@ -6047,6 +6155,18 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_font_size();
             if (checksum != 49186) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_font_size` checksum `49186`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_font_slant();
+            if (checksum != 22716) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_font_slant` checksum `22716`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_font_weight();
+            if (checksum != 28919) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_font_weight` checksum `28919`, library returned `{checksum}`");
             }
         }
         {
@@ -7505,6 +7625,8 @@ public interface ILabel {
     Color? GetFill();
     string? GetFontFamily();
     double? GetFontSize();
+    FontSlant? GetFontSlant();
+    FontWeight? GetFontWeight();
     LabelPosition GetPosition();
     string GetText();
     void SetDecorationLineThrough(bool @lineThrough);
@@ -7513,6 +7635,8 @@ public interface ILabel {
     void SetFill(Color @fill);
     void SetFontFamily(string @family);
     void SetFontSize(double @size);
+    void SetFontSlant(FontSlant @slant);
+    void SetFontWeight(FontWeight @weight);
     void SetPosition(LabelPosition @position);
     void SetText(string @text);
 }
@@ -7653,6 +7777,22 @@ public class Label : ILabel, IDisposable {
     }
     
     
+    public FontSlant? GetFontSlant() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeFontSlant.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_get_font_slant(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public FontWeight? GetFontWeight() {
+        return CallWithPointer(thisPtr => FfiConverterOptionalTypeFontWeight.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_get_font_weight(thisPtr,  ref _status)
+)));
+    }
+    
+    
     public LabelPosition GetPosition() {
         return CallWithPointer(thisPtr => FfiConverterTypeLabelPosition.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
@@ -7718,6 +7858,24 @@ public class Label : ILabel, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_label_set_font_size(thisPtr, FfiConverterDouble.INSTANCE.Lower(@size), ref _status)
+));
+    }
+    
+    
+    
+    public void SetFontSlant(FontSlant @slant) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_set_font_slant(thisPtr, FfiConverterTypeFontSlant.INSTANCE.Lower(@slant), ref _status)
+));
+    }
+    
+    
+    
+    public void SetFontWeight(FontWeight @weight) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_label_set_font_weight(thisPtr, FfiConverterTypeFontWeight.INSTANCE.Lower(@weight), ref _status)
 ));
     }
     
@@ -11785,6 +11943,68 @@ class FfiConverterOptionalTypeFill: FfiConverterRustBuffer<Fill?> {
         } else {
             stream.WriteByte(1);
             FfiConverterTypeFill.INSTANCE.Write((Fill)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypeFontSlant: FfiConverterRustBuffer<FontSlant?> {
+    public static FfiConverterOptionalTypeFontSlant INSTANCE = new FfiConverterOptionalTypeFontSlant();
+
+    public override FontSlant? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeFontSlant.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(FontSlant? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeFontSlant.INSTANCE.AllocationSize((FontSlant)value);
+        }
+    }
+
+    public override void Write(FontSlant? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeFontSlant.INSTANCE.Write((FontSlant)value, stream);
+        }
+    }
+}
+
+
+
+
+class FfiConverterOptionalTypeFontWeight: FfiConverterRustBuffer<FontWeight?> {
+    public static FfiConverterOptionalTypeFontWeight INSTANCE = new FfiConverterOptionalTypeFontWeight();
+
+    public override FontWeight? Read(BigEndianStream stream) {
+        if (stream.ReadByte() == 0) {
+            return null;
+        }
+        return FfiConverterTypeFontWeight.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(FontWeight? value) {
+        if (value == null) {
+            return 1;
+        } else {
+            return 1 + FfiConverterTypeFontWeight.INSTANCE.AllocationSize((FontWeight)value);
+        }
+    }
+
+    public override void Write(FontWeight? value, BigEndianStream stream) {
+        if (value == null) {
+            stream.WriteByte(0);
+        } else {
+            stream.WriteByte(1);
+            FfiConverterTypeFontWeight.INSTANCE.Write((FontWeight)value, stream);
         }
     }
 }

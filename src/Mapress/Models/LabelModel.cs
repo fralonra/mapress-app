@@ -67,6 +67,30 @@ public class LabelModel(Label data) : NotifyPropChanged
             }
         }
     }
+    public FontSlant? FontSlant
+    {
+        get => Data.GetFontSlant();
+        set
+        {
+            if (FontSlant != value && value is FontSlant slant)
+            {
+                Data.SetFontSlant(slant);
+                OnPropChanged();
+            }
+        }
+    }
+    public FontWeight? FontWeight
+    {
+        get => Data.GetFontWeight();
+        set
+        {
+            if (FontWeight != value && value is FontWeight weight)
+            {
+                Data.SetFontWeight(weight);
+                OnPropChanged();
+            }
+        }
+    }
     public LabelPosition Position
     {
         get => Data.GetPosition();

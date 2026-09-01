@@ -1,6 +1,9 @@
 using System;
+using System.Collections.ObjectModel;
+using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using Avalonia.Media;
 using Mapress.Actions;
 using Mapress.Backend;
 using Mapress.Models;
@@ -9,6 +12,99 @@ using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
+
+public sealed class FontStyleViewModel
+{
+    public const string NormalLabel = "Normal";
+
+    public string Name { get; }
+    public FontSlant Slant { get; }
+    public Backend.FontWeight Weight { get; }
+
+    public FontStyleViewModel() : this(
+        NormalLabel,
+        FontSlant.Normal,
+        Backend.FontWeight.Normal
+    )
+    {
+    }
+
+    public FontStyleViewModel(string name, FontSlant slant) : this(
+        name,
+        slant,
+        Backend.FontWeight.Normal
+    )
+    {
+    }
+
+    public FontStyleViewModel(string name, Backend.FontWeight weight) : this(
+        name,
+        FontSlant.Normal,
+        weight
+    )
+    {
+    }
+
+    public FontStyleViewModel(string name, FontSlant slant, Backend.FontWeight weight)
+    {
+        Name = name;
+        Slant = slant;
+        Weight = weight;
+    }
+
+    public FontStyleViewModel(Typeface typeface)
+    {
+        string weightLabel = string.Empty;
+        var weight = (int)typeface.Weight;
+        if (weight < 400)
+        {
+            Weight = Backend.FontWeight.Thin;
+            weightLabel = "Thin";
+        }
+        else if (weight < 600)
+        {
+            Weight = Backend.FontWeight.Normal;
+        }
+        else
+        {
+            Weight = Backend.FontWeight.Bold;
+            weightLabel = "Bold";
+        }
+
+        string slantLabel = string.Empty;
+        switch (typeface.Style)
+        {
+            case FontStyle.Normal:
+                Slant = FontSlant.Normal;
+                break;
+            case FontStyle.Italic:
+                Slant = FontSlant.Italic;
+                slantLabel = "Italic";
+                break;
+            case FontStyle.Oblique:
+                Slant = FontSlant.Oblique;
+                slantLabel = "Oblique";
+                break;
+        }
+
+        if (weightLabel.Length > 0 && slantLabel.Length > 0)
+        {
+            Name = weightLabel + " " + slantLabel;
+        }
+        else if (weightLabel.Length > 0)
+        {
+            Name = weightLabel;
+        }
+        else if (slantLabel.Length > 0)
+        {
+            Name = slantLabel;
+        }
+        else
+        {
+            Name = NormalLabel;
+        }
+    }
+}
 
 public partial class LabelViewModel : ViewModelBase
 {
@@ -21,9 +117,14 @@ public partial class LabelViewModel : ViewModelBase
     private bool _syncAction = false;
     private bool _syncModel = false;
 
+    private readonly ObservableCollection<FontStyleViewModel> _fontStyles = [];
+    public ReadOnlyObservableCollection<FontStyleViewModel> FontStyles { get; }
+
     [Reactive] private bool _isLineMark;
 
-    [Reactive] private string _fontFamily;
+    [Reactive] private FontFamily? _selectedFontFamily;
+    [Reactive] private FontStyleViewModel? _selectedFontStyle;
+
     [Reactive] private double _fontSize;
     [Reactive] private string _text;
 
@@ -42,6 +143,8 @@ public partial class LabelViewModel : ViewModelBase
 
     public LabelViewModel(Guid documentId, ulong markId, LabelModel data, LabelStyle? symbolStyle)
     {
+        FontStyles = new(_fontStyles);
+
         _documentId = documentId;
         _markId = markId;
         _symbolStyle = symbolStyle;
@@ -52,7 +155,7 @@ public partial class LabelViewModel : ViewModelBase
         IsLineMark = mark is LineMarkModel line;
 
         // TODO match family
-        FontFamily = data.FontFamily ?? _symbolStyle?.Family ?? string.Empty;
+        // FontFamily = data.FontFamily ?? _symbolStyle?.Family ?? string.Empty;
         FontSize = data.FontSize ?? _symbolStyle?.Size ?? 0;
         Text = data.Text;
 
@@ -60,7 +163,7 @@ public partial class LabelViewModel : ViewModelBase
         IsOverline = data.DecorationOverline ?? _symbolStyle?.Overline ?? false;
         IsUnderline = data.DecorationUnderline ?? _symbolStyle?.Underline ?? false;
 
-        this.WhenAnyValue(x => x.FontFamily)
+        this.WhenAnyValue(x => x.SelectedFontFamily)
             .Subscribe(value =>
             {
                 if (!_syncAction)
@@ -68,10 +171,39 @@ public partial class LabelViewModel : ViewModelBase
                     return;
                 }
 
+                _fontStyles.Clear();
+                if (value is null)
+                {
+                    return;
+                }
+
                 _syncModel = false;
 
+                FindFontStyles(value);
+
+                _syncAction = false;
+                MatchFontStyles(FontSlant.Normal, Backend.FontWeight.Normal);
+                _syncAction = true;
+
                 SetupAction("Change label's font family", LabelModificationType.FontFamily);
-                _action?.SetFontFamily(value, data);
+                _action?.SetFontFamily(value.Name, data);
+                ActionService.Current?.ExecuteCommand(_action!);
+
+                _syncModel = true;
+            });
+        this.WhenAnyValue(x => x.SelectedFontStyle)
+            .Subscribe(value =>
+            {
+                if (!_syncAction || value is null)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                SetupAction("Change label's font style", LabelModificationType.FontStyle);
+                _action?.SetFontSlant(value.Slant, data);
+                _action?.SetFontWeight(value.Weight, data);
                 ActionService.Current?.ExecuteCommand(_action!);
 
                 _syncModel = true;
@@ -154,7 +286,9 @@ public partial class LabelViewModel : ViewModelBase
                 {
                     _syncAction = false;
 
-                    FontFamily = value;
+                    SelectedFontFamily = FontService.FindFontByName(value);
+                    FindFontStyles(value);
+                    MatchFontStyles(FontSlant.Normal, Backend.FontWeight.Normal);
 
                     _syncAction = true;
                 }
@@ -173,6 +307,28 @@ public partial class LabelViewModel : ViewModelBase
                     _syncAction = false;
 
                     FontSize = (double)value;
+
+                    _syncAction = true;
+                }
+            });
+        var fontStylePipeline = data
+            .WhenAnyValue(
+                x => x.FontSlant,
+                x => x.FontWeight
+            )
+            .Subscribe(value =>
+            {
+                if (!_syncModel)
+                {
+                    return;
+                }
+
+                // Can only be null ot not null at a time
+                if (value.Item1 is FontSlant slant && value.Item2 is Backend.FontWeight weight)
+                {
+                    _syncAction = false;
+
+                    MatchFontStyles(slant, weight);
 
                     _syncAction = true;
                 }
@@ -199,6 +355,7 @@ public partial class LabelViewModel : ViewModelBase
             decorationUnderlinePipeline.DisposeWith(d);
             fontFamilyPipeline.DisposeWith(d);
             fontSizePipeline.DisposeWith(d);
+            fontStylePipeline.DisposeWith(d);
             positionPipeline.DisposeWith(d);
             textPipeline.DisposeWith(d);
         });
@@ -208,6 +365,7 @@ public partial class LabelViewModel : ViewModelBase
         Disposables.Add(decorationUnderlinePipeline);
         Disposables.Add(fontFamilyPipeline);
         Disposables.Add(fontSizePipeline);
+        Disposables.Add(fontStylePipeline);
         Disposables.Add(positionPipeline);
         Disposables.Add(textPipeline);
 
@@ -220,6 +378,28 @@ public partial class LabelViewModel : ViewModelBase
         SetupAction("Change label's position", LabelModificationType.Position);
         _action?.SetPosition(position, _data);
         ActionService.Current?.ExecuteCommand(_action!);
+    }
+
+    private void FindFontStyles(FontFamily font)
+    {
+        var normalStyle = new FontStyleViewModel();
+        _fontStyles.Add(normalStyle);
+
+        foreach (var typeface in font.FamilyTypefaces)
+        {
+            var model = new FontStyleViewModel(typeface);
+            if (_fontStyles.All(x => x.Name != model.Name))
+            {
+                _fontStyles.Add(model);
+            }
+        }
+    }
+
+    private void MatchFontStyles(FontSlant slant, Backend.FontWeight weight)
+    {
+        SelectedFontStyle = FontStyles.FirstOrDefault(
+                        x => x.Slant == slant && x.Weight == weight
+                    );
     }
 
     private void SetupAction(string label, LabelModificationType type)

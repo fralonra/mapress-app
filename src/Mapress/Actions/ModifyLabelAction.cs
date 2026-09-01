@@ -12,6 +12,7 @@ public enum LabelModificationType
     DecorationUnderline,
     FontFamily,
     FontSize,
+    FontStyle,
     Position,
     Text,
 }
@@ -23,6 +24,8 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     private bool? _originalDecorationUnderline;
     private string? _originalFontFamily;
     private double? _originalFontSize;
+    private FontSlant? _originalFontSlant;
+    private FontWeight? _originalFontWeight;
     private LabelPosition? _originalPosition;
     private string? _originalText;
 
@@ -31,6 +34,8 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     private bool? _pendingDecorationUnderline;
     private string? _pendingFontFamily;
     private double? _pendingFontSize;
+    private FontSlant? _pendingFontSlant;
+    private FontWeight? _pendingFontWeight;
     private LabelPosition? _pendingPosition;
     private string? _pendingText;
 
@@ -101,7 +106,10 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                 {
                     var label = LabelService.Current.Get(DocumentId, MarkId) ??
                     throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+
                     label.FontFamily = _pendingFontFamily;
+                    label.FontSlant = _pendingFontSlant;
+                    label.FontWeight = _pendingFontWeight;
                 }
                 break;
             case LabelModificationType.FontSize:
@@ -118,6 +126,30 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                     var label = LabelService.Current.Get(DocumentId, MarkId) ??
                     throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
                     label.FontSize = _pendingFontSize;
+                }
+                break;
+            case LabelModificationType.FontStyle:
+                if (Type != LabelModificationType.FontStyle)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_pendingFontSlant is null && _pendingFontWeight is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+
+                    if (_pendingFontSlant is FontSlant)
+                    {
+                        label.FontSlant = _pendingFontSlant;
+                    }
+                    if (_pendingFontWeight is FontWeight)
+                    {
+                        label.FontWeight = _pendingFontWeight;
+                    }
                 }
                 break;
             case LabelModificationType.Position:
@@ -220,7 +252,10 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                 {
                     var label = LabelService.Current.Get(DocumentId, MarkId) ??
                     throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+
                     label.FontFamily = _originalFontFamily;
+                    label.FontSlant = _originalFontSlant;
+                    label.FontWeight = _originalFontWeight;
                 }
                 break;
             case LabelModificationType.FontSize:
@@ -237,6 +272,30 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                     var label = LabelService.Current.Get(DocumentId, MarkId) ??
                     throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
                     label.FontSize = _originalFontSize;
+                }
+                break;
+            case LabelModificationType.FontStyle:
+                if (Type != LabelModificationType.FontStyle)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_originalFontSlant is null && _originalFontWeight is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+
+                    if (_originalFontSlant is FontSlant)
+                    {
+                        label.FontSlant = _originalFontSlant;
+                    }
+                    if (_originalFontWeight is FontWeight)
+                    {
+                        label.FontWeight = _originalFontWeight;
+                    }
                 }
                 break;
             case LabelModificationType.Position:
@@ -315,7 +374,11 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
         }
 
         _originalFontFamily ??= data.FontFamily ?? SymbolStyle?.Family;
+        _originalFontSlant ??= data.FontSlant ?? SymbolStyle?.Slant;
+        _originalFontWeight ??= data.FontWeight ?? SymbolStyle?.Weight;
         _pendingFontFamily = fontFamily;
+        _pendingFontSlant = FontSlant.Normal;
+        _pendingFontWeight = FontWeight.Normal;
     }
 
     public void SetFontSize(double fontSize, LabelModel data)
@@ -327,6 +390,28 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
 
         _originalFontSize ??= data.FontSize ?? SymbolStyle?.Size;
         _pendingFontSize = fontSize;
+    }
+
+    public void SetFontSlant(FontSlant fontSlant, LabelModel data)
+    {
+        if (Type != LabelModificationType.FontStyle)
+        {
+            throw new ApplicationException("Unmatched LabelModificationType");
+        }
+
+        _originalFontSlant ??= data.FontSlant ?? SymbolStyle?.Slant;
+        _pendingFontSlant = fontSlant;
+    }
+
+    public void SetFontWeight(FontWeight fontWeight, LabelModel data)
+    {
+        if (Type != LabelModificationType.FontStyle)
+        {
+            throw new ApplicationException("Unmatched LabelModificationType");
+        }
+
+        _originalFontWeight ??= data.FontWeight ?? SymbolStyle?.Weight;
+        _pendingFontWeight = fontWeight;
     }
 
     public void SetPosition(LabelPosition position, LabelModel data)
