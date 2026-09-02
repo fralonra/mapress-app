@@ -18,7 +18,7 @@
             <ColumnDefinition Width="*" MinWidth="400" />
             <ColumnDefinition Width="1" />
             <ColumnDefinition
-                Width="200"
+                Width="240"
                 MinWidth="200"
                 MaxWidth="400" />
         </Grid.ColumnDefinitions>
