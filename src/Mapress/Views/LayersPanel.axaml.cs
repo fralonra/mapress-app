@@ -1,6 +1,8 @@
 using System;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
+using Avalonia.Controls;
+using Avalonia.Input;
 using Mapress.Services;
 using Mapress.UIKit.Controls;
 using Mapress.ViewModels;
@@ -15,6 +17,7 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
     {
         InitializeComponent();
 
+        LayerList.PointerPressed += OnLayerListPointerPressed;
         LayerList.ItemMoved += OnLayerListItemMoved;
 
         var vmPipeline = WorkspaceService.Current
@@ -45,5 +48,16 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
     private void OnLayerListItemMoved(object? sender, ItemMovedEventArgs e)
     {
         ViewModel?.MoveLayer(e.From, e.To);
+    }
+
+    private void OnLayerListPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        var listbox = (ListBox)sender!;
+
+        var clickedElement = listbox.InputHitTest(e.GetPosition(listbox));
+        if (clickedElement is null)
+        {
+            listbox.SelectedItem = null;
+        }
     }
 }
