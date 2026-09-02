@@ -15,7 +15,10 @@ namespace Mapress.ViewModels;
 
 public interface IToolBoxItem;
 
-public sealed class ToolBoxSeparatorViewModel : IToolBoxItem { }
+public sealed partial class ToolBoxSeparatorViewModel : ReactiveObject, IToolBoxItem
+{
+    [Reactive] private bool _isVisible;
+}
 
 public sealed class ToolBoxToolViewModel(ToolBase tool) : IToolBoxItem
 {
@@ -83,12 +86,28 @@ public partial class ToolBoxViewModel : ViewModelBase
         this.WhenAnyValue(x => x.Mode)
             .Subscribe(_ =>
             {
-                foreach (var item in Tools)
+                ToolBoxSeparatorViewModel? lastSeparator = null;
+                bool isToolsHiddenStraight = true;
+                for (var i = 0; i < Tools.Count; i++)
                 {
+                    var item = Tools[i];
                     if (item is ToolBoxToolViewModel tool)
                     {
                         tool.Tool.IsVisible = tool.Tool.Kind.HasFlag(Mode);
+                        if (isToolsHiddenStraight)
+                        {
+                            isToolsHiddenStraight = !tool.Tool.IsVisible;
+                        }
                     }
+                    else if (item is ToolBoxSeparatorViewModel separator)
+                    {
+                        lastSeparator?.IsVisible = !isToolsHiddenStraight;
+                        lastSeparator = separator;
+
+                        isToolsHiddenStraight = true;
+                    }
+
+                    lastSeparator?.IsVisible = !isToolsHiddenStraight;
                 }
             });
 

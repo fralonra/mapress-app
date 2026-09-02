@@ -23,13 +23,14 @@
                     Classes.activated="{Binding Tool.IsActivated}"
                     Command="{Binding $parent[ItemsControl].((vm:ToolBoxViewModel)DataContext).ActivateToolCommand}"
                     CommandParameter="{Binding Tool}"
+                    IsVisible="{Binding Tool.IsVisible}"
                     ToolTip.Tip="{Binding Tool.ToolTip}">
                     <materialIcons:MaterialIcon Width="24" Kind="{Binding Tool.Icon}" />
                 </Button>
             </DataTemplate>
 
             <DataTemplate DataType="vm:ToolBoxSeparatorViewModel">
-                <Separator Margin="0" />
+                <Separator Margin="0" IsVisible="{Binding IsVisible}" />
             </DataTemplate>
         </ItemsControl.DataTemplates>
     </ItemsControl>
