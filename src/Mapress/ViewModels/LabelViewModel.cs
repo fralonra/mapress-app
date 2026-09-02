@@ -123,6 +123,7 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private bool _isLineMark;
 
     [Reactive] private FontFamily? _selectedFontFamily;
+    [Reactive] private string _selectedFontName = string.Empty;
     [Reactive] private FontStyleViewModel? _selectedFontStyle;
 
     [Reactive] private double _fontSize;
@@ -154,8 +155,9 @@ public partial class LabelViewModel : ViewModelBase
         var mark = MarkService.Current.Get(_documentId, _markId)!;
         IsLineMark = mark is LineMarkModel line;
 
-        // TODO match family
-        // FontFamily = data.FontFamily ?? _symbolStyle?.Family ?? string.Empty;
+        var fontFamily = data.FontFamily ?? _symbolStyle?.Family ?? "sans";
+        SelectedFontFamily = FontService.FindFontByName(fontFamily) ?? new FontFamily(fontFamily);
+
         FontSize = data.FontSize ?? _symbolStyle?.Size ?? 0;
         Text = data.Text;
 
@@ -166,6 +168,7 @@ public partial class LabelViewModel : ViewModelBase
         this.WhenAnyValue(x => x.SelectedFontFamily)
             .Subscribe(value =>
             {
+                SelectedFontName = value?.Name ?? _symbolStyle?.Family ?? "sans";
                 if (!_syncAction)
                 {
                     return;
@@ -282,11 +285,13 @@ public partial class LabelViewModel : ViewModelBase
                     return;
                 }
 
+                SelectedFontName = value ?? _symbolStyle?.Family ?? "sans";
+
                 if (value is not null)
                 {
                     _syncAction = false;
 
-                    SelectedFontFamily = FontService.FindFontByName(value);
+                    SelectedFontFamily = FontService.FindFontByName(value) ?? new FontFamily(value);
                     FindFontStyles(value);
                     MatchFontStyles(FontSlant.Normal, Backend.FontWeight.Normal);
 
@@ -398,8 +403,8 @@ public partial class LabelViewModel : ViewModelBase
     private void MatchFontStyles(FontSlant slant, Backend.FontWeight weight)
     {
         SelectedFontStyle = FontStyles.FirstOrDefault(
-                        x => x.Slant == slant && x.Weight == weight
-                    );
+            x => x.Slant == slant && x.Weight == weight
+        );
     }
 
     private void SetupAction(string label, LabelModificationType type)

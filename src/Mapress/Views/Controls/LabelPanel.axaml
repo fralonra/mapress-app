@@ -32,7 +32,11 @@
             VerticalAlignment="Center"
             PlaceholderText="Label Text"
             Text="{Binding Text}" />
-        <c:FontSelect VerticalAlignment="Center" SelectedItem="{Binding SelectedFontFamily}" />
+        <c:FontSelect
+            Width="180"
+            VerticalAlignment="Center"
+            PlaceholderFont="{Binding SelectedFontName}"
+            SelectedItem="{Binding SelectedFontFamily}" />
         <NumericUpDown
             Width="105"
             VerticalContentAlignment="Center"

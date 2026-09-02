@@ -8,7 +8,18 @@ namespace Mapress.Models;
 public abstract class MarkModel : NotifyPropChanged
 {
     public Mark Data { get; }
-    public bool HasLabel { get; private set; }
+    public bool HasLabel
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
 
     public ulong Id => Data.GetId();
 
@@ -39,7 +50,6 @@ public abstract class MarkModel : NotifyPropChanged
         Data.NewLabel();
 
         HasLabel = true;
-        OnPropChanged(nameof(HasLabel));
     }
 
     public void RemoveLabel()
@@ -47,7 +57,6 @@ public abstract class MarkModel : NotifyPropChanged
         Data.RemoveLabel();
 
         HasLabel = false;
-        OnPropChanged(nameof(HasLabel));
     }
 
     public void SetLabel(Label label)
@@ -55,7 +64,6 @@ public abstract class MarkModel : NotifyPropChanged
         Data.AddLabel(label);
 
         HasLabel = true;
-        OnPropChanged(nameof(HasLabel));
     }
 }
 
