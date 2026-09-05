@@ -181,6 +181,18 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
 
 public sealed class ExternalMarkModel(Mark data) : MarkModel(data)
 {
+    public External External
+    {
+        get => Data.GetExternal()!;
+        set
+        {
+            if (!External.Equals(value))
+            {
+                Data.SetExternal(value);
+                OnPropChanged();
+            }
+        }
+    }
 }
 
 public sealed class LabelMarkModel(Mark data) : MarkModel(data)

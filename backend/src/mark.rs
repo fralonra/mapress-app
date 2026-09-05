@@ -9,7 +9,7 @@ use mapress_core::{
 };
 use parking_lot::RwLock;
 
-use crate::{errors::Error, label::Label, primitive::Point};
+use crate::{errors::Error, external::External, label::Label, primitive::Point};
 
 #[derive(uniffi::Object)]
 pub struct Mark {
@@ -109,6 +109,14 @@ impl Mark {
                     .collect::<Vec<Point>>()
             })
             .collect::<Vec<Vec<Point>>>())
+    }
+
+    fn get_external(&self) -> Result<External, Error> {
+        let MarkData::External(external) = &self.inner.read().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        Ok(External::from(external))
     }
 
     fn get_id(&self) -> MarkId {
@@ -297,6 +305,16 @@ impl Mark {
                     .collect::<Vec<(f64, f64)>>(),
             );
         });
+        Ok(())
+    }
+
+    fn set_external(&self, external: External) -> Result<(), Error> {
+        let MarkData::External(ext) = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedMarkType);
+        };
+
+        *ext = external.try_into()?;
+
         Ok(())
     }
 

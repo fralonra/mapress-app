@@ -69,7 +69,21 @@ public sealed class MoveAction(string label) : ActionBase(label)
                     block.TrySetInterior((ulong)j, interior);
                 }
             }
-            else if (mark is ExternalMarkModel) { }
+            else if (mark is ExternalMarkModel external)
+            {
+                var ext = external.External;
+                if (ext.Ty is ExternalType.Image image)
+                {
+                    var prevPosition = image.V1;
+                    var newPosition = new Point(prevPosition.X + x, prevPosition.Y + y);
+
+                    var newExt = new External(
+                        ext.Id,
+                        new ExternalType.Image(newPosition)
+                    );
+                    external.External = newExt;
+                }
+            }
             else if (mark is LabelMarkModel label)
             {
                 var position = label.Position;
