@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
 
@@ -47,8 +48,38 @@ public sealed class MoveAction(string label) : ActionBase(label)
             var mark = MarkService.Current.Get(documentId, markId) ??
                 throw new ApplicationException($"Cannot find mark {markId}");
 
-            if (mark is BlockMarkModel) { }
-            else if (mark is LabelMarkModel) { }
+            if (mark is BlockMarkModel block)
+            {
+                var exterior = block.Exterior.ToArray();
+                for (var i = 0; i < exterior.Length; i++)
+                {
+                    exterior[i] = new(exterior[i].X + x, exterior[i].Y + y);
+                }
+                block.Exterior = exterior;
+
+                var interiors = block.Interiors.ToArray();
+                for (var j = 0; j < interiors.Length; j++)
+                {
+                    var interior = interiors[j];
+                    for (var i = 0; i < interior.Length; i++)
+                    {
+                        interior[i] = new(interior[i].X + x, interior[i].Y + y);
+                    }
+
+                    block.TrySetInterior((ulong)j, interior);
+                }
+            }
+            else if (mark is ExternalMarkModel) { }
+            else if (mark is LabelMarkModel label)
+            {
+                var position = label.Position;
+                if (position is LabelPosition.Static staticPosition)
+                {
+                    label.Position = new LabelPosition.Static(
+                        new(staticPosition.V1.X + x, staticPosition.V1.Y + y)
+                    );
+                }
+            }
             else if (mark is LineMarkModel line)
             {
                 var path = line.Path.ToArray();

@@ -185,6 +185,18 @@ public sealed class ExternalMarkModel(Mark data) : MarkModel(data)
 
 public sealed class LabelMarkModel(Mark data) : MarkModel(data)
 {
+    public LabelPosition Position
+    {
+        get => Data.GetLabel()!.GetPosition();
+        set
+        {
+            if (!Position.Equals(value))
+            {
+                Data.GetLabel()!.SetPosition(value);
+                OnPropChanged();
+            }
+        }
+    }
 }
 
 public sealed class LineMarkModel(Mark data) : MarkModel(data)
