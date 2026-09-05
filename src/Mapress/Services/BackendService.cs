@@ -52,7 +52,12 @@ public sealed class BackendService(ushort width, ushort height)
 
     public void RenderDocument(Guid id)
     {
-        _backend.RenderDocument(DocumentService.Current.Get(id)!.Data, _resources);
+        var document = DocumentService.Current.Get(id)!;
+        _backend.RenderDocument(
+            ProjectService.Current.Get(document.ProjectId)!.Data,
+            document.Data,
+            _resources
+        );
     }
 
     public void Resize(ushort width, ushort height)
@@ -83,6 +88,10 @@ public sealed class BackendService(ushort width, ushort height)
     /// <exception cref="Exception"></exception>
     public void TryExportrDocument(Guid id, Rect viewport, string path)
     {
-        _backend.ExportDocumentToPng(DocumentService.Current.Get(id)!.Data, _resources, viewport, path);
+        var document = DocumentService.Current.Get(id)!;
+        _backend.ExportDocumentToPng(
+            ProjectService.Current.Get(document.ProjectId)!.Data,
+            document.Data, _resources, viewport, path
+        );
     }
 }

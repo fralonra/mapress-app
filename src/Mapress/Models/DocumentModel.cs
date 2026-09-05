@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using Mapress.Backend;
 using Mapress.Common;
@@ -5,9 +6,10 @@ using Mapress.Services;
 
 namespace Mapress.Models;
 
-public sealed class DocumentModel(Document data) : NotifyPropChanged
+public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropChanged
 {
     public Document Data { get; } = data;
+    public Guid ProjectId { get; } = projectId;
 
     public ActionService Action { get; } = new();
     public ObservableCollection<ulong> Layers = [];
@@ -113,16 +115,29 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     public ulong? TryNewBlock(ulong layerId, Point[] exterior)
     {
         var id = Data.NewBlock(layerId);
-        if (id is ulong markId)
-        {
-            var mark = Data.GetMark(markId);
-            if (mark is null)
-            {
-                Serilog.Log.Error($"Cannot access mark {markId}");
-                return null;
-            }
 
-            mark.SetBlockExterior(exterior);
+        var mark = Data.GetMark(id);
+        if (mark is null)
+        {
+            Serilog.Log.Error($"Cannot access mark {id}");
+            return null;
+        }
+
+        mark.SetBlockExterior(exterior);
+
+        return id;
+    }
+
+    /// <exception cref="Exception"></exception>
+    public ulong? TryNewExternal(ulong layerId, External external)
+    {
+        var id = Data.NewExternal(layerId, external);
+
+        var mark = Data.GetMark(id);
+        if (mark is null)
+        {
+            Serilog.Log.Error($"Cannot access mark {id}");
+            return null;
         }
 
         return id;
@@ -132,20 +147,18 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     public ulong? TryNewLabel(ulong layerId, string text, Color fill, LabelPosition position)
     {
         var id = Data.NewLabel(layerId);
-        if (id is ulong markId)
-        {
-            var mark = Data.GetMark(markId);
-            if (mark is null)
-            {
-                Serilog.Log.Error($"Cannot access mark {markId}");
-                return null;
-            }
 
-            var label = mark.GetLabel()!;
-            label.SetText(text);
-            label.SetFill(fill);
-            label.SetPosition(position);
+        var mark = Data.GetMark(id);
+        if (mark is null)
+        {
+            Serilog.Log.Error($"Cannot access mark {id}");
+            return null;
         }
+
+        var label = mark.GetLabel()!;
+        label.SetText(text);
+        label.SetFill(fill);
+        label.SetPosition(position);
 
         return id;
     }
@@ -154,17 +167,15 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     public ulong? TryNewLine(ulong layerId, Point[] path)
     {
         var id = Data.NewLine(layerId);
-        if (id is ulong markId)
-        {
-            var mark = Data.GetMark(markId);
-            if (mark is null)
-            {
-                Serilog.Log.Error($"Cannot access mark {markId}");
-                return null;
-            }
 
-            mark.SetLineGeo(path);
+        var mark = Data.GetMark(id);
+        if (mark is null)
+        {
+            Serilog.Log.Error($"Cannot access mark {id}");
+            return null;
         }
+
+        mark.SetLineGeo(path);
 
         return id;
     }
@@ -173,17 +184,15 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     public ulong? TryNewPoint(ulong layerId, Avalonia.Point position)
     {
         var id = Data.NewPoint(layerId);
-        if (id is ulong markId)
-        {
-            var mark = Data.GetMark(markId);
-            if (mark is null)
-            {
-                Serilog.Log.Error($"Cannot access mark {markId}");
-                return null;
-            }
 
-            mark.SetPointGeo(position.X, position.Y);
+        var mark = Data.GetMark(id);
+        if (mark is null)
+        {
+            Serilog.Log.Error($"Cannot access mark {id}");
+            return null;
         }
+
+        mark.SetPointGeo(position.X, position.Y);
 
         return id;
     }

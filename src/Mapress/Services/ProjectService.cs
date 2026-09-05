@@ -92,7 +92,7 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
 
     private void RegisterDocument(Guid id, Document document)
     {
-        var documentId = DocumentService.Current.Register(new(document));
+        var documentId = DocumentService.Current.Register(new(id, document));
 
         Get(id)!.Documents.Add(documentId);
     }

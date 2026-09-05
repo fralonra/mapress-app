@@ -179,6 +179,10 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
     }
 }
 
+public sealed class ExternalMarkModel(Mark data) : MarkModel(data)
+{
+}
+
 public sealed class LabelMarkModel(Mark data) : MarkModel(data)
 {
 }

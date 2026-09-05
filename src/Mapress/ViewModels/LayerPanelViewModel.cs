@@ -1,6 +1,7 @@
 using System;
 using System.Reactive.Disposables;
 using System.Reactive.Disposables.Fluent;
+using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -14,7 +15,7 @@ public partial class LayerPanelViewModel : ViewModelBase
     public LayerPanelViewModel()
     {
         var vmPipeline = WorkspaceService.Current
-            .WhenAnyValue(x => x.CurrentLayerId)
+            .WhenAnyValue(x => x.CurrentLayer)
             .Subscribe(value =>
             {
                 SubViewModel?.Dispose();
@@ -22,16 +23,15 @@ public partial class LayerPanelViewModel : ViewModelBase
 
                 if (WorkspaceService.Current.CurrentDocumentId is Guid documentId)
                 {
-                    if (value is ulong id)
+                    if (value is LayerModel layer)
                     {
-                        var layer = LayerService.Current.Get(documentId, id);
                         if (layer?.IsRaster() ?? false)
                         {
-                            SubViewModel = new RasterLayerViewModel(documentId, id);
+                            SubViewModel = new RasterLayerViewModel(documentId, layer.Id);
                         }
                         else if (layer?.IsVector() ?? false)
                         {
-                            SubViewModel = new VectorLayerViewModel(documentId, id);
+                            SubViewModel = new VectorLayerViewModel(documentId, layer.Id);
                         }
                     }
                 }

@@ -1,20 +1,19 @@
 use std::sync::Arc;
 
-use mapress_cartographer::resources;
 use parking_lot::RwLock;
 
 use crate::{palette::Palette, symbol_set::SymbolSet};
 
 #[derive(uniffi::Object)]
 pub struct Resources {
-    pub inner: Arc<RwLock<resources::Resources>>,
+    pub inner: Arc<RwLock<mapress_resources::Resources>>,
 }
 
 #[uniffi::export]
 impl Resources {
     #[uniffi::constructor]
     fn new() -> Self {
-        Resources::from(resources::Resources::default())
+        Resources::from(mapress_resources::Resources::default())
     }
 
     fn add_palette(&self, palette: &Palette) {
@@ -26,8 +25,8 @@ impl Resources {
     }
 }
 
-impl From<resources::Resources> for Resources {
-    fn from(value: resources::Resources) -> Self {
+impl From<mapress_resources::Resources> for Resources {
+    fn from(value: mapress_resources::Resources) -> Self {
         Resources {
             inner: Arc::new(RwLock::new(value)),
         }

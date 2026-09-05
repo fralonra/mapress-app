@@ -34,6 +34,9 @@
                                 <DataTemplate DataType="vm:BlockMarkViewModel">
                                     <materialIcons:MaterialIcon Kind="VectorSquare" />
                                 </DataTemplate>
+                                <DataTemplate DataType="vm:ExternalMarkViewModel">
+                                    <materialIcons:MaterialIcon Kind="Image" />
+                                </DataTemplate>
                                 <DataTemplate DataType="vm:LabelMarkViewModel">
                                     <materialIcons:MaterialIcon Kind="FormatText" />
                                 </DataTemplate>

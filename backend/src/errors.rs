@@ -52,6 +52,7 @@ impl From<mapress_mpp::Error> for Error {
     fn from(value: mapress_mpp::Error) -> Self {
         match value {
             mapress_mpp::Error::Binrw(error) => Error::Mpp(format!("{error}")),
+            mapress_mpp::Error::Image(error) => Error::Image(format!("{error}")),
             mapress_mpp::Error::InvalidFileName(path) => {
                 Error::Io(format!("Invalid file name: {path}"))
             }

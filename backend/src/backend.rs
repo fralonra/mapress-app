@@ -10,7 +10,7 @@ use mapress_core::{primitives, vector::mark::MarkId};
 use parking_lot::RwLock;
 
 use crate::{
-    document::Document, errors::Error, hit_test::HitTestResult, primitive::Rect,
+    document::Document, errors::Error, hit_test::HitTestResult, primitive::Rect, project::Project,
     resources::Resources,
 };
 
@@ -32,12 +32,13 @@ impl RustBackend {
 
     fn export_document_to_png(
         &self,
+        project: &Project,
         doc: &Document,
         resource: &Resources,
         viewport: Rect,
         path: String,
     ) -> Result<(), Error> {
-        self.render_document(doc, resource);
+        self.render_document(project, doc, resource);
 
         let Some(buffer) = self.inner.read().backend().snapshot(Some(viewport.into())) else {
             return Err(Error::Image(format!("No underlying pixels read")));
@@ -87,10 +88,14 @@ impl RustBackend {
             .collect::<Vec<HitTestResult>>()
     }
 
-    fn render_document(&self, doc: &Document, resource: &Resources) {
+    fn render_document(&self, project: &Project, doc: &Document, resource: &Resources) {
         let mut catrographer = self.inner.write();
 
-        catrographer.draw(&doc.inner.read(), &resource.inner.read());
+        catrographer.draw(
+            &doc.inner.read(),
+            &project.resource.read(),
+            &resource.inner.read(),
+        );
     }
 
     fn scale(&self, scale: f64) {

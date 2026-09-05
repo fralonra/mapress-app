@@ -22,8 +22,7 @@ public sealed class PointTool : SymbolToolBase
 
     public override bool OnPointerDown(Point position, ToolData data)
     {
-        var workspace = WorkspaceService.Current;
-        var documentId = workspace.CurrentDocumentId;
+        var documentId = WorkspaceService.Current.CurrentDocumentId;
         if (documentId is null)
         {
             return false;

@@ -3,6 +3,7 @@ mod color;
 mod document;
 mod element;
 mod errors;
+mod external;
 mod fill;
 mod font;
 mod gradient;

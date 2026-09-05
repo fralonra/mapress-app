@@ -43,6 +43,7 @@ public abstract partial class SymbolConfigViewModelBase<T> : ToolConfigViewModel
                         .ToCollection()
                         .Subscribe(value =>
                         {
+                            // TODO: handle external marks
                             HasMarkSelected = value.Count > 0;
                         });
                 }

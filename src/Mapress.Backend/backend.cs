@@ -1108,6 +1108,18 @@ static class _UniFFILib {
     
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1156,7 +1168,7 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     void uniffi_backend_fn_method_rustbackend_export_document_to_png(ulong @ptr,ulong @doc,ulong @resource,RustBuffer @viewport,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
+     void uniffi_backend_fn_method_rustbackend_export_document_to_png(ulong @ptr,ulong @project,ulong @doc,ulong @resource,RustBuffer @viewport,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -1211,7 +1223,7 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     void uniffi_backend_fn_method_rustbackend_render_document(ulong @ptr,ulong @doc,ulong @resource,ref UniffiRustCallStatus _uniffi_out_err
+     void uniffi_backend_fn_method_rustbackend_render_document(ulong @ptr,ulong @project,ulong @doc,ulong @resource,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -1388,6 +1400,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ulong uniffi_backend_fn_method_document_new_block(ulong @ptr,ulong @layerId,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_backend_fn_method_document_new_external(ulong @ptr,ulong @layerId,RustBuffer @external,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -2399,6 +2422,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     sbyte uniffi_backend_fn_method_mark_is_external(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      sbyte uniffi_backend_fn_method_mark_is_label(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -2784,6 +2818,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     RustBuffer uniffi_backend_fn_method_project_load_external_image(ulong @ptr,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ulong uniffi_backend_fn_method_project_new_document(ulong @ptr,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -2806,17 +2851,6 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     void uniffi_backend_fn_method_project_save(ulong @ptr,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-    #if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
      void uniffi_backend_fn_method_project_set_author(ulong @ptr,RustBuffer @author,ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -2829,6 +2863,50 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_project_set_name(ulong @ptr,RustBuffer @name,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_backend_fn_clone_resourcemanager(ulong @handle,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_free_resourcemanager(ulong @handle,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ulong uniffi_backend_fn_constructor_resourcemanager_new(ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     RustBuffer uniffi_backend_fn_method_resourcemanager_load_external_image(ulong @ptr,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3291,6 +3369,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ulong uniffi_backend_fn_func_load_project(RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_func_save_project(ulong @project,RustBuffer @path,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -3906,6 +3995,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_func_save_project(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_func_load_symbol_set(
     );
 
@@ -4127,6 +4227,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_checksum_method_document_new_block(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_document_new_external(
     );
 
     #if NET8_0_OR_GREATER
@@ -4984,6 +5095,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_mark_is_external(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_mark_is_label(
     );
 
@@ -5281,6 +5403,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_project_load_external_image(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_project_new_document(
     );
 
@@ -5303,17 +5436,6 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     ushort uniffi_backend_checksum_method_project_save(
-    );
-
-    #if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
      ushort uniffi_backend_checksum_method_project_set_author(
     );
 
@@ -5326,6 +5448,17 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_checksum_method_project_set_name(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     ushort uniffi_backend_checksum_method_resourcemanager_load_external_image(
     );
 
     #if NET8_0_OR_GREATER
@@ -5721,6 +5854,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_constructor_resourcemanager_new(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_constructor_resources_new(
     );
 
@@ -5768,6 +5912,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_func_save_project();
+            if (checksum != 62634) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_func_save_project` checksum `62634`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_func_load_symbol_set();
             if (checksum != 33451) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_func_load_symbol_set` checksum `33451`, library returned `{checksum}`");
@@ -5775,8 +5925,8 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_export_document_to_png();
-            if (checksum != 20063) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_export_document_to_png` checksum `20063`, library returned `{checksum}`");
+            if (checksum != 41582) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_export_document_to_png` checksum `41582`, library returned `{checksum}`");
             }
         }
         {
@@ -5805,8 +5955,8 @@ static class _UniFFILib {
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_render_document();
-            if (checksum != 20654) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_render_document` checksum `20654`, library returned `{checksum}`");
+            if (checksum != 45802) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_render_document` checksum `45802`, library returned `{checksum}`");
             }
         }
         {
@@ -5891,6 +6041,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_new_block();
             if (checksum != 23753) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_new_block` checksum `23753`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_new_external();
+            if (checksum != 945) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_new_external` checksum `945`, library returned `{checksum}`");
             }
         }
         {
@@ -6356,6 +6512,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_is_external();
+            if (checksum != 58761) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_is_external` checksum `58761`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_mark_is_label();
             if (checksum != 48273) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_mark_is_label` checksum `48273`, library returned `{checksum}`");
@@ -6518,6 +6680,12 @@ static class _UniFFILib {
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_project_load_external_image();
+            if (checksum != 50653) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_project_load_external_image` checksum `50653`, library returned `{checksum}`");
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_project_new_document();
             if (checksum != 7532) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_project_new_document` checksum `7532`, library returned `{checksum}`");
@@ -6530,12 +6698,6 @@ static class _UniFFILib {
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_project_save();
-            if (checksum != 61420) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_project_save` checksum `61420`, library returned `{checksum}`");
-            }
-        }
-        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_project_set_author();
             if (checksum != 35358) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_project_set_author` checksum `35358`, library returned `{checksum}`");
@@ -6545,6 +6707,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_project_set_name();
             if (checksum != 5917) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_project_set_name` checksum `5917`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_resourcemanager_load_external_image();
+            if (checksum != 426) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_resourcemanager_load_external_image` checksum `426`, library returned `{checksum}`");
             }
         }
         {
@@ -6755,6 +6923,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_constructor_project_new();
             if (checksum != 27065) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_constructor_project_new` checksum `27065`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_constructor_resourcemanager_new();
+            if (checksum != 65361) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_constructor_resourcemanager_new` checksum `65361`, library returned `{checksum}`");
             }
         }
         {
@@ -7180,6 +7354,8 @@ public interface IDocument {
     /// <exception cref="Exception"></exception>
     ulong NewBlock(ulong @layerId);
     /// <exception cref="Exception"></exception>
+    ulong NewExternal(ulong @layerId, External @external);
+    /// <exception cref="Exception"></exception>
     ulong NewLabel(ulong @layerId);
     /// <exception cref="Exception"></exception>
     ulong NewLayerRaster();
@@ -7371,6 +7547,15 @@ public class Document : IDocument, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_document_new_block(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@layerId), ref _status)
+)));
+    }
+    
+    
+    /// <exception cref="Exception"></exception>
+    public ulong NewExternal(ulong @layerId, External @external) {
+        return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_document_new_external(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@layerId), FfiConverterTypeExternal.INSTANCE.Lower(@external), ref _status)
 )));
     }
     
@@ -8461,6 +8646,7 @@ public interface IMark {
     /// <exception cref="Exception"></exception>
     void InsertBlockInterior(ulong @index, Point[] @interior);
     bool IsBlock();
+    bool IsExternal();
     bool IsLabel();
     bool IsLine();
     bool IsPoint();
@@ -8689,6 +8875,14 @@ public class Mark : IMark, IDisposable {
         return CallWithPointer(thisPtr => FfiConverterBoolean.INSTANCE.Lift(
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_mark_is_block(thisPtr,  ref _status)
+)));
+    }
+    
+    
+    public bool IsExternal() {
+        return CallWithPointer(thisPtr => FfiConverterBoolean.INSTANCE.Lift(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_mark_is_external(thisPtr,  ref _status)
 )));
     }
     
@@ -9329,11 +9523,11 @@ public interface IProject {
     Document[] GetDocuments();
     string GetName();
     /// <exception cref="Exception"></exception>
+    External LoadExternalImage(string @path);
+    /// <exception cref="Exception"></exception>
     ulong NewDocument();
     /// <exception cref="Exception"></exception>
     void RemoveDocument(ulong @index);
-    /// <exception cref="Exception"></exception>
-    void Save(string @path);
     void SetAuthor(string? @author);
     void SetName(string @name);
 }
@@ -9473,6 +9667,15 @@ public class Project : IProject, IDisposable {
     
     
     /// <exception cref="Exception"></exception>
+    public External LoadExternalImage(string @path) {
+        return CallWithPointer(thisPtr => FfiConverterTypeExternal.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_project_load_external_image(thisPtr, FfiConverterString.INSTANCE.Lower(@path), ref _status)
+)));
+    }
+    
+    
+    /// <exception cref="Exception"></exception>
     public ulong NewDocument() {
         return CallWithPointer(thisPtr => FfiConverterUInt64.INSTANCE.Lift(
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
@@ -9486,16 +9689,6 @@ public class Project : IProject, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_project_remove_document(thisPtr, FfiConverterUInt64.INSTANCE.Lower(@index), ref _status)
-));
-    }
-    
-    
-    
-    /// <exception cref="Exception"></exception>
-    public void Save(string @path) {
-        CallWithPointer(thisPtr =>
-    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_project_save(thisPtr, FfiConverterString.INSTANCE.Lower(@path), ref _status)
 ));
     }
     
@@ -9543,6 +9736,143 @@ class FfiConverterTypeProject: FfiConverter<Project, ulong> {
     }
 
     public override void Write(Project value, BigEndianStream stream) {
+        stream.WriteULong(Lower(value));
+    }
+}
+
+
+
+public interface IResourceManager {
+    /// <exception cref="Exception"></exception>
+    External LoadExternalImage(string @path);
+}
+public class ResourceManager : IResourceManager, IDisposable {
+    protected ulong pointer;
+    private int _wasDestroyed = 0;
+    private long _callCounter = 1;
+
+    public ResourceManager(ulong pointer) {
+        this.pointer = pointer;
+    }
+
+    ~ResourceManager() {
+        Destroy();
+    }
+    public ResourceManager() :
+        this(
+    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_constructor_resourcemanager_new( ref _status)
+)) {}
+
+    protected void FreeRustArcPtr() {
+        _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            _UniFFILib.uniffi_backend_fn_free_resourcemanager(this.pointer, ref status);
+        });
+    }
+
+    protected ulong CloneRustArcPtr() {
+        return _UniffiHelpers.RustCall((ref UniffiRustCallStatus status) => {
+            return _UniFFILib.uniffi_backend_fn_clone_resourcemanager(this.pointer, ref status);
+        });
+    }
+
+    public void Destroy()
+    {
+        // Only allow a single call to this method.
+        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
+        {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (Interlocked.Decrement(ref _callCounter) == 0)
+            {
+                FreeRustArcPtr();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        Destroy();
+        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
+    }
+
+    private void IncrementCallCounter() 
+    {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        long count;
+        do
+        {
+            count = Interlocked.Read(ref _callCounter);
+            if (count == 0L) throw new System.ObjectDisposedException(String.Format("'{0}' object has already been destroyed", this.GetType().Name));
+            if (count == long.MaxValue) throw new System.OverflowException(String.Format("'{0}' call counter would overflow", this.GetType().Name));
+
+        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
+    }
+
+    private void DecrementCallCounter() 
+    {
+        // This decrement always matches the increment we performed above.
+        if (Interlocked.Decrement(ref _callCounter) == 0) {
+            FreeRustArcPtr();
+        }
+    }
+
+    internal void CallWithPointer(Action<ulong> action)
+    {
+        IncrementCallCounter();
+        try {
+            action(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    internal T CallWithPointer<T>(Func<ulong, T> func)
+    {   
+        IncrementCallCounter();
+        try {
+            return func(CloneRustArcPtr());
+        }
+        finally {
+            DecrementCallCounter();
+        }
+    }
+
+    
+    /// <exception cref="Exception"></exception>
+    public External LoadExternalImage(string @path) {
+        return CallWithPointer(thisPtr => FfiConverterTypeExternal.INSTANCE.Lift(
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_resourcemanager_load_external_image(thisPtr, FfiConverterString.INSTANCE.Lower(@path), ref _status)
+)));
+    }
+    
+    
+
+    
+}
+class FfiConverterTypeResourceManager: FfiConverter<ResourceManager, ulong> {
+    public static FfiConverterTypeResourceManager INSTANCE = new FfiConverterTypeResourceManager();
+
+
+    public override ulong Lower(ResourceManager value) {
+        return value.CallWithPointer(thisPtr => thisPtr);
+    }
+
+    public override ResourceManager Lift(ulong value) {
+        return new ResourceManager(value);
+    }
+
+    public override ResourceManager Read(BigEndianStream stream) {
+        return Lift(stream.ReadULong());
+    }
+
+    public override int AllocationSize(ResourceManager value) {
+        return 8;
+    }
+
+    public override void Write(ResourceManager value, BigEndianStream stream) {
         stream.WriteULong(Lower(value));
     }
 }
@@ -9697,12 +10027,12 @@ class FfiConverterTypeResources: FfiConverter<Resources, ulong> {
 
 public interface IRustBackend {
     /// <exception cref="Exception"></exception>
-    void ExportDocumentToPng(Document @doc, Resources @resource, Rect @viewport, string @path);
+    void ExportDocumentToPng(Project @project, Document @doc, Resources @resource, Rect @viewport, string @path);
     Rect GetBoundingBox(ulong @markId);
     Rect GetBoundingBoxMany(ulong[] @markIds);
     HitTestResult? HitTest(double @x, double @y);
     HitTestResult[] HitTestMany(double @x1, double @y1, double @x2, double @y2);
-    void RenderDocument(Document @doc, Resources @resource);
+    void RenderDocument(Project @project, Document @doc, Resources @resource);
     void Scale(double @scale);
     void SetPivot(double @x, double @y);
     byte[]? Snapshot(Rect @viewport);
@@ -9803,10 +10133,10 @@ public class RustBackend : IRustBackend, IDisposable {
 
     
     /// <exception cref="Exception"></exception>
-    public void ExportDocumentToPng(Document @doc, Resources @resource, Rect @viewport, string @path) {
+    public void ExportDocumentToPng(Project @project, Document @doc, Resources @resource, Rect @viewport, string @path) {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_rustbackend_export_document_to_png(thisPtr, FfiConverterTypeDocument.INSTANCE.Lower(@doc), FfiConverterTypeResources.INSTANCE.Lower(@resource), FfiConverterTypeRect.INSTANCE.Lower(@viewport), FfiConverterString.INSTANCE.Lower(@path), ref _status)
+    _UniFFILib.uniffi_backend_fn_method_rustbackend_export_document_to_png(thisPtr, FfiConverterTypeProject.INSTANCE.Lower(@project), FfiConverterTypeDocument.INSTANCE.Lower(@doc), FfiConverterTypeResources.INSTANCE.Lower(@resource), FfiConverterTypeRect.INSTANCE.Lower(@viewport), FfiConverterString.INSTANCE.Lower(@path), ref _status)
 ));
     }
     
@@ -9844,10 +10174,10 @@ public class RustBackend : IRustBackend, IDisposable {
     }
     
     
-    public void RenderDocument(Document @doc, Resources @resource) {
+    public void RenderDocument(Project @project, Document @doc, Resources @resource) {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_rustbackend_render_document(thisPtr, FfiConverterTypeDocument.INSTANCE.Lower(@doc), FfiConverterTypeResources.INSTANCE.Lower(@resource), ref _status)
+    _UniFFILib.uniffi_backend_fn_method_rustbackend_render_document(thisPtr, FfiConverterTypeProject.INSTANCE.Lower(@project), FfiConverterTypeDocument.INSTANCE.Lower(@doc), FfiConverterTypeResources.INSTANCE.Lower(@resource), ref _status)
 ));
     }
     
@@ -10517,6 +10847,36 @@ class FfiConverterTypeColor: FfiConverterRustBuffer<Color> {
 
 
 
+public record External (
+    string Id, 
+    ExternalType Ty
+) {
+}
+
+class FfiConverterTypeExternal: FfiConverterRustBuffer<External> {
+    public static FfiConverterTypeExternal INSTANCE = new FfiConverterTypeExternal();
+
+    public override External Read(BigEndianStream stream) {
+        return new External(
+            Id: FfiConverterString.INSTANCE.Read(stream),
+            Ty: FfiConverterTypeExternalType.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(External value) {
+        return 0
+            + FfiConverterString.INSTANCE.AllocationSize(value.Id)
+            + FfiConverterTypeExternalType.INSTANCE.AllocationSize(value.Ty);
+    }
+
+    public override void Write(External value, BigEndianStream stream) {
+            FfiConverterString.INSTANCE.Write(value.Id, stream);
+            FfiConverterTypeExternalType.INSTANCE.Write(value.Ty, stream);
+    }
+}
+
+
+
 public record HitTestResult (
     ulong Mark, 
     Rect Bounds
@@ -11172,6 +11532,59 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
         }
     }
 }
+
+
+
+
+
+public record ExternalType {
+    
+    public record Image (
+        Point V1
+    ) : ExternalType {}
+    
+
+    
+}
+
+class FfiConverterTypeExternalType : FfiConverterRustBuffer<ExternalType>{
+    public static FfiConverterRustBuffer<ExternalType> INSTANCE = new FfiConverterTypeExternalType();
+
+    public override ExternalType Read(BigEndianStream stream) {
+        var value = stream.ReadInt();
+        switch (value) {
+            case 1:
+                return new ExternalType.Image(
+                    FfiConverterTypePoint.INSTANCE.Read(stream)
+                );
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeExternalType.Read()", value));
+        }
+    }
+
+    public override int AllocationSize(ExternalType value) {
+        switch (value) {
+            case ExternalType.Image variant_value:
+                return 4
+                    + FfiConverterTypePoint.INSTANCE.AllocationSize(variant_value.V1);
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeExternalType.AllocationSize()", value));
+        }
+    }
+
+    public override void Write(ExternalType value, BigEndianStream stream) {
+        switch (value) {
+            case ExternalType.Image variant_value:
+                stream.WriteInt(1);
+                FfiConverterTypePoint.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            default:
+                throw new InternalException(String.Format("invalid enum value '{0}' in FfiConverterTypeExternalType.Write()", value));
+        }
+    }
+}
+
+
 
 
 
@@ -12654,6 +13067,15 @@ public static class BackendMethods {
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_func_load_project(FfiConverterString.INSTANCE.Lower(@path), ref _status)
 ));
+    }
+
+
+    /// <exception cref="Exception"></exception>
+    public static void SaveProject(Project @project, string @path) {
+        
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_func_save_project(FfiConverterTypeProject.INSTANCE.Lower(@project), FfiConverterString.INSTANCE.Lower(@path), ref _status)
+);
     }
 
 

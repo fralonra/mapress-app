@@ -112,8 +112,9 @@ public partial class LabelViewModel : ViewModelBase
     private readonly ulong _markId;
     private readonly LabelStyle? _symbolStyle;
 
+    private readonly LabelModel _data;
+
     private ModifyLabelAction? _action;
-    private LabelModel _data;
     private bool _syncAction = false;
     private bool _syncModel = false;
 

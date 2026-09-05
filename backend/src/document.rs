@@ -5,11 +5,11 @@ use mapress_core::{
     document,
     layer::{self, LayerData, LayerId},
     primitives,
-    vector::mark::{self, Label, MarkId},
+    vector::mark::{self, ExternalId, Label, MarkId},
 };
 use parking_lot::RwLock;
 
-use crate::{errors::Error, layer::Layer, mark::Mark};
+use crate::{errors::Error, external::External, layer::Layer, mark::Mark};
 
 #[derive(uniffi::Object)]
 pub struct Document {
@@ -185,6 +185,45 @@ impl Document {
                 Arc::new(RwLock::new(mark::Mark::new_block(
                     id,
                     primitives::Polygon::empty(),
+                ))),
+            )
+            .is_some()
+        {
+            unreachable!()
+        }
+
+        if self.mark_layer_map.write().insert(id, layer_id).is_some() {
+            unreachable!()
+        }
+
+        Ok(id)
+    }
+
+    fn new_external(&self, layer_id: LayerId, external: External) -> Result<MarkId, Error> {
+        let document = self.inner.read();
+        let Some(layer) = document.layers.get(&layer_id) else {
+            return Err(Error::InvalidLayerId(layer_id));
+        };
+
+        let LayerData::Vector(data) = &mut layer.write().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        let Ok(external_id) = ExternalId::parse_str(&external.id) else {
+            return Err(Error::InvalidUuid(external.id));
+        };
+
+        let id = self.mark_id_factory.write().next()?;
+        if data
+            .marks
+            .insert(
+                id,
+                Arc::new(RwLock::new(mark::Mark::new_external(
+                    id,
+                    mark::External {
+                        id: external_id,
+                        ty: external.ty.into(),
+                    },
                 ))),
             )
             .is_some()

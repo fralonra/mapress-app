@@ -4,11 +4,10 @@ use mapress_core::{
     primitives,
     vector::{
         mark::{self, MarkData, MarkId},
-        symbol::{SymbolId, SymbolRef},
+        symbol::{SymbolId, SymbolRef, SymbolSetId},
     },
 };
 use parking_lot::RwLock;
-use uuid::Uuid;
 
 use crate::{errors::Error, label::Label, primitive::Point};
 
@@ -122,6 +121,7 @@ impl Mark {
             MarkData::Label(label) => Some(label.clone()),
             MarkData::Line { label, .. } => label.clone(),
             MarkData::Point { label, .. } => label.clone(),
+            _ => None,
         };
 
         label.map(|label| Arc::new(Label::from(label)))
@@ -203,6 +203,10 @@ impl Mark {
 
     fn is_block(&self) -> bool {
         self.inner.read().is_block()
+    }
+
+    fn is_external(&self) -> bool {
+        self.inner.read().is_external()
     }
 
     fn is_label(&self) -> bool {
@@ -323,7 +327,7 @@ impl Mark {
             return Err(Error::UnmatchedMarkType);
         }
 
-        let Ok(symbol_set_id) = Uuid::parse_str(&symbol_set_id) else {
+        let Ok(symbol_set_id) = SymbolSetId::parse_str(&symbol_set_id) else {
             return Err(Error::InvalidUuid(symbol_set_id));
         };
 

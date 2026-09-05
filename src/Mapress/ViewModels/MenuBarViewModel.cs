@@ -1,5 +1,7 @@
 using System;
 using System.Reactive.Disposables.Fluent;
+using Avalonia.Platform.Storage;
+using Mapress.Actions;
 using Mapress.Services;
 using Mapress.Views;
 using ReactiveUI;
@@ -10,20 +12,90 @@ namespace Mapress.ViewModels;
 public partial class MenuBarViewModel : ViewModelBase
 {
     private readonly IObservable<bool> _hasActivedDocumentFlag;
+    private readonly IObservable<bool> _isVectorLayerFlag;
 
     public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
 
-    [Reactive] private bool _isGridVisible;
     [Reactive] private bool _hasActivedDocument;
+    [Reactive] private bool _isGridVisible;
+    [Reactive] private bool _isVectorLayer;
 
     public MenuBarViewModel()
     {
         _hasActivedDocumentFlag = this.WhenAnyValue(x => x.HasActivedDocument, (bool value) => value);
+        _isVectorLayerFlag = this.WhenAnyValue(x => x.IsVectorLayer, (bool value) => value);
 
         var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value => HasActivedDocument = value is not null);
-        this.WhenActivated(d => documentPipeline.DisposeWith(d));
+        var layerPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentLayer)
+            .Subscribe(value => IsVectorLayer = value?.IsVector() ?? false);
+        this.WhenActivated(d =>
+        {
+            documentPipeline.DisposeWith(d);
+            layerPipeline.DisposeWith(d);
+        });
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_isVectorLayerFlag))]
+    private async void AddExternalImage()
+    {
+        var storage = LifetimeService.Current.MainWindow?.StorageProvider;
+        if (storage is null)
+        {
+            return;
+        }
+
+        var workspace = WorkspaceService.Current;
+        var project = workspace.CurrentProject;
+        if (project is null)
+        {
+            return;
+        }
+
+        var documentId = workspace.CurrentDocumentId;
+        if (documentId is null)
+        {
+            return;
+        }
+
+        var layer = workspace.CurrentLayer;
+        if (layer is null || !layer.IsVector())
+        {
+            return;
+        }
+
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Open an image",
+            FileTypeFilter = [FilePickerFileTypes.ImageAll]
+        });
+
+        if (files is not null && files.Count > 0)
+        {
+            var path = files[0].Path.LocalPath;
+            if (path is not null)
+            {
+                try
+                {
+                    var external = project.TryLoadExternalImage(path);
+
+                    var action = new ExternalAction("Add external image")
+                    {
+                        DocumentId = (Guid)documentId,
+                        LayerId = layer.Id,
+                        External = external
+                    };
+
+                    ActionService.Current?.ExecuteCommand(action);
+                }
+                catch (Backend.Exception ex)
+                {
+                    Serilog.Log.Error($"Failed to load external image from {path}: {ex}");
+                }
+            }
+        }
     }
 
     [ReactiveCommand]

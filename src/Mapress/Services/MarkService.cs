@@ -52,6 +52,10 @@ public sealed class MarkService
         {
             model = new BlockMarkModel(mark);
         }
+        else if (mark.IsExternal())
+        {
+            model = new ExternalMarkModel(mark);
+        }
         else if (mark.IsLabel())
         {
             model = new LabelMarkModel(mark);

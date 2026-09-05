@@ -169,6 +169,10 @@ public sealed partial class BlockMarkViewModel(BlockMarkModel data) : MarkViewMo
     }
 }
 
+public sealed partial class ExternalMarkViewModel(ExternalMarkModel data) : MarkViewModel(data)
+{
+}
+
 public sealed partial class LabelMarkViewModel(LabelMarkModel data) : MarkViewModel(data)
 {
 }

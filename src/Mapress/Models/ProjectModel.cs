@@ -48,12 +48,6 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
         }
     }
 
-    /// <exception cref="Backend.Exception"></exception>
-    public Document? TryGetDocument(ulong index)
-    {
-        return Data.GetDocument(index);
-    }
-
     public ulong GetDocumentCount()
     {
         return Data.GetDocumentCount();
@@ -65,7 +59,19 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public ulong? TryNewDocument()
+    public Document TryGetDocument(ulong index)
+    {
+        return Data.GetDocument(index);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public External TryLoadExternalImage(string path)
+    {
+        return Data.LoadExternalImage(path);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong TryNewDocument()
     {
         return Data.NewDocument();
     }
@@ -79,6 +85,6 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public void TrySave(string path)
     {
-        Data.Save(path);
+        BackendMethods.SaveProject(Data, path);
     }
 }

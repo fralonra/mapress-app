@@ -189,6 +189,10 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                     {
                         return (MarkViewModel)new BlockMarkViewModel(block);
                     }
+                    if (mark is ExternalMarkModel external)
+                    {
+                        return new ExternalMarkViewModel(external);
+                    }
                     if (mark is LabelMarkModel label)
                     {
                         return new LabelMarkViewModel(label);
