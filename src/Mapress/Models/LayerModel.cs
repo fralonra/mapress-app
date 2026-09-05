@@ -103,7 +103,7 @@ public sealed class RasterLayerModel(
     public bool Rational { get; set; } = false;
 
     /// <exception cref="Backend.Exception"></exception>
-    public VecRaw? TryRasterRaw()
+    public VecRaw TryRasterRaw()
     {
         return Data.GetRaster();
     }

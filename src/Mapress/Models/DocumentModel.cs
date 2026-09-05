@@ -80,13 +80,13 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     }
 
     /// <exception cref="Exception"></exception>
-    public Layer? TryGetLayer(ulong id)
+    public Layer TryGetLayer(ulong id)
     {
         return Data.GetLayer(id);
     }
 
     /// <exception cref="Exception"></exception>
-    public Mark? TryGetMark(ulong id)
+    public Mark TryGetMark(ulong id)
     {
         return Data.GetMark(id);
     }
@@ -98,13 +98,13 @@ public sealed class DocumentModel(Document data) : NotifyPropChanged
     }
 
     /// <exception cref="Exception"></exception>
-    public ulong? TryNewLayerRaster()
+    public ulong TryNewLayerRaster()
     {
         return Data.NewLayerRaster();
     }
 
     /// <exception cref="Exception"></exception>
-    public ulong? TryNewLayerVector()
+    public ulong TryNewLayerVector()
     {
         return Data.NewLayerVector();
     }

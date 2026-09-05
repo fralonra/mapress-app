@@ -21,9 +21,7 @@ public sealed class PointAction(string label) : ActionBase(label)
         _markId = document.TryNewPoint(LayerId, Position) ??
             throw new ApplicationException("Failed to add new point mark");
 
-        var mark = document.TryGetMark((ulong)_markId) ??
-            throw new ApplicationException($"Cannot find point mark {_markId}");
-
+        var mark = document.TryGetMark((ulong)_markId);
         if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)
         {
             mark.SetSymbolRef(symbolSet.ToString(), symbol);

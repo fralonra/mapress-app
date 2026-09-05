@@ -12,6 +12,7 @@ public sealed class AddLayerAction(string label) : ActionBase(label)
 
     public override void Execute()
     {
+        // TODO: Just panic
         if (IsRaster)
         {
             LayerId = DocumentService.Current.TryNewLayerRaster(DocumentId);

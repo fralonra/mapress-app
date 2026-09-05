@@ -41,8 +41,8 @@ public partial class ToolBoxViewModel : ViewModelBase
         _tools = new(
         [
             new ToolBoxToolViewModel(new ZoomTool()),
-            new ToolBoxToolViewModel(new SelectTool()),
             new ToolBoxSeparatorViewModel(),
+            new ToolBoxToolViewModel(new SelectTool()),
             new ToolBoxToolViewModel(new NodeTool()),
             new ToolBoxToolViewModel(new PointTool()),
             new ToolBoxToolViewModel(new LineTool()),

@@ -76,7 +76,7 @@ public sealed class SymbolModel : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public BlockElement? TryGetBlock(ulong index)
+    public BlockElement TryGetBlock(ulong index)
     {
         return Data.GetBlockElement(index);
     }
@@ -88,7 +88,7 @@ public sealed class SymbolModel : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>    
-    public LineElement? TryGetLine(ulong index)
+    public LineElement TryGetLine(ulong index)
     {
         return Data.GetLineElement(index);
     }
@@ -100,7 +100,7 @@ public sealed class SymbolModel : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public PointElement? TryGetPoint(ulong index)
+    public PointElement TryGetPoint(ulong index)
     {
         return Data.GetPointElement(index);
     }

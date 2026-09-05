@@ -48,19 +48,17 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
 
         try
         {
-            var idx = project.TryNewDocument();
-            if (idx is ulong index)
-            {
-                var document = project.TryGetDocument(index)!;
-                document.SetName("Untitled Document");
-                document.SetWidth(SettingService.Current.AppSettings.DocumentWidth);
-                document.SetHeight(SettingService.Current.AppSettings.DocumentHeight);
+            var index = project.TryNewDocument();
 
-                var documentId = DocumentService.Current.Register(new(document));
-                Get(id)!.Documents.Add(documentId);
+            var document = project.TryGetDocument(index);
+            document.SetName("Untitled Document");
+            document.SetWidth(SettingService.Current.AppSettings.DocumentWidth);
+            document.SetHeight(SettingService.Current.AppSettings.DocumentHeight);
 
-                return documentId;
-            }
+            var documentId = DocumentService.Current.Register(new(id, document));
+            Get(id)!.Documents.Add(documentId);
+
+            return documentId;
         }
         catch (Backend.Exception ex)
         {

@@ -85,37 +85,29 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public ulong? TryNewLayerRaster(Guid documentId)
+    public ulong TryNewLayerRaster(Guid documentId)
     {
         var document = Get(documentId)!;
 
         var id = document.TryNewLayerRaster();
-        if (id is ulong layerId)
-        {
-            var layer = document.TryGetLayer(layerId)!;
-            layer.SetName($"Layer {layerId}");
-            RegisterLayer(documentId, layer);
-            return id;
-        }
 
-        return null;
+        var layer = document.TryGetLayer(id);
+        layer.SetName($"Layer {id}");
+        RegisterLayer(documentId, layer);
+        return id;
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public ulong? TryNewLayerVector(Guid documentId)
+    public ulong TryNewLayerVector(Guid documentId)
     {
         var document = Get(documentId)!;
 
         var id = document.TryNewLayerVector();
-        if (id is ulong layerId)
-        {
-            var layer = document.TryGetLayer(layerId)!;
-            layer.SetName($"Layer {layerId}");
-            RegisterLayer(documentId, layer);
-            return id;
-        }
 
-        return null;
+        var layer = document.TryGetLayer(id);
+        layer.SetName($"Layer {id}");
+        RegisterLayer(documentId, layer);
+        return id;
     }
 
     /// <exception cref="Backend.Exception"></exception>

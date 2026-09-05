@@ -37,9 +37,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
             MarkId = document.TryNewBlock(layerId, []) ??
                 throw new ApplicationException("Failed to add new block mark");
 
-            _mark = document.TryGetMark((ulong)MarkId) ??
-                throw new ApplicationException($"Cannot find block mark {MarkId}");
-
+            _mark = document.TryGetMark((ulong)MarkId);
             if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)
             {
                 _mark?.SetSymbolRef(symbolSet.ToString(), symbol);

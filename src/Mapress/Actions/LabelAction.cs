@@ -21,9 +21,7 @@ public sealed class LabelAction(string label) : ActionBase(label)
         _markId = document.TryNewLabel(LayerId, Text, Fill, Position) ??
             throw new ApplicationException("Failed to add new label mark");
 
-        var mark = document.TryGetMark((ulong)_markId) ??
-            throw new ApplicationException($"Cannot find label mark {_markId}");
-
+        var mark = document.TryGetMark((ulong)_markId);
         mark.GetLabel()!.SetPosition(Position);
 
         LayerService.Current.RegisterMark(DocumentId, LayerId, mark);
