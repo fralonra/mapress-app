@@ -44,7 +44,11 @@ public sealed partial class BucketFillTool : ToolBase
         var points = new Queue<Point>([position]);
         var visited = new HashSet<Point>();
 
-        var origin = buffer[(int)position.Y * data.Raster.Width + (int)position.X];
+        var document = DocumentService.Current.Get(data.Raster.DocumentId)!;
+        var width = document.Width;
+        var height = document.Height;
+
+        var origin = buffer[(int)position.Y * width + (int)position.X];
 
         while (points.Count > 0)
         {
@@ -56,7 +60,7 @@ public sealed partial class BucketFillTool : ToolBase
 
             visited.Add(point);
 
-            var index = (int)point.Y * data.Raster.Width + (int)point.X;
+            var index = (int)point.Y * width + (int)point.X;
             var value = buffer[index];
             if (Math.Abs(value - origin) <= Threshole)
             {
@@ -77,12 +81,12 @@ public sealed partial class BucketFillTool : ToolBase
                     var nextPoint = new Point(point.X, point.Y - 1);
                     points.Enqueue(nextPoint);
                 }
-                if (point.X < data.Raster.Width - 1)
+                if (point.X < width - 1)
                 {
                     var nextPoint = new Point(point.X + 1, point.Y);
                     points.Enqueue(nextPoint);
                 }
-                if (point.Y < data.Raster.Height - 1)
+                if (point.Y < height - 1)
                 {
                     var nextPoint = new Point(point.X, point.Y + 1);
                     points.Enqueue(nextPoint);

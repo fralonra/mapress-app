@@ -5,11 +5,13 @@ using Mapress.Common;
 
 namespace Mapress.Models;
 
-public abstract class LayerModel(Layer data) : NotifyPropChanged
+public abstract class LayerModel(Guid documentId, Layer data) : NotifyPropChanged
 {
     public Layer Data { get; } = data;
 
     public ulong Id => Data.GetId();
+    public Guid DocumentId { get; } = documentId;
+
     public string Name
     {
         get => Data.GetName();
@@ -71,14 +73,13 @@ public abstract class LayerModel(Layer data) : NotifyPropChanged
 }
 
 public sealed class RasterLayerModel(
-    ushort width,
-    ushort height,
+    Guid documentId,
     Layer data
-) : LayerModel(data)
+) : LayerModel(
+    documentId,
+    data
+)
 {
-    public ushort Width { get; } = width;
-    public ushort Height { get; } = height;
-
     public Guid? PaletteId
     {
         get
@@ -115,7 +116,13 @@ public sealed class RasterLayerModel(
     }
 }
 
-public sealed class VectorLayerModel(Layer data) : LayerModel(data)
+public sealed class VectorLayerModel(
+    Guid documentId,
+    Layer data
+) : LayerModel(
+    documentId,
+    data
+)
 {
     public ObservableCollection<ulong> Marks { get; } = [];
 

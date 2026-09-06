@@ -28,6 +28,9 @@ public abstract partial class BrushToolBase<T>(
 {
     private Backend.VecRaw? _raw;
 
+    private ushort _width;
+    private ushort _height;
+
     private Point? _lastMousePosition;
     private HashSet<Point> _visitedPoints = [];
 
@@ -85,6 +88,10 @@ public abstract partial class BrushToolBase<T>(
             return false;
         }
 
+        var document = DocumentService.Current.Get(data.Raster.DocumentId)!;
+        _width = document.Width;
+        _height = document.Height;
+
         _action = NewAction(_raw);
 
         var buffer = Utils.GenerateSpan(_raw);
@@ -113,13 +120,10 @@ public abstract partial class BrushToolBase<T>(
         var lastPosition = _lastMousePosition.Value;
         var halfSize = Size * 0.5;
 
-        var width = data.Width;
-        var height = data.Height;
-
         var minX = (int)Math.Max(0, Math.Min(lastPosition.X, position.X) - halfSize);
-        var maxX = (int)Math.Min(width - 1, Math.Max(lastPosition.X, position.X) + halfSize);
+        var maxX = (int)Math.Min(_width - 1, Math.Max(lastPosition.X, position.X) + halfSize);
         var minY = (int)Math.Max(0, Math.Min(lastPosition.Y, position.Y) - halfSize);
-        var maxY = (int)Math.Min(height - 1, Math.Max(lastPosition.Y, position.Y) + halfSize);
+        var maxY = (int)Math.Min(_height - 1, Math.Max(lastPosition.Y, position.Y) + halfSize);
 
         var segmentA = new Vector2((float)lastPosition.X, (float)lastPosition.Y);
         var segmentB = new Vector2((float)position.X, (float)position.Y);
@@ -130,7 +134,7 @@ public abstract partial class BrushToolBase<T>(
             {
                 for (var y = minY; y <= maxY; y++)
                 {
-                    PreCompute(buffer, y * width + x);
+                    PreCompute(buffer, y * _width + x);
                 }
             }
         }
@@ -158,7 +162,7 @@ public abstract partial class BrushToolBase<T>(
                 var relativePosition = new Vector2((float)(dx / Size), (float)(dy / Size)
                 );
                 var force = Brush.Force(relativePosition);
-                var index = y * width + x;
+                var index = y * _width + x;
 
                 var diff = Plot(buffer, index, force);
                 if (diff == 0)

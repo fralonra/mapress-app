@@ -24,12 +24,11 @@ public sealed class LayerService
         LayerModel model;
         if (data.IsRaster())
         {
-            var document = DocumentService.Current.Get(documentId)!;
-            model = new RasterLayerModel(document.Width, document.Height, data);
+            model = new RasterLayerModel(documentId, data);
         }
         else
         {
-            model = new VectorLayerModel(data);
+            model = new VectorLayerModel(documentId, data);
         }
 
         if (!_layerMap.ContainsKey(documentId))
