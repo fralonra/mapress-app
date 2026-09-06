@@ -8,14 +8,14 @@ namespace Mapress.Actions;
 
 public sealed class MoveAction(string label) : ActionBase(label)
 {
-    public required Guid DocumentId;
-    public required ulong[] MarkIds;
-
     private double _translateX;
     private double _translateY;
 
     private double _undoTranslateX;
     private double _undoTranslateY;
+
+    public required Guid DocumentId;
+    public required ulong[] MarkIds;
 
     public override void Execute()
     {

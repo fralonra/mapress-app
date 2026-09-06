@@ -7,11 +7,11 @@ namespace Mapress.Actions;
 
 public sealed class RemoveBlockInteriorAction(string label) : ActionBase(label)
 {
+    private Point[]? _originalPath;
+
     public required Guid DocumentId;
     public required ulong Index;
     public required ulong MarkId;
-
-    private Point[]? _originalPath;
 
     public override void Execute()
     {

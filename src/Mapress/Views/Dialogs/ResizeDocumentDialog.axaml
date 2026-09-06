@@ -1,0 +1,69 @@
+<Window
+    x:Class="Mapress.Views.ResizeDocumentDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:vm="using:Mapress.ViewModels"
+    Title="{Binding Title}"
+    x:DataType="vm:ResizeDocumentDialogViewModel"
+    CanResize="False"
+    ShowInTaskbar="False"
+    SizeToContent="WidthAndHeight"
+    WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="12" Spacing="4">
+        <TextBlock FontWeight="Bold" Text="Size" />
+        <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock VerticalAlignment="Center" Text="Width" />
+            <NumericUpDown
+                Width="130"
+                VerticalContentAlignment="Center"
+                FormatString="F0"
+                Maximum="65535"
+                Minimum="1"
+                Value="{Binding Width}" />
+            <Button Command="{Binding ToggleKeepRatioCommand}" ToolTip.Tip="Keep Aspect Ratio">
+                <Panel>
+                    <materialIcons:MaterialIcon IsVisible="{Binding KeepRatio}" Kind="LockOutline" />
+                    <materialIcons:MaterialIcon IsVisible="{Binding !KeepRatio}" Kind="LockOpenVariantOutline" />
+                </Panel>
+            </Button>
+            <TextBlock VerticalAlignment="Center" Text="Height" />
+            <NumericUpDown
+                Width="130"
+                VerticalContentAlignment="Center"
+                FormatString="F0"
+                Maximum="65535"
+                Minimum="1"
+                Value="{Binding Height}" />
+        </StackPanel>
+
+        <TextBlock FontWeight="Bold" Text="Offset" />
+        <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock VerticalAlignment="Center" Text="X" />
+            <NumericUpDown
+                Width="105"
+                VerticalContentAlignment="Center"
+                Maximum="{Binding MaxOffsetY}"
+                Minimum="{Binding MinOffsetY}"
+                Value="{Binding OffsetX}" />
+            <TextBlock VerticalAlignment="Center" Text="Y" />
+            <NumericUpDown
+                Width="105"
+                VerticalContentAlignment="Center"
+                Maximum="{Binding MaxOffsetY}"
+                Minimum="{Binding MinOffsetY}"
+                Value="{Binding OffsetY}" />
+        </StackPanel>
+
+        <StackPanel
+            Margin="16"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="8">
+            <Button Command="{Binding CancelCommand}" Content="{Binding CancelText}" />
+            <Button Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" />
+        </StackPanel>
+    </StackPanel>
+
+</Window>

@@ -64,7 +64,9 @@
                 ToggleType="CheckBox" />
         </MenuItem>
 
-        <MenuItem Header="_Document" />
+        <MenuItem Header="_Document">
+            <MenuItem Command="{Binding ResizeDocumentCommand}" Header="_Resize" />
+        </MenuItem>
 
         <MenuItem Header="_Layer">
             <MenuItem Header="Add _External Objects">

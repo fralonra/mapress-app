@@ -1,5 +1,6 @@
 using System;
 using System.Reactive.Disposables.Fluent;
+using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using Mapress.Actions;
 using Mapress.Services;
@@ -117,6 +118,37 @@ public partial class MenuBarViewModel : ViewModelBase
     {
         var window = new SymbolSetManagerWindow();
         LifetimeService.Current.OpenSubWindow(window);
+    }
+
+    [ReactiveCommand]
+    private async Task ResizeDocumentAsync()
+    {
+        var workspace = WorkspaceService.Current;
+        var project = workspace.CurrentProject;
+        if (project is null)
+        {
+            return;
+        }
+
+        var documentId = workspace.CurrentDocumentId;
+        if (documentId is null)
+        {
+            return;
+        }
+
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ResizeDocumentDialog((Guid)documentId);
+
+        ResizeParameters? result = await dialog.ShowDialog<ResizeParameters?>(window);
+        if (result is ResizeParameters parameters)
+        {
+            var action = new ResizeDocumentAction("Resize document")
+            {
+                DocumentId = (Guid)documentId,
+                Parameters = parameters
+            };
+            ActionService.Current?.ExecuteCommand(action);
+        }
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasActivedDocumentFlag))]

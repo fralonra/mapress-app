@@ -162,6 +162,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         var layerPipeline = _data
             .WhenAnyValue(x => x.Layer)
             .Subscribe(_ => SetCursor());
+        var sizePipeline = _data
+            .WhenAnyValue(x => x.Size)
+            .Subscribe(value => SetPaper(value.Item1, value.Item2));
         var toolPipeline = ToolService.Current
            .WhenAnyValue(x => x.Tool)
            .Subscribe(_ => SetCursor());
@@ -169,11 +172,13 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         {
             cursorPipeline.DisposeWith(d);
             layerPipeline.DisposeWith(d);
+            sizePipeline.DisposeWith(d);
             toolPipeline.DisposeWith(d);
         });
 
         Disposables.Add(cursorPipeline);
         Disposables.Add(layerPipeline);
+        Disposables.Add(sizePipeline);
         Disposables.Add(toolPipeline);
     }
 
@@ -389,11 +394,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         return _backend.Data(viewport);
     }
 
-    public void SetPaper(ushort width, ushort height)
-    {
-        Paper = new Rect(-width * 0.5, -height * 0.5, width, height);
-    }
-
     public void SetViewport(Rect bounds)
     {
         Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
@@ -578,5 +578,10 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         {
             Cursor = Cursor.Default;
         }
+    }
+
+    private void SetPaper(ushort width, ushort height)
+    {
+        Paper = new Rect(-width * 0.5, -height * 0.5, width, height);
     }
 }

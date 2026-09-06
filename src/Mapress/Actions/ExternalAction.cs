@@ -6,11 +6,11 @@ namespace Mapress.Actions;
 
 public sealed class ExternalAction(string label) : ActionBase(label)
 {
+    private ulong? _markId;
+
     public required Guid DocumentId;
     public required External External;
     public required ulong LayerId;
-
-    private ulong? _markId;
 
     public override void Execute()
     {

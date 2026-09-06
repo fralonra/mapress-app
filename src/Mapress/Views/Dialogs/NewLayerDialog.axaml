@@ -13,33 +13,30 @@
     <StackPanel>
         <TabControl>
             <TabItem Header="Vector Layer">
-                <Border Padding="12">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Create a vector layer" />
-                        <TextBlock Text="TODO: symbol set?" />
-                    </StackPanel>
-                </Border>
+                <StackPanel Margin="12" Spacing="8">
+                    <TextBlock Text="Create a vector layer" />
+                    <TextBlock Text="TODO: symbol set?" />
+                </StackPanel>
             </TabItem>
             <TabItem Header="Raster Layer">
-                <Border Padding="12">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Appearance settings content" />
-                        <ComboBox
-                            ItemsSource="{Binding Palettes}"
-                            PlaceholderText="Select a palette"
-                            SelectedItem="{Binding SelectedPalette}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Text="{Binding Name}" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-                </Border>
+                <StackPanel Margin="12" Spacing="8">
+                    <TextBlock Text="Appearance settings content" />
+                    <ComboBox
+                        ItemsSource="{Binding Palettes}"
+                        PlaceholderText="Select a palette"
+                        SelectedItem="{Binding SelectedPalette}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="{Binding Name}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
             </TabItem>
         </TabControl>
+
         <StackPanel
             Margin="16"
             HorizontalAlignment="Right"

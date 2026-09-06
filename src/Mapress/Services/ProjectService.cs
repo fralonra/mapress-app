@@ -52,8 +52,11 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
 
             var document = project.TryGetDocument(index);
             document.SetName("Untitled Document");
-            document.SetWidth(SettingService.Current.AppSettings.DocumentWidth);
-            document.SetHeight(SettingService.Current.AppSettings.DocumentHeight);
+            document.Resize(
+                SettingService.Current.AppSettings.DocumentWidth,
+                SettingService.Current.AppSettings.DocumentHeight,
+                0, 0
+            );
 
             var documentId = DocumentService.Current.Register(new(id, document));
             Get(id)!.Documents.Add(documentId);

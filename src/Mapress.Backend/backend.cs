@@ -1116,8 +1116,6 @@ static class _UniFFILib {
     
     
     
-    
-    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -1496,7 +1494,7 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     void uniffi_backend_fn_method_document_set_height(ulong @ptr,ushort @height,ref UniffiRustCallStatus _uniffi_out_err
+     void uniffi_backend_fn_method_document_resize(ulong @ptr,ushort @width,ushort @height,int @offsetX,int @offsetY,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -1508,17 +1506,6 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_document_set_name(ulong @ptr,RustBuffer @name,ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-    #if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-     void uniffi_backend_fn_method_document_set_width(ulong @ptr,ushort @width,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4301,7 +4288,7 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-     ushort uniffi_backend_checksum_method_document_set_height(
+     ushort uniffi_backend_checksum_method_document_resize(
     );
 
     #if NET8_0_OR_GREATER
@@ -4313,17 +4300,6 @@ static class _UniFFILib {
     public static extern
 #endif
      ushort uniffi_backend_checksum_method_document_set_name(
-    );
-
-    #if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-     ushort uniffi_backend_checksum_method_document_set_width(
     );
 
     #if NET8_0_OR_GREATER
@@ -6068,21 +6044,15 @@ static class _UniFFILib {
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_set_height();
-            if (checksum != 62978) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_set_height` checksum `62978`, library returned `{checksum}`");
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_resize();
+            if (checksum != 30549) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_resize` checksum `30549`, library returned `{checksum}`");
             }
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_set_name();
             if (checksum != 52433) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_set_name` checksum `52433`, library returned `{checksum}`");
-            }
-        }
-        {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_set_width();
-            if (checksum != 54913) {
-                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_set_width` checksum `54913`, library returned `{checksum}`");
             }
         }
         {
@@ -7345,9 +7315,8 @@ public interface IDocument {
     void RemoveLayer(ulong @id);
     /// <exception cref="Exception"></exception>
     void RemoveMark(ulong @id);
-    void SetHeight(ushort @height);
+    void Resize(ushort @width, ushort @height, int @offsetX, int @offsetY);
     void SetName(string @name);
-    void SetWidth(ushort @width);
 }
 public class Document : IDocument, IDisposable {
     protected ulong pointer;
@@ -7601,10 +7570,10 @@ public class Document : IDocument, IDisposable {
     
     
     
-    public void SetHeight(ushort @height) {
+    public void Resize(ushort @width, ushort @height, int @offsetX, int @offsetY) {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_document_set_height(thisPtr, FfiConverterUInt16.INSTANCE.Lower(@height), ref _status)
+    _UniFFILib.uniffi_backend_fn_method_document_resize(thisPtr, FfiConverterUInt16.INSTANCE.Lower(@width), FfiConverterUInt16.INSTANCE.Lower(@height), FfiConverterInt32.INSTANCE.Lower(@offsetX), FfiConverterInt32.INSTANCE.Lower(@offsetY), ref _status)
 ));
     }
     
@@ -7614,15 +7583,6 @@ public class Document : IDocument, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_document_set_name(thisPtr, FfiConverterString.INSTANCE.Lower(@name), ref _status)
-));
-    }
-    
-    
-    
-    public void SetWidth(ushort @width) {
-        CallWithPointer(thisPtr =>
-    _UniffiHelpers.RustCall( (ref UniffiRustCallStatus _status) =>
-    _UniFFILib.uniffi_backend_fn_method_document_set_width(thisPtr, FfiConverterUInt16.INSTANCE.Lower(@width), ref _status)
 ));
     }
     

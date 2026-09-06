@@ -29,10 +29,10 @@ public partial class DocumentViewModel : ViewModelBase
 
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value => _data.Name = value);
-        this.WhenAnyValue(x => x.Width)
-            .Subscribe(value => _data.Width = value);
-        this.WhenAnyValue(x => x.Height)
-            .Subscribe(value => _data.Height = value);
+        // this.WhenAnyValue(x => x.Width)
+        //     .Subscribe(value => _data.Width = value);
+        // this.WhenAnyValue(x => x.Height)
+        //     .Subscribe(value => _data.Height = value);
 
         var namePipeline = _data
             .WhenAnyValue(x => x.Name)

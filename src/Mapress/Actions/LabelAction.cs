@@ -6,13 +6,13 @@ namespace Mapress.Actions;
 
 public sealed class LabelAction(string label) : ActionBase(label)
 {
+    private ulong? _markId;
+
     public required Guid DocumentId;
     public required ulong LayerId;
     public required string Text;
     public required Color Fill;
     public required LabelPosition Position;
-
-    private ulong? _markId;
 
     public override void Execute()
     {

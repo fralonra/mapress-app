@@ -6,15 +6,15 @@ namespace Mapress.Actions;
 
 public sealed class MoveNodeAction(string label) : ActionBase(label)
 {
-    public required Guid DocumentId;
-    public required ulong MarkId;
-    public required int[] NodeIndexes;
-
     private double _translateX;
     private double _translateY;
 
     private double _undoTranslateX;
     private double _undoTranslateY;
+
+    public required Guid DocumentId;
+    public required ulong MarkId;
+    public required int[] NodeIndexes;
 
     public override void Execute()
     {

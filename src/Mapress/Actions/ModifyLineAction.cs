@@ -7,11 +7,11 @@ namespace Mapress.Actions;
 
 public sealed class ModifyLineAction(string label) : ActionBase(label)
 {
-    public required Guid DocumentId;
-    public required ulong MarkId;
-
     private Point[]? _originalPath;
     private Point[]? _pendingPath;
+
+    public required Guid DocumentId;
+    public required ulong MarkId;
 
     public override void Execute()
     {

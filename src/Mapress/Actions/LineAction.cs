@@ -10,16 +10,16 @@ namespace Mapress.Actions;
 
 public sealed class LineAction(string label) : ActionBase(label)
 {
+    private Mark? _mark;
+
+    private Point[]? _originalPath;
+    private List<Point> _path = [];
+
     public required Guid DocumentId;
     public ulong? LayerId;
     public ulong? MarkId;
     public ulong? SymbolId;
     public Guid? SymbolSetId;
-
-    private Mark? _mark;
-
-    private Point[]? _originalPath;
-    private List<Point> _path = [];
 
     public override void Execute()
     {

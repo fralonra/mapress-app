@@ -378,18 +378,47 @@ impl Document {
             .ok_or(Error::InvalidLayerId(id))
     }
 
-    fn set_height(&self, height: u16) {
-        self.inner.write().size.1 = height;
-        // TODO: resize raster layers
+    fn resize(&self, width: u16, height: u16, offset_x: i32, offset_y: i32) {
+        let mut document = self.inner.write();
+        let original_width = document.size.0 as usize;
+        let original_height = document.size.1 as usize;
+
+        document.size = (width, height);
+
+        let width = width as usize;
+        let height = height as usize;
+        for layer in document.layers.values() {
+            let LayerData::Raster(raster) = &mut layer.write().data else {
+                continue;
+            };
+
+            let mut data = vec![0.0; width * height];
+            for y in 0..height {
+                let src_y = -offset_y + y as i32;
+                if src_y < 0 || src_y >= original_height as i32 {
+                    continue;
+                }
+
+                let src_y = src_y as usize;
+
+                let x_start = (-offset_x as usize).max(0);
+                let x_end = (-offset_x as usize + width).min(original_width);
+
+                let src_x_start = (offset_x as usize).max(0);
+                let src_x_end = src_x_start + x_end - x_start;
+
+                data[y * width + x_start..y * width + x_end].clone_from_slice(
+                    &raster.data
+                        [src_y * original_width + src_x_start..src_y * original_width + src_x_end],
+                );
+            }
+
+            raster.data = data;
+        }
     }
 
     fn set_name(&self, name: String) {
         self.inner.write().name = name;
-    }
-
-    fn set_width(&self, width: u16) {
-        self.inner.write().size.0 = width;
-        // TODO: resize raster layers
     }
 }
 

@@ -6,13 +6,13 @@ namespace Mapress.Actions;
 
 public sealed class PointAction(string label) : ActionBase(label)
 {
+    private ulong? _markId;
+
     public required Guid DocumentId;
     public required ulong LayerId;
     public required Point Position;
     public ulong? SymbolId;
     public Guid? SymbolSetId;
-
-    private ulong? _markId;
 
     public override void Execute()
     {

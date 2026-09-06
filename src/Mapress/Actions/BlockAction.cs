@@ -9,12 +9,6 @@ namespace Mapress.Actions;
 
 public sealed class BlockAction(string label) : ActionBase(label)
 {
-    public required Guid DocumentId;
-    public ulong? LayerId;
-    public ulong? MarkId;
-    public ulong? SymbolId;
-    public Guid? SymbolSetId;
-
     private Mark? _mark;
 
     private Point[]? _originalExterior;
@@ -22,6 +16,12 @@ public sealed class BlockAction(string label) : ActionBase(label)
 
     private readonly Dictionary<ulong, Point[]> _originalInterirors = [];
     private readonly Dictionary<ulong, List<Point>> _pendingInterirors = [];
+
+    public required Guid DocumentId;
+    public ulong? LayerId;
+    public ulong? MarkId;
+    public ulong? SymbolId;
+    public Guid? SymbolSetId;
 
     public override void Execute()
     {

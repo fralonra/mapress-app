@@ -8,14 +8,14 @@ namespace Mapress.Actions;
 
 public sealed class ModifyBlockAction(string label) : ActionBase(label)
 {
-    public required Guid DocumentId;
-    public required ulong MarkId;
-
     private Point[]? _originalExterior;
     private Point[]? _pendingExterior;
 
     private readonly Dictionary<int, Point[]> _originalInterirors = [];
     private readonly Dictionary<int, Point[]> _pendingInterirors = [];
+
+    public required Guid DocumentId;
+    public required ulong MarkId;
 
     public override void Execute()
     {

@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using Mapress.Backend;
 using Mapress.Common;
 using Mapress.Services;
+using Mapress.ViewModels;
 
 namespace Mapress.Models;
 
@@ -42,31 +43,30 @@ public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropCha
     public ushort Width
     {
         get => Data.GetWidth();
-        set
-        {
-            if (Width != value)
-            {
-                Data.SetWidth(value);
-                OnPropChanged();
-            }
-        }
     }
     public ushort Height
     {
         get => Data.GetHeight();
-        set
-        {
-            if (Height != value)
-            {
-                Data.SetHeight(value);
-                OnPropChanged();
-            }
-        }
+    }
+    public (ushort, ushort) Size
+    {
+        get => (Width, Height);
     }
 
     public Layer[] GetLayers()
     {
         return Data.GetLayers();
+    }
+
+    public void Resize(ResizeParameters parameters)
+    {
+        Data.Resize(
+            parameters.Width,
+            parameters.Height,
+            parameters.OffsetX,
+            parameters.OffsetY
+        );
+        OnPropChanged(nameof(Size));
     }
 
     /// <exception cref="Exception"></exception>
