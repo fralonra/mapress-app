@@ -16,7 +16,7 @@
 
     <Grid
         Margin="8"
-        RowDefinitions="*, Auto"
+        RowDefinitions="*,Auto"
         RowSpacing="8">
 
         <ui:DraggableList

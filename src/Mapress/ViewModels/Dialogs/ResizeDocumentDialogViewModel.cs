@@ -1,5 +1,6 @@
 using System;
 using Mapress.Services;
+using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
@@ -14,6 +15,11 @@ public record ResizeParameters(
 public partial class ResizeDocumentDialogViewModel : DialogViewModelBase
 {
     public override string Title { get; } = "Resize Document";
+
+    private ushort _lastWidth;
+    private ushort _lastHeight;
+
+    private bool _syncModel = true;
 
     public Guid Id { get; }
 
@@ -37,6 +43,37 @@ public partial class ResizeDocumentDialogViewModel : DialogViewModelBase
         var data = DocumentService.Current.Get(id)!;
         Width = data.Width;
         Height = data.Height;
+        _lastWidth = Width;
+        _lastHeight = Height;
+
+        this.WhenAnyValue(x => x.Width)
+            .Subscribe(value =>
+            {
+                if (_syncModel && KeepRatio)
+                {
+                    var ratio = value / (double)_lastWidth;
+
+                    _syncModel = false;
+                    Height = (ushort)(Height * ratio);
+                    _syncModel = true;
+                }
+
+                _lastWidth = value;
+            });
+        this.WhenAnyValue(x => x.Height)
+            .Subscribe(value =>
+            {
+                if (_syncModel && KeepRatio)
+                {
+                    var ratio = value / (double)_lastHeight;
+
+                    _syncModel = false;
+                    Width = (ushort)(Width * ratio);
+                    _syncModel = true;
+                }
+
+                _lastHeight = value;
+            });
     }
 
     [ReactiveCommand]

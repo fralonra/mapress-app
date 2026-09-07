@@ -7,7 +7,7 @@
     x:DataType="vm:StatusBarViewModel">
 
     <Border Padding="8">
-        <Grid ColumnDefinitions="*, *, *">
+        <Grid ColumnDefinitions="*,*,*">
             <StackPanel
                 Grid.Column="0"
                 HorizontalAlignment="Left"

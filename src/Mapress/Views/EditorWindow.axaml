@@ -21,7 +21,7 @@
         <KeyBinding Command="{Binding Cmds.RedoCB.Action}" Gesture="{Binding Cmds.RedoCB.Hotkey}" />
     </Window.KeyBindings>
 
-    <Grid RowDefinitions="Auto, Auto, *, Auto">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
         <Border
             Grid.Row="0"
             BorderBrush="Gray"

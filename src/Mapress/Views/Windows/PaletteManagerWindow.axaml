@@ -12,14 +12,14 @@
     Icon="/Assets/avalonia-logo.ico">
 
     <Border Padding="16">
-        <Grid RowDefinitions="*, Auto" RowSpacing="16">
+        <Grid RowDefinitions="*,Auto" RowSpacing="16">
             <Grid
                 Grid.Row="0"
-                ColumnDefinitions="200, *"
+                ColumnDefinitions="200,*"
                 ColumnSpacing="8">
                 <Grid
                     Grid.Column="0"
-                    RowDefinitions="*, Auto"
+                    RowDefinitions="*,Auto"
                     RowSpacing="8">
                     <ListBox
                         Grid.Row="0"
