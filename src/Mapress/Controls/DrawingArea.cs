@@ -340,7 +340,7 @@ public sealed class DrawingArea : Control
 
     private void RenderBackground(DrawingContext context)
     {
-        context.DrawRectangle(Brushes.Gray, null, new Rect(Bounds.Size));
+        context.FillRectangle(Brushes.Gray, new Rect(Bounds.Size));
     }
 
     private void RenderBoundingBoxes(DrawingContext context)
@@ -453,7 +453,7 @@ public sealed class DrawingArea : Control
 
     private void RenderPaper(DrawingContext context)
     {
-        context.DrawRectangle(Brushes.White, null, Paper);
+        context.FillRectangle(Brushes.White, Paper);
     }
 
     private void RenderToolAuxiliaries(DrawingContext context)
