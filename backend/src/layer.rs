@@ -122,6 +122,22 @@ impl Layer {
         Ok(())
     }
 
+    fn set_raster(&self, raster: &[f64]) -> Result<(), Error> {
+        let LayerData::Raster(data) = &mut self.inner.write().data else {
+            return Err(Error::UnmatchedLayerType);
+        };
+
+        if data.data.len() != raster.len() {
+            return Err(Error::InvalidDataLength(
+                raster.len() as u64,
+                data.data.len() as u64,
+            ));
+        }
+
+        data.data = raster.to_owned();
+        Ok(())
+    }
+
     fn set_visible(&self, visible: bool) {
         self.inner.write().visible = visible;
     }

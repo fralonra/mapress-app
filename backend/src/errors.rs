@@ -18,6 +18,7 @@ pub enum Error {
     DocumentLimitReached,
     LayerLimitReached,
 
+    InvalidDataLength(u64, u64),
     InvalidIndex(u64, u64),
     InvalidLayerId(LayerId),
     InvalidMarkId(MarkId),
@@ -101,6 +102,12 @@ impl fmt::Display for Error {
                 write!(f, "Layer limit reached")
             }
 
+            Error::InvalidDataLength(len, correct_len) => {
+                write!(
+                    f,
+                    "Invalid data length {len}, while the correct length of the data structure should be {correct_len}"
+                )
+            }
             Error::InvalidIndex(index, size) => {
                 write!(
                     f,

@@ -1116,6 +1116,8 @@ static class _UniFFILib {
     
     
     
+    
+    
 
     static _UniFFILib() {
         _UniFFILib.uniffiCheckContractApiVersion();
@@ -2210,6 +2212,17 @@ static class _UniFFILib {
     public static extern
 #endif
      void uniffi_backend_fn_method_layer_set_palette(ulong @ptr,ulong @palette,ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+     void uniffi_backend_fn_method_layer_set_raster(ulong @ptr,RustBuffer @raster,ref UniffiRustCallStatus _uniffi_out_err
     );
 
     #if NET8_0_OR_GREATER
@@ -4882,6 +4895,17 @@ static class _UniFFILib {
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+     ushort uniffi_backend_checksum_method_layer_set_raster(
+    );
+
+    #if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
      ushort uniffi_backend_checksum_method_layer_set_visible(
     );
 
@@ -6365,6 +6389,12 @@ static class _UniFFILib {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_layer_set_palette();
             if (checksum != 27802) {
                 throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_set_palette` checksum `27802`, library returned `{checksum}`");
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_layer_set_raster();
+            if (checksum != 60217) {
+                throw new UniffiContractChecksumException($"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_set_raster` checksum `60217`, library returned `{checksum}`");
             }
         }
         {
@@ -8071,6 +8101,8 @@ public interface ILayer {
     void SetOpacity(double @opacity);
     /// <exception cref="Exception"></exception>
     void SetPalette(Palette @palette);
+    /// <exception cref="Exception"></exception>
+    void SetRaster(double[] @raster);
     void SetVisible(bool @visible);
 }
 public class Layer : ILayer, IDisposable {
@@ -8279,6 +8311,16 @@ public class Layer : ILayer, IDisposable {
         CallWithPointer(thisPtr =>
     _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
     _UniFFILib.uniffi_backend_fn_method_layer_set_palette(thisPtr, FfiConverterTypePalette.INSTANCE.Lower(@palette), ref _status)
+));
+    }
+    
+    
+    
+    /// <exception cref="Exception"></exception>
+    public void SetRaster(double[] @raster) {
+        CallWithPointer(thisPtr =>
+    _UniffiHelpers.RustCallWithError(FfiConverterTypeError.INSTANCE, (ref UniffiRustCallStatus _status) =>
+    _UniFFILib.uniffi_backend_fn_method_layer_set_raster(thisPtr, FfiConverterSequenceDouble.INSTANCE.Lower(@raster), ref _status)
 ));
     }
     
@@ -11045,6 +11087,25 @@ public class Exception: UniffiException {
     }
     
     
+    public class InvalidDataLength : Exception {
+        // Members
+        public ulong @v1;
+        public ulong @v2;
+
+        // Constructor
+        public InvalidDataLength(
+                ulong @v1, 
+                ulong @v2) : base(
+                "@v1" + "=" + @v1+ ", " +
+                "@v2" + "=" + @v2) {
+
+            this.@v1 = @v1;
+
+            this.@v2 = @v2;
+        }
+    }
+    
+    
     public class InvalidIndex : Exception {
         // Members
         public ulong @v1;
@@ -11176,28 +11237,32 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
                     FfiConverterString.INSTANCE.Read(stream),
                     FfiConverterString.INSTANCE.Read(stream));
             case 10:
-                return new Exception.InvalidIndex(
+                return new Exception.InvalidDataLength(
                     FfiConverterUInt64.INSTANCE.Read(stream),
                     FfiConverterUInt64.INSTANCE.Read(stream));
             case 11:
-                return new Exception.InvalidLayerId(
+                return new Exception.InvalidIndex(
+                    FfiConverterUInt64.INSTANCE.Read(stream),
                     FfiConverterUInt64.INSTANCE.Read(stream));
             case 12:
-                return new Exception.InvalidMarkId(
+                return new Exception.InvalidLayerId(
                     FfiConverterUInt64.INSTANCE.Read(stream));
             case 13:
-                return new Exception.InvalidSymbolId(
+                return new Exception.InvalidMarkId(
                     FfiConverterUInt64.INSTANCE.Read(stream));
             case 14:
+                return new Exception.InvalidSymbolId(
+                    FfiConverterUInt64.INSTANCE.Read(stream));
+            case 15:
                 return new Exception.InvalidUuid(
                     FfiConverterString.INSTANCE.Read(stream));
-            case 15:
-                return new Exception.UnmatchedLayerType();
             case 16:
-                return new Exception.UnmatchedMarkType();
+                return new Exception.UnmatchedLayerType();
             case 17:
-                return new Exception.UnmatchedPatternType();
+                return new Exception.UnmatchedMarkType();
             case 18:
+                return new Exception.UnmatchedPatternType();
+            case 19:
                 return new Exception.UnmatchedSymbolType();
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.Read()", value));
@@ -11241,6 +11306,11 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
                 return 4
                     + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v1)
                     + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v2);
+
+            case Exception.InvalidDataLength variant_value:
+                return 4
+                    + FfiConverterUInt64.INSTANCE.AllocationSize(variant_value.@v1)
+                    + FfiConverterUInt64.INSTANCE.AllocationSize(variant_value.@v2);
 
             case Exception.InvalidIndex variant_value:
                 return 4
@@ -11316,38 +11386,43 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
                 FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
                 FfiConverterString.INSTANCE.Write(variant_value.@v2, stream);
                 break;
-            case Exception.InvalidIndex variant_value:
+            case Exception.InvalidDataLength variant_value:
                 stream.WriteInt(10);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v2, stream);
                 break;
-            case Exception.InvalidLayerId variant_value:
+            case Exception.InvalidIndex variant_value:
                 stream.WriteInt(11);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
+                FfiConverterUInt64.INSTANCE.Write(variant_value.@v2, stream);
                 break;
-            case Exception.InvalidMarkId variant_value:
+            case Exception.InvalidLayerId variant_value:
                 stream.WriteInt(12);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.InvalidSymbolId variant_value:
+            case Exception.InvalidMarkId variant_value:
                 stream.WriteInt(13);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
-            case Exception.InvalidUuid variant_value:
+            case Exception.InvalidSymbolId variant_value:
                 stream.WriteInt(14);
+                FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
+                break;
+            case Exception.InvalidUuid variant_value:
+                stream.WriteInt(15);
                 FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
                 break;
             case Exception.UnmatchedLayerType variant_value:
-                stream.WriteInt(15);
-                break;
-            case Exception.UnmatchedMarkType variant_value:
                 stream.WriteInt(16);
                 break;
-            case Exception.UnmatchedPatternType variant_value:
+            case Exception.UnmatchedMarkType variant_value:
                 stream.WriteInt(17);
                 break;
-            case Exception.UnmatchedSymbolType variant_value:
+            case Exception.UnmatchedPatternType variant_value:
                 stream.WriteInt(18);
+                break;
+            case Exception.UnmatchedSymbolType variant_value:
+                stream.WriteInt(19);
                 break;
             default:
                 throw new InternalException(String.Format("invalid error value '{0}' in FfiConverterTypeError.Write()", value));

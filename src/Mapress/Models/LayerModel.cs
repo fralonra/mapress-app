@@ -114,6 +114,12 @@ public sealed class RasterLayerModel(
     {
         Data.SetPalette(palette);
     }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TrySetRaster(double[] raster)
+    {
+        Data.SetRaster(raster);
+    }
 }
 
 public sealed class VectorLayerModel(

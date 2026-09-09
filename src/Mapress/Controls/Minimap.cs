@@ -249,14 +249,6 @@ public sealed class Minimap : Control
         var viewportWidth = _ratio * ViewportWidth;
         var viewportHeight = _ratio * ViewportHeight;
 
-        // Serilog.Log.Debug($"ratio {_ratio}");
-        // Serilog.Log.Debug($"wx {widgetX} wy {widgetY}");
-        // Serilog.Log.Debug($"ww {widgetWidth} wh {widgetHeight}");
-        // Serilog.Log.Debug($"cx {canvasX} cy {canvasY}");
-        // Serilog.Log.Debug($"cw {canvasWidth} ch {canvasHeight}");
-        // Serilog.Log.Debug($"vx {viewportX} vy {viewportY}");
-        // Serilog.Log.Debug($"vw {viewportWidth} vh {viewportHeight}");
-
         context.FillRectangle(
             Brushes.Gray,
             new(widgetX, widgetY, widgetWidth, widgetHeight)
