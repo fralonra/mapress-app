@@ -2,6 +2,7 @@
     x:Class="Mapress.Views.ResizeDocumentDialog"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
     Title="{Binding Title}"
@@ -11,49 +12,130 @@
     SizeToContent="WidthAndHeight"
     WindowStartupLocation="CenterOwner">
 
-    <StackPanel Margin="12" Spacing="4">
-        <TextBlock FontWeight="Bold" Text="Size" />
-        <StackPanel Orientation="Horizontal" Spacing="4">
-            <TextBlock VerticalAlignment="Center" Text="Width" />
-            <NumericUpDown
-                Width="130"
-                VerticalContentAlignment="Center"
-                FormatString="F0"
-                Maximum="65535"
-                Minimum="1"
-                Value="{Binding Width}" />
-            <Button Command="{Binding ToggleKeepRatioCommand}" ToolTip.Tip="Keep Aspect Ratio">
-                <Panel>
-                    <materialIcons:MaterialIcon IsVisible="{Binding KeepRatio}" Kind="LockOutline" />
-                    <materialIcons:MaterialIcon IsVisible="{Binding !KeepRatio}" Kind="LockOpenVariantOutline" />
-                </Panel>
-            </Button>
-            <TextBlock VerticalAlignment="Center" Text="Height" />
-            <NumericUpDown
-                Width="130"
-                VerticalContentAlignment="Center"
-                FormatString="F0"
-                Maximum="65535"
-                Minimum="1"
-                Value="{Binding Height}" />
-        </StackPanel>
+    <StackPanel Margin="12" Spacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <StackPanel Margin="0,24,0,0" Spacing="12">
+                <StackPanel HorizontalAlignment="Left" Spacing="8">
+                    <TextBlock FontWeight="Bold" Text="Size" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Grid RowDefinitions="*,*" RowSpacing="4">
+                            <Grid
+                                Grid.Row="0"
+                                ColumnDefinitions="*,Auto"
+                                ColumnSpacing="4">
+                                <TextBlock
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    Text="Width" />
+                                <NumericUpDown
+                                    Grid.Column="1"
+                                    Width="130"
+                                    VerticalContentAlignment="Center"
+                                    FormatString="F0"
+                                    Maximum="65535"
+                                    Minimum="1"
+                                    Value="{Binding Width, TargetNullValue=''}" />
+                            </Grid>
+                            <Grid
+                                Grid.Row="1"
+                                ColumnDefinitions="*,Auto"
+                                ColumnSpacing="4">
+                                <TextBlock
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    Text="Height" />
+                                <NumericUpDown
+                                    Grid.Column="1"
+                                    Width="130"
+                                    VerticalContentAlignment="Center"
+                                    FormatString="F0"
+                                    Maximum="65535"
+                                    Minimum="1"
+                                    Value="{Binding Height, TargetNullValue=''}" />
+                            </Grid>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="-4">
+                            <CheckBox x:Name="KeepRatio" IsChecked="{Binding KeepRatio}" />
+                            <Label
+                                VerticalAlignment="Center"
+                                Content="Keep Aspect Ratio"
+                                Target="KeepRatio" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
 
-        <TextBlock FontWeight="Bold" Text="Offset" />
-        <StackPanel Orientation="Horizontal" Spacing="4">
-            <TextBlock VerticalAlignment="Center" Text="X" />
-            <NumericUpDown
-                Width="105"
-                VerticalContentAlignment="Center"
-                Maximum="{Binding MaxOffsetY}"
-                Minimum="{Binding MinOffsetY}"
-                Value="{Binding OffsetX}" />
-            <TextBlock VerticalAlignment="Center" Text="Y" />
-            <NumericUpDown
-                Width="105"
-                VerticalContentAlignment="Center"
-                Maximum="{Binding MaxOffsetY}"
-                Minimum="{Binding MinOffsetY}"
-                Value="{Binding OffsetY}" />
+                <StackPanel HorizontalAlignment="Left" Spacing="8">
+                    <TextBlock FontWeight="Bold" Text="Offset" />
+                    <Grid
+                        VerticalAlignment="Top"
+                        RowDefinitions="*,*"
+                        RowSpacing="4">
+                        <Grid
+                            Grid.Row="0"
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="8">
+                            <TextBlock
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Text="X" />
+                            <NumericUpDown
+                                Grid.Column="1"
+                                Width="130"
+                                VerticalContentAlignment="Center"
+                                FormatString="F0"
+                                Maximum="{Binding MaxOffsetX}"
+                                Minimum="{Binding MinOffsetX}"
+                                Value="{Binding OffsetX}" />
+                        </Grid>
+                        <Grid
+                            Grid.Row="1"
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="8">
+                            <TextBlock
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Text="Y" />
+                            <NumericUpDown
+                                Grid.Column="1"
+                                Width="130"
+                                VerticalContentAlignment="Center"
+                                FormatString="F0"
+                                Maximum="{Binding MaxOffsetY}"
+                                Minimum="{Binding MinOffsetY}"
+                                Value="{Binding OffsetY}" />
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button
+                        HorizontalAlignment="Center"
+                        Command="{Binding ResetCommand}"
+                        Content="Reset" />
+                    <Button
+                        HorizontalAlignment="Center"
+                        Command="{Binding CenterCanvasCommand}"
+                        Content="Center" />
+                </StackPanel>
+                <c:Minimap
+                    x:Name="Minimap"
+                    Width="200"
+                    Height="200"
+                    HorizontalAlignment="Center"
+                    CanvasHeight="{Binding OriginalHeight}"
+                    CanvasWidth="{Binding OriginalWidth}"
+                    CanvasX="{Binding CanvasX}"
+                    CanvasY="{Binding CanvasY}"
+                    ContainerHeight="{Binding ContainerHeight}"
+                    ContainerWidth="{Binding ContainerWidth}"
+                    Cursor="Hand"
+                    ViewportHeight="{Binding Height}"
+                    ViewportWidth="{Binding Width}"
+                    ViewportX="{Binding ViewportX}"
+                    ViewportY="{Binding ViewportY}" />
+            </StackPanel>
         </StackPanel>
 
         <StackPanel

@@ -1,6 +1,7 @@
 using System;
 using System.Reactive;
 using System.Reactive.Disposables.Fluent;
+using Mapress.Controls;
 using Mapress.ViewModels;
 using ReactiveUI;
 using ReactiveUI.Avalonia;
@@ -15,6 +16,8 @@ public partial class ResizeDocumentDialog : ReactiveWindow<ResizeDocumentDialogV
 
         ViewModel = new ResizeDocumentDialogViewModel(id);
 
+        Minimap.OffsetChanged += OnMinimapOffsetChanged;
+
         this.WhenActivated(d =>
         {
             ViewModel?
@@ -22,14 +25,19 @@ public partial class ResizeDocumentDialog : ReactiveWindow<ResizeDocumentDialogV
                 .RegisterHandler(async interaction =>
                 {
                     Close(interaction.Input ? new ResizeParameters(
-                        ViewModel!.Width,
-                        ViewModel!.Height,
-                        ViewModel!.OffsetX,
-                        ViewModel!.OffsetY
+                        ViewModel.Width,
+                        ViewModel.Height,
+                        ViewModel.OffsetX,
+                        ViewModel.OffsetY
                     ) : null);
                     interaction.SetOutput(Unit.Default);
                 })
                 .DisposeWith(d);
         });
+    }
+
+    private void OnMinimapOffsetChanged(object? sender, OffsetChangedEventArgs e)
+    {
+        ViewModel?.ChangeOffset(e.Offset);
     }
 }
