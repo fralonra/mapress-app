@@ -387,6 +387,9 @@ impl Document {
 
         let width = width as usize;
         let height = height as usize;
+        let offset_x = offset_x.clamp(-(width as i32), width as i32);
+        let offset_y = offset_y.clamp(-(height as i32), height as i32);
+
         for layer in document.layers.values() {
             let LayerData::Raster(raster) = &mut layer.write().data else {
                 continue;
@@ -401,16 +404,18 @@ impl Document {
 
                 let src_y = src_y as usize;
 
-                let x_start = (-offset_x as usize).max(0);
-                let x_end = (-offset_x as usize + width).min(original_width);
+                let x_start = offset_x.max(0) as usize;
+                let x_end = (offset_x + width as i32).min(original_width as i32) as usize;
 
-                let src_x_start = (offset_x as usize).max(0);
-                let src_x_end = src_x_start + x_end - x_start;
+                let src_x_start = (-offset_x).max(0) as usize;
+                let src_x_end = (-offset_x + width as i32).min(original_width as i32) as usize;
 
-                data[y * width + x_start..y * width + x_end].clone_from_slice(
-                    &raster.data
-                        [src_y * original_width + src_x_start..src_y * original_width + src_x_end],
-                );
+                let x_range = (x_end - x_start).min(src_x_end - src_x_start);
+
+                let x_start = y * width + x_start;
+                let src_x_start = src_y * original_width + src_x_start;
+                data[x_start..x_start + x_range]
+                    .clone_from_slice(&raster.data[src_x_start..src_x_start + x_range]);
             }
 
             raster.data = data;
