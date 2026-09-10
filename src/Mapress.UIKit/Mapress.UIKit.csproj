@@ -10,5 +10,6 @@
 
     <ItemGroup>
         <PackageReference Include="Avalonia" />
+        <PackageReference Include="ReactiveUI.Avalonia" />
     </ItemGroup>
 </Project>

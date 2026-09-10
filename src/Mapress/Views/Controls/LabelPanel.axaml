@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:Mapress.Controls"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LabelViewModel">
 
@@ -37,7 +38,7 @@
             VerticalAlignment="Center"
             PlaceholderFont="{Binding SelectedFontName}"
             SelectedItem="{Binding SelectedFontFamily}" />
-        <NumericUpDown
+        <ui:SafeNumericUpDown
             Width="105"
             VerticalContentAlignment="Center"
             FormatString="0"

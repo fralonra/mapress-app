@@ -2,6 +2,7 @@
     x:Class="Mapress.Views.BulldozerConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BulldozerConfigViewModel">
 
@@ -19,7 +20,7 @@
             Minimum="{Binding SizeMin}"
             TickFrequency="1"
             Value="{Binding Size}" />
-        <NumericUpDown
+        <ui:SafeNumericUpDown
             Width="110"
             VerticalContentAlignment="Center"
             FormatString="F0"

@@ -55,7 +55,7 @@
                                                 Orientation="Vertical"
                                                 SmallChange="0.05"
                                                 Value="{Binding Opacity}" />
-                                            <NumericUpDown
+                                            <ui:SafeNumericUpDown
                                                 Width="50"
                                                 MinWidth="50"
                                                 HorizontalAlignment="Center"

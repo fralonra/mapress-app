@@ -2,6 +2,7 @@
     x:Class="Mapress.Views.SculptConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:SculptConfigViewModel">
 
@@ -29,7 +30,7 @@
             Minimum="{Binding SizeMin}"
             TickFrequency="1"
             Value="{Binding Size}" />
-        <NumericUpDown
+        <ui:SafeNumericUpDown
             Width="110"
             VerticalContentAlignment="Center"
             FormatString="F0"
@@ -41,7 +42,7 @@
             VerticalAlignment="Center"
             Content="Offset"
             Target="Offset" />
-        <NumericUpDown
+        <ui:SafeNumericUpDown
             x:Name="Offset"
             Width="120"
             VerticalContentAlignment="Center"
@@ -63,7 +64,7 @@
             IsChecked="{Binding RestrictUpper}"
             OffContent=""
             OnContent="" />
-        <NumericUpDown
+        <ui:SafeNumericUpDown
             Width="120"
             VerticalContentAlignment="Center"
             FormatString="F2"
@@ -79,7 +80,7 @@
             IsChecked="{Binding RestrictLower}"
             OffContent=""
             OnContent="" />
-        <NumericUpDown
+        <ui:SafeNumericUpDown
             Width="120"
             VerticalContentAlignment="Center"
             FormatString="F2"

@@ -2,6 +2,7 @@
     x:Class="Mapress.Views.BucketFillConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BucketFillConfigViewModel">
 
@@ -10,7 +11,7 @@
             VerticalAlignment="Center"
             Content="Value"
             Target="Value" />
-        <NumericUpDown
+        <ui:SafeNumericUpDown
             x:Name="Value"
             Width="120"
             VerticalContentAlignment="Center"
@@ -30,7 +31,7 @@
             Minimum="{Binding ThresholdMin}"
             TickFrequency="0.1"
             Value="{Binding Threshold}" />
-        <NumericUpDown
+        <ui:SafeNumericUpDown
             Width="120"
             VerticalContentAlignment="Center"
             FormatString="F2"

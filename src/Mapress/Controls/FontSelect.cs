@@ -40,7 +40,7 @@ public sealed class FontSelect : ComboBox
 
             var container = new Grid
             {
-                ColumnDefinitions = new ColumnDefinitions("Auto, *, Auto")
+                ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto")
             };
 
             var fontLabel = new TextBlock

@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:Mapress.Controls"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     Title="{Binding Title}"
     x:DataType="vm:ResizeDocumentDialogViewModel"
@@ -27,14 +28,14 @@
                                     Grid.Column="0"
                                     VerticalAlignment="Center"
                                     Text="Width" />
-                                <NumericUpDown
+                                <ui:SafeNumericUpDown
                                     Grid.Column="1"
                                     Width="130"
                                     VerticalContentAlignment="Center"
                                     FormatString="F0"
                                     Maximum="65535"
                                     Minimum="1"
-                                    Value="{Binding Width, TargetNullValue=''}" />
+                                    Value="{Binding Width}" />
                             </Grid>
                             <Grid
                                 Grid.Row="1"
@@ -44,7 +45,7 @@
                                     Grid.Column="0"
                                     VerticalAlignment="Center"
                                     Text="Height" />
-                                <NumericUpDown
+                                <ui:SafeNumericUpDown
                                     Grid.Column="1"
                                     Width="130"
                                     VerticalContentAlignment="Center"
@@ -78,7 +79,7 @@
                                 Grid.Column="0"
                                 VerticalAlignment="Center"
                                 Text="X" />
-                            <NumericUpDown
+                            <ui:SafeNumericUpDown
                                 Grid.Column="1"
                                 Width="130"
                                 VerticalContentAlignment="Center"
@@ -95,7 +96,7 @@
                                 Grid.Column="0"
                                 VerticalAlignment="Center"
                                 Text="Y" />
-                            <NumericUpDown
+                            <ui:SafeNumericUpDown
                                 Grid.Column="1"
                                 Width="130"
                                 VerticalContentAlignment="Center"

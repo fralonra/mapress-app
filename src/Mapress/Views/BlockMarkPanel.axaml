@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BlockMarkViewModel">
@@ -25,7 +26,7 @@
                             VerticalAlignment="Center"
                             Content="Epsilon"
                             Target="SimplifyEpsilon" />
-                        <NumericUpDown
+                        <ui:SafeNumericUpDown
                             x:Name="SimplifyEpsilon"
                             Width="105"
                             VerticalContentAlignment="Center"
