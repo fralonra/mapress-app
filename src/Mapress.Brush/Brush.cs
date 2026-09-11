@@ -6,6 +6,9 @@ namespace Mapress.Brush;
 
 public sealed class Brush : NotifyPropChanged
 {
+    private double _borderCircleDx;
+    private double _borderCircleThreshold;
+
     public double Angle
     {
         get;
@@ -41,6 +44,8 @@ public sealed class Brush : NotifyPropChanged
             if (field != v)
             {
                 field = v;
+
+                OnBorderRadiusChanged();
                 OnPropChanged();
             }
         }
@@ -84,16 +89,18 @@ public sealed class Brush : NotifyPropChanged
         }
     } = 1;
 
+    public Brush()
+    {
+        OnBorderRadiusChanged();
+    }
+
     public double Force(Vector2 vector)
     {
         var dx = Math.Abs(vector.X);
         var dy = Math.Abs(vector.Y);
+        var distance = MathF.Sqrt(dx * dx + dy * dy);
 
-        var borderCircleDx = 0.5 - BorderRadius;
-        var borderCircleDistance = Math.Sqrt(borderCircleDx * borderCircleDx + borderCircleDx * borderCircleDx);
-
-        var distance = Math.Sqrt(dx * dx + dy * dy);
-        if (dx > borderCircleDx && dy > borderCircleDx && distance > borderCircleDistance + BorderRadius)
+        if (dx > _borderCircleDx && dy > _borderCircleDx && distance > _borderCircleThreshold)
         {
             return 0;
         }
@@ -101,5 +108,12 @@ public sealed class Brush : NotifyPropChanged
         var lengthRatio = distance / 0.5;
         var intensity = 1 - Hardness * lengthRatio;
         return Opacity * intensity;
+    }
+
+    private void OnBorderRadiusChanged()
+    {
+        _borderCircleDx = 0.5 - BorderRadius;
+
+        _borderCircleThreshold = Math.Sqrt(_borderCircleDx * _borderCircleDx * 2) + BorderRadius;
     }
 }
