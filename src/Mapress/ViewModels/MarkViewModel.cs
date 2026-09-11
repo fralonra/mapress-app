@@ -208,7 +208,7 @@ public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewMode
 
 public sealed partial class PointMarkViewModel : MarkViewModel
 {
-    private IAction? _action;
+    private MoveAction? _action;
     private readonly Guid _documentId;
 
     [Reactive] private double _x;
@@ -234,14 +234,11 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                 var lastPosition = data.Position;
                 if (!lastPosition.Equals(position))
                 {
-                    if (_action is not MoveAction)
+                    _action ??= new MoveAction("Move object")
                     {
-                        _action = new MoveAction("Move object")
-                        {
-                            DocumentId = _documentId,
-                            MarkIds = [data.Id],
-                        };
-                    }
+                        DocumentId = _documentId,
+                        MarkIds = [data.Id],
+                    };
 
                     if (_action is MoveAction action)
                     {

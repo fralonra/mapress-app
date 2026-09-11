@@ -20,6 +20,11 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
     private bool _syncTool = true;
 
+    private double _lastX;
+    private double _lastY;
+
+    private IAction? _action;
+
     [Reactive] private bool _hasNodeSelected;
     [Reactive] private bool _isSingleNode;
     [Reactive] private ulong? _selectedInteriorIndex;
@@ -43,7 +48,11 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             // .Throttle(TimeSpan.FromMilliseconds(16))
             .Subscribe(_ =>
             {
-                if (!_syncTool || !HasNodeSelected || _tool.HitTestedId is null)
+                if (!_syncTool ||
+                    !IsSingleNode ||
+                    _tool.HitTestedId is null ||
+                    (_lastX == X && _lastY == Y)
+                )
                 {
                     return;
                 }
@@ -51,20 +60,22 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
                 var markId = (ulong)_tool.HitTestedId;
 
-                var mark = MarkService.Current.Get(documentId, markId)!;
-                if (mark is BlockMarkModel block)
+                _action ??= new MoveNodeAction("Move node")
                 {
-                    var index = _tool.NodeIndexes.First();
-                    block.TrySetNode(index, new(X, Y));
-                }
-                else if (mark is LineMarkModel line)
+                    DocumentId = documentId,
+                    MarkId = markId,
+                    NodeIndexes = [_tool.NodeIndexes.First()]
+                };
+
+                if (_action is MoveNodeAction action)
                 {
-                    var index = _tool.NodeIndexes.First();
-                    var path = line.Path;
-                    var node = path[index];
-                    path[index] = new(X, Y);
-                    path = [.. path];
+                    action.Translate(X - _lastX, Y - _lastY);
                 }
+
+                ActionService.Current?.ExecuteCommand(_action);
+
+                _lastX = X;
+                _lastY = Y;
             });
 
         var indexesPipeline = _tool.NodeIndexes
@@ -140,6 +151,10 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                     Y = 0;
                 }
 
+                _lastX = X;
+                _lastY = Y;
+                _action = null;
+
                 _syncTool = true;
             });
         this.WhenActivated(d => indexesPipeline.DisposeWith(d));
@@ -213,32 +228,38 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
         if (mark is BlockMarkModel)
         {
-            var action = new BlockAction("Add node")
+            _action = new BlockAction("Add node")
             {
                 DocumentId = documentId,
                 MarkId = markId
             };
-            if (interiorIndex is ulong idx)
+            if (_action is BlockAction action)
             {
-                action.InsertInteriorPoint(idx, insertIndex, point);
+                if (interiorIndex is ulong idx)
+                {
+                    action.InsertInteriorPoint(idx, insertIndex, point);
+                }
+                else
+                {
+                    action.InsertPoint(insertIndex, point);
+                }
             }
-            else
+
+            ActionService.Current?.ExecuteCommand(_action);
+        }
+        else if (mark is LineMarkModel)
+        {
+            _action = new LineAction("Add node")
+            {
+                DocumentId = documentId,
+                MarkId = markId
+            };
+            if (_action is LineAction action)
             {
                 action.InsertPoint(insertIndex, point);
             }
 
-            ActionService.Current?.ExecuteCommand(action);
-        }
-        else if (mark is LineMarkModel)
-        {
-            var action = new LineAction("Add node")
-            {
-                DocumentId = documentId,
-                MarkId = markId
-            };
-            action.InsertPoint(insertIndex, point);
-
-            ActionService.Current?.ExecuteCommand(action);
+            ActionService.Current?.ExecuteCommand(_action);
         }
 
         MarkService.Current.DeselectAllNodes(documentId, markId);
@@ -250,14 +271,14 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
     {
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
         var markId = (ulong)_tool!.HitTestedId!;
-        var action = new RemoveBlockInteriorAction("Remove interior ring")
+        _action = new RemoveBlockInteriorAction("Remove interior ring")
         {
             DocumentId = documentId,
             Index = (ulong)SelectedInteriorIndex!,
             MarkId = markId
         };
 
-        ActionService.Current?.ExecuteCommand(action);
+        ActionService.Current?.ExecuteCommand(_action);
 
         SelectedInteriorIndex = null;
     }
@@ -282,40 +303,46 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
             if (mark is BlockMarkModel block)
             {
-                var action = new BlockAction("Remove node")
+                _action = new BlockAction("Remove node")
                 {
                     DocumentId = documentId,
                     MarkId = markId
                 };
 
-                foreach (var index in indexes)
+                if (_action is BlockAction action)
                 {
-                    var idx = block.GetIndexOfInterior(index);
-                    if (idx is null)
+                    foreach (var index in indexes)
                     {
-                        action.RemovePoint(index);
-                    }
-                    else
-                    {
-                        action.RemoveInteriorPoint((ulong)idx.Value.Item1, idx.Value.Item2);
+                        var idx = block.GetIndexOfInterior(index);
+                        if (idx is null)
+                        {
+                            action.RemovePoint(index);
+                        }
+                        else
+                        {
+                            action.RemoveInteriorPoint((ulong)idx.Value.Item1, idx.Value.Item2);
+                        }
                     }
                 }
 
-                ActionService.Current?.ExecuteCommand(action);
+                ActionService.Current?.ExecuteCommand(_action);
             }
             else if (mark is LineMarkModel)
             {
-                var action = new LineAction("Remove node")
+                _action = new LineAction("Remove node")
                 {
                     DocumentId = documentId,
                     MarkId = markId
                 };
-                foreach (var index in indexes)
+                if (_action is LineAction action)
                 {
-                    action.RemovePoint(index);
+                    foreach (var index in indexes)
+                    {
+                        action.RemovePoint(index);
+                    }
                 }
 
-                ActionService.Current?.ExecuteCommand(action);
+                ActionService.Current?.ExecuteCommand(_action);
             }
 
             MarkService.Current.DeselectAllNodes(documentId, markId);
