@@ -258,6 +258,8 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
         };
 
         ActionService.Current?.ExecuteCommand(action);
+
+        SelectedInteriorIndex = null;
     }
 
     [ReactiveCommand]
