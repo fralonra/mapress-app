@@ -26,6 +26,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     [Reactive] public CommandBinding _newProjectCB;
     [Reactive] public CommandBinding _openCB;
     [Reactive] public CommandBinding _redoCB;
+    [Reactive] public CommandBinding _saveAsCB;
     [Reactive] public CommandBinding _saveCB;
     [Reactive] public CommandBinding _undoCB;
 
@@ -65,6 +66,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
         OpenCB = new("_Open", new(Key.O, KeyModifiers.Control), OpenCommand);
         RedoCB = new("_Redo", new(Key.Y, KeyModifiers.Control), RedoCommand);
+        SaveAsCB = new("Save _As", new(Key.S, KeyModifiers.Control | KeyModifiers.Shift), SaveAsCommand);
         SaveCB = new("_Save", new(Key.S, KeyModifiers.Control), SaveCommand);
         UndoCB = new("_Undo", new(Key.Z, KeyModifiers.Control), UndoCommand);
     }
@@ -182,42 +184,15 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
+    private async void SaveAs()
+    {
+        SaveProjectImpl(true);
+    }
+
+    [ReactiveCommand]
     private async void Save()
     {
-        var storage = LifetimeService.Current.MainWindow?.StorageProvider;
-        if (storage is null)
-        {
-            return;
-        }
-
-        var project = WorkspaceService.Current.CurrentProject;
-        if (project is null)
-        {
-            return;
-        }
-
-        var folder = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents);
-        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = "Save Project",
-            FileTypeChoices = [new FilePickerFileType("Mapress Files") { Patterns = ["*.mpp"] }],
-            SuggestedFileName = project.Name,
-            SuggestedStartLocation = folder,
-        });
-
-        if (file is not null)
-        {
-            var path = file.Path.LocalPath;
-            try
-            {
-                project.TrySave(path);
-                Serilog.Log.Information($"Saved project to {path}");
-            }
-            catch (Backend.Exception ex)
-            {
-                Serilog.Log.Error($"Failed to save project to {path}: {ex}");
-            }
-        }
+        SaveProjectImpl(false);
     }
 
     [ReactiveCommand(CanExecute = nameof(_canUndo))]
@@ -226,6 +201,48 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         if (ActionService.Current is ActionService service)
         {
             service.Undo();
+        }
+    }
+
+    private static async void SaveProjectImpl(bool save_as)
+    {
+        var project = WorkspaceService.Current.CurrentProject;
+        if (project is null)
+        {
+            return;
+        }
+
+        if (save_as || project.FileUri is null)
+        {
+            var storage = LifetimeService.Current.MainWindow?.StorageProvider;
+            if (storage is null)
+            {
+                return;
+            }
+
+            var folder = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents);
+            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Save Project",
+                FileTypeChoices = [new FilePickerFileType("Mapress Files") { Patterns = ["*.mpp"] }],
+                SuggestedFileName = project.Name,
+                SuggestedStartLocation = folder,
+            });
+
+            if (file is not null)
+            {
+                project.FileUri = file.Path;
+            }
+        }
+
+        try
+        {
+            project.TrySave();
+            Serilog.Log.Information($"Saved project to {project.FileUri!.LocalPath}");
+        }
+        catch (Backend.Exception ex)
+        {
+            Serilog.Log.Error($"Failed to save project to {project.FileUri!.LocalPath}: {ex}");
         }
     }
 }

@@ -21,7 +21,10 @@
                 Command="{Binding Cmds.SaveCB.Action}"
                 Header="{Binding Cmds.SaveCB.Header}"
                 InputGesture="{Binding Cmds.SaveCB.Hotkey}" />
-            <!-- <MenuItem Header="Save _As" InputGesture="{Binding Cmds.SaveAsCB.Hotkey}" /> -->
+            <MenuItem
+                Command="{Binding Cmds.SaveAsCB.Action}"
+                Header="{Binding Cmds.SaveAsCB.Header}"
+                InputGesture="{Binding Cmds.SaveAsCB.Hotkey}" />
             <Separator />
             <MenuItem
                 Command="{Binding Cmds.ExportCB.Action}"

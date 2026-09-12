@@ -8,6 +8,7 @@ namespace Mapress.Models;
 public sealed class ProjectModel(Project data) : NotifyPropChanged
 {
     public Project Data { get; } = data;
+    public Uri? FileUri;
 
     public ObservableCollection<Guid> Documents = [];
 
@@ -83,8 +84,13 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public void TrySave(string path)
+    public void TrySave()
     {
-        BackendMethods.SaveProject(Data, path);
+        if (FileUri is null)
+        {
+            throw new ApplicationException("'FileUri' property of ProjectModel should not be null when invoking TrySave method");
+        }
+
+        BackendMethods.SaveProject(Data, FileUri.LocalPath);
     }
 }
