@@ -77,7 +77,7 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
         get => Data.GetBlockExterior();
         set
         {
-            if (Exterior != value)
+            if (!Exterior.SequenceEqual(value))
             {
                 Data.SetBlockExterior(value);
                 OnPropChanged();
@@ -150,6 +150,7 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
             interior[pointIndex] = point;
 
             Data.SetBlockInterior((ulong)idx.Value.Item1, interior);
+            OnPropChanged(nameof(Interiors));
             return;
         }
 
@@ -163,6 +164,7 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
             }
             path[index] = point;
             Data.SetBlockExterior(path);
+            OnPropChanged(nameof(Exterior));
         }
     }
 
@@ -170,12 +172,14 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
     public void TryRemoveInterior(ulong index)
     {
         Data.RemoveBlockInterior(index);
+        OnPropChanged(nameof(Interiors));
     }
 
     /// <exception cref="Exception"></exception>
     public void TrySetInterior(ulong index, Point[] interior)
     {
         Data.SetBlockInterior(index, interior);
+        OnPropChanged(nameof(Interiors));
     }
 }
 

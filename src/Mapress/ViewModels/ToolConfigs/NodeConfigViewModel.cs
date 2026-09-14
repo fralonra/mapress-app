@@ -25,9 +25,12 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
     private IAction? _action;
 
+    private IDisposable? _nodePositionPipeline;
+
     [Reactive] private bool _hasNodeSelected;
     [Reactive] private bool _isSingleNode;
     [Reactive] private ulong? _selectedInteriorIndex;
+    [Reactive] private int? _selectedSingleNodeIndex;
     [Reactive] private double _x;
     [Reactive] private double _y;
 
@@ -77,6 +80,54 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 _lastX = X;
                 _lastY = Y;
             });
+        this.WhenAnyValue(x => x.SelectedSingleNodeIndex)
+            .Subscribe(value =>
+            {
+                _nodePositionPipeline?.Dispose();
+                _nodePositionPipeline = null;
+
+                if (value is int index && _tool.HitTestedId is ulong markId && IsSingleNode)
+                {
+                    var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                    var mark = MarkService.Current.Get(documentId, markId)!;
+                    if (mark is BlockMarkModel block)
+                    {
+                        _nodePositionPipeline = block
+                            .WhenAnyValue(
+                                x => x.Exterior,
+                                x => x.Interiors
+                            )
+                            .Subscribe(_ =>
+                            {
+                                var node = block.TryGetNode(index)!;
+                                _syncTool = false;
+
+                                _lastX = X;
+                                _lastY = Y;
+                                X = node.X;
+                                Y = node.Y;
+
+                                _syncTool = true;
+                            });
+                    }
+                    else if (mark is LineMarkModel line)
+                    {
+                        _nodePositionPipeline = line
+                            .WhenAnyValue(x => x.Path)
+                            .Subscribe(value =>
+                            {
+                                _syncTool = false;
+
+                                _lastX = X;
+                                _lastY = Y;
+                                X = value[index].X;
+                                Y = value[index].Y;
+
+                                _syncTool = true;
+                            });
+                    }
+                }
+            });
 
         var indexesPipeline = _tool.NodeIndexes
             .ToObservableChangeSet()
@@ -87,6 +138,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
                 HasNodeSelected = value.Count > 0;
                 IsSingleNode = value.Count == 1;
+                SelectedSingleNodeIndex = null;
 
                 if (_tool.HitTestedId is ulong markId)
                 {
@@ -97,13 +149,15 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                     {
                         if (mark is BlockMarkModel block)
                         {
-                            var node = block.TryGetNode(value.First())!;
+                            SelectedSingleNodeIndex = value.First();
+                            var node = block.TryGetNode((int)SelectedSingleNodeIndex!)!;
                             X = node.X;
                             Y = node.Y;
                         }
                         else if (mark is LineMarkModel line)
                         {
-                            var node = line.Path[value.First()];
+                            SelectedSingleNodeIndex = value.First();
+                            var node = line.Path[(int)SelectedSingleNodeIndex!];
                             X = node.X;
                             Y = node.Y;
                         }
@@ -157,7 +211,11 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
                 _syncTool = true;
             });
-        this.WhenActivated(d => indexesPipeline.DisposeWith(d));
+        this.WhenActivated(d =>
+        {
+            _nodePositionPipeline?.DisposeWith(d);
+            indexesPipeline.DisposeWith(d);
+        });
     }
 
     [ReactiveCommand]

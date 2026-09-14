@@ -31,7 +31,7 @@ public abstract partial class MarkViewModel : ViewModelBase
         Name = $"Mark {Id}";
 
         var labelPipeline = data.WhenAnyValue(x => x.HasLabel)
-            .Throttle(TimeSpan.FromMicroseconds(16))
+            // .Throttle(TimeSpan.FromMicroseconds(16))
             .Subscribe(value =>
             {
                 LabelViewModel?.Dispose();
