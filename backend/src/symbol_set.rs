@@ -90,6 +90,15 @@ impl SymbolSet {
         Ok(id)
     }
 
+    fn remove_symbol(&self, id: SymbolId) -> Result<(), Error> {
+        if self.inner.write().data.remove(&id).is_none() {
+            return Err(Error::InvalidSymbolId(id));
+        }
+
+        self.symbol_id_factory.write().remove(id);
+        Ok(())
+    }
+
     fn save(&self, path: String) -> Result<(), Error> {
         write_to_yaml::<_, symbol::SymbolSet>(&self.inner.read(), &path)
             .map_err(|err| Error::from(err))

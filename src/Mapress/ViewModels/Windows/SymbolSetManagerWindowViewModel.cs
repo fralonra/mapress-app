@@ -5,7 +5,10 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Mapress.Backend;
+using Mapress.Models;
 using Mapress.Services;
+using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -23,7 +26,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private readonly ObservableCollection<SymbolViewModel> _symbols = [];
     public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
 
-    [Reactive] private SymbolSetViewModel _selectedSymbolSet;
+    [Reactive] private SymbolSetViewModel? _selectedSymbolSet;
 
     public SymbolSetManagerWindowViewModel()
     {
@@ -43,24 +46,71 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             .Subscribe(value =>
             {
                 _symbols.Clear();
-                foreach (var symbol in value.Symbols)
+                if (value is null)
                 {
-                    _symbols.Add(symbol);
+                    return;
+                }
+
+                foreach (var symbol in value.Data.Symbols())
+                {
+                    _symbols.Add(new SymbolViewModel(new SymbolModel(symbol)));
                 }
             });
+    }
+
+    private void UpdateSymbol(Symbol symbol)
+    {
+        if (SelectedSymbolSet is null)
+        {
+            return;
+        }
+
+        _symbols.Add(new SymbolViewModel(new SymbolModel(symbol)));
     }
 
     [ReactiveCommand]
     private async Task CloseAsync() => await CloseInteraction.Handle(Unit.Default);
 
-    // [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
-    // private async Task DuplicateSymbolSetAsync()
-    // {
-    //     var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet.Id);
-    //     var model = new SymbolSetViewModel(id);
-    //     _symbolSets.Add(model);
-    //     SelectedSymbolSet = model;
-    // }
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private async Task DuplicateSymbolSetAsync()
+    {
+        // var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet.Id);
+        // var model = new SymbolSetViewModel(id);
+        // _symbolSets.Add(model);
+        // SelectedSymbolSet = model;
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private void EditSymbol(SymbolViewModel symbol)
+    {
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private void NewSymbolBlock()
+    {
+        var id = SelectedSymbolSet!.Data.TryNewBlock();
+        var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
+        symbol.SetDesc($"Block {id}");
+        UpdateSymbol(symbol);
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private void NewSymbolLine()
+    {
+        var id = SelectedSymbolSet!.Data.TryNewLine();
+        var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
+        symbol.SetDesc($"Line {id}");
+        UpdateSymbol(symbol);
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private void NewSymbolPoint()
+    {
+        var id = SelectedSymbolSet!.Data.TryNewPoint();
+        var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
+        symbol.SetDesc($"Point {id}");
+        UpdateSymbol(symbol);
+    }
 
     [ReactiveCommand]
     private async Task NewSymbolSetAsync()
@@ -69,5 +119,19 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var model = new SymbolSetViewModel(id);
         _symbolSets.Add(model);
         SelectedSymbolSet = model;
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private async Task RemoveSymbolAsync(SymbolViewModel symbol)
+    {
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ConfirmDialog("Are you sure you want to delete this symbol: " + symbol.Desc + " ?");
+
+        bool? result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            SelectedSymbolSet!.Data.TryRemoveSymbol(symbol.SymbolId);
+            _symbols.Remove(symbol);
+        }
     }
 }

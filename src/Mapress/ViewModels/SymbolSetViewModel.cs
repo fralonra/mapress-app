@@ -12,12 +12,8 @@ namespace Mapress.ViewModels;
 
 public partial class SymbolSetViewModel : ViewModelBase
 {
-    private readonly SymbolSetModel _data;
-
+    public SymbolSetModel Data { get; }
     public Guid Id { get; }
-
-    private readonly ObservableCollection<SymbolViewModel> _symbols;
-    public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
 
     [Reactive] private string _name = string.Empty;
 
@@ -25,19 +21,19 @@ public partial class SymbolSetViewModel : ViewModelBase
     {
         Id = id;
 
-        _data = SymbolSetService.Current.Get(id)!;
+        Data = SymbolSetService.Current.Get(id)!;
 
-        Name = _data.Name;
+        Name = Data.Name;
 
-        _symbols = new ObservableCollection<SymbolViewModel>(
-            _data.Symbols().Select(x => new SymbolViewModel(new(x)))
-        );
-        Symbols = new(_symbols);
+        // _symbols = new ObservableCollection<SymbolViewModel>(
+        //     Data.Symbols().Select(x => new SymbolViewModel(new(x)))
+        // );
+        // Symbols = new(_symbols);
 
         this.WhenAnyValue(x => x.Name)
-            .Subscribe(value => _data.Name = value);
+            .Subscribe(value => Data.Name = value);
 
-        var namePipeline = _data
+        var namePipeline = Data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
         this.WhenActivated(d => namePipeline.DisposeWith(d));
@@ -48,7 +44,7 @@ public partial class SymbolSetViewModel : ViewModelBase
         switch (e.PropertyName)
         {
             case nameof(SymbolSetModel.Name):
-                Name = _data.Name;
+                Name = Data.Name;
                 break;
         }
     }

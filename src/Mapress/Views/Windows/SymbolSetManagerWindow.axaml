@@ -5,7 +5,7 @@
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
     Title="SymbolSet Manager"
-    Width="320"
+    Width="480"
     Height="400"
     x:DataType="vm:SymbolSetManagerWindowViewModel"
     CanResize="False"
@@ -15,14 +15,15 @@
         <Grid RowDefinitions="*,Auto" RowSpacing="16">
             <Grid
                 Grid.Row="0"
-                ColumnDefinitions="200,*"
-                ColumnSpacing="8">
+                RowDefinitions="*,Auto"
+                RowSpacing="8">
                 <Grid
-                    Grid.Column="0"
-                    RowDefinitions="*,Auto"
-                    RowSpacing="8">
+                    Grid.Row="0"
+                    ColumnDefinitions="200,*"
+                    ColumnSpacing="8">
                     <ListBox
-                        Grid.Row="0"
+                        x:Name="SymbolSetList"
+                        Grid.Column="0"
                         ItemsSource="{Binding SymbolSets}"
                         SelectedItem="{Binding SelectedSymbolSet}">
                         <ListBox.ItemTemplate>
@@ -32,38 +33,77 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <StackPanel
-                        Grid.Row="1"
-                        Orientation="Horizontal"
-                        Spacing="4">
-                        <Button
-                            Command="{Binding NewSymbolSetCommand}"
-                            Content="{materialIcons:MaterialIconExt Kind=Plus}"
-                            ToolTip.Tip="Create New SymbolSet" />
-                        <Button
-                            Content="{materialIcons:MaterialIconExt Kind=ContentDuplicate}"
-                            ToolTip.Tip="Duplicate Selected SymbolSet" />
-                    </StackPanel>
+                    <Grid
+                        Grid.Column="1"
+                        RowDefinitions="Auto,*"
+                        RowSpacing="4">
+                        <StackPanel
+                            Grid.Row="0"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                            <Button
+                                Command="{Binding NewSymbolPointCommand}"
+                                Content="{materialIcons:MaterialIconExt Kind=MapMarker}"
+                                ToolTip.Tip="Create New Point Symbol" />
+                            <Button
+                                Command="{Binding NewSymbolBlockCommand}"
+                                Content="{materialIcons:MaterialIconExt Kind=VectorSquare}"
+                                ToolTip.Tip="Create New Block Symbol" />
+                            <Button
+                                Command="{Binding NewSymbolLineCommand}"
+                                Content="{materialIcons:MaterialIconExt Kind=VectorLine}"
+                                ToolTip.Tip="Create New Line Symbol" />
+                        </StackPanel>
+                        <ScrollViewer Grid.Row="1">
+                            <ListBox ItemsSource="{Binding Symbols}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                                            <Image
+                                                Grid.Column="0"
+                                                Width="24"
+                                                Height="24"
+                                                Source="{Binding Thumbnail}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Text="{Binding Desc}" />
+                                            <StackPanel
+                                                Grid.Column="2"
+                                                Orientation="Horizontal"
+                                                Spacing="2">
+                                                <Button
+                                                    Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).EditSymbolCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{materialIcons:MaterialIconExt Kind=Pencil}"
+                                                    ToolTip.Tip="Edit Selected SymbolSet" />
+                                                <Button
+                                                    Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).RemoveSymbolCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                                                    ToolTip.Tip="Remove Selected SymbolSet" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </ScrollViewer>
+                    </Grid>
                 </Grid>
 
-                <ScrollViewer Grid.Column="1">
-                    <ItemsControl ItemsSource="{Binding Symbols}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel ItemSpacing="6" LineSpacing="6" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Spacing="2">
-                                    <Image Height="24" Width="24" Source="{Binding Thumbnail}" />
-                                    <TextBlock Text="{Binding Desc}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                <StackPanel
+                    Grid.Row="1"
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <Button
+                        Command="{Binding NewSymbolSetCommand}"
+                        Content="{materialIcons:MaterialIconExt Kind=Plus}"
+                        ToolTip.Tip="Create New SymbolSet" />
+                    <Button
+                        Command="{Binding DuplicateSymbolSetCommand}"
+                        Content="{materialIcons:MaterialIconExt Kind=ContentDuplicate}"
+                        ToolTip.Tip="Duplicate Selected SymbolSet" />
+                </StackPanel>
             </Grid>
 
             <StackPanel
