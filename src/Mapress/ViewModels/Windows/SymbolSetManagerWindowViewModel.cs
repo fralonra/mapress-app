@@ -53,7 +53,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
                 foreach (var symbol in value.Data.Symbols())
                 {
-                    _symbols.Add(new SymbolViewModel(new SymbolModel(symbol)));
+                    _symbols.Add(ConstructSymbolViewModel(symbol));
                 }
             });
     }
@@ -65,7 +65,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             return;
         }
 
-        _symbols.Add(new SymbolViewModel(new SymbolModel(symbol)));
+        _symbols.Add(ConstructSymbolViewModel(symbol));
     }
 
     [ReactiveCommand]
@@ -133,5 +133,22 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             SelectedSymbolSet!.Data.TryRemoveSymbol(symbol.SymbolId);
             _symbols.Remove(symbol);
         }
+    }
+
+    private static SymbolViewModel ConstructSymbolViewModel(Symbol symbol)
+    {
+        if (symbol.IsBlock())
+        {
+            return new BlockSymbolViewModel(new BlockSymbolModel(symbol));
+        }
+        if (symbol.IsLine())
+        {
+            return new LineSymbolViewModel(new LineSymbolModel(symbol));
+        }
+        if (symbol.IsPoint())
+        {
+            return new PointSymbolViewModel(new PointSymbolModel(symbol));
+        }
+        throw new UnreachableException("THIS SHOULD NOT HAPPEN");
     }
 }

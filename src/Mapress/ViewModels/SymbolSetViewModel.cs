@@ -1,7 +1,5 @@
 using System;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
@@ -24,11 +22,6 @@ public partial class SymbolSetViewModel : ViewModelBase
         Data = SymbolSetService.Current.Get(id)!;
 
         Name = Data.Name;
-
-        // _symbols = new ObservableCollection<SymbolViewModel>(
-        //     Data.Symbols().Select(x => new SymbolViewModel(new(x)))
-        // );
-        // Symbols = new(_symbols);
 
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value => Data.Name = value);

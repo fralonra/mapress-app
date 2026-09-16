@@ -53,7 +53,22 @@ public abstract partial class MarkViewModel : ViewModelBase
                             var data = symbol_set?.GetSymbol((ulong)symbol_id);
                             if (data is not null)
                             {
-                                symbol = new SymbolModel(data);
+                                if (data.IsBlock())
+                                {
+                                    symbol = new BlockSymbolModel(data);
+                                }
+                                else if (data.IsLine())
+                                {
+                                    symbol = new LineSymbolModel(data);
+                                }
+                                else if (data.IsPoint())
+                                {
+                                    symbol = new PointSymbolModel(data);
+                                }
+                                else
+                                {
+                                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+                                }
                             }
                         }
                     }

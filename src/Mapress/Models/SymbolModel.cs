@@ -9,7 +9,7 @@ using Mapress.Common;
 
 namespace Mapress.Models;
 
-public sealed class SymbolModel : NotifyPropChanged
+public abstract class SymbolModel : NotifyPropChanged
 {
     public Symbol Data { get; }
     public ulong SymbolId { get; }
@@ -57,60 +57,6 @@ public sealed class SymbolModel : NotifyPropChanged
         return Data.GetLabelStyle();
     }
 
-    /// <exception cref="Backend.Exception"></exception>
-    public void TryAddBlock()
-    {
-        Data.NewBlockElement();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public void TryAddLine()
-    {
-        Data.NewLineElement();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public void TryAddPoint()
-    {
-        Data.NewPointElement();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public BlockElement TryGetBlock(ulong index)
-    {
-        return Data.GetBlockElement(index);
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public BlockElement[] TryGetBlocks()
-    {
-        return Data.GetBlockElements();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>    
-    public LineElement TryGetLine(ulong index)
-    {
-        return Data.GetLineElement(index);
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public LineElement[] TryGetLines()
-    {
-        return Data.GetLineElements();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public PointElement TryGetPoint(ulong index)
-    {
-        return Data.GetPointElement(index);
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public PointElement[] TryGetPoints()
-    {
-        return Data.GetPointElements();
-    }
-
     public bool IsBlock()
     {
         return Data.IsBlock();
@@ -127,153 +73,200 @@ public sealed class SymbolModel : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public IImage? TryRenderThumbnail(PixelSize targetSize)
+    public abstract IImage? TryRenderThumbnail(PixelSize targetSize);
+}
+
+public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
+{
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryAddBlock()
     {
-        if (IsBlock())
-        {
-            return RenderBlock(this, targetSize);
-        }
-        if (IsLine())
-        {
-            return RenderLine(this, targetSize);
-        }
-        if (IsPoint())
-        {
-            return RenderPoint(this, targetSize);
-        }
+        Data.NewBlockElement();
+    }
 
-        return null;
+    /// <exception cref="Backend.Exception"></exception>
+    public BlockElement TryGetBlock(ulong index)
+    {
+        return Data.GetBlockElement(index);
+    }
 
-        static IImage? RenderBlock(SymbolModel symbol, PixelSize targetSize)
+    /// <exception cref="Backend.Exception"></exception>
+    public BlockElement[] TryGetBlocks()
+    {
+        return Data.GetBlockElements();
+    }
+
+    public override IImage? TryRenderThumbnail(PixelSize targetSize)
+    {
+        var bitmap = new RenderTargetBitmap(targetSize);
+        var rendered = false;
+
+        using (var context = bitmap.CreateDrawingContext())
         {
-            var bitmap = new RenderTargetBitmap(targetSize);
-            var rendered = false;
+            var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
 
-            using (var context = bitmap.CreateDrawingContext())
+            foreach (var element in TryGetBlocks())
             {
-                var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
-
-                foreach (var element in symbol.TryGetBlocks())
+                var fill = element.GetFill();
+                if (fill is Fill.Color color)
                 {
+                    context.DrawRectangle(
+                        new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32()),
+                        new Pen(Brushes.Black),
+                        rect
+                    );
+                    rendered = true;
+                }
+                else if (fill is Fill.Pattern pattern) { }
+            }
+        }
+
+        return rendered ? bitmap : null;
+    }
+}
+
+public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
+{
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryAddLine()
+    {
+        Data.NewLineElement();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public LineElement TryGetLine(ulong index)
+    {
+        return Data.GetLineElement(index);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public LineElement[] TryGetLines()
+    {
+        return Data.GetLineElements();
+    }
+
+    public override IImage? TryRenderThumbnail(PixelSize targetSize)
+    {
+        var bitmap = new RenderTargetBitmap(targetSize);
+        var rendered = false;
+
+        using (var context = bitmap.CreateDrawingContext())
+        {
+            foreach (var element in TryGetLines())
+            {
+                var thickness = Math.Min(element.GetWidth(), targetSize.Height);
+
+                // FIll
+                if (thickness > 0)
+                {
+                    var pen = new Pen();
+
                     var fill = element.GetFill();
                     if (fill is Fill.Color color)
                     {
-                        context.DrawRectangle(
-                            new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32()),
-                            new Pen(Brushes.Black),
-                            rect
-                        );
-                        rendered = true;
+                        pen.Brush = new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32());
                     }
                     else if (fill is Fill.Pattern pattern) { }
-                }
-            }
 
-            return rendered ? bitmap : null;
-        }
-
-        static IImage? RenderLine(SymbolModel symbol, PixelSize targetSize)
-        {
-            var bitmap = new RenderTargetBitmap(targetSize);
-            var rendered = false;
-
-            using (var context = bitmap.CreateDrawingContext())
-            {
-                foreach (var element in symbol.TryGetLines())
-                {
-                    var thickness = Math.Min(element.GetWidth(), targetSize.Height);
-
-                    // FIll
-                    if (thickness > 0)
+                    if (pen.Brush is not null)
                     {
-                        var pen = new Pen();
+                        pen.DashStyle = new DashStyle(element.GetDashArray(), element.GetDashOffset());
+                        pen.Thickness = thickness;
 
-                        var fill = element.GetFill();
-                        if (fill is Fill.Color color)
-                        {
-                            pen.Brush = new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32());
-                        }
-                        else if (fill is Fill.Pattern pattern) { }
+                        var y = targetSize.Height * 0.5;
+                        context.DrawLine(pen, new(0, y), new(targetSize.Width, y));
 
-                        if (pen.Brush is not null)
-                        {
-                            pen.DashStyle = new DashStyle(element.GetDashArray(), element.GetDashOffset());
-                            pen.Thickness = thickness;
+                        rendered = true;
+                    }
+                }
 
-                            var y = targetSize.Height * 0.5;
-                            context.DrawLine(pen, new(0, y), new(targetSize.Width, y));
+                // Stroke
+                var stroke_width = element.GetStrokeWidth();
+                if (stroke_width == 0)
+                {
+                    continue;
+                }
 
-                            rendered = true;
-                        }
+                {
+                    var pen = new Pen();
+
+                    var stroke = element.GetStroke();
+                    if (stroke is Stroke.Color color)
+                    {
+                        pen.Brush = new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32());
                     }
 
-                    // Stroke
-                    var stroke_width = element.GetStrokeWidth();
-                    if (stroke_width == 0)
+                    if (pen.Brush is null)
                     {
                         continue;
                     }
 
+                    var y1 = (targetSize.Height - thickness) * 0.5;
+                    context.DrawLine(pen, new(0, y1), new(targetSize.Width, y1));
+
+                    var y2 = targetSize.Height - y1;
+                    context.DrawLine(pen, new(0, y2), new(targetSize.Width, y2));
+                }
+
+                rendered = true;
+            }
+        }
+
+        return rendered ? bitmap : null;
+    }
+}
+
+public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
+{
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryAddPoint()
+    {
+        Data.NewPointElement();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public PointElement TryGetPoint(ulong index)
+    {
+        return Data.GetPointElement(index);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public PointElement[] TryGetPoints()
+    {
+        return Data.GetPointElements();
+    }
+
+    public override IImage? TryRenderThumbnail(PixelSize targetSize)
+    {
+        var bitmap = new RenderTargetBitmap(targetSize);
+        var rendered = false;
+
+        using (var context = bitmap.CreateDrawingContext())
+        {
+            var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
+            foreach (var element in TryGetPoints())
+            {
+                var pattern = element.GetPattern();
+                if (pattern is null)
+                {
+                    continue;
+                }
+
+                if (pattern is Pattern.Svg svg)
+                {
+                    var source = SvgSource.LoadFromSvg(svg.Source);
+                    var image = new SvgImage
                     {
-                        var pen = new Pen();
+                        Source = source
+                    };
 
-                        var stroke = element.GetStroke();
-                        if (stroke is Stroke.Color color)
-                        {
-                            pen.Brush = new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32());
-                        }
-
-                        if (pen.Brush is null)
-                        {
-                            continue;
-                        }
-
-                        var y1 = (targetSize.Height - thickness) * 0.5;
-                        context.DrawLine(pen, new(0, y1), new(targetSize.Width, y1));
-
-                        var y2 = targetSize.Height - y1;
-                        context.DrawLine(pen, new(0, y2), new(targetSize.Width, y2));
-                    }
-
+                    context.DrawImage(image, rect);
                     rendered = true;
                 }
             }
-
-            return rendered ? bitmap : null;
         }
 
-        static IImage? RenderPoint(SymbolModel symbol, PixelSize targetSize)
-        {
-            var bitmap = new RenderTargetBitmap(targetSize);
-            var rendered = false;
-
-            using (var context = bitmap.CreateDrawingContext())
-            {
-                var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
-                foreach (var element in symbol.TryGetPoints())
-                {
-                    var pattern = element.GetPattern();
-                    if (pattern is null)
-                    {
-                        continue;
-                    }
-
-                    if (pattern is Pattern.Svg svg)
-                    {
-                        var source = SvgSource.LoadFromSvg(svg.Source);
-                        var image = new SvgImage
-                        {
-                            Source = source
-                        };
-
-                        context.DrawImage(image, rect);
-                        rendered = true;
-                    }
-                }
-            }
-
-            return rendered ? bitmap : null;
-        }
+        return rendered ? bitmap : null;
     }
 }
 
@@ -334,5 +327,29 @@ public sealed class SymbolSetModel : NotifyPropChanged
     public Symbol[] SymbolPoints()
     {
         return [.. Data.GetSymbols().Where(x => x.IsPoint())];
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong TryNewBlock()
+    {
+        return Data.NewBlock();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong TryNewLine()
+    {
+        return Data.NewLine();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public ulong TryNewPoint()
+    {
+        return Data.NewPoint();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryRemoveSymbol(ulong id)
+    {
+        Data.RemoveSymbol(id);
     }
 }

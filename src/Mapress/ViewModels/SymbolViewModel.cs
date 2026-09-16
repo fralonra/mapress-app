@@ -6,7 +6,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class SymbolViewModel : ViewModelBase
+public abstract partial class SymbolViewModel : ViewModelBase
 {
     private readonly SymbolModel _data;
 
@@ -30,3 +30,9 @@ public partial class SymbolViewModel : ViewModelBase
             .Subscribe(value => _data.Desc = value);
     }
 }
+
+public sealed partial class BlockSymbolViewModel(BlockSymbolModel data) : SymbolViewModel(data) { }
+
+public sealed partial class LineSymbolViewModel(LineSymbolModel data) : SymbolViewModel(data) { }
+
+public sealed partial class PointSymbolViewModel(PointSymbolModel data) : SymbolViewModel(data) { }

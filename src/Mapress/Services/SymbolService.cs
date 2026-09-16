@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
@@ -52,31 +53,42 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.Symbols().Select(symbol => new SymbolModel(symbol)))
+            .Select(symbolSet => symbolSet.Symbols().Select(symbol => {
+                if (symbol.IsBlock()) {
+                    return (SymbolModel)new BlockSymbolModel(symbol);
+                }
+                if (symbol.IsLine()) {
+                    return new LineSymbolModel(symbol);
+                }
+                if (symbol.IsPoint()) {
+                    return new PointSymbolModel(symbol);
+                }
+                throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+            }))
             .SelectMany(symbols => symbols)];
     }
 
-    public SymbolModel[] SymbolBlocks()
+    public BlockSymbolModel[] SymbolBlocks()
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.SymbolBlocks().Select(symbol => new SymbolModel(symbol)))
+            .Select(symbolSet => symbolSet.SymbolBlocks().Select(symbol => new BlockSymbolModel(symbol)))
             .SelectMany(symbols => symbols)];
     }
 
-    public SymbolModel[] SymbolLines()
+    public LineSymbolModel[] SymbolLines()
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.SymbolLines().Select(symbol => new SymbolModel(symbol)))
+            .Select(symbolSet => symbolSet.SymbolLines().Select(symbol => new LineSymbolModel(symbol)))
             .SelectMany(symbols => symbols)];
     }
 
-    public SymbolModel[] SymbolPoints()
+    public PointSymbolModel[] SymbolPoints()
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.SymbolPoints().Select(symbol => new SymbolModel(symbol)))
+            .Select(symbolSet => symbolSet.SymbolPoints().Select(symbol => new PointSymbolModel(symbol)))
             .SelectMany(symbols => symbols)];
     }
 
