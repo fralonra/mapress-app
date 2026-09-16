@@ -83,6 +83,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private void EditSymbol(SymbolViewModel symbol)
     {
+        var symbolEditor = new SymbolEditorWindow(symbol.SymbolSetId, symbol.SymbolId);
+        LifetimeService.Current.OpenSubWindow(symbolEditor);
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
