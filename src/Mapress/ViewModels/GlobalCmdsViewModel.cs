@@ -85,7 +85,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     [ReactiveCommand]
     private async void Export()
     {
-        var storage = LifetimeService.Current.MainWindow?.StorageProvider;
+        var storage = LifetimeService.Current.GetStorageProvider();
         if (storage is null)
         {
             return;
@@ -138,7 +138,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     [ReactiveCommand]
     private async void Open()
     {
-        var storage = LifetimeService.Current.MainWindow?.StorageProvider;
+        var storage = LifetimeService.Current.GetStorageProvider();
         if (storage is null)
         {
             return;
@@ -213,7 +213,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         if (save_as || project.FileUri is null)
         {
-            var storage = LifetimeService.Current.MainWindow?.StorageProvider;
+            var storage = LifetimeService.Current.GetStorageProvider();
             if (storage is null)
             {
                 return;

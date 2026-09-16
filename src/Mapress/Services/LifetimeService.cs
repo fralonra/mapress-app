@@ -4,6 +4,8 @@ using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input.Platform;
+using Avalonia.Platform.Storage;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Views;
@@ -33,6 +35,16 @@ public sealed class LifetimeService
     public void CloseEditor()
     {
         SwitchWindow(new StartupWindow());
+    }
+
+    public IClipboard? GetClipboard()
+    {
+        return GetTopLevel()?.Clipboard;
+    }
+
+    public IStorageProvider? GetStorageProvider()
+    {
+        return GetTopLevel()?.StorageProvider;
     }
 
     public void OpenEditor()
@@ -239,5 +251,15 @@ public sealed class LifetimeService
                 catch (Backend.Exception) { }
             }
         }
+    }
+
+    private TopLevel? GetTopLevel()
+    {
+        if (MainWindow is null)
+        {
+            return null;
+        }
+
+        return TopLevel.GetTopLevel(MainWindow);
     }
 }
