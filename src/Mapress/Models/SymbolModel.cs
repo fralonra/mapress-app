@@ -73,27 +73,39 @@ public abstract class SymbolModel : NotifyPropChanged
     }
 
     /// <exception cref="Backend.Exception"></exception>
+    public abstract ulong TryAddElement();
+
+    /// <exception cref="Backend.Exception"></exception>
+    public abstract void TryRemoveElement(ulong index);
+
+    /// <exception cref="Backend.Exception"></exception>
     public abstract IImage? TryRenderThumbnail(PixelSize targetSize);
 }
 
 public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
 {
     /// <exception cref="Backend.Exception"></exception>
-    public void TryAddBlock()
-    {
-        Data.NewBlockElement();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public BlockElement TryGetBlock(ulong index)
+    public BlockElement TryGetElement(ulong index)
     {
         return Data.GetBlockElement(index);
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public BlockElement[] TryGetBlocks()
+    public BlockElement[] TryGetElements()
     {
         return Data.GetBlockElements();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public override ulong TryAddElement()
+    {
+        return Data.NewBlockElement();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public override void TryRemoveElement(ulong index)
+    {
+        Data.RemoveBlockElement(index);
     }
 
     public override IImage? TryRenderThumbnail(PixelSize targetSize)
@@ -105,7 +117,7 @@ public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
         {
             var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
 
-            foreach (var element in TryGetBlocks())
+            foreach (var element in TryGetElements())
             {
                 var fill = element.GetFill();
                 if (fill is Fill.Color color)
@@ -128,21 +140,27 @@ public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
 public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
 {
     /// <exception cref="Backend.Exception"></exception>
-    public void TryAddLine()
-    {
-        Data.NewLineElement();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public LineElement TryGetLine(ulong index)
+    public LineElement TryGetElement(ulong index)
     {
         return Data.GetLineElement(index);
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public LineElement[] TryGetLines()
+    public LineElement[] TryGetElements()
     {
         return Data.GetLineElements();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public override ulong TryAddElement()
+    {
+        return Data.NewLineElement();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public override void TryRemoveElement(ulong index)
+    {
+        Data.RemoveLineElement(index);
     }
 
     public override IImage? TryRenderThumbnail(PixelSize targetSize)
@@ -152,7 +170,7 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
 
         using (var context = bitmap.CreateDrawingContext())
         {
-            foreach (var element in TryGetLines())
+            foreach (var element in TryGetElements())
             {
                 var thickness = Math.Min(element.GetWidth(), targetSize.Height);
 
@@ -219,21 +237,27 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
 public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
 {
     /// <exception cref="Backend.Exception"></exception>
-    public void TryAddPoint()
-    {
-        Data.NewPointElement();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public PointElement TryGetPoint(ulong index)
+    public PointElement TryGetElement(ulong index)
     {
         return Data.GetPointElement(index);
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public PointElement[] TryGetPoints()
+    public PointElement[] TryGetElements()
     {
         return Data.GetPointElements();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public override ulong TryAddElement()
+    {
+        return Data.NewPointElement();
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public override void TryRemoveElement(ulong index)
+    {
+        Data.RemovePointElement(index);
     }
 
     public override IImage? TryRenderThumbnail(PixelSize targetSize)
@@ -244,7 +268,7 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
         using (var context = bitmap.CreateDrawingContext())
         {
             var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
-            foreach (var element in TryGetPoints())
+            foreach (var element in TryGetElements())
             {
                 var pattern = element.GetPattern();
                 if (pattern is null)
@@ -273,6 +297,8 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
 public sealed class SymbolSetModel : NotifyPropChanged
 {
     public SymbolSet Data { get; }
+    public Uri? FileUri;
+
     public Guid Id { get; }
     public bool IsBuiltin { get; set; }
 
@@ -307,6 +333,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
     public Symbol? GetSymbol(ulong id)
     {
         return Data.GetSymbol(id);
+    }
+
+    public void SetSymbol(ulong id, Symbol symbol)
+    {
+        Data.SetSymbol(id, symbol);
     }
 
     public Symbol[] Symbols()
@@ -351,5 +382,16 @@ public sealed class SymbolSetModel : NotifyPropChanged
     public void TryRemoveSymbol(ulong id)
     {
         Data.RemoveSymbol(id);
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public void TrySave()
+    {
+        if (FileUri is null)
+        {
+            throw new ApplicationException("'FileUri' property of SymbolSetModel should not be null when invoking TrySave method");
+        }
+
+        Data.Save(FileUri.LocalPath);
     }
 }

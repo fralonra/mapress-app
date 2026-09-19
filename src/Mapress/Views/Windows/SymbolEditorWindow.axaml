@@ -2,15 +2,58 @@
     x:Class="Mapress.Views.SymbolEditorWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     Title="{StaticResource AppName}"
     x:DataType="vm:SymbolEditorWindowViewModel"
     CanResize="False"
     Icon="/Assets/avalonia-logo.ico"
-    SizeToContent="WidthAndHeight">
+    SizeToContent="WidthAndHeight"
+    WindowStartupLocation="CenterOwner">
 
     <StackPanel Margin="16" Spacing="16">
+        <ContentControl Content="{Binding Data}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:BlockSymbolViewModel">
+                    <TextBlock Text="Block Symbol" />
+                </DataTemplate>
+
+                <DataTemplate DataType="vm:LineSymbolViewModel">
+                    <TextBlock Text="Line Symbol" />
+                </DataTemplate>
+
+                <DataTemplate DataType="vm:PointSymbolViewModel">
+                    <TextBlock Text="Point Symbol" />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+
+        <Grid ColumnDefinitions="*,Auto,*">
+            <StackPanel
+                Grid.Column="0"
+                Orientation="Horizontal"
+                Spacing="4">
+                <Image
+                    Width="24"
+                    Height="24"
+                    Source="{Binding Thumbnail}" />
+                <Button
+                    Command="{Binding UpdateThumbnailCommand}"
+                    Content="{materialIcons:MaterialIconExt Kind=Sync}"
+                    ToolTip.Tip="Update Thumbnail" />
+            </StackPanel>
+            <Button
+                Grid.Column="2"
+                HorizontalAlignment="Right"
+                Command="{Binding AddElementCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <materialIcons:MaterialIcon Width="16" Kind="Plus" />
+                    <TextBlock VerticalAlignment="Center" Text="Add New Element" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
         <ScrollViewer>
             <ContentControl Content="{Binding Data}">
                 <ContentControl.DataTemplates>

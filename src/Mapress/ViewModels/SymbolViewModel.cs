@@ -1,11 +1,11 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
-using Avalonia.Input.Platform;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
+using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
+using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -13,7 +13,7 @@ namespace Mapress.ViewModels;
 
 public abstract partial class SymbolViewModel : ViewModelBase
 {
-    private readonly SymbolModel _data;
+    public readonly SymbolModel Data;
 
     public ulong SymbolId { get; }
     public Guid SymbolSetId { get; }
@@ -23,22 +23,74 @@ public abstract partial class SymbolViewModel : ViewModelBase
 
     public SymbolViewModel(SymbolModel data)
     {
-        _data = data;
+        Data = data;
 
         SymbolId = data.SymbolId;
         SymbolSetId = data.SymbolSetId;
 
-        Desc = _data.Desc;
-        Thumbnail = _data.Thumbnail;
+        Desc = Data.Desc;
+        Thumbnail = Data.Thumbnail;
 
         this.WhenAnyValue(x => x.Desc)
-            .Subscribe(value => _data.Desc = value);
+            .Subscribe(value => Data.Desc = value);
+    }
+
+    public void UpdateThumbnail()
+    {
+        // TODO: sync inner data?
+        Thumbnail = Data.TryRenderThumbnail(new(48, 48));
+    }
+
+    public abstract ulong AddElement();
+}
+
+public sealed partial class BlockSymbolViewModel : SymbolViewModel
+{
+    private readonly ObservableCollection<BlockElementViewModel> _elements = [];
+    public ReadOnlyObservableCollection<BlockElementViewModel> Elements { get; }
+
+    public BlockSymbolViewModel(BlockSymbolModel data) : base(data)
+    {
+        Elements = new(_elements);
+
+        var elements = data.TryGetElements();
+        foreach (var element in elements)
+        {
+            _elements.Add(new BlockElementViewModel(element));
+        }
+    }
+
+    public override ulong AddElement()
+    {
+        var index = Data.TryAddElement();
+        _elements.Add(new BlockElementViewModel(((BlockSymbolModel)Data).TryGetElement(index)));
+        return index;
     }
 }
 
-public sealed partial class BlockSymbolViewModel(BlockSymbolModel data) : SymbolViewModel(data) { }
+public sealed partial class LineSymbolViewModel : SymbolViewModel
+{
+    private readonly ObservableCollection<LineElementViewModel> _elements = [];
+    public ReadOnlyObservableCollection<LineElementViewModel> Elements { get; }
 
-public sealed partial class LineSymbolViewModel(LineSymbolModel data) : SymbolViewModel(data) { }
+    public LineSymbolViewModel(LineSymbolModel data) : base(data)
+    {
+        Elements = new(_elements);
+
+        var elements = data.TryGetElements();
+        foreach (var element in elements)
+        {
+            _elements.Add(new LineElementViewModel(element));
+        }
+    }
+
+    public override ulong AddElement()
+    {
+        var index = Data.TryAddElement();
+        _elements.Add(new LineElementViewModel(((LineSymbolModel)Data).TryGetElement(index)));
+        return index;
+    }
+}
 
 public sealed partial class PointSymbolViewModel : SymbolViewModel
 {
@@ -49,49 +101,41 @@ public sealed partial class PointSymbolViewModel : SymbolViewModel
     {
         Elements = new(_elements);
 
-        var elements = data.TryGetPoints();
+        var elements = data.TryGetElements();
         foreach (var element in elements)
         {
             _elements.Add(new PointElementViewModel(element));
         }
     }
 
-    [ReactiveCommand]
-    private async Task CopySVGAsync(PointElementViewModel element)
+    public override ulong AddElement()
     {
-        var clipboard = LifetimeService.Current.GetClipboard();
-        if (clipboard is null)
-        {
-            return;
-        }
+        var index = Data.TryAddElement();
 
-        await clipboard.SetTextAsync(element.Svg);
+        var element = ((PointSymbolModel)Data).TryGetElement(index)!;
+        element.SetPattern(new Pattern.Svg(
+            """<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" version="1.1" viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:2"/></svg>"""
+        , 24, 24, 48, 48));
 
-        // TODO: notification
+        _elements.Add(new PointElementViewModel(element));
+        return index;
     }
 
     [ReactiveCommand]
     private async Task RemoveElementAsync(PointElementViewModel element)
     {
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ConfirmDialog("Are you sure you want to delete this style element?");
 
-    }
-
-    [ReactiveCommand]
-    private async Task UploadSVGAsync()
-    {
-        var storage = LifetimeService.Current.GetStorageProvider();
-        if (storage is null)
+        bool? result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
         {
-            return;
+            var index = Elements.IndexOf(element);
+            if (index > -1)
+            {
+                ((PointSymbolModel)Data).TryRemoveElement((ulong)index);
+                _elements.RemoveAt(index);
+            }
         }
-
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = "Load an SVG file",
-            FileTypeFilter = [new FilePickerFileType("SVG files") { Patterns = ["*.svg"] }],
-        });
-
-        if (files is not null && files.Count > 0)
-        { }
     }
 }

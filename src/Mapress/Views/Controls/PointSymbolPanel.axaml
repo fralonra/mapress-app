@@ -3,59 +3,45 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:PointSymbolViewModel">
 
-    <UserControl.Styles>
-        <Style Selector="TextBlock.svg-text">
-            <Setter Property="TextTrimming" Value="WordEllipsis" />
-            <Setter Property="TextWrapping" Value="NoWrap" />
-        </Style>
-        <Style Selector="TextBlock.svg-text:focus">
-            <Setter Property="TextTrimming" Value="None" />
-            <Setter Property="TextWrapping" Value="Wrap" />
-        </Style>
-    </UserControl.Styles>
-
     <StackPanel Spacing="8">
-        <TextBlock Text="Point Symbol" />
-        <Image
-            Grid.Column="0"
-            Width="24"
-            Height="24"
-            Source="{Binding Thumbnail}" />
+        <ScrollViewer MaxHeight="480">
+            <ItemsControl ItemsSource="{Binding Elements}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
 
-        <ItemsControl ItemsSource="{Binding Elements}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Grid ColumnDefinitions="200,Auto" ColumnSpacing="8">
-                        <TextBlock
-                            Classes="svg-text"
-                            Focusable="True"
-                            Text="{Binding Svg}" />
-                        <StackPanel
-                            Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="4">
-                            <Button
-                                Command="{Binding $parent[ItemsControl].((vm:PointSymbolViewModel)DataContext).UploadSVGCommand}"
-                                Content="{materialIcons:MaterialIconExt Kind=Upload}"
-                                ToolTip.Tip="Upload SVG" />
-                            <Button
-                                Command="{Binding $parent[ItemsControl].((vm:PointSymbolViewModel)DataContext).RemoveElementCommand}"
-                                CommandParameter="{Binding}"
-                                Content="{materialIcons:MaterialIconExt Kind=Delete}"
-                                ToolTip.Tip="Remove Element" />
-                            <Button
-                                Command="{Binding $parent[ItemsControl].((vm:PointSymbolViewModel)DataContext).CopySVGCommand}"
-                                CommandParameter="{Binding}"
-                                Content="{materialIcons:MaterialIconExt Kind=ContentCopy}"
-                                ToolTip.Tip="Copy Text" />
-                        </StackPanel>
-                    </Grid>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <ContentControl Grid.Column="0" Content="{Binding PatternViewModel}">
+                                <ContentControl.DataTemplates>
+                                    <DataTemplate DataType="vm:PatternViewModel">
+                                        <v:PatternPanel />
+                                    </DataTemplate>
+                                </ContentControl.DataTemplates>
+                            </ContentControl>
+
+                            <StackPanel
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="4">
+                                <Button
+                                    Command="{Binding $parent[ItemsControl].((vm:PointSymbolViewModel)DataContext).RemoveElementCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                                    ToolTip.Tip="Remove Element" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
     </StackPanel>
 
 </UserControl>

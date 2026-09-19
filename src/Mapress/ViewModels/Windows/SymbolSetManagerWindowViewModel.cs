@@ -58,7 +58,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             });
     }
 
-    private void UpdateSymbol(Symbol symbol)
+    private void AddSymbolViewModel(Symbol symbol)
     {
         if (SelectedSymbolSet is null)
         {
@@ -93,7 +93,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var id = SelectedSymbolSet!.Data.TryNewBlock();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Block {id}");
-        UpdateSymbol(symbol);
+        AddSymbolViewModel(symbol);
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
@@ -102,7 +102,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var id = SelectedSymbolSet!.Data.TryNewLine();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Line {id}");
-        UpdateSymbol(symbol);
+        AddSymbolViewModel(symbol);
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
@@ -111,7 +111,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var id = SelectedSymbolSet!.Data.TryNewPoint();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Point {id}");
-        UpdateSymbol(symbol);
+        AddSymbolViewModel(symbol);
     }
 
     [ReactiveCommand]
@@ -135,6 +135,21 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             SelectedSymbolSet!.Data.TryRemoveSymbol(symbol.SymbolId);
             _symbols.Remove(symbol);
         }
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private void ReloadSymbolSet()
+    {
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private void SaveAsSymbolSet()
+    {
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private void SaveSymbolSet()
+    {
     }
 
     private static SymbolViewModel ConstructSymbolViewModel(Symbol symbol)

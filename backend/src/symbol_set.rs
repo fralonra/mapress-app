@@ -107,6 +107,10 @@ impl SymbolSet {
     fn set_name(&self, name: String) {
         self.inner.write().name = name;
     }
+
+    fn set_symbol(&self, id: SymbolId, symbol: &Symbol) {
+        self.inner.write().data.insert(id, symbol.inner.clone());
+    }
 }
 
 impl From<symbol::SymbolSet> for SymbolSet {

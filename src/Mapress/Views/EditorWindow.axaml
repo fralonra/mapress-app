@@ -6,7 +6,8 @@
     xmlns:vm="using:Mapress.ViewModels"
     Title="{StaticResource AppName}"
     x:DataType="vm:EditorWindowViewModel"
-    Icon="/Assets/avalonia-logo.ico">
+    Icon="/Assets/avalonia-logo.ico"
+    WindowStartupLocation="CenterOwner">
 
     <Window.KeyBindings>
         <KeyBinding Command="{Binding Cmds.NewProjectCB.Action}" Gesture="{Binding Cmds.NewProjectCB.Hotkey}" />

@@ -7,7 +7,8 @@
     x:DataType="vm:StartupWindowViewModel"
     CanResize="False"
     Icon="/Assets/avalonia-logo.ico"
-    SizeToContent="WidthAndHeight">
+    SizeToContent="WidthAndHeight"
+    WindowStartupLocation="CenterOwner">
 
     <StackPanel Margin="16" Spacing="16">
         <StackPanel

@@ -8,8 +8,8 @@
     Width="320"
     Height="400"
     x:DataType="vm:PaletteManagerWindowViewModel"
-    CanResize="False"
-    Icon="/Assets/avalonia-logo.ico">
+    Icon="/Assets/avalonia-logo.ico"
+    WindowStartupLocation="CenterOwner">
 
     <Border Padding="16">
         <Grid RowDefinitions="*,Auto" RowSpacing="16">

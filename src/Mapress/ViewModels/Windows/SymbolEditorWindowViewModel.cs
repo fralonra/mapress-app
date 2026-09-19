@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Avalonia.Media;
+using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -12,13 +14,26 @@ namespace Mapress.ViewModels;
 
 public partial class SymbolEditorWindowViewModel : ViewModelBase
 {
+    private Symbol _originalData;
+
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
 
-    public SymbolViewModel Data { get; }
+    [Reactive] private SymbolViewModel _data;
+    [Reactive] private IImage? _thumbnail;
 
     public SymbolEditorWindowViewModel(Guid symbolSetId, ulong symbolId)
     {
-        var data = SymbolSetService.Current.Get(symbolSetId)!.GetSymbol(symbolId)!;
+        _originalData = SymbolSetService.Current.Get(symbolSetId)!.GetSymbol(symbolId)!;
+
+        ResetData();
+
+        Data.WhenAnyValue(x => x.Thumbnail)
+            .Subscribe(value => Thumbnail = value);
+    }
+
+    private void ResetData()
+    {
+        var data = BackendMethods.CloneSymbol(_originalData);
         if (data.IsBlock())
         {
             Data = new BlockSymbolViewModel(new BlockSymbolModel(data));
@@ -38,6 +53,12 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
+    private void AddElement()
+    {
+        Data.AddElement();
+    }
+
+    [ReactiveCommand]
     private async Task CancelAsync()
     {
         await CloseInteraction.Handle(Unit.Default);
@@ -46,12 +67,24 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
     [ReactiveCommand]
     private async Task ConfirmAsync()
     {
+        if (BackendMethods.IsSymbolsEqual(_originalData, Data.Data.Data))
+        {
+            var symbolSet = SymbolSetService.Current.Get(Data.SymbolSetId)!;
+            symbolSet.SetSymbol(Data.SymbolId, Data.Data.Data);
+        }
+
         await CloseInteraction.Handle(Unit.Default);
     }
 
     [ReactiveCommand]
-    private async Task ResetAsync()
+    private void Reset()
     {
-        await CloseInteraction.Handle(Unit.Default);
+        ResetData();
+    }
+
+    [ReactiveCommand]
+    private void UpdateThumbnail()
+    {
+        Data.UpdateThumbnail();
     }
 }

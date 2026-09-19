@@ -17,33 +17,31 @@ public partial class LineElementViewModel(LineElement data) : ViewModelBase
 
 public partial class PointElementViewModel : ViewModelBase
 {
-    private PointElement _data;
+    private readonly PointElement _data;
 
-    [Reactive] private string _svg;
-    [Reactive] private double _x = 0;
-    [Reactive] private double _y = 0;
+    [Reactive] private PatternViewModel _patternViewModel;
 
     public PointElementViewModel(PointElement data)
     {
         _data = data;
 
-        var pattern = data.GetPattern();
-        if (pattern is not Pattern.Svg svg)
-        {
-            // TODO
-            return;
-        }
+        PatternViewModel = new PatternViewModel(data.GetPattern());
 
-        Svg = svg.Source;
-        X = svg.X;
-        Y = svg.Y;
-
-        this.WhenAnyValue(x => x.Svg)
-            .Subscribe(_ => UpdatePattern());
+        this.WhenAnyValue(x => x.PatternViewModel)
+            .Subscribe(value =>
+            {
+                value.WhenAnyValue(x => x.Data)
+                    .Subscribe(value =>
+                    {
+                        _data.SetPattern(value);
+                        PatternViewModel = new PatternViewModel(value);
+                    });
+            });
     }
 
-    private void UpdatePattern()
+    [ReactiveCommand]
+    public void AddElement()
     {
-        _data.SetPattern(new Pattern.Svg(Svg, X, Y, 100, 100));
+
     }
 }

@@ -8,8 +8,8 @@
     Width="480"
     Height="400"
     x:DataType="vm:SymbolSetManagerWindowViewModel"
-    CanResize="False"
-    Icon="/Assets/avalonia-logo.ico">
+    Icon="/Assets/avalonia-logo.ico"
+    WindowStartupLocation="CenterOwner">
 
     <Border Padding="16">
         <Grid RowDefinitions="*,Auto" RowSpacing="16">
@@ -53,6 +53,22 @@
                                 Command="{Binding NewSymbolLineCommand}"
                                 Content="{materialIcons:MaterialIconExt Kind=VectorLine}"
                                 ToolTip.Tip="Create New Line Symbol" />
+                            <Separator
+                                Width="1"
+                                Height="NaN"
+                                Margin="4,0" />
+                            <Button
+                                Command="{Binding SaveSymbolSetCommand}"
+                                Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
+                                ToolTip.Tip="Save Selected SymbolSet" />
+                            <Button
+                                Command="{Binding SaveAsSymbolSetCommand}"
+                                Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
+                                ToolTip.Tip="Save Selected SymbolSet As" />
+                            <Button
+                                Command="{Binding ReloadSymbolSetCommand}"
+                                Content="{materialIcons:MaterialIconExt Kind=Reload}"
+                                ToolTip.Tip="Reload From Disk" />
                         </StackPanel>
                         <ScrollViewer Grid.Row="1">
                             <ListBox ItemsSource="{Binding Symbols}">

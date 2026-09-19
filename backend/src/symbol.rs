@@ -12,7 +12,7 @@ use crate::{
 #[derive(uniffi::Object)]
 pub struct Symbol {
     id: SymbolRef,
-    inner: Arc<RwLock<symbol::Symbol>>,
+    pub inner: Arc<RwLock<symbol::Symbol>>,
 }
 
 #[uniffi::export]
@@ -111,31 +111,31 @@ impl Symbol {
         self.inner.read().is_point()
     }
 
-    fn new_block_element(&self) -> Result<(), Error> {
+    fn new_block_element(&self) -> Result<u64, Error> {
         let SymbolStyle::Block { elements } = &mut self.inner.write().style else {
             return Err(Error::UnmatchedSymbolType);
         };
 
         elements.push(Arc::new(RwLock::new(symbol::BlockElement::default())));
-        Ok(())
+        Ok(elements.len() as u64 - 1)
     }
 
-    fn new_line_element(&self) -> Result<(), Error> {
+    fn new_line_element(&self) -> Result<u64, Error> {
         let SymbolStyle::Line { elements } = &mut self.inner.write().style else {
             return Err(Error::UnmatchedSymbolType);
         };
 
         elements.push(Arc::new(RwLock::new(symbol::LineElement::default())));
-        Ok(())
+        Ok(elements.len() as u64 - 1)
     }
 
-    fn new_point_element(&self) -> Result<(), Error> {
+    fn new_point_element(&self) -> Result<u64, Error> {
         let SymbolStyle::Point { elements } = &mut self.inner.write().style else {
             return Err(Error::UnmatchedSymbolType);
         };
 
         elements.push(Arc::new(RwLock::new(symbol::PointElement::default())));
-        Ok(())
+        Ok(elements.len() as u64 - 1)
     }
 
     fn remove_block_element(&self, index: u64) -> Result<(), Error> {
@@ -199,4 +199,14 @@ impl From<(SymbolRef, Arc<RwLock<symbol::Symbol>>)> for Symbol {
     fn from((id, value): (SymbolRef, Arc<RwLock<symbol::Symbol>>)) -> Self {
         Symbol { id, inner: value }
     }
+}
+
+#[uniffi::export]
+fn clone_symbol(symbol: &Symbol) -> Symbol {
+    Symbol::from((symbol.id.clone(), (*symbol.inner.read()).clone()))
+}
+
+#[uniffi::export]
+fn is_symbols_equal(a: &Symbol, b: &Symbol) -> bool {
+    *(a.inner.read()) == *(b.inner.read())
 }
