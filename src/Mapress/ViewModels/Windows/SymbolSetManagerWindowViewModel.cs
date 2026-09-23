@@ -6,6 +6,7 @@ using System.Reactive;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Avalonia.Platform.Storage;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
@@ -186,11 +187,13 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private void SaveAsSymbolSet()
     {
+        SaveSymbolSetImpl(SelectedSymbolSet!.Data, true);
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private void SaveSymbolSet()
     {
+        SaveSymbolSetImpl(SelectedSymbolSet!.Data, false);
     }
 
     private static SymbolViewModel ConstructSymbolViewModel(Symbol symbol)
@@ -208,5 +211,41 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             return new PointSymbolViewModel(new PointSymbolModel(symbol));
         }
         throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+    }
+
+    private static async void SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
+    {
+        if (save_as || symbolSet.FileUri is null)
+        {
+            var storage = LifetimeService.Current.GetStorageProvider();
+            if (storage is null)
+            {
+                return;
+            }
+
+            var folder = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents);
+            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Save Symbol Set",
+                FileTypeChoices = [new FilePickerFileType("Mapress Symbol Set") { Patterns = ["*.yaml"] }],
+                SuggestedFileName = $"{symbolSet.Id}",
+                SuggestedStartLocation = folder,
+            });
+
+            if (file is not null)
+            {
+                symbolSet.FileUri = file.Path;
+            }
+        }
+
+        try
+        {
+            symbolSet.TrySave();
+            Serilog.Log.Information($"Saved symbol set to {symbolSet.FileUri!.LocalPath}");
+        }
+        catch (Backend.Exception ex)
+        {
+            Serilog.Log.Error($"Failed to save symbol set to {symbolSet.FileUri!.LocalPath}: {ex}");
+        }
     }
 }
