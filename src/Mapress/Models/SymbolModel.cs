@@ -275,14 +275,23 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
 
                 if (pattern is Pattern.Svg svg)
                 {
-                    var source = SvgSource.LoadFromSvg(svg.Source);
-                    var image = new SvgImage
+                    try
                     {
-                        Source = source
-                    };
+                        var source = SvgSource.LoadFromSvg(svg.Source);
+                        var image = new SvgImage
+                        {
+                            Source = source
+                        };
 
-                    context.DrawImage(image, rect);
-                    rendered = true;
+                        context.DrawImage(image, rect);
+                        rendered = true;
+                    }
+                    catch (System.Exception e)
+                    {
+                        Serilog.Log.Error($"Failed to parse svg from text: {e}");
+
+                        // TODO: notification
+                    }
                 }
             }
         }

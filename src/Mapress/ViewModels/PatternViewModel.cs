@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Reactive.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
@@ -19,7 +21,6 @@ public enum PatternType
 public partial class PatternViewModel : ViewModelBase
 {
     private static readonly PatternType[] _types = [PatternType.Svg];
-    // private static readonly PatternType[] _types = [PatternType.Svg, PatternType.Circle];
     public static PatternType[] Types
     {
         get => _types;
@@ -37,14 +38,9 @@ public partial class PatternViewModel : ViewModelBase
 
     public PatternViewModel(Pattern data)
     {
-        if (data is Pattern.Circle circle)
+        if (data is Pattern.Circle)
         {
             Type = PatternType.Circle;
-
-            Data = new Pattern.Circle(
-                circle.Radius,
-                new Color(circle.Color.R, circle.Color.G, circle.Color.B, circle.Color.A)
-            );
         }
         else if (data is Pattern.Svg svg)
         {
@@ -52,9 +48,9 @@ public partial class PatternViewModel : ViewModelBase
             Svg = svg.Source;
             X = svg.X;
             Y = svg.Y;
-
-            Data = new Pattern.Svg(new string(svg.Source), svg.X, svg.Y, svg.Width, svg.Height);
         }
+
+        Data = data;
 
         this.WhenAnyValue(x => x.Type)
             .Subscribe(value =>
@@ -119,6 +115,12 @@ public partial class PatternViewModel : ViewModelBase
         });
 
         if (files is not null && files.Count > 0)
-        { }
+        {
+            var path = files[0].Path.LocalPath;
+            if (path is not null)
+            {
+                Svg = await File.ReadAllTextAsync(path, Encoding.UTF8);
+            }
+        }
     }
 }
