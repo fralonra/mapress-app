@@ -28,7 +28,10 @@
                         SelectedItem="{Binding SelectedSymbolSet}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBox Text="{Binding Name}" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontWeight="Bold" Text="{Binding Name}" />
+                                    <TextBlock FontSize="12" Text="{Binding Id}" />
+                                </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
@@ -37,39 +40,59 @@
                         Grid.Column="1"
                         RowDefinitions="Auto,*"
                         RowSpacing="4">
-                        <StackPanel
-                            Grid.Row="0"
-                            Orientation="Horizontal"
-                            Spacing="4">
-                            <Button
-                                Command="{Binding NewSymbolPointCommand}"
-                                Content="{materialIcons:MaterialIconExt Kind=MapMarker}"
-                                ToolTip.Tip="Create New Point Symbol" />
-                            <Button
-                                Command="{Binding NewSymbolBlockCommand}"
-                                Content="{materialIcons:MaterialIconExt Kind=VectorSquare}"
-                                ToolTip.Tip="Create New Block Symbol" />
-                            <Button
-                                Command="{Binding NewSymbolLineCommand}"
-                                Content="{materialIcons:MaterialIconExt Kind=VectorLine}"
-                                ToolTip.Tip="Create New Line Symbol" />
-                            <Separator
-                                Width="1"
-                                Height="NaN"
-                                Margin="4,0" />
-                            <Button
-                                Command="{Binding SaveSymbolSetCommand}"
-                                Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
-                                ToolTip.Tip="Save Selected SymbolSet" />
-                            <Button
-                                Command="{Binding SaveAsSymbolSetCommand}"
-                                Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
-                                ToolTip.Tip="Save Selected SymbolSet As" />
-                            <Button
-                                Command="{Binding ReloadSymbolSetCommand}"
-                                Content="{materialIcons:MaterialIconExt Kind=Reload}"
-                                ToolTip.Tip="Reload From Disk" />
+                        <StackPanel Grid.Row="0" Spacing="4">
+                            <ContentControl Content="{Binding SelectedSymbolSet}">
+                                <ContentControl.DataTemplates>
+                                    <DataTemplate DataType="vm:SymbolSetViewModel">
+                                        <StackPanel Spacing="4">
+                                            <TextBox Text="{Binding Name}" />
+                                            <StackPanel
+                                                HorizontalAlignment="Right"
+                                                Orientation="Horizontal"
+                                                Spacing="4">
+                                                <TextBlock VerticalAlignment="Center" Text="{Binding Id}" />
+                                                <Button
+                                                    Command="{Binding $parent[ContentControl].((vm:SymbolSetManagerWindowViewModel)DataContext).CopyIdCommand}"
+                                                    Content="{materialIcons:MaterialIconExt Kind=ContentCopy}"
+                                                    ToolTip.Tip="Copy ID" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ContentControl.DataTemplates>
+                            </ContentControl>
+
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Button
+                                    Command="{Binding NewSymbolPointCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=MapMarker}"
+                                    ToolTip.Tip="Create New Point Symbol" />
+                                <Button
+                                    Command="{Binding NewSymbolBlockCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=VectorSquare}"
+                                    ToolTip.Tip="Create New Block Symbol" />
+                                <Button
+                                    Command="{Binding NewSymbolLineCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=VectorLine}"
+                                    ToolTip.Tip="Create New Line Symbol" />
+                                <Separator
+                                    Width="1"
+                                    Height="NaN"
+                                    Margin="4,0" />
+                                <Button
+                                    Command="{Binding SaveSymbolSetCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
+                                    ToolTip.Tip="Save Selected SymbolSet" />
+                                <Button
+                                    Command="{Binding SaveAsSymbolSetCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
+                                    ToolTip.Tip="Save Selected SymbolSet As" />
+                                <Button
+                                    Command="{Binding ReloadSymbolSetCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=Reload}"
+                                    ToolTip.Tip="Reload From Disk" />
+                            </StackPanel>
                         </StackPanel>
+
                         <ScrollViewer Grid.Row="1">
                             <ListBox ItemsSource="{Binding Symbols}">
                                 <ListBox.ItemTemplate>

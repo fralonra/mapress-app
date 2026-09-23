@@ -6,6 +6,7 @@ using System.Reactive;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using Mapress.Backend;
 using Mapress.Models;
@@ -103,6 +104,20 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
     [ReactiveCommand]
     private async Task CloseAsync() => await CloseInteraction.Handle(Unit.Default);
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private async Task CopyIdAsync()
+    {
+        var clipboard = LifetimeService.Current.GetClipboard();
+        if (clipboard is null)
+        {
+            return;
+        }
+
+        await clipboard.SetTextAsync(SelectedSymbolSet!.Id.ToString());
+
+        // TODO: notification
+    }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private async Task DuplicateSymbolSetAsync()
