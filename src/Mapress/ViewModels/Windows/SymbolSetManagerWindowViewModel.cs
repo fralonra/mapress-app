@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Reactive;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Mapress.Backend;
@@ -16,6 +17,10 @@ namespace Mapress.ViewModels;
 
 public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 {
+    private IDisposable? _symbolSetPipeline;
+
+    private bool _syncUI = true;
+
     private readonly IObservable<bool> _hasItemSelected;
 
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
@@ -45,7 +50,10 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         this.WhenAnyValue(x => x.SelectedSymbolSet)
             .Subscribe(value =>
             {
+                _symbolSetPipeline?.Dispose();
+                _symbolSetPipeline = null;
                 _symbols.Clear();
+
                 if (value is null)
                 {
                     return;
@@ -55,7 +63,24 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                 {
                     _symbols.Add(ConstructSymbolViewModel(symbol));
                 }
+
+                _symbolSetPipeline = value
+                    .WhenAnyValue(x => x.Data.SymbolsUpdatedFlag)
+                    .Subscribe(_ =>
+                    {
+                        if (!_syncUI || SelectedSymbolSet is null)
+                        {
+                            return;
+                        }
+
+                        _symbols.Clear();
+                        foreach (var symbol in SelectedSymbolSet.Data.Symbols())
+                        {
+                            _symbols.Add(ConstructSymbolViewModel(symbol));
+                        }
+                    });
             });
+        this.WhenActivated(d => _symbolSetPipeline?.DisposeWith(d));
     }
 
     private void AddSymbolViewModel(Symbol symbol)
@@ -83,35 +108,47 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private void EditSymbol(SymbolViewModel symbol)
     {
-        var symbolEditor = new SymbolEditorWindow(symbol.SymbolSetId, symbol.SymbolId);
+        var symbolEditor = new SymbolEditorWindow(symbol.Data.Data);
         LifetimeService.Current.OpenSubWindow(symbolEditor);
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private void NewSymbolBlock()
     {
+        _syncUI = false;
+
         var id = SelectedSymbolSet!.Data.TryNewBlock();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Block {id}");
         AddSymbolViewModel(symbol);
+
+        _syncUI = true;
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private void NewSymbolLine()
     {
+        _syncUI = false;
+
         var id = SelectedSymbolSet!.Data.TryNewLine();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Line {id}");
         AddSymbolViewModel(symbol);
+
+        _syncUI = true;
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private void NewSymbolPoint()
     {
+        _syncUI = false;
+
         var id = SelectedSymbolSet!.Data.TryNewPoint();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Point {id}");
         AddSymbolViewModel(symbol);
+
+        _syncUI = true;
     }
 
     [ReactiveCommand]
@@ -132,8 +169,12 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         bool? result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
+            _syncUI = false;
+
             SelectedSymbolSet!.Data.TryRemoveSymbol(symbol.SymbolId);
             _symbols.Remove(symbol);
+
+            _syncUI = true;
         }
     }
 

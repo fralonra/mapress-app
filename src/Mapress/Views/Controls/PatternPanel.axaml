@@ -25,7 +25,7 @@
                 MaxHeight="200"
                 AcceptsReturn="True"
                 MinLines="4"
-                Text="{Binding Svg}"
+                Text="{Binding Svg, UpdateSourceTrigger=LostFocus}"
                 TextWrapping="Wrap" />
             <StackPanel
                 Grid.Column="1"

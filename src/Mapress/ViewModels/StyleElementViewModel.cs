@@ -1,4 +1,6 @@
 using System;
+using System.Reactive.Disposables.Fluent;
+using System.Reactive.Linq;
 using Mapress.Backend;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -17,6 +19,8 @@ public partial class LineElementViewModel(LineElement data) : ViewModelBase
 
 public partial class PointElementViewModel : ViewModelBase
 {
+    private IDisposable? _patternPipeline;
+
     private readonly PointElement _data;
 
     [Reactive] private PatternViewModel _patternViewModel;
@@ -30,13 +34,19 @@ public partial class PointElementViewModel : ViewModelBase
         this.WhenAnyValue(x => x.PatternViewModel)
             .Subscribe(value =>
             {
-                value.WhenAnyValue(x => x.Data)
+                _patternPipeline?.Dispose();
+
+                _patternPipeline = value.WhenAnyValue(x => x.Data)
+                    .Skip(1)
                     .Subscribe(value =>
                     {
                         _data.SetPattern(value);
+
+                        PatternViewModel.Dispose();
                         PatternViewModel = new PatternViewModel(value);
                     });
             });
+        this.WhenActivated(d => _patternPipeline?.DisposeWith(d));
     }
 
     [ReactiveCommand]

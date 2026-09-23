@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Reactive;
+using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media;
@@ -14,25 +15,28 @@ namespace Mapress.ViewModels;
 
 public partial class SymbolEditorWindowViewModel : ViewModelBase
 {
-    private Symbol _originalData;
+    private IDisposable? _thumbnailPipeline;
+
+    private readonly Symbol _originalData;
 
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
 
     [Reactive] private SymbolViewModel _data;
     [Reactive] private IImage? _thumbnail;
 
-    public SymbolEditorWindowViewModel(Guid symbolSetId, ulong symbolId)
+    public SymbolEditorWindowViewModel(Symbol symbol)
     {
-        _originalData = SymbolSetService.Current.Get(symbolSetId)!.GetSymbol(symbolId)!;
+        _originalData = symbol;
 
         ResetData();
 
-        Data.WhenAnyValue(x => x.Thumbnail)
-            .Subscribe(value => Thumbnail = value);
+        this.WhenActivated(d => _thumbnailPipeline?.DisposeWith(d));
     }
 
     private void ResetData()
     {
+        _thumbnailPipeline?.Dispose();
+
         var data = BackendMethods.CloneSymbol(_originalData);
         if (data.IsBlock())
         {
@@ -50,6 +54,9 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
         {
             throw new UnreachableException("THIS SHOULD NOT HAPPEN");
         }
+
+        _thumbnailPipeline = Data.WhenAnyValue(x => x.Thumbnail)
+            .Subscribe(value => Thumbnail = value);
     }
 
     [ReactiveCommand]
@@ -67,7 +74,8 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
     [ReactiveCommand]
     private async Task ConfirmAsync()
     {
-        if (BackendMethods.IsSymbolsEqual(_originalData, Data.Data.Data))
+        var notEqual = !BackendMethods.IsSymbolsEqual(_originalData, Data.Data.Data);
+        if (notEqual)
         {
             var symbolSet = SymbolSetService.Current.Get(Data.SymbolSetId)!;
             symbolSet.SetSymbol(Data.SymbolId, Data.Data.Data);

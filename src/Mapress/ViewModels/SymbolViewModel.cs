@@ -29,7 +29,7 @@ public abstract partial class SymbolViewModel : ViewModelBase
         SymbolSetId = data.SymbolSetId;
 
         Desc = Data.Desc;
-        Thumbnail = Data.Thumbnail;
+        UpdateThumbnail();
 
         this.WhenAnyValue(x => x.Desc)
             .Subscribe(value => Data.Desc = value);
@@ -37,8 +37,7 @@ public abstract partial class SymbolViewModel : ViewModelBase
 
     public void UpdateThumbnail()
     {
-        // TODO: sync inner data?
-        Thumbnail = Data.TryRenderThumbnail(new(48, 48));
+        Thumbnail = Data.RenderThumbnail(new(48, 48));
     }
 
     public abstract ulong AddElement();

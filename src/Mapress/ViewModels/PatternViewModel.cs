@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
@@ -66,6 +67,7 @@ public partial class PatternViewModel : ViewModelBase
                 x => x.X,
                 x => x.Y
             )
+            .Skip(1)
             .Subscribe(value =>
             {
                 if (IsSvg)

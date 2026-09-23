@@ -15,8 +15,6 @@ public abstract class SymbolModel : NotifyPropChanged
     public ulong SymbolId { get; }
     public Guid SymbolSetId { get; }
 
-    public IImage? Thumbnail { get; }
-
     public string Desc
     {
         get => Data.GetDesc();
@@ -44,12 +42,6 @@ public abstract class SymbolModel : NotifyPropChanged
         {
             throw new ApplicationException($"Failed to parse symbol set Guid from string: {rawSymbolSetId}");
         }
-
-        try
-        {
-            Thumbnail = TryRenderThumbnail(new(48, 48));
-        }
-        catch (Backend.Exception) { }
     }
 
     public LabelStyle GetLabelStyle()
@@ -72,6 +64,11 @@ public abstract class SymbolModel : NotifyPropChanged
         return Data.IsPoint();
     }
 
+    public IImage? RenderThumbnail(PixelSize targetSize)
+    {
+        return TryRenderThumbnail(targetSize);
+    }
+
     /// <exception cref="Backend.Exception"></exception>
     public abstract ulong TryAddElement();
 
@@ -79,7 +76,7 @@ public abstract class SymbolModel : NotifyPropChanged
     public abstract void TryRemoveElement(ulong index);
 
     /// <exception cref="Backend.Exception"></exception>
-    public abstract IImage? TryRenderThumbnail(PixelSize targetSize);
+    protected abstract IImage? TryRenderThumbnail(PixelSize targetSize);
 }
 
 public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
@@ -108,7 +105,7 @@ public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
         Data.RemoveBlockElement(index);
     }
 
-    public override IImage? TryRenderThumbnail(PixelSize targetSize)
+    protected override IImage? TryRenderThumbnail(PixelSize targetSize)
     {
         var bitmap = new RenderTargetBitmap(targetSize);
         var rendered = false;
@@ -163,7 +160,7 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
         Data.RemoveLineElement(index);
     }
 
-    public override IImage? TryRenderThumbnail(PixelSize targetSize)
+    protected override IImage? TryRenderThumbnail(PixelSize targetSize)
     {
         var bitmap = new RenderTargetBitmap(targetSize);
         var rendered = false;
@@ -260,7 +257,7 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
         Data.RemovePointElement(index);
     }
 
-    public override IImage? TryRenderThumbnail(PixelSize targetSize)
+    protected override IImage? TryRenderThumbnail(PixelSize targetSize)
     {
         var bitmap = new RenderTargetBitmap(targetSize);
         var rendered = false;
@@ -314,6 +311,18 @@ public sealed class SymbolSetModel : NotifyPropChanged
             }
         }
     }
+    public bool SymbolsUpdatedFlag
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
 
     public SymbolSetModel(SymbolSet data)
     {
@@ -338,6 +347,7 @@ public sealed class SymbolSetModel : NotifyPropChanged
     public void SetSymbol(ulong id, Symbol symbol)
     {
         Data.SetSymbol(id, symbol);
+        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
     }
 
     public Symbol[] Symbols()
@@ -363,25 +373,32 @@ public sealed class SymbolSetModel : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public ulong TryNewBlock()
     {
-        return Data.NewBlock();
+        var id = Data.NewBlock();
+        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
+        return id;
     }
 
     /// <exception cref="Backend.Exception"></exception>
     public ulong TryNewLine()
     {
-        return Data.NewLine();
+        var id = Data.NewLine();
+        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
+        return id;
     }
 
     /// <exception cref="Backend.Exception"></exception>
     public ulong TryNewPoint()
     {
-        return Data.NewPoint();
+        var id = Data.NewPoint();
+        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
+        return id;
     }
 
     /// <exception cref="Backend.Exception"></exception>
     public void TryRemoveSymbol(ulong id)
     {
         Data.RemoveSymbol(id);
+        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
     }
 
     /// <exception cref="Backend.Exception"></exception>
