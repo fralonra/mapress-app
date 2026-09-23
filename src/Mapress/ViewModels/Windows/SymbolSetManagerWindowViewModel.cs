@@ -22,6 +22,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
     private bool _syncUI = true;
 
+    private readonly IObservable<bool> _canSave;
     private readonly IObservable<bool> _hasItemSelected;
 
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
@@ -33,6 +34,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
 
     [Reactive] private SymbolSetViewModel? _selectedSymbolSet;
+
+    [Reactive] private bool _isSaving;
 
     public SymbolSetManagerWindowViewModel()
     {
@@ -46,6 +49,10 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         SelectedSymbolSet = SymbolSets.First();
         Symbols = new(_symbols);
 
+        _canSave = this.WhenAnyValue(
+            x => x.SelectedSymbolSet,
+            x => x.IsSaving,
+            (symbolSet, isSaving) => symbolSet is not null && !isSaving);
         _hasItemSelected = this.WhenAnyValue(x => x.SelectedSymbolSet, (SymbolSetViewModel? value) => value is not null);
 
         this.WhenAnyValue(x => x.SelectedSymbolSet)
@@ -184,13 +191,13 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     {
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand(CanExecute = nameof(_canSave))]
     private void SaveAsSymbolSet()
     {
         SaveSymbolSetImpl(SelectedSymbolSet!.Data, true);
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand(CanExecute = nameof(_canSave))]
     private void SaveSymbolSet()
     {
         SaveSymbolSetImpl(SelectedSymbolSet!.Data, false);
@@ -213,8 +220,10 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         throw new UnreachableException("THIS SHOULD NOT HAPPEN");
     }
 
-    private static async void SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
+    private async void SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
     {
+        IsSaving = true;
+
         if (save_as || symbolSet.FileUri is null)
         {
             var storage = LifetimeService.Current.GetStorageProvider();
@@ -247,5 +256,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         {
             Serilog.Log.Error($"Failed to save symbol set to {symbolSet.FileUri!.LocalPath}: {ex}");
         }
+
+        IsSaving = false;
     }
 }

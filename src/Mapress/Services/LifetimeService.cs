@@ -245,7 +245,11 @@ public sealed class LifetimeService
                 try
                 {
                     var symbolSet = BackendMethods.LoadSymbolSet(file);
-                    var model = new SymbolSetModel(symbolSet);
+                    var model = new SymbolSetModel(symbolSet)
+                    {
+                        FileUri = new Uri(file)
+                    };
+
                     SymbolSetService.Current.Register(model);
                 }
                 catch (Backend.Exception) { }
