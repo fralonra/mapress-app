@@ -41,6 +41,23 @@ public abstract partial class SymbolViewModel : ViewModelBase
     }
 
     public abstract ulong AddElement();
+
+    protected async Task RemoveElementImplAsync<T>(T element, ObservableCollection<T> list)
+    {
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ConfirmDialog("Are you sure you want to delete this style element?");
+
+        bool? result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            var index = list.IndexOf(element);
+            if (index > -1)
+            {
+                Data.TryRemoveElement((ulong)index);
+                list.RemoveAt(index);
+            }
+        }
+    }
 }
 
 public sealed partial class BlockSymbolViewModel : SymbolViewModel
@@ -65,6 +82,12 @@ public sealed partial class BlockSymbolViewModel : SymbolViewModel
         _elements.Add(new BlockElementViewModel(((BlockSymbolModel)Data).TryGetElement(index)));
         return index;
     }
+
+    [ReactiveCommand]
+    private async Task RemoveElementAsync(BlockElementViewModel element)
+    {
+        await RemoveElementImplAsync(element, _elements);
+    }
 }
 
 public sealed partial class LineSymbolViewModel : SymbolViewModel
@@ -88,6 +111,12 @@ public sealed partial class LineSymbolViewModel : SymbolViewModel
         var index = Data.TryAddElement();
         _elements.Add(new LineElementViewModel(((LineSymbolModel)Data).TryGetElement(index)));
         return index;
+    }
+
+    [ReactiveCommand]
+    private async Task RemoveElementAsync(LineElementViewModel element)
+    {
+        await RemoveElementImplAsync(element, _elements);
     }
 }
 
@@ -123,18 +152,6 @@ public sealed partial class PointSymbolViewModel : SymbolViewModel
     [ReactiveCommand]
     private async Task RemoveElementAsync(PointElementViewModel element)
     {
-        var window = LifetimeService.Current.MainWindow!;
-        var dialog = new ConfirmDialog("Are you sure you want to delete this style element?");
-
-        bool? result = await dialog.ShowDialog<bool?>(window);
-        if (result == true)
-        {
-            var index = Elements.IndexOf(element);
-            if (index > -1)
-            {
-                ((PointSymbolModel)Data).TryRemoveElement((ulong)index);
-                _elements.RemoveAt(index);
-            }
-        }
+        await RemoveElementImplAsync(element, _elements);
     }
 }

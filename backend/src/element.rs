@@ -5,6 +5,7 @@ use parking_lot::RwLock;
 
 use crate::{
     fill::Fill,
+    line::{LineCap, LineJoin},
     pattern::{Pattern, PatternExtendRule},
     stroke::Stroke,
 };
@@ -64,6 +65,14 @@ impl LineElement {
         self.inner.read().fill.as_ref().map(|fill| Fill::from(fill))
     }
 
+    fn get_line_cap(&self) -> LineCap {
+        LineCap::from(self.inner.read().line_cap)
+    }
+
+    fn get_line_join(&self) -> LineJoin {
+        LineJoin::from(self.inner.read().line_join)
+    }
+
     fn get_stroke(&self) -> Option<Stroke> {
         self.inner
             .read()
@@ -90,6 +99,14 @@ impl LineElement {
 
     fn set_fill(&self, fill: Option<Fill>) {
         self.inner.write().fill = fill.map(|fill| fill.into());
+    }
+
+    fn set_line_cap(&self, line_cap: LineCap) {
+        self.inner.write().line_cap = line_cap.into();
+    }
+
+    fn set_line_join(&self, line_join: LineJoin) {
+        self.inner.write().line_join = line_join.into();
     }
 
     fn set_stroke(&self, stroke: Option<Stroke>) {

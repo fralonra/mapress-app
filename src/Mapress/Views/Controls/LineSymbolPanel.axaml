@@ -2,12 +2,91 @@
     x:Class="Mapress.Views.LineSymbolPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LineSymbolViewModel">
 
+    <UserControl.Styles>
+        <!--  Prevent popup from closing when window lost focus  -->
+        <Style Selector="ComboBox /template/ Popup#PART_Popup">
+            <Setter Property="Placement" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
     <StackPanel Orientation="Horizontal" Spacing="8">
-        <TextBlock Text="Line Symbol" />
+        <ScrollViewer MaxHeight="480">
+            <ItemsControl ItemsSource="{Binding Elements}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="4" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Label
+                                        VerticalAlignment="Center"
+                                        Content="Width"
+                                        Target="Width" />
+                                    <ui:SafeNumericUpDown
+                                        x:Name="Width"
+                                        Width="105"
+                                        VerticalContentAlignment="Center"
+                                        Value="{Binding Width}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Label
+                                        VerticalAlignment="Center"
+                                        Content="Line Cap"
+                                        Target="LineCap" />
+                                    <c:LineCapSelect
+                                        x:Name="LineCap"
+                                        Width="100"
+                                        SelectedItem="{Binding LineCap}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Label
+                                        VerticalAlignment="Center"
+                                        Content="Line Join"
+                                        Target="LineJoin" />
+                                    <c:LineJoinSelect
+                                        x:Name="LineJoin"
+                                        Width="100"
+                                        SelectedItem="{Binding LineJoinType}" />
+                                    <Label
+                                        VerticalAlignment="Center"
+                                        Content="Miter Limit"
+                                        IsVisible="{Binding IsLineJoinMiter}"
+                                        Target="MiterLimit" />
+                                    <ui:SafeNumericUpDown
+                                        x:Name="MiterLimit"
+                                        Width="105"
+                                        VerticalContentAlignment="Center"
+                                        IsVisible="{Binding IsLineJoinMiter}"
+                                        Value="{Binding MiterLimit}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="4">
+                                <Button
+                                    Command="{Binding $parent[ItemsControl].((vm:LineSymbolViewModel)DataContext).RemoveElementCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                                    ToolTip.Tip="Remove Element" />
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
     </StackPanel>
 
 </UserControl>

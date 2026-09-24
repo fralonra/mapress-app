@@ -1492,6 +1492,32 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    RustBuffer uniffi_backend_fn_method_lineelement_get_line_cap(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    RustBuffer uniffi_backend_fn_method_lineelement_get_line_join(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     RustBuffer uniffi_backend_fn_method_lineelement_get_stroke(
         ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
@@ -1562,6 +1588,34 @@ static class _UniFFILib
     void uniffi_backend_fn_method_lineelement_set_fill(
         ulong @ptr,
         RustBuffer @fill,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_lineelement_set_line_cap(
+        ulong @ptr,
+        RustBuffer @lineCap,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_lineelement_set_line_join(
+        ulong @ptr,
+        RustBuffer @lineJoin,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -4610,6 +4664,26 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_lineelement_get_line_cap();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_lineelement_get_line_join();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_lineelement_get_stroke();
 
 #if NET8_0_OR_GREATER
@@ -4661,6 +4735,26 @@ static class _UniFFILib
     public static extern
 #endif
     ushort uniffi_backend_checksum_method_lineelement_set_fill();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_lineelement_set_line_cap();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_lineelement_set_line_join();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -6365,6 +6459,24 @@ static class _UniFFILib
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_line_cap();
+            if (checksum != 15269)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_get_line_cap` checksum `15269`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_line_join();
+            if (checksum != 27878)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_get_line_join` checksum `27878`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_get_stroke();
             if (checksum != 7237)
             {
@@ -6415,6 +6527,24 @@ static class _UniFFILib
             {
                 throw new UniffiContractChecksumException(
                     $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_fill` checksum `853`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_set_line_cap();
+            if (checksum != 51569)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_line_cap` checksum `51569`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_lineelement_set_line_join();
+            if (checksum != 56087)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_lineelement_set_line_join` checksum `56087`, library returned `{checksum}`"
                 );
             }
         }
@@ -9565,12 +9695,16 @@ public interface ILineElement
     double[] GetDashArray();
     double GetDashOffset();
     Fill? GetFill();
+    LineCap GetLineCap();
+    LineJoin GetLineJoin();
     Stroke? GetStroke();
     double GetStrokeWidth();
     double GetWidth();
     void SetDashArray(double[] @dashArray);
     void SetDashOffset(double @dashOffset);
     void SetFill(Fill? @fill);
+    void SetLineCap(LineCap @lineCap);
+    void SetLineJoin(LineJoin @lineJoin);
     void SetStroke(Stroke? @stroke);
     void SetStrokeWidth(double @strokeWidth);
     void SetWidth(double @width);
@@ -9730,6 +9864,36 @@ public class LineElement : ILineElement, IDisposable
         );
     }
 
+    public LineCap GetLineCap()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterTypeLineCap.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_lineelement_get_line_cap(
+                            thisPtr,
+                            ref _status
+                        )
+                )
+            )
+        );
+    }
+
+    public LineJoin GetLineJoin()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterTypeLineJoin.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_lineelement_get_line_join(
+                            thisPtr,
+                            ref _status
+                        )
+                )
+            )
+        );
+    }
+
     public Stroke? GetStroke()
     {
         return CallWithPointer(thisPtr =>
@@ -9811,6 +9975,34 @@ public class LineElement : ILineElement, IDisposable
                     _UniFFILib.uniffi_backend_fn_method_lineelement_set_fill(
                         thisPtr,
                         FfiConverterOptionalTypeFill.INSTANCE.Lower(@fill),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    public void SetLineCap(LineCap @lineCap)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_lineelement_set_line_cap(
+                        thisPtr,
+                        FfiConverterTypeLineCap.INSTANCE.Lower(@lineCap),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    public void SetLineJoin(LineJoin @lineJoin)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_lineelement_set_line_join(
+                        thisPtr,
+                        FfiConverterTypeLineJoin.INSTANCE.Lower(@lineJoin),
                         ref _status
                     )
             )
@@ -14010,6 +14202,146 @@ class FfiConverterTypeLabelPosition : FfiConverterRustBuffer<LabelPosition>
                 throw new InternalException(
                     String.Format(
                         "invalid enum value '{0}' in FfiConverterTypeLabelPosition.Write()",
+                        value
+                    )
+                );
+        }
+    }
+}
+
+public enum LineCap : int
+{
+    Butt,
+    Round,
+    Square,
+}
+
+class FfiConverterTypeLineCap : FfiConverterRustBuffer<LineCap>
+{
+    public static FfiConverterTypeLineCap INSTANCE = new FfiConverterTypeLineCap();
+
+    public override LineCap Read(BigEndianStream stream)
+    {
+        var value = stream.ReadInt();
+        switch (value)
+        {
+            case 1:
+                return LineCap.Butt;
+            case 2:
+                return LineCap.Round;
+            case 3:
+                return LineCap.Square;
+            default:
+                throw new InternalException(
+                    String.Format(
+                        "invalid enum value '{0}' in FfiConverterTypeLineCap.Read()",
+                        value
+                    )
+                );
+        }
+    }
+
+    public override int AllocationSize(LineCap value)
+    {
+        return 4;
+    }
+
+    public override void Write(LineCap value, BigEndianStream stream)
+    {
+        switch (value)
+        {
+            case LineCap.Butt:
+                stream.WriteInt(1);
+                break;
+            case LineCap.Round:
+                stream.WriteInt(2);
+                break;
+            case LineCap.Square:
+                stream.WriteInt(3);
+                break;
+            default:
+                throw new InternalException(
+                    String.Format(
+                        "invalid enum value '{0}' in FfiConverterTypeLineCap.Write()",
+                        value
+                    )
+                );
+        }
+    }
+}
+
+public record LineJoin
+{
+    public record Bevel : LineJoin { }
+
+    public record Miter(double V1) : LineJoin { }
+
+    public record Round : LineJoin { }
+}
+
+class FfiConverterTypeLineJoin : FfiConverterRustBuffer<LineJoin>
+{
+    public static FfiConverterRustBuffer<LineJoin> INSTANCE = new FfiConverterTypeLineJoin();
+
+    public override LineJoin Read(BigEndianStream stream)
+    {
+        var value = stream.ReadInt();
+        switch (value)
+        {
+            case 1:
+                return new LineJoin.Bevel();
+            case 2:
+                return new LineJoin.Miter(FfiConverterDouble.INSTANCE.Read(stream));
+            case 3:
+                return new LineJoin.Round();
+            default:
+                throw new InternalException(
+                    String.Format(
+                        "invalid enum value '{0}' in FfiConverterTypeLineJoin.Read()",
+                        value
+                    )
+                );
+        }
+    }
+
+    public override int AllocationSize(LineJoin value)
+    {
+        switch (value)
+        {
+            case LineJoin.Bevel variant_value:
+                return 4;
+            case LineJoin.Miter variant_value:
+                return 4 + FfiConverterDouble.INSTANCE.AllocationSize(variant_value.V1);
+            case LineJoin.Round variant_value:
+                return 4;
+            default:
+                throw new InternalException(
+                    String.Format(
+                        "invalid enum value '{0}' in FfiConverterTypeLineJoin.AllocationSize()",
+                        value
+                    )
+                );
+        }
+    }
+
+    public override void Write(LineJoin value, BigEndianStream stream)
+    {
+        switch (value)
+        {
+            case LineJoin.Bevel variant_value:
+                stream.WriteInt(1);
+                break;
+            case LineJoin.Miter variant_value:
+                stream.WriteInt(2);
+                FfiConverterDouble.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            case LineJoin.Round variant_value:
+                stream.WriteInt(3);
+                break;
+            default:
+                throw new InternalException(
+                    String.Format(
+                        "invalid enum value '{0}' in FfiConverterTypeLineJoin.Write()",
                         value
                     )
                 );

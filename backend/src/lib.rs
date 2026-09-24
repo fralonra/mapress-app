@@ -13,6 +13,7 @@ mod label;
 mod label_position;
 mod label_style;
 mod layer;
+mod line;
 mod mark;
 mod palette;
 mod pattern;
