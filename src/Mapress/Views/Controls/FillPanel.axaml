@@ -1,0 +1,30 @@
+<UserControl
+    x:Class="Mapress.Views.FillPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:FillViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FillType">
+                    <TextBlock Text="{Binding}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <ColorPicker IsVisible="{Binding IsColor}" Color="{Binding Color}" />
+
+        <ContentControl Content="{Binding PatternViewModel}" IsVisible="{Binding IsPattern}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:PatternViewModel">
+                    <v:PatternPanel />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+    </StackPanel>
+</UserControl>
