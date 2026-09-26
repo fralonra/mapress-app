@@ -1399,6 +1399,19 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    RustBuffer uniffi_backend_fn_method_blockelement_get_strokes(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     void uniffi_backend_fn_method_blockelement_set_extend_rule(
         ulong @ptr,
         RustBuffer @rule,
@@ -1416,6 +1429,20 @@ static class _UniFFILib
     void uniffi_backend_fn_method_blockelement_set_fill(
         ulong @ptr,
         RustBuffer @fill,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_blockelement_set_stroke(
+        ulong @ptr,
+        RustBuffer @stroke,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -4614,6 +4641,16 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_blockelement_get_strokes();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_blockelement_set_extend_rule();
 
 #if NET8_0_OR_GREATER
@@ -4625,6 +4662,16 @@ static class _UniFFILib
     public static extern
 #endif
     ushort uniffi_backend_checksum_method_blockelement_set_fill();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_blockelement_set_stroke();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -6414,6 +6461,15 @@ static class _UniFFILib
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_get_strokes();
+            if (checksum != 10275)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_get_strokes` checksum `10275`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_set_extend_rule();
             if (checksum != 51528)
             {
@@ -6428,6 +6484,15 @@ static class _UniFFILib
             {
                 throw new UniffiContractChecksumException(
                     $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_set_fill` checksum `38256`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_set_stroke();
+            if (checksum != 49882)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_set_stroke` checksum `49882`, library returned `{checksum}`"
                 );
             }
         }
@@ -7983,8 +8048,10 @@ public interface IBlockElement
 {
     PatternExtendRule GetExtendRule();
     Fill? GetFill();
+    LineElement[] GetStrokes();
     void SetExtendRule(PatternExtendRule @rule);
     void SetFill(Fill? @fill);
+    void SetStroke(LineElement[] @stroke);
 }
 
 public class BlockElement : IBlockElement, IDisposable
@@ -8126,6 +8193,21 @@ public class BlockElement : IBlockElement, IDisposable
         );
     }
 
+    public LineElement[] GetStrokes()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterSequenceTypeLineElement.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_blockelement_get_strokes(
+                            thisPtr,
+                            ref _status
+                        )
+                )
+            )
+        );
+    }
+
     public void SetExtendRule(PatternExtendRule @rule)
     {
         CallWithPointer(thisPtr =>
@@ -8148,6 +8230,20 @@ public class BlockElement : IBlockElement, IDisposable
                     _UniFFILib.uniffi_backend_fn_method_blockelement_set_fill(
                         thisPtr,
                         FfiConverterOptionalTypeFill.INSTANCE.Lower(@fill),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    public void SetStroke(LineElement[] @stroke)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_blockelement_set_stroke(
+                        thisPtr,
+                        FfiConverterSequenceTypeLineElement.INSTANCE.Lower(@stroke),
                         ref _status
                     )
             )

@@ -8,15 +8,80 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class BlockElementViewModel(BlockElement data) : ViewModelBase
+public partial class BlockElementViewModel : ViewModelBase
 {
-    private BlockElement _data = data;
+    private IDisposable? _fillPipeline;
+
+    private readonly BlockElement _data;
+
+    private FillViewModel? _lastFillViewModel;
+
+    [Reactive] private bool _fillEnabled;
+
+    [Reactive] private FillViewModel? _fillViewModel;
+
+    [Reactive] private PatternExtendRule _patternExtendRule;
+
+    public BlockElementViewModel(BlockElement data)
+    {
+        _data = data;
+
+        if (data.GetFill() is Fill fill)
+        {
+            FillViewModel = new FillViewModel(fill);
+            FillEnabled = true;
+        }
+
+        PatternExtendRule = data.GetExtendRule();
+
+        this.WhenAnyValue(x => x.FillEnabled)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (value)
+                {
+                    if (_lastFillViewModel is null)
+                    {
+                        var fill = new Fill.Color(new Color(0, 0, 0, 255));
+                        _data.SetFill(fill);
+                        FillViewModel = new FillViewModel(fill);
+                    }
+                    else
+                    {
+                        FillViewModel = _lastFillViewModel;
+                    }
+                }
+                else
+                {
+                    _lastFillViewModel = FillViewModel;
+                    _data.SetFill(null);
+                    FillViewModel = null;
+                }
+            });
+
+        this.WhenAnyValue(x => x.FillViewModel)
+            .Subscribe(value =>
+            {
+                _fillPipeline?.Dispose();
+
+                if (value is null)
+                {
+                    return;
+                }
+
+                _fillPipeline = value
+                .WhenAnyValue(x => x.Data)
+                .Skip(1)
+                .Subscribe(value => _data.SetFill(value));
+            });
+        this.WhenActivated(d => _fillPipeline?.DisposeWith(d));
+    }
 }
 
 public partial class LineElementViewModel : ViewModelBase
 {
-    IDisposable? _strokePipeline;
-    IDisposable? _strokeWidthPipeline;
+    private IDisposable? _strokePipeline;
+    private IDisposable? _strokeWidthPipeline;
 
     private readonly LineElement _data;
     private StrokeViewModel? _lastStrokeViewModel;

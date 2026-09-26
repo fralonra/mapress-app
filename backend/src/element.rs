@@ -25,12 +25,28 @@ impl BlockElement {
         self.inner.read().fill.as_ref().map(|fill| Fill::from(fill))
     }
 
+    fn get_stroke(&self) -> Vec<Arc<LineElement>> {
+        self.inner
+            .read()
+            .stroke
+            .iter()
+            .map(|line| Arc::new(LineElement::from(line.clone())))
+            .collect::<Vec<Arc<LineElement>>>()
+    }
+
     fn set_extend_rule(&self, rule: PatternExtendRule) {
         self.inner.write().extend_rule = rule.into();
     }
 
     fn set_fill(&self, fill: Option<Fill>) {
         self.inner.write().fill = fill.map(|fill| fill.into());
+    }
+
+    fn set_stroke(&self, stroke: Vec<Arc<LineElement>>) {
+        self.inner.write().stroke = stroke
+            .iter()
+            .map(|line| line.inner.clone())
+            .collect::<Vec<Arc<RwLock<symbol::LineElement>>>>();
     }
 }
 
