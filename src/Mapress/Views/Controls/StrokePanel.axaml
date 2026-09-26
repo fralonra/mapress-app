@@ -1,0 +1,36 @@
+<UserControl
+    x:Class="Mapress.Views.StrokePanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:StrokeViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:StrokeType">
+                    <TextBlock Text="{Binding}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <StackPanel
+            Grid.Column="1"
+            Orientation="Horizontal"
+            Spacing="4">
+            <Label
+                VerticalAlignment="Center"
+                Content="Width"
+                Target="Width" />
+            <ui:SafeNumericUpDown
+                x:Name="Color"
+                Width="105"
+                VerticalContentAlignment="Center"
+                Value="{Binding Width}" />
+        </StackPanel>
+
+        <ColorPicker IsVisible="{Binding IsColor}" Color="{Binding Color}" />
+    </StackPanel>
+</UserControl>

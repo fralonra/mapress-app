@@ -64,13 +64,7 @@ public partial class PatternViewModel : ViewModelBase
                 x => x.Y
             )
             .Skip(1)
-            .Subscribe(value =>
-            {
-                if (IsSvg)
-                {
-                    UpdateData();
-                }
-            });
+            .Subscribe(_ => UpdateData());
     }
 
     private void UpdateData()

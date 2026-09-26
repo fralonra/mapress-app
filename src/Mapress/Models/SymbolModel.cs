@@ -196,8 +196,8 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
                 }
 
                 // Stroke
-                var stroke_width = element.GetStrokeWidth();
-                if (stroke_width == 0)
+                var strokeWidth = element.GetStrokeWidth();
+                if (strokeWidth == 0)
                 {
                     continue;
                 }
@@ -215,6 +215,8 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
                     {
                         continue;
                     }
+
+                    pen.Thickness = strokeWidth;
 
                     var y1 = (targetSize.Height - thickness) * 0.5;
                     context.DrawLine(pen, new(0, y1), new(targetSize.Width, y1));

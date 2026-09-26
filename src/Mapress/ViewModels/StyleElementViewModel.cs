@@ -15,9 +15,16 @@ public partial class BlockElementViewModel(BlockElement data) : ViewModelBase
 
 public partial class LineElementViewModel : ViewModelBase
 {
+    IDisposable? _strokePipeline;
+    IDisposable? _strokeWidthPipeline;
+
     private readonly LineElement _data;
+    private StrokeViewModel? _lastStrokeViewModel;
 
     [Reactive] private bool _isLineJoinMiter;
+    [Reactive] private bool _strokeEnabled;
+
+    [Reactive] private StrokeViewModel? _strokeViewModel;
 
     [Reactive] private double _dashOffset;
     [Reactive] private LineCap _lineCap;
@@ -30,6 +37,12 @@ public partial class LineElementViewModel : ViewModelBase
         var syncMiterLimit = true;
 
         _data = data;
+
+        if (data.GetStroke() is Stroke stroke)
+        {
+            StrokeViewModel = new StrokeViewModel(stroke, data.GetStrokeWidth());
+            StrokeEnabled = true;
+        }
 
         DashOffset = data.GetDashOffset();
         LineCap = data.GetLineCap();
@@ -54,6 +67,30 @@ public partial class LineElementViewModel : ViewModelBase
 
         this.WhenAnyValue(x => x.LineJoinType)
             .Subscribe(value => IsLineJoinMiter = value == LineJoinSelect.LineJoin.Miter);
+        this.WhenAnyValue(x => x.StrokeEnabled)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (value)
+                {
+                    if (_lastStrokeViewModel is null)
+                    {
+                        var stroke = new Stroke.Color(new Color(0, 0, 0, 255));
+                        _data.SetStroke(stroke);
+                        StrokeViewModel = new StrokeViewModel(stroke, 1);
+                    }
+                    else
+                    {
+                        StrokeViewModel = _lastStrokeViewModel;
+                    }
+                }
+                else
+                {
+                    _lastStrokeViewModel = StrokeViewModel;
+                    _data.SetStroke(null);
+                    StrokeViewModel = null;
+                }
+            });
 
         this.WhenAnyValue(x => x.DashOffset)
             .Skip(1)
@@ -90,16 +127,40 @@ public partial class LineElementViewModel : ViewModelBase
         this.WhenAnyValue(x => x.Width)
             .Skip(1)
             .Subscribe(value => _data.SetWidth(value));
+
+        this.WhenAnyValue(x => x.StrokeViewModel)
+            .Subscribe(value =>
+            {
+                _strokePipeline?.Dispose();
+                _strokeWidthPipeline?.Dispose();
+
+                if (value is null)
+                {
+                    return;
+                }
+
+                _strokePipeline = value
+                   .WhenAnyValue(x => x.Data)
+                   .Skip(1)
+                   .Subscribe(value => _data.SetStroke(value));
+                _strokeWidthPipeline = value
+                   .WhenAnyValue(x => x.Width)
+                   .Skip(1)
+                   .Subscribe(value => _data.SetStrokeWidth(value));
+            });
+        this.WhenActivated(d =>
+        {
+            _strokePipeline?.DisposeWith(d);
+            _strokeWidthPipeline?.DisposeWith(d);
+        });
     }
 }
 
 public partial class PointElementViewModel : ViewModelBase
 {
-    private IDisposable? _patternPipeline;
-
     private readonly PointElement _data;
 
-    [Reactive] private PatternViewModel _patternViewModel;
+    public PatternViewModel PatternViewModel { get; }
 
     public PointElementViewModel(PointElement data)
     {
@@ -107,27 +168,10 @@ public partial class PointElementViewModel : ViewModelBase
 
         PatternViewModel = new PatternViewModel(data.GetPattern());
 
-        this.WhenAnyValue(x => x.PatternViewModel)
-            .Subscribe(value =>
-            {
-                _patternPipeline?.Dispose();
-
-                _patternPipeline = value.WhenAnyValue(x => x.Data)
-                    .Skip(1)
-                    .Subscribe(value =>
-                    {
-                        _data.SetPattern(value);
-
-                        PatternViewModel.Dispose();
-                        PatternViewModel = new PatternViewModel(value);
-                    });
-            });
-        this.WhenActivated(d => _patternPipeline?.DisposeWith(d));
-    }
-
-    [ReactiveCommand]
-    public void AddElement()
-    {
-
+        var patternPipeline = PatternViewModel
+            .WhenAnyValue(x => x.Data)
+            .Skip(1)
+            .Subscribe(value => _data.SetPattern(value));
+        this.WhenActivated(d => patternPipeline.DisposeWith(d));
     }
 }

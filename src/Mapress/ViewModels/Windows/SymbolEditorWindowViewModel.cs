@@ -55,7 +55,8 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
             throw new UnreachableException("THIS SHOULD NOT HAPPEN");
         }
 
-        _thumbnailPipeline = Data.WhenAnyValue(x => x.Thumbnail)
+        _thumbnailPipeline = Data
+            .WhenAnyValue(x => x.Thumbnail)
             .Subscribe(value => Thumbnail = value);
     }
 
