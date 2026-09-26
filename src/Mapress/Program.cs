@@ -23,11 +23,18 @@ sealed class Program
             // .WriteTo.File("logs/myapp.txt", rollingInterval: RollingInterval.Day)
             .CreateLogger();
 
-        return AppBuilder.Configure<App>()
+        var builder = AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithDeveloperTools()
             .WithInterFont()
             .LogToTrace()
             .UseReactiveUI();
+
+        if (OperatingSystem.IsLinux() && Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is not null)
+        {
+            builder = builder.UseWayland();
+        }
+
+        return builder;
     }
 }
