@@ -28,6 +28,7 @@
                 x:Name="Color"
                 Width="105"
                 VerticalContentAlignment="Center"
+                Minimum="0"
                 Value="{Binding Width}" />
         </StackPanel>
 

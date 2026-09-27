@@ -19,6 +19,7 @@
                     x:Name="Width"
                     Width="105"
                     VerticalContentAlignment="Center"
+                    Minimum="0"
                     Value="{Binding Width}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="4">
@@ -50,6 +51,7 @@
                     Width="105"
                     VerticalContentAlignment="Center"
                     IsVisible="{Binding IsLineJoinMiter}"
+                    Minimum="0"
                     Value="{Binding MiterLimit}" />
             </StackPanel>
 

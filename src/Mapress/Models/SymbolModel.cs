@@ -134,30 +134,31 @@ public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
                 foreach (var stroke in element.GetStroke())
                 {
                     var (fillPen, strokePen) = LineSymbolModel.ResolvePens(stroke);
+                    var fillWidth = stroke.GetWidth();
+                    var strokeWidth = stroke.GetStrokeWidth();
+
                     if (fillPen is not null)
                     {
                         var y = targetSize.Height * 0.5;
                         context.DrawRectangle(
                             null,
                             fillPen,
-                            rect
+                            rect.Deflate((fillWidth + strokeWidth) * 0.5)
                         );
                         rendered = true;
                     }
 
                     if (strokePen is not null)
                     {
-                        Serilog.Log.Debug($"stkp {strokePen}");
-                        var width = stroke.GetWidth();
                         context.DrawRectangle(
                             null,
                             strokePen,
-                            rect.Inflate(width * 0.5)
+                            rect.Deflate(strokeWidth * 0.5)
                         );
                         context.DrawRectangle(
                             null,
                             strokePen,
-                            rect.Deflate(width * 0.5)
+                            rect.Deflate(fillWidth + strokeWidth * 0.5)
                         );
                         rendered = true;
                     }

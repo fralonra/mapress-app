@@ -203,10 +203,12 @@ public partial class LineElementViewModel : ViewModelBase
                 if (value)
                 {
                     _data.SetStroke(StrokeViewModel.Data);
+                    _data.SetStrokeWidth(StrokeViewModel.Width);
                 }
                 else
                 {
                     _data.SetStroke(null);
+                    _data.SetStrokeWidth(0);
                 }
             });
 
