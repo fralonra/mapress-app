@@ -121,12 +121,47 @@ public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
                 {
                     context.DrawRectangle(
                         new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32()),
-                        new Pen(Brushes.Black),
+                        null,
                         rect
                     );
                     rendered = true;
                 }
-                else if (fill is Fill.Pattern pattern) { }
+                else if (fill is Fill.Pattern pattern)
+                {
+                    // TODO
+                }
+
+                foreach (var stroke in element.GetStroke())
+                {
+                    var (fillPen, strokePen) = LineSymbolModel.ResolvePens(stroke);
+                    if (fillPen is not null)
+                    {
+                        var y = targetSize.Height * 0.5;
+                        context.DrawRectangle(
+                            null,
+                            fillPen,
+                            rect
+                        );
+                        rendered = true;
+                    }
+
+                    if (strokePen is not null)
+                    {
+                        Serilog.Log.Debug($"stkp {strokePen}");
+                        var width = stroke.GetWidth();
+                        context.DrawRectangle(
+                            null,
+                            strokePen,
+                            rect.Inflate(width * 0.5)
+                        );
+                        context.DrawRectangle(
+                            null,
+                            strokePen,
+                            rect.Deflate(width * 0.5)
+                        );
+                        rendered = true;
+                    }
+                }
             }
         }
 
@@ -169,60 +204,27 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
         {
             foreach (var element in TryGetElements())
             {
-                var thickness = Math.Min(element.GetWidth(), targetSize.Height);
+                var (fillPen, strokePen) = ResolvePens(element);
 
-                // FIll
-                if (thickness > 0)
+                if (fillPen is not null)
                 {
-                    var pen = new Pen();
+                    var y = targetSize.Height * 0.5;
+                    context.DrawLine(fillPen, new(0, y), new(targetSize.Width, y));
 
-                    var fill = element.GetFill();
-                    if (fill is Fill.Color color)
-                    {
-                        pen.Brush = new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32());
-                    }
-                    else if (fill is Fill.Pattern pattern) { }
-
-                    if (pen.Brush is not null)
-                    {
-                        pen.DashStyle = new DashStyle(element.GetDashArray(), element.GetDashOffset());
-                        pen.Thickness = thickness;
-
-                        var y = targetSize.Height * 0.5;
-                        context.DrawLine(pen, new(0, y), new(targetSize.Width, y));
-
-                        rendered = true;
-                    }
+                    rendered = true;
                 }
 
                 // Stroke
-                var strokeWidth = element.GetStrokeWidth();
-                if (strokeWidth == 0)
-                {
-                    continue;
-                }
-
+                if (strokePen is not null)
                 {
                     var pen = new Pen();
 
-                    var stroke = element.GetStroke();
-                    if (stroke is Stroke.Color color)
-                    {
-                        pen.Brush = new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32());
-                    }
-
-                    if (pen.Brush is null)
-                    {
-                        continue;
-                    }
-
-                    pen.Thickness = strokeWidth;
-
+                    var thickness = Math.Min(element.GetWidth(), targetSize.Height);
                     var y1 = (targetSize.Height - thickness) * 0.5;
-                    context.DrawLine(pen, new(0, y1), new(targetSize.Width, y1));
+                    context.DrawLine(strokePen, new(0, y1), new(targetSize.Width, y1));
 
                     var y2 = targetSize.Height - y1;
-                    context.DrawLine(pen, new(0, y2), new(targetSize.Width, y2));
+                    context.DrawLine(strokePen, new(0, y2), new(targetSize.Width, y2));
                 }
 
                 rendered = true;
@@ -230,6 +232,52 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
         }
 
         return rendered ? bitmap : null;
+    }
+
+    public static (Pen?, Pen?) ResolvePens(LineElement element)
+    {
+        Pen? fillPen = null;
+        Pen? strokePen = null;
+
+        // FIll
+        var width = element.GetWidth();
+        if (width > 0)
+        {
+            fillPen = new Pen();
+
+            var fill = element.GetFill();
+            if (fill is Fill.Color color)
+            {
+                fillPen.Brush = new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32());
+            }
+            else if (fill is Fill.Pattern pattern) { }
+
+            if (fillPen.Brush is not null)
+            {
+                fillPen.DashStyle = new DashStyle(element.GetDashArray(), element.GetDashOffset());
+                fillPen.Thickness = width;
+            }
+        }
+
+        // Stroke
+        var strokeWidth = element.GetStrokeWidth();
+        if (strokeWidth > 0)
+        {
+            strokePen = new Pen();
+
+            var stroke = element.GetStroke();
+            if (stroke is Stroke.Color color)
+            {
+                strokePen.Brush = new SolidColorBrush(Utils.ToColor(color.V1).ToUInt32());
+            }
+
+            if (strokePen.Brush is not null)
+            {
+                strokePen.Thickness = strokeWidth;
+            }
+        }
+
+        return (fillPen, strokePen);
     }
 }
 

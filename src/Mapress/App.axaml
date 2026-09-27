@@ -13,6 +13,10 @@
     <Application.Resources>
         <ResourceDictionary>
             <x:String x:Key="AppName">Mapress</x:String>
+
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/SharedTemplates.axaml" />
+            </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 

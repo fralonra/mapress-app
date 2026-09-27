@@ -1,0 +1,88 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
+    xmlns:local="clr-namespace:YourProjectNamespace"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels">
+
+    <DataTemplate x:Key="LineElementEdit" DataType="vm:LineElementViewModel">
+        <StackPanel Spacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Label
+                    VerticalAlignment="Center"
+                    Content="Width"
+                    Target="Width" />
+                <ui:SafeNumericUpDown
+                    x:Name="Width"
+                    Width="105"
+                    VerticalContentAlignment="Center"
+                    Value="{Binding Width}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Label
+                    VerticalAlignment="Center"
+                    Content="Line Cap"
+                    Target="LineCap" />
+                <c:LineCapSelect
+                    x:Name="LineCap"
+                    Width="100"
+                    SelectedItem="{Binding LineCap}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Label
+                    VerticalAlignment="Center"
+                    Content="Line Join"
+                    Target="LineJoin" />
+                <c:LineJoinSelect
+                    x:Name="LineJoin"
+                    Width="100"
+                    SelectedItem="{Binding LineJoinType}" />
+                <Label
+                    VerticalAlignment="Center"
+                    Content="Miter Limit"
+                    IsVisible="{Binding IsLineJoinMiter}"
+                    Target="MiterLimit" />
+                <ui:SafeNumericUpDown
+                    x:Name="MiterLimit"
+                    Width="105"
+                    VerticalContentAlignment="Center"
+                    IsVisible="{Binding IsLineJoinMiter}"
+                    Value="{Binding MiterLimit}" />
+            </StackPanel>
+
+            <SplitButton>
+                <CheckBox IsChecked="{Binding FillEnabled}">Fill</CheckBox>
+                <SplitButton.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                        <ContentControl Content="{Binding FillViewModel}">
+                            <ContentControl.DataTemplates>
+                                <DataTemplate DataType="vm:FillViewModel">
+                                    <v:FillPanel />
+                                </DataTemplate>
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+                    </Flyout>
+                </SplitButton.Flyout>
+            </SplitButton>
+
+            <SplitButton>
+                <CheckBox IsChecked="{Binding StrokeEnabled}">Stroke</CheckBox>
+                <SplitButton.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                        <ContentControl Content="{Binding StrokeViewModel}">
+                            <ContentControl.DataTemplates>
+                                <DataTemplate DataType="vm:StrokeViewModel">
+                                    <v:StrokePanel />
+                                </DataTemplate>
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+                    </Flyout>
+                </SplitButton.Flyout>
+            </SplitButton>
+        </StackPanel>
+    </DataTemplate>
+
+</ResourceDictionary>

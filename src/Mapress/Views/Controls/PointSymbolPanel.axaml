@@ -7,41 +7,37 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:PointSymbolViewModel">
 
-    <StackPanel Spacing="8">
-        <ScrollViewer MaxHeight="480">
-            <ItemsControl ItemsSource="{Binding Elements}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Spacing="4" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
+    <ItemsControl ItemsSource="{Binding Elements}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="4" />
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
 
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                            <ContentControl Grid.Column="0" Content="{Binding PatternViewModel}">
-                                <ContentControl.DataTemplates>
-                                    <DataTemplate DataType="vm:PatternViewModel">
-                                        <v:PatternPanel />
-                                    </DataTemplate>
-                                </ContentControl.DataTemplates>
-                            </ContentControl>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ContentControl Grid.Column="0" Content="{Binding PatternViewModel}">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:PatternViewModel">
+                                <v:PatternPanel />
+                            </DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
 
-                            <StackPanel
-                                Grid.Column="1"
-                                Orientation="Horizontal"
-                                Spacing="4">
-                                <Button
-                                    Command="{Binding $parent[ItemsControl].((vm:PointSymbolViewModel)DataContext).RemoveElementCommand}"
-                                    CommandParameter="{Binding}"
-                                    Content="{materialIcons:MaterialIconExt Kind=Delete}"
-                                    ToolTip.Tip="Remove Element" />
-                            </StackPanel>
-                        </Grid>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
-    </StackPanel>
+                    <StackPanel
+                        Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="4">
+                        <Button
+                            Command="{Binding $parent[ItemsControl].((vm:PointSymbolViewModel)DataContext).RemoveElementCommand}"
+                            CommandParameter="{Binding}"
+                            Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                            ToolTip.Tip="Remove Element" />
+                    </StackPanel>
+                </Grid>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
 
 </UserControl>

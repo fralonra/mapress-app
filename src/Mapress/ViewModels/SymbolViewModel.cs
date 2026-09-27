@@ -69,8 +69,7 @@ public sealed partial class BlockSymbolViewModel : SymbolViewModel
     {
         Elements = new(_elements);
 
-        var elements = data.TryGetElements();
-        foreach (var element in elements)
+        foreach (var element in data.TryGetElements())
         {
             _elements.Add(new BlockElementViewModel(element));
         }
@@ -99,8 +98,7 @@ public sealed partial class LineSymbolViewModel : SymbolViewModel
     {
         Elements = new(_elements);
 
-        var elements = data.TryGetElements();
-        foreach (var element in elements)
+        foreach (var element in data.TryGetElements())
         {
             _elements.Add(new LineElementViewModel(element));
         }
@@ -129,8 +127,7 @@ public sealed partial class PointSymbolViewModel : SymbolViewModel
     {
         Elements = new(_elements);
 
-        var elements = data.TryGetElements();
-        foreach (var element in elements)
+        foreach (var element in data.TryGetElements())
         {
             _elements.Add(new PointElementViewModel(element));
         }

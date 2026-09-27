@@ -1399,8 +1399,64 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    RustBuffer uniffi_backend_fn_method_blockelement_get_strokes(
+    RustBuffer uniffi_backend_fn_method_blockelement_get_stroke(
         ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ulong uniffi_backend_fn_method_blockelement_get_stroke_element(
+        ulong @ptr,
+        ulong @index,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_blockelement_move_stroke_element(
+        ulong @ptr,
+        ulong @from,
+        ulong @to,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ulong uniffi_backend_fn_method_blockelement_new_stroke_element(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_blockelement_remove_stroke_element(
+        ulong @ptr,
+        ulong @index,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -4641,7 +4697,47 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    ushort uniffi_backend_checksum_method_blockelement_get_strokes();
+    ushort uniffi_backend_checksum_method_blockelement_get_stroke();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_blockelement_get_stroke_element();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_blockelement_move_stroke_element();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_blockelement_new_stroke_element();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_blockelement_remove_stroke_element();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -6461,11 +6557,51 @@ static class _UniFFILib
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_get_strokes();
-            if (checksum != 10275)
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_blockelement_get_stroke();
+            if (checksum != 51623)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_get_strokes` checksum `10275`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_get_stroke` checksum `51623`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum =
+                _UniFFILib.uniffi_backend_checksum_method_blockelement_get_stroke_element();
+            if (checksum != 6791)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_get_stroke_element` checksum `6791`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum =
+                _UniFFILib.uniffi_backend_checksum_method_blockelement_move_stroke_element();
+            if (checksum != 4978)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_move_stroke_element` checksum `4978`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum =
+                _UniFFILib.uniffi_backend_checksum_method_blockelement_new_stroke_element();
+            if (checksum != 30260)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_new_stroke_element` checksum `30260`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum =
+                _UniFFILib.uniffi_backend_checksum_method_blockelement_remove_stroke_element();
+            if (checksum != 4441)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_blockelement_remove_stroke_element` checksum `4441`, library returned `{checksum}`"
                 );
             }
         }
@@ -8048,7 +8184,19 @@ public interface IBlockElement
 {
     PatternExtendRule GetExtendRule();
     Fill? GetFill();
-    LineElement[] GetStrokes();
+    LineElement[] GetStroke();
+
+    /// <exception cref="Exception"></exception>
+    LineElement GetStrokeElement(ulong @index);
+
+    /// <exception cref="Exception"></exception>
+    void MoveStrokeElement(ulong @from, ulong @to);
+
+    /// <exception cref="Exception"></exception>
+    ulong NewStrokeElement();
+
+    /// <exception cref="Exception"></exception>
+    void RemoveStrokeElement(ulong @index);
     void SetExtendRule(PatternExtendRule @rule);
     void SetFill(Fill? @fill);
     void SetStroke(LineElement[] @stroke);
@@ -8193,17 +8341,85 @@ public class BlockElement : IBlockElement, IDisposable
         );
     }
 
-    public LineElement[] GetStrokes()
+    public LineElement[] GetStroke()
     {
         return CallWithPointer(thisPtr =>
             FfiConverterSequenceTypeLineElement.INSTANCE.Lift(
                 _UniffiHelpers.RustCall(
                     (ref UniffiRustCallStatus _status) =>
-                        _UniFFILib.uniffi_backend_fn_method_blockelement_get_strokes(
+                        _UniFFILib.uniffi_backend_fn_method_blockelement_get_stroke(
                             thisPtr,
                             ref _status
                         )
                 )
+            )
+        );
+    }
+
+    /// <exception cref="Exception"></exception>
+    public LineElement GetStrokeElement(ulong @index)
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterTypeLineElement.INSTANCE.Lift(
+                _UniffiHelpers.RustCallWithError(
+                    FfiConverterTypeError.INSTANCE,
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_blockelement_get_stroke_element(
+                            thisPtr,
+                            FfiConverterUInt64.INSTANCE.Lower(@index),
+                            ref _status
+                        )
+                )
+            )
+        );
+    }
+
+    /// <exception cref="Exception"></exception>
+    public void MoveStrokeElement(ulong @from, ulong @to)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCallWithError(
+                FfiConverterTypeError.INSTANCE,
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_blockelement_move_stroke_element(
+                        thisPtr,
+                        FfiConverterUInt64.INSTANCE.Lower(@from),
+                        FfiConverterUInt64.INSTANCE.Lower(@to),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    /// <exception cref="Exception"></exception>
+    public ulong NewStrokeElement()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterUInt64.INSTANCE.Lift(
+                _UniffiHelpers.RustCallWithError(
+                    FfiConverterTypeError.INSTANCE,
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_blockelement_new_stroke_element(
+                            thisPtr,
+                            ref _status
+                        )
+                )
+            )
+        );
+    }
+
+    /// <exception cref="Exception"></exception>
+    public void RemoveStrokeElement(ulong @index)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCallWithError(
+                FfiConverterTypeError.INSTANCE,
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_blockelement_remove_stroke_element(
+                        thisPtr,
+                        FfiConverterUInt64.INSTANCE.Lower(@index),
+                        ref _status
+                    )
             )
         );
     }

@@ -6,80 +6,88 @@
     xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     Title="{StaticResource AppName}"
+    Width="480"
+    Height="400"
     x:DataType="vm:SymbolEditorWindowViewModel"
-    CanResize="False"
     Icon="/Assets/avalonia-logo.ico"
-    SizeToContent="WidthAndHeight"
     WindowStartupLocation="CenterOwner">
 
-    <StackPanel Margin="16" Spacing="16">
-        <ContentControl Content="{Binding Data}">
-            <ContentControl.DataTemplates>
-                <DataTemplate DataType="vm:BlockSymbolViewModel">
-                    <TextBlock Text="Block Symbol" />
-                </DataTemplate>
+    <Border Padding="16">
+        <Grid RowDefinitions="*,Auto" RowSpacing="16">
+            <Grid
+                Grid.Row="0"
+                RowDefinitions="Auto,Auto,*"
+                RowSpacing="8">
+                <ContentControl Grid.Row="0" Content="{Binding Data}">
+                    <ContentControl.DataTemplates>
+                        <DataTemplate DataType="vm:BlockSymbolViewModel">
+                            <TextBlock Text="Block Symbol" />
+                        </DataTemplate>
 
-                <DataTemplate DataType="vm:LineSymbolViewModel">
-                    <TextBlock Text="Line Symbol" />
-                </DataTemplate>
+                        <DataTemplate DataType="vm:LineSymbolViewModel">
+                            <TextBlock Text="Line Symbol" />
+                        </DataTemplate>
 
-                <DataTemplate DataType="vm:PointSymbolViewModel">
-                    <TextBlock Text="Point Symbol" />
-                </DataTemplate>
-            </ContentControl.DataTemplates>
-        </ContentControl>
+                        <DataTemplate DataType="vm:PointSymbolViewModel">
+                            <TextBlock Text="Point Symbol" />
+                        </DataTemplate>
+                    </ContentControl.DataTemplates>
+                </ContentControl>
 
-        <Grid ColumnDefinitions="*,Auto,*">
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*">
+                    <StackPanel
+                        Grid.Column="0"
+                        Orientation="Horizontal"
+                        Spacing="4">
+                        <Image
+                            Width="24"
+                            Height="24"
+                            Source="{Binding Thumbnail}" />
+                        <Button
+                            Command="{Binding UpdateThumbnailCommand}"
+                            Content="{materialIcons:MaterialIconExt Kind=Sync}"
+                            ToolTip.Tip="Update Thumbnail" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="2"
+                        HorizontalAlignment="Right"
+                        Command="{Binding AddElementCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <materialIcons:MaterialIcon Width="16" Kind="Plus" />
+                            <TextBlock VerticalAlignment="Center" Text="Add New Element" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <ScrollViewer Grid.Row="2">
+                    <ContentControl Content="{Binding Data}">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:BlockSymbolViewModel">
+                                <v:BlockSymbolPanel />
+                            </DataTemplate>
+
+                            <DataTemplate DataType="vm:LineSymbolViewModel">
+                                <v:LineSymbolPanel />
+                            </DataTemplate>
+
+                            <DataTemplate DataType="vm:PointSymbolViewModel">
+                                <v:PointSymbolPanel />
+                            </DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
+                </ScrollViewer>
+            </Grid>
+
             <StackPanel
-                Grid.Column="0"
-                Orientation="Horizontal"
-                Spacing="4">
-                <Image
-                    Width="24"
-                    Height="24"
-                    Source="{Binding Thumbnail}" />
-                <Button
-                    Command="{Binding UpdateThumbnailCommand}"
-                    Content="{materialIcons:MaterialIconExt Kind=Sync}"
-                    ToolTip.Tip="Update Thumbnail" />
-            </StackPanel>
-            <Button
-                Grid.Column="2"
+                Grid.Row="1"
                 HorizontalAlignment="Right"
-                Command="{Binding AddElementCommand}">
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <materialIcons:MaterialIcon Width="16" Kind="Plus" />
-                    <TextBlock VerticalAlignment="Center" Text="Add New Element" />
-                </StackPanel>
-            </Button>
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button Command="{Binding ResetCommand}" Content="Reset" />
+                <Button Command="{Binding CancelCommand}" Content="Cancel" />
+                <Button Command="{Binding ConfirmCommand}" Content="OK" />
+            </StackPanel>
         </Grid>
-
-        <ScrollViewer>
-            <ContentControl Content="{Binding Data}">
-                <ContentControl.DataTemplates>
-                    <DataTemplate DataType="vm:BlockSymbolViewModel">
-                        <v:BlockSymbolPanel />
-                    </DataTemplate>
-
-                    <DataTemplate DataType="vm:LineSymbolViewModel">
-                        <v:LineSymbolPanel />
-                    </DataTemplate>
-
-                    <DataTemplate DataType="vm:PointSymbolViewModel">
-                        <v:PointSymbolPanel />
-                    </DataTemplate>
-                </ContentControl.DataTemplates>
-            </ContentControl>
-        </ScrollViewer>
-
-        <StackPanel
-            HorizontalAlignment="Right"
-            Orientation="Horizontal"
-            Spacing="8">
-            <Button Command="{Binding ResetCommand}" Content="Reset" />
-            <Button Command="{Binding CancelCommand}" Content="Cancel" />
-            <Button Command="{Binding ConfirmCommand}" Content="OK" />
-        </StackPanel>
-    </StackPanel>
+    </Border>
 
 </Window>

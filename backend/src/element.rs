@@ -4,6 +4,7 @@ use mapress_core::vector::symbol;
 use parking_lot::RwLock;
 
 use crate::{
+    errors::Error,
     fill::Fill,
     line::{LineCap, LineJoin},
     pattern::{Pattern, PatternExtendRule},
@@ -32,6 +33,50 @@ impl BlockElement {
             .iter()
             .map(|line| Arc::new(LineElement::from(line.clone())))
             .collect::<Vec<Arc<LineElement>>>()
+    }
+
+    fn get_stroke_element(&self, index: u64) -> Result<LineElement, Error> {
+        let stroke = &self.inner.read().stroke;
+
+        let element = stroke
+            .get(index as usize)
+            .ok_or(Error::InvalidIndex(index, stroke.len() as u64))?;
+        Ok(LineElement::from(element.clone()))
+    }
+
+    fn move_stroke_element(&self, from: u64, to: u64) -> Result<(), Error> {
+        let stroke = &mut self.inner.write().stroke;
+
+        let from = from as usize;
+        if from >= stroke.len() {
+            return Err(Error::InvalidIndex(from as u64, stroke.len() as u64));
+        }
+
+        let to = to as usize;
+        if to >= stroke.len() {
+            return Err(Error::InvalidIndex(to as u64, stroke.len() as u64));
+        }
+
+        stroke.swap(from, to);
+
+        Ok(())
+    }
+
+    fn new_stroke_element(&self) -> Result<u64, Error> {
+        let stroke = &mut self.inner.write().stroke;
+
+        stroke.push(Arc::new(RwLock::new(symbol::LineElement::default())));
+        Ok(stroke.len() as u64 - 1)
+    }
+
+    fn remove_stroke_element(&self, index: u64) -> Result<(), Error> {
+        let limit = self.inner.read().stroke.len() as u64;
+        if index >= limit {
+            return Err(Error::InvalidIndex(index, limit));
+        }
+
+        self.inner.write().stroke.remove(index as usize);
+        Ok(())
     }
 
     fn set_extend_rule(&self, rule: PatternExtendRule) {

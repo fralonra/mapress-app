@@ -1,8 +1,12 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using Mapress.Backend;
 using Mapress.Controls;
+using Mapress.Services;
+using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -14,7 +18,8 @@ public partial class BlockElementViewModel : ViewModelBase
 
     private readonly BlockElement _data;
 
-    private FillViewModel? _lastFillViewModel;
+    private readonly ObservableCollection<LineElementViewModel> _strokes = [];
+    public ReadOnlyObservableCollection<LineElementViewModel> Strokes { get; }
 
     [Reactive] private bool _fillEnabled;
 
@@ -26,10 +31,21 @@ public partial class BlockElementViewModel : ViewModelBase
     {
         _data = data;
 
+        Strokes = new(_strokes);
+
+        foreach (var element in data.GetStroke())
+        {
+            _strokes.Add(new LineElementViewModel(element));
+        }
+
         if (data.GetFill() is Fill fill)
         {
             FillViewModel = new FillViewModel(fill);
             FillEnabled = true;
+        }
+        else
+        {
+            FillViewModel = new FillViewModel(new Fill.Color(new Color(0, 0, 0, 255)));
         }
 
         PatternExtendRule = data.GetExtendRule();
@@ -40,22 +56,11 @@ public partial class BlockElementViewModel : ViewModelBase
             {
                 if (value)
                 {
-                    if (_lastFillViewModel is null)
-                    {
-                        var fill = new Fill.Color(new Color(0, 0, 0, 255));
-                        _data.SetFill(fill);
-                        FillViewModel = new FillViewModel(fill);
-                    }
-                    else
-                    {
-                        FillViewModel = _lastFillViewModel;
-                    }
+                    _data.SetFill(FillViewModel.Data);
                 }
                 else
                 {
-                    _lastFillViewModel = FillViewModel;
                     _data.SetFill(null);
-                    FillViewModel = null;
                 }
             });
 
@@ -76,19 +81,50 @@ public partial class BlockElementViewModel : ViewModelBase
             });
         this.WhenActivated(d => _fillPipeline?.DisposeWith(d));
     }
+
+    [ReactiveCommand]
+    private void AddStrokeElement()
+    {
+        _data.NewStrokeElement();
+
+        var stroke = _data.GetStrokeElement((ulong)_strokes.Count);
+        stroke.SetFill(new Fill.Color(new Color(0, 0, 0, 255)));
+
+        _strokes.Add(new LineElementViewModel(stroke));
+    }
+
+    [ReactiveCommand]
+    private async Task RemoveStrokeElementAsync(LineElementViewModel element)
+    {
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ConfirmDialog("Are you sure you want to delete this stroke element?");
+
+        bool? result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            var index = _strokes.IndexOf(element);
+            if (index > -1)
+            {
+                _data.RemoveStrokeElement((ulong)index);
+                _strokes.RemoveAt(index);
+            }
+        }
+    }
 }
 
 public partial class LineElementViewModel : ViewModelBase
 {
+    private IDisposable? _fillPipeline;
     private IDisposable? _strokePipeline;
     private IDisposable? _strokeWidthPipeline;
 
     private readonly LineElement _data;
-    private StrokeViewModel? _lastStrokeViewModel;
 
+    [Reactive] private bool _fillEnabled;
     [Reactive] private bool _isLineJoinMiter;
     [Reactive] private bool _strokeEnabled;
 
+    [Reactive] private FillViewModel? _fillViewModel;
     [Reactive] private StrokeViewModel? _strokeViewModel;
 
     [Reactive] private double _dashOffset;
@@ -103,10 +139,24 @@ public partial class LineElementViewModel : ViewModelBase
 
         _data = data;
 
+        if (data.GetFill() is Fill fill)
+        {
+            FillViewModel = new FillViewModel(fill);
+            FillEnabled = true;
+        }
+        else
+        {
+            FillViewModel = new FillViewModel(new Fill.Color(new Color(0, 0, 0, 255)));
+        }
+
         if (data.GetStroke() is Stroke stroke)
         {
             StrokeViewModel = new StrokeViewModel(stroke, data.GetStrokeWidth());
             StrokeEnabled = true;
+        }
+        else
+        {
+            StrokeViewModel = new StrokeViewModel(new Stroke.Color(new Color(0, 0, 0, 255)), 1);
         }
 
         DashOffset = data.GetDashOffset();
@@ -132,28 +182,31 @@ public partial class LineElementViewModel : ViewModelBase
 
         this.WhenAnyValue(x => x.LineJoinType)
             .Subscribe(value => IsLineJoinMiter = value == LineJoinSelect.LineJoin.Miter);
+
+        this.WhenAnyValue(x => x.FillEnabled)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (value)
+                {
+                    _data.SetFill(FillViewModel.Data);
+                }
+                else
+                {
+                    _data.SetFill(null);
+                }
+            });
         this.WhenAnyValue(x => x.StrokeEnabled)
             .Skip(1)
             .Subscribe(value =>
             {
                 if (value)
                 {
-                    if (_lastStrokeViewModel is null)
-                    {
-                        var stroke = new Stroke.Color(new Color(0, 0, 0, 255));
-                        _data.SetStroke(stroke);
-                        StrokeViewModel = new StrokeViewModel(stroke, 1);
-                    }
-                    else
-                    {
-                        StrokeViewModel = _lastStrokeViewModel;
-                    }
+                    _data.SetStroke(StrokeViewModel.Data);
                 }
                 else
                 {
-                    _lastStrokeViewModel = StrokeViewModel;
                     _data.SetStroke(null);
-                    StrokeViewModel = null;
                 }
             });
 
@@ -193,6 +246,21 @@ public partial class LineElementViewModel : ViewModelBase
             .Skip(1)
             .Subscribe(value => _data.SetWidth(value));
 
+        this.WhenAnyValue(x => x.FillViewModel)
+            .Subscribe(value =>
+            {
+                _fillPipeline?.Dispose();
+
+                if (value is null)
+                {
+                    return;
+                }
+
+                _fillPipeline = value
+                .WhenAnyValue(x => x.Data)
+                .Skip(1)
+                .Subscribe(value => _data.SetFill(value));
+            });
         this.WhenAnyValue(x => x.StrokeViewModel)
             .Subscribe(value =>
             {
@@ -215,6 +283,7 @@ public partial class LineElementViewModel : ViewModelBase
             });
         this.WhenActivated(d =>
         {
+            _fillPipeline?.DisposeWith(d);
             _strokePipeline?.DisposeWith(d);
             _strokeWidthPipeline?.DisposeWith(d);
         });
