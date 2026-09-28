@@ -1,12 +1,16 @@
 use std::sync::Arc;
 
-use mapress_core::{styles::label::LabelStyle, vector::mark};
+use mapress_core::{
+    styles::label::LabelStyle,
+    vector::mark::{self, LabelConfig},
+};
 use parking_lot::RwLock;
 
 use crate::{
     color::Color,
     font::{FontSlant, FontWeight},
     label_position::LabelPosition,
+    primitive::Point,
 };
 
 #[derive(uniffi::Object)]
@@ -86,6 +90,15 @@ impl Label {
             .style
             .as_ref()
             .map(|style| style.letter_spacing)
+    }
+
+    fn get_offset(&self) -> Option<Point> {
+        self.inner
+            .read()
+            .config
+            .as_ref()
+            .map(|config| config.offset.map(|offset| Point::from(offset)))
+            .flatten()
     }
 
     fn get_position(&self) -> LabelPosition {
@@ -192,6 +205,17 @@ impl Label {
 
         if let Some(style) = &mut label.style {
             style.letter_spacing = spacing;
+        }
+    }
+
+    fn set_offset(&self, offset: Option<Point>) {
+        let mut label = self.inner.write();
+        if label.config.is_none() {
+            label.config = Some(LabelConfig::default());
+        }
+
+        if let Some(config) = &mut label.config {
+            config.offset = offset.map(|offset| offset.into());
         }
     }
 

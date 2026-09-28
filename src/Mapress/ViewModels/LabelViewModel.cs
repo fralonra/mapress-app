@@ -144,6 +144,9 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private double _x;
     [Reactive] private double _y;
 
+    [Reactive] private double _xOffset;
+    [Reactive] private double _yOffset;
+
     [Reactive] private bool _isLineThrough;
     [Reactive] private bool _isUnderline;
     [Reactive] private bool _isOverline;
@@ -243,6 +246,26 @@ public partial class LabelViewModel : ViewModelBase
                 EmitPositionChange(new LabelPosition.Static(new Point(X, Y)));
                 _syncModel = true;
             });
+        this.WhenAnyValue(
+                x => x.XOffset,
+                x => x.YOffset
+            )
+            .Subscribe(_ =>
+            {
+                if (!_syncAction)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                SetupAction("Change label's offset", LabelModificationType.Offset);
+                _action?.SetOffset(new Point(XOffset, YOffset), data);
+                ActionService.Current?.ExecuteCommand(_action!);
+
+                _syncModel = true;
+            });
+
         this.WhenAnyValue(x => x.FontSize)
             .Subscribe(value =>
             {
@@ -391,6 +414,25 @@ public partial class LabelViewModel : ViewModelBase
                     _syncAction = false;
 
                     LetterSpacing = (double)value;
+
+                    _syncAction = true;
+                }
+            });
+        var offsetPipeline = data
+            .WhenAnyValue(x => x.Offset)
+            .Subscribe(value =>
+            {
+                if (!_syncModel)
+                {
+                    return;
+                }
+
+                if (value is not null)
+                {
+                    _syncAction = false;
+
+                    XOffset = value.X;
+                    YOffset = value.Y;
 
                     _syncAction = true;
                 }

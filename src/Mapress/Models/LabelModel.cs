@@ -103,6 +103,18 @@ public class LabelModel(Label data) : NotifyPropChanged
             }
         }
     }
+    public Point? Offset
+    {
+        get => Data.GetOffset();
+        set
+        {
+            if (Offset != value && value is Point offset)
+            {
+                Data.SetOffset(offset);
+                OnPropChanged();
+            }
+        }
+    }
     public LabelPosition Position
     {
         get => Data.GetPosition();

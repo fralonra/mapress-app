@@ -145,6 +145,23 @@
             </Button>
         </StackPanel>
 
+        <StackPanel
+            IsVisible="{Binding !IsLabelMark}"
+            Orientation="Horizontal"
+            Spacing="4">
+            <materialIcons:MaterialIcon Kind="FormatTextbox" />
+            <ui:SafeNumericUpDown
+                Width="105"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="Y Offset"
+                Value="{Binding XOffset}" />
+            <ui:SafeNumericUpDown
+                Width="105"
+                VerticalContentAlignment="Center"
+                ToolTip.Tip="X Offset"
+                Value="{Binding YOffset}" />
+        </StackPanel>
+
         <StackPanel Orientation="Horizontal" Spacing="1">
             <ToggleButton
                 Command="{Binding LineThroughCommand}"

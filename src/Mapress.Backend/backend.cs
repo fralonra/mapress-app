@@ -1962,6 +1962,19 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    RustBuffer uniffi_backend_fn_method_label_get_offset(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     RustBuffer uniffi_backend_fn_method_label_get_position(
         ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
@@ -2103,6 +2116,20 @@ static class _UniFFILib
     void uniffi_backend_fn_method_label_set_letter_spacing(
         ulong @ptr,
         double @spacing,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_label_set_offset(
+        ulong @ptr,
+        RustBuffer @offset,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -5074,6 +5101,16 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_label_get_offset();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_label_get_position();
 
 #if NET8_0_OR_GREATER
@@ -5175,6 +5212,16 @@ static class _UniFFILib
     public static extern
 #endif
     ushort uniffi_backend_checksum_method_label_set_letter_spacing();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_label_set_offset();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -6926,6 +6973,15 @@ static class _UniFFILib
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_offset();
+            if (checksum != 42020)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_offset` checksum `42020`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_position();
             if (checksum != 2736)
             {
@@ -7024,6 +7080,15 @@ static class _UniFFILib
             {
                 throw new UniffiContractChecksumException(
                     $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_letter_spacing` checksum `15376`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_offset();
+            if (checksum != 35984)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_offset` checksum `35984`, library returned `{checksum}`"
                 );
             }
         }
@@ -9236,6 +9301,7 @@ public interface ILabel
     FontSlant? GetFontSlant();
     FontWeight? GetFontWeight();
     double? GetLetterSpacing();
+    Point? GetOffset();
     LabelPosition GetPosition();
     string GetText();
     void SetDecorationLineThrough(bool @lineThrough);
@@ -9247,6 +9313,7 @@ public interface ILabel
     void SetFontSlant(FontSlant @slant);
     void SetFontWeight(FontWeight @weight);
     void SetLetterSpacing(double @spacing);
+    void SetOffset(Point? @offset);
     void SetPosition(LabelPosition @position);
     void SetText(string @text);
 }
@@ -9492,6 +9559,18 @@ public class Label : ILabel, IDisposable
         );
     }
 
+    public Point? GetOffset()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterOptionalTypePoint.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_label_get_offset(thisPtr, ref _status)
+                )
+            )
+        );
+    }
+
     public LabelPosition GetPosition()
     {
         return CallWithPointer(thisPtr =>
@@ -9636,6 +9715,20 @@ public class Label : ILabel, IDisposable
                     _UniFFILib.uniffi_backend_fn_method_label_set_letter_spacing(
                         thisPtr,
                         FfiConverterDouble.INSTANCE.Lower(@spacing),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    public void SetOffset(Point? @offset)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_label_set_offset(
+                        thisPtr,
+                        FfiConverterOptionalTypePoint.INSTANCE.Lower(@offset),
                         ref _status
                     )
             )
@@ -15275,6 +15368,45 @@ class FfiConverterOptionalTypeHitTestResult : FfiConverterRustBuffer<HitTestResu
         {
             stream.WriteByte(1);
             FfiConverterTypeHitTestResult.INSTANCE.Write((HitTestResult)value, stream);
+        }
+    }
+}
+
+class FfiConverterOptionalTypePoint : FfiConverterRustBuffer<Point?>
+{
+    public static FfiConverterOptionalTypePoint INSTANCE = new FfiConverterOptionalTypePoint();
+
+    public override Point? Read(BigEndianStream stream)
+    {
+        if (stream.ReadByte() == 0)
+        {
+            return null;
+        }
+        return FfiConverterTypePoint.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(Point? value)
+    {
+        if (value == null)
+        {
+            return 1;
+        }
+        else
+        {
+            return 1 + FfiConverterTypePoint.INSTANCE.AllocationSize((Point)value);
+        }
+    }
+
+    public override void Write(Point? value, BigEndianStream stream)
+    {
+        if (value == null)
+        {
+            stream.WriteByte(0);
+        }
+        else
+        {
+            stream.WriteByte(1);
+            FfiConverterTypePoint.INSTANCE.Write((Point)value, stream);
         }
     }
 }
