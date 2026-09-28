@@ -6,7 +6,7 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:MarkPanelViewModel">
 
-    <Border Height="40" Margin="4">
+    <Border Margin="4">
         <ContentControl Content="{Binding SubViewModel}">
             <ContentControl.DataTemplates>
                 <DataTemplate DataType="vm:BlockMarkViewModel">

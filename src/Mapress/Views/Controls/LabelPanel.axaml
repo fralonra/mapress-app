@@ -29,6 +29,30 @@
     </UserControl.Styles>
 
     <StackPanel Orientation="Horizontal" Spacing="8">
+        <StackPanel
+            IsVisible="{Binding IsLabelMark}"
+            Orientation="Horizontal"
+            Spacing="4">
+            <Label
+                VerticalAlignment="Center"
+                Content="X"
+                Target="X" />
+            <ui:SafeNumericUpDown
+                x:Name="X"
+                Width="120"
+                VerticalContentAlignment="Center"
+                Value="{Binding X}" />
+            <Label
+                VerticalAlignment="Center"
+                Content="Y"
+                Target="Y" />
+            <ui:SafeNumericUpDown
+                x:Name="Y"
+                Width="120"
+                VerticalContentAlignment="Center"
+                Value="{Binding Y}" />
+        </StackPanel>
+
         <TextBox
             VerticalAlignment="Center"
             PlaceholderText="Label Text"
@@ -68,37 +92,42 @@
             ToolTip.Tip="Letter Spacing"
             Value="{Binding LetterSpacing}" />
 
-        <StackPanel Orientation="Horizontal" Spacing="1">
-            <Button
-                Classes.checked="{Binding IsAlignCenter}"
-                Command="{Binding AlignCenterCommand}"
-                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignCenter}"
-                ToolTip.Tip="Align to Center" />
-            <Button
-                Classes.checked="{Binding IsAlignLeft}"
-                Command="{Binding AlignLeftCommand}"
-                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignLeft}"
-                ToolTip.Tip="Align to Left" />
-            <Button
-                Classes.checked="{Binding IsAlignRight}"
-                Command="{Binding AlignRightCommand}"
-                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignRight}"
-                ToolTip.Tip="Align to Right" />
-            <Button
-                Classes.checked="{Binding IsAlignTop}"
-                Command="{Binding AlignTopCommand}"
-                Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignTop}"
-                ToolTip.Tip="Align to Top" />
-            <Button
-                Classes.checked="{Binding IsAlignBottom}"
-                Command="{Binding AlignBottomCommand}"
-                Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignBottom}"
-                ToolTip.Tip="Align to Bottom" />
+        <StackPanel Orientation="Horizontal" Spacing="4">
+            <StackPanel
+                IsVisible="{Binding !IsLabelMark}"
+                Orientation="Horizontal"
+                Spacing="1">
+                <Button
+                    Classes.checked="{Binding IsAlignCenter}"
+                    Command="{Binding AlignCenterCommand}"
+                    Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignCenter}"
+                    ToolTip.Tip="Align to Center" />
+                <Button
+                    Classes.checked="{Binding IsAlignLeft}"
+                    Command="{Binding AlignLeftCommand}"
+                    Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignLeft}"
+                    ToolTip.Tip="Align to Left" />
+                <Button
+                    Classes.checked="{Binding IsAlignRight}"
+                    Command="{Binding AlignRightCommand}"
+                    Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignRight}"
+                    ToolTip.Tip="Align to Right" />
+                <Button
+                    Classes.checked="{Binding IsAlignTop}"
+                    Command="{Binding AlignTopCommand}"
+                    Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignTop}"
+                    ToolTip.Tip="Align to Top" />
+                <Button
+                    Classes.checked="{Binding IsAlignBottom}"
+                    Command="{Binding AlignBottomCommand}"
+                    Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignBottom}"
+                    ToolTip.Tip="Align to Bottom" />
+            </StackPanel>
 
             <Button
                 Margin="4,0,0,0"
-                Classes.checked="{Binding IsFollow}"
-                Command="{Binding FollowCommand}"
+                Classes.checked="{Binding IsAlignFollow}"
+                Command="{Binding AlignFollowCommand}"
                 Content="{materialIcons:MaterialIconExt Kind=FormatTextRotationAngleDown}"
                 IsVisible="{Binding IsLineMark}"
                 ToolTip.Tip="Put on Path">

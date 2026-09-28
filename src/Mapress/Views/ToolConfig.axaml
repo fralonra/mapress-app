@@ -5,7 +5,7 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:ToolConfigViewModel">
 
-    <Border Height="40" Padding="4">
+    <Border Margin="4">
         <ContentControl Content="{Binding Content}" />
     </Border>
 

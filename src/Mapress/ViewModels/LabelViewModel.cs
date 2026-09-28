@@ -121,6 +121,7 @@ public partial class LabelViewModel : ViewModelBase
     private readonly ObservableCollection<FontStyleViewModel> _fontStyles = [];
     public ReadOnlyObservableCollection<FontStyleViewModel> FontStyles { get; }
 
+    [Reactive] private bool _isLabelMark;
     [Reactive] private bool _isLineMark;
 
     [Reactive] private FontFamily? _selectedFontFamily;
@@ -136,9 +137,12 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private bool _isAlignTop;
     [Reactive] private bool _isAlignRight;
     [Reactive] private bool _isAlignBottom;
-    [Reactive] private bool _isFollow;
 
+    [Reactive] private bool _isAlignFollow;
     [Reactive] private bool _orientToPath;
+
+    [Reactive] private double _x;
+    [Reactive] private double _y;
 
     [Reactive] private bool _isLineThrough;
     [Reactive] private bool _isUnderline;
@@ -155,7 +159,8 @@ public partial class LabelViewModel : ViewModelBase
         _data = data;
 
         var mark = MarkService.Current.Get(_documentId, _markId)!;
-        IsLineMark = mark is LineMarkModel line;
+        IsLabelMark = mark is LabelMarkModel;
+        IsLineMark = mark is LineMarkModel;
 
         var fontFamily = data.FontFamily ?? _symbolStyle?.Family ?? "sans";
         SelectedFontFamily = FontService.FindFontByName(fontFamily) ?? new FontFamily(fontFamily);
@@ -217,11 +222,26 @@ public partial class LabelViewModel : ViewModelBase
         this.WhenAnyValue(x => x.OrientToPath)
             .Subscribe(_ =>
             {
-                if (!IsFollow)
+                if (!IsAlignFollow)
                 {
                     return;
                 }
                 SetupPositionFollowAction();
+            });
+        this.WhenAnyValue(
+                x => x.X,
+                x => x.Y
+            )
+            .Subscribe(_ =>
+            {
+                if (!_syncAction)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+                EmitPositionChange(new LabelPosition.Static(new Point(X, Y)));
+                _syncModel = true;
             });
         this.WhenAnyValue(x => x.FontSize)
             .Subscribe(value =>
@@ -384,7 +404,17 @@ public partial class LabelViewModel : ViewModelBase
                 IsAlignTop = value is LabelPosition.AlignTop;
                 IsAlignRight = value is LabelPosition.AlignRight;
                 IsAlignBottom = value is LabelPosition.AlignBottom;
-                IsFollow = value is LabelPosition.Follow;
+                IsAlignFollow = value is LabelPosition.Follow;
+
+                if (value is LabelPosition.Static position)
+                {
+                    _syncAction = false;
+
+                    X = position.V1.X;
+                    Y = position.V1.Y;
+
+                    _syncAction = true;
+                }
             });
         var textPipeline = data
             .WhenAnyValue(x => x.Text)
@@ -497,9 +527,9 @@ public partial class LabelViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void Follow()
+    private void AlignFollow()
     {
-        if (IsFollow)
+        if (IsAlignFollow)
         {
             return;
         }

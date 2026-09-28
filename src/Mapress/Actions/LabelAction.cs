@@ -25,6 +25,7 @@ public sealed class LabelAction(string label) : ActionBase(label)
         mark.GetLabel()!.SetPosition(Position);
 
         LayerService.Current.RegisterMark(DocumentId, LayerId, mark);
+        LabelService.Current.GetOrRegister(DocumentId, (ulong)_markId);
         DocumentService.Current.DeselecAllMarks(DocumentId);
         DocumentService.Current.SelectMark(DocumentId, (ulong)_markId);
     }
@@ -38,5 +39,6 @@ public sealed class LabelAction(string label) : ActionBase(label)
 
         DocumentService.Current.TryRemoveMark(DocumentId, LayerId, (ulong)_markId);
         DocumentService.Current.DeselectMark(DocumentId, (ulong)_markId);
+        LabelService.Current.Remove(DocumentId, (ulong)_markId);
     }
 }

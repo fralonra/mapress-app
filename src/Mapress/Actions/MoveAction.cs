@@ -84,8 +84,9 @@ public sealed class MoveAction(string label) : ActionBase(label)
                     external.External = newExt;
                 }
             }
-            else if (mark is LabelMarkModel label)
+            else if (mark is LabelMarkModel)
             {
+                var label = LabelService.Current.GetOrRegister(documentId, markId)!;
                 var position = label.Position;
                 if (position is LabelPosition.Static staticPosition)
                 {
