@@ -13,6 +13,7 @@ public enum LabelModificationType
     FontFamily,
     FontSize,
     FontStyle,
+    LetterSpacing,
     Position,
     Text,
 }
@@ -26,6 +27,7 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     private double? _originalFontSize;
     private FontSlant? _originalFontSlant;
     private FontWeight? _originalFontWeight;
+    private double? _originalLetterSpacing;
     private LabelPosition? _originalPosition;
     private string? _originalText;
 
@@ -36,6 +38,7 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     private double? _pendingFontSize;
     private FontSlant? _pendingFontSlant;
     private FontWeight? _pendingFontWeight;
+    private double? _pendingLetterSpacing;
     private LabelPosition? _pendingPosition;
     private string? _pendingText;
 
@@ -150,6 +153,22 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                     {
                         label.FontWeight = _pendingFontWeight;
                     }
+                }
+                break;
+            case LabelModificationType.LetterSpacing:
+                if (Type != LabelModificationType.LetterSpacing)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_pendingLetterSpacing is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.LetterSpacing = _pendingLetterSpacing;
                 }
                 break;
             case LabelModificationType.Position:
@@ -298,6 +317,22 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                     }
                 }
                 break;
+            case LabelModificationType.LetterSpacing:
+                if (Type != LabelModificationType.LetterSpacing)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_originalLetterSpacing is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.LetterSpacing = _originalLetterSpacing;
+                }
+                break;
             case LabelModificationType.Position:
                 if (Type != LabelModificationType.Position)
                 {
@@ -412,6 +447,17 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
 
         _originalFontWeight ??= data.FontWeight ?? SymbolStyle?.Weight;
         _pendingFontWeight = fontWeight;
+    }
+
+    public void SetLetterSpacing(double letterSpacing, LabelModel data)
+    {
+        if (Type != LabelModificationType.LetterSpacing)
+        {
+            throw new ApplicationException("Unmatched LabelModificationType");
+        }
+
+        _originalLetterSpacing ??= data.LetterSpacing ?? SymbolStyle?.LetterSpacing;
+        _pendingLetterSpacing = letterSpacing;
     }
 
     public void SetPosition(LabelPosition position, LabelModel data)

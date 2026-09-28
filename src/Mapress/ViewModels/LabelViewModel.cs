@@ -128,6 +128,7 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private FontStyleViewModel? _selectedFontStyle;
 
     [Reactive] private double _fontSize;
+    [Reactive] private double _letterSpacing;
     [Reactive] private string _text;
 
     [Reactive] private bool _isAlignCenter;
@@ -160,6 +161,7 @@ public partial class LabelViewModel : ViewModelBase
         SelectedFontFamily = FontService.FindFontByName(fontFamily) ?? new FontFamily(fontFamily);
 
         FontSize = data.FontSize ?? _symbolStyle?.Size ?? 0;
+        LetterSpacing = data.LetterSpacing ?? _symbolStyle?.LetterSpacing ?? 0;
         Text = data.Text;
 
         IsLineThrough = data.DecorationLineThrough ?? _symbolStyle?.LineThrough ?? false;
@@ -233,6 +235,22 @@ public partial class LabelViewModel : ViewModelBase
 
                 SetupAction("Change label's font size", LabelModificationType.FontSize);
                 _action?.SetFontSize(value, data);
+                ActionService.Current?.ExecuteCommand(_action!);
+
+                _syncModel = true;
+            });
+        this.WhenAnyValue(x => x.LetterSpacing)
+            .Subscribe(value =>
+            {
+                if (!_syncAction)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                SetupAction("Change label's letter spacing", LabelModificationType.LetterSpacing);
+                _action?.SetLetterSpacing(value, data);
                 ActionService.Current?.ExecuteCommand(_action!);
 
                 _syncModel = true;
@@ -339,6 +357,24 @@ public partial class LabelViewModel : ViewModelBase
                     _syncAction = true;
                 }
             });
+        var letterSpacingPipeline = data
+            .WhenAnyValue(x => x.LetterSpacing)
+            .Subscribe(value =>
+            {
+                if (!_syncModel)
+                {
+                    return;
+                }
+
+                if (value is not null)
+                {
+                    _syncAction = false;
+
+                    LetterSpacing = (double)value;
+
+                    _syncAction = true;
+                }
+            });
         var positionPipeline = data
             .WhenAnyValue(x => x.Position)
             .Subscribe(value =>
@@ -362,6 +398,7 @@ public partial class LabelViewModel : ViewModelBase
             fontFamilyPipeline.DisposeWith(d);
             fontSizePipeline.DisposeWith(d);
             fontStylePipeline.DisposeWith(d);
+            letterSpacingPipeline.DisposeWith(d);
             positionPipeline.DisposeWith(d);
             textPipeline.DisposeWith(d);
         });
@@ -372,6 +409,7 @@ public partial class LabelViewModel : ViewModelBase
         Disposables.Add(fontFamilyPipeline);
         Disposables.Add(fontSizePipeline);
         Disposables.Add(fontStylePipeline);
+        Disposables.Add(letterSpacingPipeline);
         Disposables.Add(positionPipeline);
         Disposables.Add(textPipeline);
 

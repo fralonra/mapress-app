@@ -37,24 +37,36 @@
             Width="180"
             VerticalAlignment="Center"
             PlaceholderFont="{Binding SelectedFontName}"
-            SelectedItem="{Binding SelectedFontFamily}" />
+            SelectedItem="{Binding SelectedFontFamily}"
+            ToolTip.Tip="Font Family" />
         <ui:SafeNumericUpDown
             Width="105"
             VerticalContentAlignment="Center"
             FormatString="0"
-            Maximum="96"
+            Maximum="255"
             Minimum="4"
+            ToolTip.Tip="Font Size"
             Value="{Binding FontSize}" />
         <ComboBox
             VerticalAlignment="Center"
             ItemsSource="{Binding FontStyles}"
-            SelectedItem="{Binding SelectedFontStyle}">
+            SelectedItem="{Binding SelectedFontStyle}"
+            ToolTip.Tip="Font Style">
             <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:FontStyleViewModel">
                     <TextBlock Text="{Binding Name}" />
                 </DataTemplate>
             </ComboBox.ItemTemplate>
         </ComboBox>
+        <materialIcons:MaterialIcon Kind="FormatLetterSpacing" />
+        <ui:SafeNumericUpDown
+            Width="105"
+            VerticalContentAlignment="Center"
+            FormatString="0"
+            Maximum="255"
+            Minimum="0"
+            ToolTip.Tip="Letter Spacing"
+            Value="{Binding LetterSpacing}" />
 
         <StackPanel Orientation="Horizontal" Spacing="1">
             <Button

@@ -80,6 +80,14 @@ impl Label {
             .map(|style| FontWeight::from(style.font.weight))
     }
 
+    fn get_letter_spacing(&self) -> Option<f64> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| style.letter_spacing)
+    }
+
     fn get_position(&self) -> LabelPosition {
         LabelPosition::from(&self.inner.read().position)
     }
@@ -173,6 +181,17 @@ impl Label {
 
         if let Some(style) = &mut label.style {
             style.font.weight = weight.into();
+        }
+    }
+
+    fn set_letter_spacing(&self, spacing: f64) {
+        let mut label = self.inner.write();
+        if label.style.is_none() {
+            label.style = Some(LabelStyle::default());
+        }
+
+        if let Some(style) = &mut label.style {
+            style.letter_spacing = spacing;
         }
     }
 

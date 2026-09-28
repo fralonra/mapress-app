@@ -91,6 +91,18 @@ public class LabelModel(Label data) : NotifyPropChanged
             }
         }
     }
+    public double? LetterSpacing
+    {
+        get => Data.GetLetterSpacing();
+        set
+        {
+            if (LetterSpacing != value && value is not null)
+            {
+                Data.SetLetterSpacing((double)value);
+                OnPropChanged();
+            }
+        }
+    }
     public LabelPosition Position
     {
         get => Data.GetPosition();

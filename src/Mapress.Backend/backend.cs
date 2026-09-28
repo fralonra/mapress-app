@@ -1949,6 +1949,19 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    RustBuffer uniffi_backend_fn_method_label_get_letter_spacing(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     RustBuffer uniffi_backend_fn_method_label_get_position(
         ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
@@ -2076,6 +2089,20 @@ static class _UniFFILib
     void uniffi_backend_fn_method_label_set_font_weight(
         ulong @ptr,
         RustBuffer @weight,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_label_set_letter_spacing(
+        ulong @ptr,
+        double @spacing,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -5037,6 +5064,16 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_label_get_letter_spacing();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_label_get_position();
 
 #if NET8_0_OR_GREATER
@@ -5128,6 +5165,16 @@ static class _UniFFILib
     public static extern
 #endif
     ushort uniffi_backend_checksum_method_label_set_font_weight();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_label_set_letter_spacing();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -6870,6 +6917,15 @@ static class _UniFFILib
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_letter_spacing();
+            if (checksum != 4657)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_get_letter_spacing` checksum `4657`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_label_get_position();
             if (checksum != 2736)
             {
@@ -6959,6 +7015,15 @@ static class _UniFFILib
             {
                 throw new UniffiContractChecksumException(
                     $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_font_weight` checksum `28919`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_letter_spacing();
+            if (checksum != 15376)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_letter_spacing` checksum `15376`, library returned `{checksum}`"
                 );
             }
         }
@@ -9170,6 +9235,7 @@ public interface ILabel
     double? GetFontSize();
     FontSlant? GetFontSlant();
     FontWeight? GetFontWeight();
+    double? GetLetterSpacing();
     LabelPosition GetPosition();
     string GetText();
     void SetDecorationLineThrough(bool @lineThrough);
@@ -9180,6 +9246,7 @@ public interface ILabel
     void SetFontSize(double @size);
     void SetFontSlant(FontSlant @slant);
     void SetFontWeight(FontWeight @weight);
+    void SetLetterSpacing(double @spacing);
     void SetPosition(LabelPosition @position);
     void SetText(string @text);
 }
@@ -9410,6 +9477,21 @@ public class Label : ILabel, IDisposable
         );
     }
 
+    public double? GetLetterSpacing()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterOptionalDouble.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_label_get_letter_spacing(
+                            thisPtr,
+                            ref _status
+                        )
+                )
+            )
+        );
+    }
+
     public LabelPosition GetPosition()
     {
         return CallWithPointer(thisPtr =>
@@ -9540,6 +9622,20 @@ public class Label : ILabel, IDisposable
                     _UniFFILib.uniffi_backend_fn_method_label_set_font_weight(
                         thisPtr,
                         FfiConverterTypeFontWeight.INSTANCE.Lower(@weight),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    public void SetLetterSpacing(double @spacing)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_label_set_letter_spacing(
+                        thisPtr,
+                        FfiConverterDouble.INSTANCE.Lower(@spacing),
                         ref _status
                     )
             )
