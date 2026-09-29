@@ -209,13 +209,17 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(_canSave))]
     private void SaveAsSymbolSet()
     {
+        IsSaving = true;
         SaveSymbolSetImpl(SelectedSymbolSet!.Data, true);
+        IsSaving = false;
     }
 
     [ReactiveCommand(CanExecute = nameof(_canSave))]
     private void SaveSymbolSet()
     {
+        IsSaving = true;
         SaveSymbolSetImpl(SelectedSymbolSet!.Data, false);
+        IsSaving = false;
     }
 
     private static SymbolViewModel ConstructSymbolViewModel(Symbol symbol)
@@ -237,8 +241,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
     private async void SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
     {
-        IsSaving = true;
-
         if (save_as || symbolSet.FileUri is null)
         {
             var storage = LifetimeService.Current.GetStorageProvider();
@@ -256,10 +258,16 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                 SuggestedStartLocation = folder,
             });
 
-            if (file is not null)
+            if (file is null)
             {
-                symbolSet.FileUri = file.Path;
+                return;
             }
+            symbolSet.FileUri = file.Path;
+        }
+
+        if (symbolSet.FileUri is null)
+        {
+            return;
         }
 
         try
@@ -271,7 +279,5 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         {
             Serilog.Log.Error($"Failed to save symbol set to {symbolSet.FileUri!.LocalPath}: {ex}");
         }
-
-        IsSaving = false;
     }
 }

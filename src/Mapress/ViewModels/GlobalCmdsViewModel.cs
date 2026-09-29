@@ -228,10 +228,16 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 SuggestedStartLocation = folder,
             });
 
-            if (file is not null)
+            if (file is null)
             {
-                project.FileUri = file.Path;
+                return;
             }
+            project.FileUri = file.Path;
+        }
+
+        if (project.FileUri is null)
+        {
+            return;
         }
 
         try
