@@ -337,9 +337,9 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
                         context.DrawImage(image, rect);
                         rendered = true;
                     }
-                    catch (System.Exception e)
+                    catch (System.Exception ex)
                     {
-                        Serilog.Log.Error($"Failed to parse svg from text: {e}");
+                        Serilog.Log.Error($"Failed to parse svg from text: {ex}");
 
                         // TODO: notification
                     }

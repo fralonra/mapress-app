@@ -267,7 +267,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             symbolSet.TrySave();
             Serilog.Log.Information($"Saved symbol set to {symbolSet.FileUri!.LocalPath}");
         }
-        catch (Backend.Exception ex)
+        catch (System.Exception ex)
         {
             Serilog.Log.Error($"Failed to save symbol set to {symbolSet.FileUri!.LocalPath}: {ex}");
         }

@@ -95,7 +95,7 @@ public sealed class RasterLayerModel(
                 Serilog.Log.Warning($"Failed to parse layer Guid from string: {rawId}");
                 return null;
             }
-            catch (Backend.Exception)
+            catch (System.Exception)
             {
                 return null;
             }

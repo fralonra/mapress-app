@@ -233,7 +233,7 @@ public sealed class LifetimeService
                     var model = new PaletteModel(palette);
                     PaletteService.Current.Register(model);
                 }
-                catch (Backend.Exception) { }
+                catch (System.Exception) { }
             }
         }
 
@@ -252,7 +252,7 @@ public sealed class LifetimeService
 
                     SymbolSetService.Current.Register(model);
                 }
-                catch (Backend.Exception) { }
+                catch (System.Exception) { }
             }
         }
     }

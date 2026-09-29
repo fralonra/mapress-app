@@ -63,7 +63,7 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
 
             return documentId;
         }
-        catch (Backend.Exception ex)
+        catch (System.Exception ex)
         {
             Serilog.Log.Error($"Failed to create new document: {ex}");
         }
@@ -90,7 +90,7 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
             project.Documents.Remove(documentId);
             DocumentService.Current.Remove(documentId);
         }
-        catch (Backend.Exception) { }
+        catch (System.Exception) { }
     }
 
     private void RegisterDocument(Guid id, Document document)

@@ -91,7 +91,7 @@ public partial class MenuBarViewModel : ViewModelBase
 
                     ActionService.Current?.ExecuteCommand(action);
                 }
-                catch (Backend.Exception ex)
+                catch (System.Exception ex)
                 {
                     Serilog.Log.Error($"Failed to load external image from {path}: {ex}");
                 }

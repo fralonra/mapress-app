@@ -123,7 +123,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
                 Serilog.Log.Information($"Export document to {path}");
             }
-            catch (Backend.Exception ex)
+            catch (System.Exception ex)
             {
                 Serilog.Log.Error($"Failed to export document to {path}: {ex}");
             }
@@ -165,7 +165,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
                     Serilog.Log.Information($"Loaded project from {path}");
                 }
-                catch (Backend.Exception ex)
+                catch (System.Exception ex)
                 {
                     Serilog.Log.Error($"Failed to load project from {path}: {ex}");
                 }
@@ -239,7 +239,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             project.TrySave();
             Serilog.Log.Information($"Saved project to {project.FileUri!.LocalPath}");
         }
-        catch (Backend.Exception ex)
+        catch (System.Exception ex)
         {
             Serilog.Log.Error($"Failed to save project to {project.FileUri!.LocalPath}: {ex}");
         }
