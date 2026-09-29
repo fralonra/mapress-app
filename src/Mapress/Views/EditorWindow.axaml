@@ -5,6 +5,10 @@
     xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     Title="{StaticResource AppName}"
+    Width="1200"
+    Height="700"
+    MinWidth="640"
+    MinHeight="480"
     x:DataType="vm:EditorWindowViewModel"
     Icon="/Assets/avalonia-logo.ico"
     WindowStartupLocation="CenterOwner">

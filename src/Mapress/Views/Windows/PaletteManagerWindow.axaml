@@ -5,8 +5,10 @@
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
     Title="Palette Manager"
-    Width="320"
-    Height="400"
+    Width="640"
+    Height="480"
+    MinWidth="600"
+    MinHeight="400"
     x:DataType="vm:PaletteManagerWindowViewModel"
     Icon="/Assets/avalonia-logo.ico"
     WindowStartupLocation="CenterOwner">
