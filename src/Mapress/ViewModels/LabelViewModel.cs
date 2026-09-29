@@ -6,6 +6,7 @@ using System.Reactive.Linq;
 using Avalonia.Media;
 using Mapress.Actions;
 using Mapress.Backend;
+using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -128,6 +129,7 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private string _selectedFontName = string.Empty;
     [Reactive] private FontStyleViewModel? _selectedFontStyle;
 
+    [Reactive] private Avalonia.Media.Color _fill;
     [Reactive] private double _fontSize;
     [Reactive] private double _letterSpacing;
     [Reactive] private string _text;
@@ -168,6 +170,11 @@ public partial class LabelViewModel : ViewModelBase
         var fontFamily = data.FontFamily ?? _symbolStyle?.Family ?? "sans";
         SelectedFontFamily = FontService.FindFontByName(fontFamily) ?? new FontFamily(fontFamily);
 
+        var fillColor = data.Fill ?? _symbolStyle?.Fill;
+        if (fillColor is not null)
+        {
+            Fill = Utils.ToColor(fillColor);
+        }
         FontSize = data.FontSize ?? _symbolStyle?.Size ?? 0;
         LetterSpacing = data.LetterSpacing ?? _symbolStyle?.LetterSpacing ?? 0;
         Text = data.Text;
@@ -266,6 +273,22 @@ public partial class LabelViewModel : ViewModelBase
                 _syncModel = true;
             });
 
+        this.WhenAnyValue(x => x.Fill)
+            .Subscribe(value =>
+            {
+                if (!_syncAction)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                SetupAction("Change label's color", LabelModificationType.Fill);
+                _action?.SetFill(Utils.ToBackendColor(value), data);
+                ActionService.Current?.ExecuteCommand(_action!);
+
+                _syncModel = true;
+            });
         this.WhenAnyValue(x => x.FontSize)
             .Subscribe(value =>
             {
@@ -336,6 +359,24 @@ public partial class LabelViewModel : ViewModelBase
                 if (value is not null)
                 {
                     IsUnderline = (bool)value;
+                }
+            });
+        var fillPipeline = data
+            .WhenAnyValue(x => x.Fill)
+            .Subscribe(value =>
+            {
+                if (!_syncModel)
+                {
+                    return;
+                }
+
+                if (value is not null)
+                {
+                    _syncAction = false;
+
+                    Fill = Utils.ToColor(value);
+
+                    _syncAction = true;
                 }
             });
         var fontFamilyPipeline = data
@@ -467,6 +508,7 @@ public partial class LabelViewModel : ViewModelBase
             decorationLineThroughPipeline.DisposeWith(d);
             decorationOverlinePipeline.DisposeWith(d);
             decorationUnderlinePipeline.DisposeWith(d);
+            fillPipeline.DisposeWith(d);
             fontFamilyPipeline.DisposeWith(d);
             fontSizePipeline.DisposeWith(d);
             fontStylePipeline.DisposeWith(d);
@@ -478,6 +520,7 @@ public partial class LabelViewModel : ViewModelBase
         Disposables.Add(decorationLineThroughPipeline);
         Disposables.Add(decorationOverlinePipeline);
         Disposables.Add(decorationUnderlinePipeline);
+        Disposables.Add(fillPipeline);
         Disposables.Add(fontFamilyPipeline);
         Disposables.Add(fontSizePipeline);
         Disposables.Add(fontStylePipeline);

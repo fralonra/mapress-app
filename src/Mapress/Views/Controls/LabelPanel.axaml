@@ -91,6 +91,7 @@
             Minimum="0"
             ToolTip.Tip="Letter Spacing"
             Value="{Binding LetterSpacing}" />
+        <ColorPicker ToolTip.Tip="Label Color" Color="{Binding Fill}" />
 
         <StackPanel Orientation="Horizontal" Spacing="4">
             <StackPanel

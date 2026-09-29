@@ -43,6 +43,18 @@ public class LabelModel(Label data) : NotifyPropChanged
             }
         }
     }
+    public Color? Fill
+    {
+        get => Data.GetFill();
+        set
+        {
+            if (Fill != value && value is Color color)
+            {
+                Data.SetFill(color);
+                OnPropChanged();
+            }
+        }
+    }
     public string? FontFamily
     {
         get => Data.GetFontFamily();
