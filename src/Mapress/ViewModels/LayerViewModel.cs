@@ -181,33 +181,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
 
             var marksPipeline = data.Marks
                 .ToObservableChangeSet()
-                .Transform(markId =>
-                {
-                    // TODO: use simpler view model
-                    var mark = MarkService.Current.Get(documentId, markId);
-                    if (mark is BlockMarkModel block)
-                    {
-                        return (MarkViewModel)new BlockMarkViewModel(block);
-                    }
-                    if (mark is ExternalMarkModel external)
-                    {
-                        return new ExternalMarkViewModel(external);
-                    }
-                    if (mark is LabelMarkModel label)
-                    {
-                        return new LabelMarkViewModel(label);
-                    }
-                    if (mark is LineMarkModel line)
-                    {
-                        return new LineMarkViewModel(line);
-                    }
-                    if (mark is PointMarkModel point)
-                    {
-                        return new PointMarkViewModel(point);
-                    }
-
-                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
-                })
+                .Transform(markId => MarkService.Current.GetOrRegisterViewModel(documentId, markId))
                 .ObserveOn(RxApp.MainThreadScheduler)
                 .Bind(out _marks)
                 .Subscribe();

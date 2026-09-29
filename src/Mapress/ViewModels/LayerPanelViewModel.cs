@@ -25,14 +25,7 @@ public partial class LayerPanelViewModel : ViewModelBase
                 {
                     if (value is LayerModel layer)
                     {
-                        if (layer?.IsRaster() ?? false)
-                        {
-                            SubViewModel = new RasterLayerViewModel(documentId, layer.Id);
-                        }
-                        else if (layer?.IsVector() ?? false)
-                        {
-                            SubViewModel = new VectorLayerViewModel(documentId, layer.Id);
-                        }
+                        SubViewModel = LayerService.Current.GetOrRegisterViewModel(documentId, layer.Id);
                     }
                 }
             });

@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Mapress.Backend;
 using Mapress.Models;
+using Mapress.ViewModels;
 
 namespace Mapress.Services;
 
 public sealed class MarkService
 {
     private readonly Dictionary<Guid, Dictionary<ulong, MarkModel>> _markMap = [];
+    private readonly Dictionary<Guid, Dictionary<ulong, MarkViewModel>> _markVMMap = [];
 
     public static MarkService Current { get; } = new();
 
@@ -43,6 +45,45 @@ public sealed class MarkService
     public MarkModel? Get(Guid documentId, ulong markId)
     {
         return _markMap.GetValueOrDefault(documentId)?.GetValueOrDefault(markId);
+    }
+
+    public MarkViewModel GetOrRegisterViewModel(Guid documentId, ulong markId)
+    {
+        MarkViewModel? vm = _markVMMap.GetValueOrDefault(documentId)?.GetValueOrDefault(markId);
+        if (vm is not null)
+        {
+            return vm;
+        }
+
+        var mark = Get(documentId, markId);
+        if (mark is BlockMarkModel block)
+        {
+            vm = new BlockMarkViewModel(block);
+        }
+        if (mark is ExternalMarkModel external)
+        {
+            vm = new ExternalMarkViewModel(external);
+        }
+        if (mark is LabelMarkModel label)
+        {
+            vm = new LabelMarkViewModel(label);
+        }
+        if (mark is LineMarkModel line)
+        {
+            vm = new LineMarkViewModel(line);
+        }
+        if (mark is PointMarkModel point)
+        {
+            vm = new PointMarkViewModel(point);
+        }
+
+        if (!_markVMMap.ContainsKey(documentId))
+        {
+            _markVMMap.Add(documentId, []);
+        }
+        _markVMMap[documentId].Add(markId, vm);
+
+        return vm;
     }
 
     public void Register(Guid documentId, Mark mark)
@@ -85,6 +126,7 @@ public sealed class MarkService
         LabelService.Current.Remove(documentId, markId);
 
         _markMap[documentId].Remove(markId);
+        _markVMMap.GetValueOrDefault(documentId)?.Remove(markId);
     }
 
     public void SelectNode(Guid documentId, ulong markId, int index)

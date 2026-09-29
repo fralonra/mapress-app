@@ -42,15 +42,7 @@ public partial class LayersViewModel : ViewModelBase
 
         var layersPipeline = DocumentService.Current.Get(documentId)!.Layers
             .ToObservableChangeSet()
-            .Transform(id =>
-            {
-                if (LayerService.Current.Get(DocumentId, id)!.IsRaster())
-                {
-                    return (LayerViewModel)new RasterLayerViewModel(DocumentId, id);
-                }
-
-                return new VectorLayerViewModel(DocumentId, id);
-            })
+            .Transform(id => LayerService.Current.GetOrRegisterViewModel(DocumentId, id))
             .ObserveOn(RxApp.MainThreadScheduler)
             .Bind(out _layers)
             .Subscribe();

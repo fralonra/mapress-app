@@ -42,24 +42,7 @@ public partial class MarkPanelViewModel : ViewModelBase
                             else if (value.Count == 1)
                             {
                                 var markId = value.First();
-                                var mark = MarkService.Current.Get(documentId, markId)!;
-
-                                if (mark is BlockMarkModel block)
-                                {
-                                    SubViewModel = new BlockMarkViewModel(block);
-                                }
-                                else if (mark is LabelMarkModel label)
-                                {
-                                    SubViewModel = new LabelMarkViewModel(label);
-                                }
-                                else if (mark is LineMarkModel line)
-                                {
-                                    SubViewModel = new LineMarkViewModel(line);
-                                }
-                                else if (mark is PointMarkModel point)
-                                {
-                                    SubViewModel = new PointMarkViewModel(point);
-                                }
+                                SubViewModel = MarkService.Current.GetOrRegisterViewModel(documentId, markId)!;
                             }
                             else
                             {

@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
+using Mapress.ViewModels;
 
 namespace Mapress.Services;
 
 public sealed class LayerService
 {
     private readonly Dictionary<Guid, Dictionary<ulong, LayerModel>> _layerMap = [];
+    private readonly Dictionary<Guid, Dictionary<ulong, LayerViewModel>> _layerVMMap = [];
 
     public static LayerService Current { get; } = new();
 
@@ -17,6 +19,32 @@ public sealed class LayerService
     public LayerModel? Get(Guid documentId, ulong layerId)
     {
         return _layerMap.GetValueOrDefault(documentId)?.GetValueOrDefault(layerId);
+    }
+
+    public LayerViewModel GetOrRegisterViewModel(Guid documentId, ulong layerId)
+    {
+        LayerViewModel? vm = _layerVMMap.GetValueOrDefault(documentId)?.GetValueOrDefault(layerId);
+        if (vm is not null)
+        {
+            return vm;
+        }
+
+        if (Get(documentId, layerId)!.IsRaster())
+        {
+            vm = new RasterLayerViewModel(documentId, layerId);
+        }
+        else
+        {
+            vm = new VectorLayerViewModel(documentId, layerId);
+        }
+
+        if (!_layerVMMap.ContainsKey(documentId))
+        {
+            _layerVMMap.Add(documentId, []);
+        }
+        _layerVMMap[documentId].Add(layerId, vm);
+
+        return vm;
     }
 
     public ulong Register(Guid documentId, Layer data)
@@ -76,6 +104,7 @@ public sealed class LayerService
         }
 
         _layerMap[documentId].Remove(layerId);
+        _layerVMMap.GetValueOrDefault(documentId)?.Remove(layerId);
     }
 
     public void RemoveMark(Guid documentId, ulong layerId, ulong markId)
