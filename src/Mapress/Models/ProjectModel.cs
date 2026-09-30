@@ -83,6 +83,7 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
         Data.RemoveDocument(index);
     }
 
+    /// <exception cref="ApplicationException"></exception>
     /// <exception cref="Backend.Exception"></exception>
     public void TrySave()
     {

@@ -13,7 +13,7 @@ namespace Mapress.ViewModels;
 
 public partial class PaletteViewModel : ViewModelBase
 {
-    private readonly PaletteModel _data;
+    public PaletteModel Data { get; }
 
     public Guid Id { get; }
 
@@ -26,65 +26,95 @@ public partial class PaletteViewModel : ViewModelBase
     {
         Id = id;
 
-        _data = PaletteService.Current.Get(id)!;
+        Data = PaletteService.Current.Get(id)!;
 
-        Name = _data.Name;
+        Name = Data.Name;
 
         _stops = new ObservableCollection<PaletteStopViewModel>(
-            _data.Stops().Select(x => new PaletteStopViewModel(new(x)))
+            Data.Stops().Select(x => new PaletteStopViewModel(new(x)))
         );
         Stops = new(_stops);
 
         this.WhenAnyValue(x => x.Name)
-            .Subscribe(value => _data.Name = value);
+            .Subscribe(value => Data.Name = value);
 
-        var namePipeline = _data
+        var namePipeline = Data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
         this.WhenActivated(d => namePipeline.DisposeWith(d));
+    }
+
+    /// <exception cref="ApplicationException"></exception>
+    /// <exception cref="Backend.Exception"></exception>
+    public void TryApplyChanges()
+    {
+        if (HasChanged())
+        {
+            Data.ClearStops();
+            foreach (var stop in Stops)
+            {
+                Data.AddStopColor(
+                    stop.Max,
+                    Utils.ToBackendColor(stop.Color),
+                    stop.Border is Color color ? Utils.ToBackendColor(color) : null
+                );
+            }
+        }
+    }
+
+    private bool HasChanged()
+    {
+        var originalStops = Data.Stops();
+        if (originalStops.Length != Stops.Count)
+        {
+            return true;
+        }
+
+        for (var i = 0; i < Stops.Count; i++)
+        {
+            var originalStop = originalStops[i];
+            var stop = Stops[i];
+            if (originalStop.GetColor() != Utils.ToBackendColor(stop.Color) ||
+                originalStop.GetMax() != stop.Max
+            )
+            {
+                return true;
+            }
+
+            var originalBorder = originalStop.GetBorder();
+            var border = stop.Border;
+            if (originalBorder is not null && border is Color borderColor)
+            {
+                if (originalBorder != Utils.ToBackendColor(borderColor))
+                {
+                    return true;
+                }
+                continue;
+            }
+
+            if (originalBorder is null && border is null)
+            {
+                continue;
+            }
+
+            return true;
+        }
+
+        return false;
     }
 }
 
 public partial class PaletteStopViewModel : ViewModelBase
 {
-    private readonly PaletteStopModel _data;
-
     [Reactive] private Color? _border;
     [Reactive] private Color _color;
     [Reactive] private double _max;
 
     public PaletteStopViewModel(PaletteStopModel data)
     {
-        _data = data;
-
-        var border = _data.Border;
+        var border = data.Border;
         Border = border is null ? null : Utils.ToColor(border);
-        // TODO
-        Color = Utils.ToColor(_data.Color);
-        Max = _data.Max;
-
-        // this.WhenAnyValue(x => x.Border)
-        //     .Subscribe(value => _data.Border = value is null ? null : ToBackendColor((Color)value));
-        // this.WhenAnyValue(x => x.Color)
-        //     .Subscribe(value => _data.Color = ToBackendColor(value));
-        // this.WhenAnyValue(x => x.Max)
-        //     .Subscribe(value => _data.Max = value);
-
-        var borderPipeline = _data
-            .WhenAnyValue(x => x.Border)
-            .Subscribe(value => Border = border is null ? null : Utils.ToColor(border));
-        var colorPipeline = _data
-            .WhenAnyValue(x => x.Color)
-            // TODO
-            .Subscribe(value => Color = Utils.ToColor(value));
-        var maxPipeline = _data
-            .WhenAnyValue(x => x.Max)
-            .Subscribe(value => Max = value);
-        this.WhenActivated(d =>
-        {
-            borderPipeline.DisposeWith(d);
-            colorPipeline.DisposeWith(d);
-            maxPipeline.DisposeWith(d);
-        });
+        Color = Utils.ToColor(data.Color);
+        Max = data.Max;
     }
 }

@@ -2869,6 +2869,19 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    void uniffi_backend_fn_method_palette_clear_stops(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     RustBuffer uniffi_backend_fn_method_palette_get_id(
         ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
@@ -2939,6 +2952,20 @@ static class _UniFFILib
     void uniffi_backend_fn_method_palette_set_name(
         ulong @ptr,
         RustBuffer @name,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_palette_set_stops(
+        ulong @ptr,
+        RustBuffer @stops,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -5711,6 +5738,16 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_palette_clear_stops();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_palette_get_id();
 
 #if NET8_0_OR_GREATER
@@ -5762,6 +5799,16 @@ static class _UniFFILib
     public static extern
 #endif
     ushort uniffi_backend_checksum_method_palette_set_name();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_palette_set_stops();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -7526,6 +7573,15 @@ static class _UniFFILib
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_clear_stops();
+            if (checksum != 65373)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_clear_stops` checksum `65373`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_id();
             if (checksum != 49036)
             {
@@ -7576,6 +7632,15 @@ static class _UniFFILib
             {
                 throw new UniffiContractChecksumException(
                     $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_set_name` checksum `32355`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_set_stops();
+            if (checksum != 58842)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_set_stops` checksum `58842`, library returned `{checksum}`"
                 );
             }
         }
@@ -11209,6 +11274,7 @@ public interface IPalette
         GradientFormula @formula,
         Color? @border
     );
+    void ClearStops();
     string GetId();
     string GetName();
     PaletteStop[] GetStops();
@@ -11217,6 +11283,7 @@ public interface IPalette
     /// <exception cref="Exception"></exception>
     void Save(string @path);
     void SetName(string @name);
+    void SetStops(PaletteStop[] @stops);
 }
 
 public class Palette : IPalette, IDisposable
@@ -11378,6 +11445,16 @@ public class Palette : IPalette, IDisposable
         );
     }
 
+    public void ClearStops()
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_palette_clear_stops(thisPtr, ref _status)
+            )
+        );
+    }
+
     public string GetId()
     {
         return CallWithPointer(thisPtr =>
@@ -11452,6 +11529,20 @@ public class Palette : IPalette, IDisposable
                     _UniFFILib.uniffi_backend_fn_method_palette_set_name(
                         thisPtr,
                         FfiConverterString.INSTANCE.Lower(@name),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    public void SetStops(PaletteStop[] @stops)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_palette_set_stops(
+                        thisPtr,
+                        FfiConverterSequenceTypePaletteStop.INSTANCE.Lower(@stops),
                         ref _status
                     )
             )

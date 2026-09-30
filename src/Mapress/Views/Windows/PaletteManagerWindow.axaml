@@ -17,50 +17,99 @@
         <Grid RowDefinitions="*,Auto" RowSpacing="16">
             <Grid
                 Grid.Row="0"
-                ColumnDefinitions="200,*"
-                ColumnSpacing="8">
+                RowDefinitions="*,Auto"
+                RowSpacing="8">
                 <Grid
-                    Grid.Column="0"
-                    RowDefinitions="*,Auto"
-                    RowSpacing="8">
+                    Grid.Row="0"
+                    ColumnDefinitions="200,*"
+                    ColumnSpacing="8">
                     <ListBox
                         Grid.Row="0"
                         ItemsSource="{Binding Palettes}"
                         SelectedItem="{Binding SelectedPalette}">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBox Text="{Binding Name}" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock FontWeight="Bold" Text="{Binding Name}" />
+                                    <TextBlock FontSize="12" Text="{Binding Id}" />
+                                </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <StackPanel
-                        Grid.Row="1"
-                        Orientation="Horizontal"
-                        Spacing="4">
-                        <Button
-                            Command="{Binding NewPaletteCommand}"
-                            Content="{materialIcons:MaterialIconExt Kind=Plus}"
-                            ToolTip.Tip="Create New Palette" />
-                        <Button
-                            Command="{Binding DuplicatePaletteCommand}"
-                            Content="{materialIcons:MaterialIconExt Kind=ContentDuplicate}"
-                            ToolTip.Tip="Duplicate Selected Palette" />
-                    </StackPanel>
+                    <Grid
+                        Grid.Column="1"
+                        RowDefinitions="Auto,*"
+                        RowSpacing="4">
+                        <StackPanel Grid.Row="0" Spacing="4">
+                            <ContentControl Content="{Binding SelectedPalette}">
+                                <ContentControl.DataTemplates>
+                                    <DataTemplate DataType="vm:PaletteViewModel">
+                                        <StackPanel Spacing="4">
+                                            <TextBox Text="{Binding Name}" />
+                                            <StackPanel
+                                                HorizontalAlignment="Right"
+                                                Orientation="Horizontal"
+                                                Spacing="4">
+                                                <TextBlock VerticalAlignment="Center" Text="{Binding Id}" />
+                                                <Button
+                                                    Command="{Binding $parent[ContentControl].((vm:PaletteManagerWindowViewModel)DataContext).CopyIdCommand}"
+                                                    Content="{materialIcons:MaterialIconExt Kind=ContentCopy}"
+                                                    ToolTip.Tip="Copy ID" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ContentControl.DataTemplates>
+                            </ContentControl>
+
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <Separator
+                                    Width="1"
+                                    Height="NaN"
+                                    Margin="4,0" />
+                                <Button
+                                    Command="{Binding SavePaletteCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
+                                    ToolTip.Tip="Save Selected Palette" />
+                                <Button
+                                    Command="{Binding SaveAsPaletteCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
+                                    ToolTip.Tip="Save Selected Palette As" />
+                                <Button
+                                    Command="{Binding ReloadPaletteCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=Reload}"
+                                    ToolTip.Tip="Reload From Disk" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <ScrollViewer Grid.Row="1">
+                            <ItemsControl ItemsSource="{Binding Stops}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{Binding Max}" />
+                                            <ColorPicker Color="{Binding Color}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
                 </Grid>
 
-                <ScrollViewer Grid.Column="1">
-                    <ItemsControl ItemsSource="{Binding Stops}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Spacing="6">
-                                    <TextBlock Text="{Binding Max}" />
-                                    <ColorPicker Color="{Binding Color}" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
+                <StackPanel
+                    Grid.Row="1"
+                    Orientation="Horizontal"
+                    Spacing="4">
+                    <Button
+                        Command="{Binding NewPaletteCommand}"
+                        Content="{materialIcons:MaterialIconExt Kind=Plus}"
+                        ToolTip.Tip="Create New Palette" />
+                    <Button
+                        Command="{Binding DuplicatePaletteCommand}"
+                        Content="{materialIcons:MaterialIconExt Kind=ContentDuplicate}"
+                        ToolTip.Tip="Duplicate Selected Palette" />
+                </StackPanel>
             </Grid>
 
             <StackPanel

@@ -461,6 +461,7 @@ public sealed class SymbolSetModel : NotifyPropChanged
         SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
     }
 
+    /// <exception cref="ApplicationException"></exception>
     /// <exception cref="Backend.Exception"></exception>
     public void TrySave()
     {

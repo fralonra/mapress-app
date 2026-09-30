@@ -230,7 +230,11 @@ public sealed class LifetimeService
                 try
                 {
                     var palette = BackendMethods.LoadPalette(file);
-                    var model = new PaletteModel(palette);
+                    var model = new PaletteModel(palette)
+                    {
+                        FileUri = new Uri(file)
+                    };
+
                     PaletteService.Current.Register(model);
                 }
                 catch (System.Exception) { }

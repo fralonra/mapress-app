@@ -5,6 +5,9 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Avalonia.Input.Platform;
+using Avalonia.Platform.Storage;
+using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -13,6 +16,7 @@ namespace Mapress.ViewModels;
 
 public partial class PaletteManagerWindowViewModel : ViewModelBase
 {
+    private readonly IObservable<bool> _canSave;
     private readonly IObservable<bool> _hasItemSelected;
 
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
@@ -24,6 +28,8 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     public ReadOnlyObservableCollection<PaletteStopViewModel> Stops { get; }
 
     [Reactive] private PaletteViewModel _selectedPalette;
+
+    [Reactive] private bool _isSaving;
 
     public PaletteManagerWindowViewModel()
     {
@@ -37,6 +43,10 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         SelectedPalette = Palettes.First();
         Stops = new(_stops);
 
+        _canSave = this.WhenAnyValue(
+            x => x.SelectedPalette,
+            x => x.IsSaving,
+            (palette, isSaving) => palette is not null && !isSaving);
         _hasItemSelected = this.WhenAnyValue(x => x.SelectedPalette, (PaletteViewModel? value) => value is not null);
 
         this.WhenAnyValue(x => x.SelectedPalette)
@@ -54,6 +64,20 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     private async Task CloseAsync() => await CloseInteraction.Handle(Unit.Default);
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private async Task CopyIdAsync()
+    {
+        var clipboard = LifetimeService.Current.GetClipboard();
+        if (clipboard is null)
+        {
+            return;
+        }
+
+        await clipboard.SetTextAsync(SelectedPalette!.Id.ToString());
+
+        // TODO: notification
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private async Task DuplicatePaletteAsync()
     {
         var id = PaletteService.Current.Duplicate(SelectedPalette.Id);
@@ -69,5 +93,72 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         var model = new PaletteViewModel(id);
         _palettes.Add(model);
         SelectedPalette = model;
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private void ReloadPalette()
+    {
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_canSave))]
+    private void SaveAsPalette()
+    {
+        SelectedPalette!.TryApplyChanges();
+
+        IsSaving = true;
+        SavePaletteImpl(SelectedPalette!.Data, true);
+        IsSaving = false;
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_canSave))]
+    private void SavePalette()
+    {
+        SelectedPalette!.TryApplyChanges();
+
+        IsSaving = true;
+        SavePaletteImpl(SelectedPalette!.Data, false);
+        IsSaving = false;
+    }
+
+    private async void SavePaletteImpl(PaletteModel palette, bool save_as)
+    {
+        if (save_as || palette.FileUri is null)
+        {
+            var storage = LifetimeService.Current.GetStorageProvider();
+            if (storage is null)
+            {
+                return;
+            }
+
+            var folder = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents);
+            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "Save Palette",
+                FileTypeChoices = [new FilePickerFileType("Mapress Palette") { Patterns = ["*.yaml"] }],
+                SuggestedFileName = $"{palette.Id}",
+                SuggestedStartLocation = folder,
+            });
+
+            if (file is null)
+            {
+                return;
+            }
+            palette.FileUri = file.Path;
+        }
+
+        if (palette.FileUri is null)
+        {
+            return;
+        }
+
+        try
+        {
+            palette.TrySave();
+            Serilog.Log.Information($"Saved symbol set to {palette.FileUri!.LocalPath}");
+        }
+        catch (System.Exception ex)
+        {
+            Serilog.Log.Error($"Failed to save symbol set to {palette.FileUri!.LocalPath}: {ex}");
+        }
     }
 }

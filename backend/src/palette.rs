@@ -57,6 +57,10 @@ impl Palette {
         self.inner.write().add_stop(stop);
     }
 
+    fn clear_stops(&self) {
+        self.inner.write().stops.clear();
+    }
+
     fn get_id(&self) -> String {
         self.inner.read().id.to_string()
     }
