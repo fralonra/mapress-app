@@ -55,37 +55,31 @@
             Target="Increment" />
         <CheckBox x:Name="Increment" IsChecked="{Binding Incremental}" />
 
-        <Label
-            VerticalAlignment="Center"
-            Content="Max"
-            Target="Max" />
-        <ToggleSwitch
-            x:Name="Max"
-            IsChecked="{Binding RestrictUpper}"
-            OffContent=""
-            OnContent="" />
-        <ui:SafeNumericUpDown
-            Width="120"
-            VerticalContentAlignment="Center"
-            FormatString="F2"
-            IsVisible="{Binding RestrictUpper}"
-            Value="{Binding Max}" />
+        <SplitButton>
+            <CheckBox IsChecked="{Binding RestrictUpper}">Upper Limit</CheckBox>
+            <SplitButton.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                    <ui:SafeNumericUpDown
+                        Width="120"
+                        VerticalContentAlignment="Center"
+                        FormatString="F2"
+                        Value="{Binding Max}" />
+                </Flyout>
+            </SplitButton.Flyout>
+        </SplitButton>
 
-        <Label
-            VerticalAlignment="Center"
-            Content="Min"
-            Target="Min" />
-        <ToggleSwitch
-            x:Name="Min"
-            IsChecked="{Binding RestrictLower}"
-            OffContent=""
-            OnContent="" />
-        <ui:SafeNumericUpDown
-            Width="120"
-            VerticalContentAlignment="Center"
-            FormatString="F2"
-            IsVisible="{Binding RestrictLower}"
-            Value="{Binding Min}" />
+        <SplitButton>
+            <CheckBox IsChecked="{Binding RestrictLower}">Lower Limit</CheckBox>
+            <SplitButton.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                    <ui:SafeNumericUpDown
+                        Width="120"
+                        VerticalContentAlignment="Center"
+                        FormatString="F2"
+                        Value="{Binding Min}" />
+                </Flyout>
+            </SplitButton.Flyout>
+        </SplitButton>
     </StackPanel>
 
 </UserControl>

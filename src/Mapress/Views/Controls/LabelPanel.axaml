@@ -154,12 +154,12 @@
             <ui:SafeNumericUpDown
                 Width="105"
                 VerticalContentAlignment="Center"
-                ToolTip.Tip="Y Offset"
+                ToolTip.Tip="X Offset"
                 Value="{Binding XOffset}" />
             <ui:SafeNumericUpDown
                 Width="105"
                 VerticalContentAlignment="Center"
-                ToolTip.Tip="X Offset"
+                ToolTip.Tip="Y Offset"
                 Value="{Binding YOffset}" />
         </StackPanel>
 
