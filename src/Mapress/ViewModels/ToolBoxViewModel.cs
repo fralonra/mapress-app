@@ -41,8 +41,9 @@ public partial class ToolBoxViewModel : ViewModelBase
         _tools = new(
         [
             new ToolBoxToolViewModel(new ZoomTool()),
-            new ToolBoxSeparatorViewModel(),
             new ToolBoxToolViewModel(new SelectTool()),
+            new ToolBoxToolViewModel(new InspectTool()),
+            new ToolBoxSeparatorViewModel(),
             new ToolBoxToolViewModel(new NodeTool()),
             new ToolBoxToolViewModel(new PointTool()),
             new ToolBoxToolViewModel(new LineTool()),
@@ -67,6 +68,7 @@ public partial class ToolBoxViewModel : ViewModelBase
         var tools = new (string, Func<UserControl>)[]
         {
             (ZoomTool.ToolKey, () => new ZoomConfig()),
+            (InspectTool.ToolKey, () => new InspectConfig()),
             (NodeTool.ToolKey, () => new NodeConfig()),
             (PointTool.ToolKey, () => new PointConfig()),
             (LineTool.ToolKey, () => new LineConfig()),
