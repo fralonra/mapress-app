@@ -31,10 +31,18 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
         var other = Get(otherId)!;
 
         var palette = new Palette();
-        // TODO
-        foreach (var stop in other.Stops())
+        foreach (var iso in other.IsoLines())
         {
-            palette.AddStopColor(stop.GetMax(), stop.GetColor(), stop.GetBorder());
+            palette.AddIsoLine(iso.Value, iso.Stroke);
+        }
+        var bands = other.Bands();
+        for (var i = 0; i < bands.Length; i++)
+        {
+            var band = bands[i];
+            if (band is Band.Color color)
+            {
+                palette.SetBandColor((ulong)i, color.V1);
+            }
         }
 
         var model = new PaletteModel(palette);
@@ -48,7 +56,6 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
     public Guid New()
     {
         var palette = new Palette();
-        palette.AddStopColor(0, new Color(255, 255, 255, 255), null);
 
         var model = new PaletteModel(palette);
         var id = Register(model);
@@ -64,10 +71,15 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
             var palette = new Palette();
             palette.SetName("Default Terrain");
 
-            palette.AddStopColor(0, new Color(30, 144, 255, 255), new Color(30, 90, 255, 255));
-            palette.AddStopColor(0.25, new Color(0, 100, 0, 255), null);
-            palette.AddStopColor(0.5, new Color(139, 69, 19, 255), null);
-            palette.AddStopColor(1, new Color(128, 128, 128, 255), null);
+            palette.SetBandColor(0, new Color(30, 144, 255, 255));
+            palette.AddIsoLine(0, new Color(30, 90, 255, 255));
+            palette.SetBandColor(1, new Color(0, 100, 0, 255));
+            palette.AddIsoLine(0.25, null);
+            palette.SetBandColor(2, new Color(139, 69, 19, 255));
+            palette.AddIsoLine(0.5, null);
+            palette.SetBandColor(3, new Color(128, 128, 128, 255));
+            palette.AddIsoLine(1, null);
+            palette.SetBandColor(4, new Color(0, 0, 0, 255));
 
             var model = new PaletteModel(palette)
             {
@@ -80,11 +92,17 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
             var palette = new Palette();
             palette.SetName("Default Terrain 2");
 
-            palette.AddStopColor(0, new Color(182, 227, 219, 255), new Color(30, 90, 255, 255));
-            palette.AddStopColor(0.25, new Color(181, 186, 97, 255), null);
-            palette.AddStopColor(0.5, new Color(114, 84, 40, 255), null);
-            palette.AddStopColor(0.75, new Color(124, 141, 76, 255), null);
-            palette.AddStopColor(1, new Color(229, 217, 194, 255), null);
+            palette.SetBandColor(0, new Color(182, 227, 219, 255));
+            palette.AddIsoLine(0, new Color(30, 90, 255, 255));
+            palette.SetBandColor(1, new Color(181, 186, 97, 255));
+            palette.AddIsoLine(0.25, null);
+            palette.SetBandColor(2, new Color(114, 84, 40, 255));
+            palette.AddIsoLine(0.5, null);
+            palette.SetBandColor(3, new Color(124, 141, 76, 255));
+            palette.AddIsoLine(0.75, null);
+            palette.SetBandColor(4, new Color(229, 217, 194, 255));
+            palette.AddIsoLine(1, null);
+            palette.SetBandColor(4, new Color(0, 0, 0, 255));
 
             var model = new PaletteModel(palette)
             {

@@ -83,15 +83,21 @@
                         </StackPanel>
 
                         <ScrollViewer Grid.Row="1">
-                            <ItemsControl ItemsSource="{Binding Stops}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
+                            <ItemsControl ItemsSource="{Binding Items}">
+                                <ItemsControl.DataTemplates>
+                                    <DataTemplate DataType="vm:PaletteBandViewModel">
                                         <StackPanel Spacing="6">
-                                            <TextBlock Text="{Binding Max}" />
                                             <ColorPicker Color="{Binding Color}" />
                                         </StackPanel>
                                     </DataTemplate>
-                                </ItemsControl.ItemTemplate>
+
+                                    <DataTemplate DataType="vm:PaletteIsoLineViewModel">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{Binding Value}" />
+                                            <ColorPicker Color="{Binding Stroke}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.DataTemplates>
                             </ItemsControl>
                         </ScrollViewer>
                     </Grid>

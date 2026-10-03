@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Linq;
+using System.Diagnostics;
 using System.Reactive.Disposables.Fluent;
 using Avalonia.Media;
+using Mapress.Backend;
 using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
@@ -11,14 +13,96 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
+public enum BandType
+{
+    Color
+}
+
+public abstract class PaletteItemViewModel : ViewModelBase
+{
+}
+
+public sealed partial class PaletteBandViewModel : PaletteItemViewModel
+{
+    private static readonly BandType[] _types = [BandType.Color];
+    public static BandType[] Types
+    {
+        get => _types;
+    }
+
+    [Reactive] private BandType _type = BandType.Color;
+    [Reactive] private bool _isColor;
+
+    [Reactive] private Avalonia.Media.Color _color;
+
+    public PaletteBandViewModel(Band data)
+    {
+        if (data is Band.Color color)
+        {
+            Type = BandType.Color;
+            Color = Utils.ToColor(color.V1);
+        }
+
+        this.WhenAnyValue(x => x.Type)
+            .Subscribe(value =>
+            {
+                IsColor = value == BandType.Color;
+            });
+    }
+
+    public bool IsEqual(Band other)
+    {
+        switch (Type)
+        {
+            case BandType.Color:
+                if (other is Band.Color band)
+                {
+                    return band.V1.A == Color.A &&
+                        band.V1.R == Color.R &&
+                        band.V1.G == Color.G &&
+                        band.V1.B == Color.B;
+                }
+                return false;
+        }
+
+        return false;
+    }
+}
+
+public sealed partial class PaletteIsoLineViewModel : PaletteItemViewModel
+{
+    [Reactive] private double _value;
+    [Reactive] private Avalonia.Media.Color _stroke;
+
+    public PaletteIsoLineViewModel(IsoLine data)
+    {
+        Value = data.Value;
+    }
+
+    public bool IsEqual(IsoLine other)
+    {
+        if (other.Value != Value)
+        {
+            return false;
+        }
+
+        if (other.Stroke is Backend.Color stroke && Utils.ToColor(stroke) != Stroke)
+        {
+            return false;
+        }
+
+        return true;
+    }
+}
+
 public partial class PaletteViewModel : ViewModelBase
 {
     public PaletteModel Data { get; }
 
     public Guid Id { get; }
 
-    private readonly ObservableCollection<PaletteStopViewModel> _stops;
-    public ReadOnlyObservableCollection<PaletteStopViewModel> Stops { get; }
+    private readonly ObservableCollection<PaletteItemViewModel> _items;
+    public ReadOnlyObservableCollection<PaletteItemViewModel> Items { get; }
 
     [Reactive] private string _name = string.Empty;
 
@@ -30,10 +114,25 @@ public partial class PaletteViewModel : ViewModelBase
 
         Name = Data.Name;
 
-        _stops = new ObservableCollection<PaletteStopViewModel>(
-            Data.Stops().Select(x => new PaletteStopViewModel(new(x)))
-        );
-        Stops = new(_stops);
+        var bands = Data.Bands();
+        var isos = Data.IsoLines();
+        List<PaletteItemViewModel> items = [];
+        for (var i = 0; i < bands.Length + isos.Length; i++)
+        {
+            if (i % 2 == 0)
+            {
+                var band = bands[i / 2];
+                items.Add(new PaletteBandViewModel(band));
+            }
+            else
+            {
+                var iso = isos[(i - 1) / 2];
+                items.Add(new PaletteIsoLineViewModel(iso));
+            }
+        }
+
+        _items = new ObservableCollection<PaletteItemViewModel>(items);
+        Items = new(_items);
 
         this.WhenAnyValue(x => x.Name)
             .Subscribe(value => Data.Name = value);
@@ -50,71 +149,65 @@ public partial class PaletteViewModel : ViewModelBase
     {
         if (HasChanged())
         {
-            Data.ClearStops();
-            foreach (var stop in Stops)
+            Data.Clear();
+            for (var i = 0; i < Items.Count; i++)
             {
-                Data.AddStopColor(
-                    stop.Max,
-                    Utils.ToBackendColor(stop.Color),
-                    stop.Border is Color color ? Utils.ToBackendColor(color) : null
-                );
+                var item = Items[i];
+                if (item is PaletteIsoLineViewModel iso)
+                {
+                    Data.AddIsoLine(
+                        iso.Value,
+                        iso.Stroke is Avalonia.Media.Color color ? Utils.ToBackendColor(color) : null
+                    );
+                }
+                else if (item is PaletteBandViewModel band)
+                {
+                    switch (band.Type)
+                    {
+                        case BandType.Color:
+                            Data.SetBandColor((ulong)i / 2, Utils.ToBackendColor(band.Color));
+                            break;
+                        default:
+                            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+                    }
+                }
             }
         }
     }
 
     private bool HasChanged()
     {
-        var originalStops = Data.Stops();
-        if (originalStops.Length != Stops.Count)
+        var originalBands = Data.Bands();
+        var originalIsos = Data.IsoLines();
+        if (originalBands.Length + originalIsos.Length != Items.Count)
         {
             return true;
         }
 
-        for (var i = 0; i < Stops.Count; i++)
+        for (var i = 0; i < Items.Count; i++)
         {
-            var originalStop = originalStops[i];
-            var stop = Stops[i];
-            if (originalStop.GetColor() != Utils.ToBackendColor(stop.Color) ||
-                originalStop.GetMax() != stop.Max
-            )
+            if (i % 2 == 0)
             {
-                return true;
-            }
-
-            var originalBorder = originalStop.GetBorder();
-            var border = stop.Border;
-            if (originalBorder is not null && border is Color borderColor)
-            {
-                if (originalBorder != Utils.ToBackendColor(borderColor))
+                if (Items[i] is PaletteBandViewModel band)
                 {
-                    return true;
+                    if (!band.IsEqual(originalBands[i / 2]))
+                    {
+                        return true;
+                    }
                 }
-                continue;
             }
-
-            if (originalBorder is null && border is null)
+            else
             {
-                continue;
+                if (Items[i] is PaletteIsoLineViewModel iso)
+                {
+                    if (!iso.IsEqual(originalIsos[(i - 1) / 2]))
+                    {
+                        return true;
+                    }
+                }
             }
-
-            return true;
         }
 
         return false;
-    }
-}
-
-public partial class PaletteStopViewModel : ViewModelBase
-{
-    [Reactive] private Color? _border;
-    [Reactive] private Color _color;
-    [Reactive] private double _max;
-
-    public PaletteStopViewModel(PaletteStopModel data)
-    {
-        var border = data.Border;
-        Border = border is null ? null : Utils.ToColor(border);
-        Color = Utils.ToColor(data.Color);
-        Max = data.Max;
     }
 }

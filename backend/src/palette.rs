@@ -1,17 +1,41 @@
 use std::sync::Arc;
 
-use mapress_core::raster::{
-    gradient::Gradient,
-    palette::{self, PaletteStopPattern},
-};
+use mapress_core::raster::palette;
 use parking_lot::RwLock;
 
 use crate::{
     color::Color,
     errors::Error,
-    gradient::GradientFormula,
     io::{read_from_yaml, write_to_yaml},
 };
+
+#[derive(uniffi::Enum)]
+pub enum Band {
+    Color(Color),
+}
+
+impl From<&palette::Band> for Band {
+    fn from(value: &palette::Band) -> Self {
+        match value {
+            palette::Band::Color(color) => Band::Color(Color::from(color)),
+        }
+    }
+}
+
+#[derive(uniffi::Record)]
+pub struct IsoLine {
+    value: f64,
+    stroke: Option<Color>,
+}
+
+impl From<&palette::IsoLine> for IsoLine {
+    fn from(value: &palette::IsoLine) -> Self {
+        IsoLine {
+            value: value.value,
+            stroke: value.stroke.map(|stroke| Color::from(stroke)),
+        }
+    }
+}
 
 #[derive(uniffi::Object)]
 pub struct Palette {
@@ -25,61 +49,42 @@ impl Palette {
         Palette::from(palette::Palette::default())
     }
 
-    fn add_stop_color(&self, max: f64, color: Color, border: Option<Color>) {
-        let stop = palette::PaletteStop {
-            max,
-            pattern: PaletteStopPattern::Color(color.into()),
-            border: border.map(|border| border.into()),
-        };
-        self.inner.write().add_stop(stop);
+    fn add_iso_line(&self, value: f64, stroke: Option<Color>) -> u64 {
+        self.inner
+            .write()
+            .add_iso(value, stroke.map(|stroke| stroke.into())) as u64
     }
 
-    fn add_stop_gradient(
-        &self,
-        max: f64,
-        min: f64,
-        from: Color,
-        to: Color,
-        formula: GradientFormula,
-        border: Option<Color>,
-    ) {
-        let stop = palette::PaletteStop {
-            max,
-            pattern: PaletteStopPattern::Gradient(Gradient {
-                max,
-                min,
-                from: from.into(),
-                to: to.into(),
-                formula: formula.into(),
-            }),
-            border: border.map(|border| border.into()),
-        };
-        self.inner.write().add_stop(stop);
+    fn clear(&self) {
+        self.inner.write().clear_isos();
     }
 
-    fn clear_stops(&self) {
-        self.inner.write().stops.clear();
+    fn get_bands(&self) -> Vec<Band> {
+        self.inner
+            .read()
+            .get_bands()
+            .map(|band| Band::from(band))
+            .collect::<Vec<Band>>()
     }
 
     fn get_id(&self) -> String {
         self.inner.read().id.to_string()
     }
 
+    fn get_iso_lines(&self) -> Vec<IsoLine> {
+        self.inner
+            .read()
+            .get_isos()
+            .map(|iso| IsoLine::from(iso))
+            .collect::<Vec<IsoLine>>()
+    }
+
     fn get_name(&self) -> String {
         self.inner.read().name.clone()
     }
 
-    fn get_stops(&self) -> Vec<Arc<PaletteStop>> {
-        self.inner
-            .read()
-            .stops
-            .iter()
-            .map(|stop| Arc::new(PaletteStop::from(stop.clone())))
-            .collect::<Vec<Arc<PaletteStop>>>()
-    }
-
-    fn remove_stop(&self, stop: &PaletteStop) {
-        self.inner.write().remove_stop(&stop.inner);
+    fn remove_iso_line(&self, value: f64) {
+        self.inner.write().remove_iso(value);
     }
 
     fn save(&self, path: String) -> Result<(), Error> {
@@ -88,6 +93,12 @@ impl Palette {
 
     fn set_name(&self, name: String) {
         self.inner.write().name = name;
+    }
+
+    fn set_band_color(&self, index: u64, color: Color) {
+        self.inner
+            .write()
+            .set_band(index as usize, palette::Band::Color(color.into()));
     }
 }
 
@@ -100,36 +111,6 @@ impl From<palette::Palette> for Palette {
 impl From<Arc<RwLock<palette::Palette>>> for Palette {
     fn from(value: Arc<RwLock<palette::Palette>>) -> Self {
         Palette { inner: value }
-    }
-}
-
-#[derive(uniffi::Object)]
-struct PaletteStop {
-    inner: Arc<palette::PaletteStop>,
-}
-
-#[uniffi::export]
-impl PaletteStop {
-    fn get_border(&self) -> Option<Color> {
-        self.inner.border.map(|border| border.into())
-    }
-
-    fn get_color(&self) -> Result<Color, Error> {
-        let PaletteStopPattern::Color(color) = self.inner.pattern else {
-            return Err(Error::UnmatchedPatternType);
-        };
-
-        Ok(Color::from(color))
-    }
-
-    fn get_max(&self) -> f64 {
-        self.inner.max
-    }
-}
-
-impl From<Arc<palette::PaletteStop>> for PaletteStop {
-    fn from(value: Arc<palette::PaletteStop>) -> Self {
-        PaletteStop { inner: value }
     }
 }
 

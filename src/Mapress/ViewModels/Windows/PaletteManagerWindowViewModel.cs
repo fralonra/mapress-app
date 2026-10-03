@@ -24,8 +24,8 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     private readonly ObservableCollection<PaletteViewModel> _palettes;
     public ReadOnlyObservableCollection<PaletteViewModel> Palettes { get; }
 
-    private readonly ObservableCollection<PaletteStopViewModel> _stops = [];
-    public ReadOnlyObservableCollection<PaletteStopViewModel> Stops { get; }
+    private readonly ObservableCollection<PaletteItemViewModel> _items = [];
+    public ReadOnlyObservableCollection<PaletteItemViewModel> Items { get; }
 
     [Reactive] private PaletteViewModel _selectedPalette;
 
@@ -41,7 +41,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         Trace.Assert(Palettes.Count > 0, "No usable palettes found");
 
         SelectedPalette = Palettes.First();
-        Stops = new(_stops);
+        Items = new(_items);
 
         _canSave = this.WhenAnyValue(
             x => x.SelectedPalette,
@@ -52,10 +52,10 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         this.WhenAnyValue(x => x.SelectedPalette)
             .Subscribe(value =>
             {
-                _stops.Clear();
-                foreach (var stop in value.Stops)
+                _items.Clear();
+                foreach (var item in value.Items)
                 {
-                    _stops.Add(stop);
+                    _items.Add(item);
                 }
             });
     }

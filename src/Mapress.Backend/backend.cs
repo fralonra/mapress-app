@@ -2834,11 +2834,10 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    void uniffi_backend_fn_method_palette_add_stop_color(
+    ulong uniffi_backend_fn_method_palette_add_iso_line(
         ulong @ptr,
-        double @max,
-        RustBuffer @color,
-        RustBuffer @border,
+        double @value,
+        RustBuffer @stroke,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -2850,14 +2849,8 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    void uniffi_backend_fn_method_palette_add_stop_gradient(
+    void uniffi_backend_fn_method_palette_clear(
         ulong @ptr,
-        double @max,
-        double @min,
-        RustBuffer @from,
-        RustBuffer @to,
-        RustBuffer @formula,
-        RustBuffer @border,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -2869,7 +2862,7 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    void uniffi_backend_fn_method_palette_clear_stops(
+    RustBuffer uniffi_backend_fn_method_palette_get_bands(
         ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
     );
@@ -2895,6 +2888,19 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    RustBuffer uniffi_backend_fn_method_palette_get_iso_lines(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     RustBuffer uniffi_backend_fn_method_palette_get_name(
         ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
@@ -2908,22 +2914,9 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    RustBuffer uniffi_backend_fn_method_palette_get_stops(
+    void uniffi_backend_fn_method_palette_remove_iso_line(
         ulong @ptr,
-        ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    void uniffi_backend_fn_method_palette_remove_stop(
-        ulong @ptr,
-        ulong @stop,
+        double @value,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -2949,88 +2942,24 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    void uniffi_backend_fn_method_palette_set_band_color(
+        ulong @ptr,
+        ulong @index,
+        RustBuffer @color,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     void uniffi_backend_fn_method_palette_set_name(
         ulong @ptr,
         RustBuffer @name,
-        ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    void uniffi_backend_fn_method_palette_set_stops(
-        ulong @ptr,
-        RustBuffer @stops,
-        ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    ulong uniffi_backend_fn_clone_palettestop(
-        ulong @handle,
-        ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    void uniffi_backend_fn_free_palettestop(
-        ulong @handle,
-        ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    RustBuffer uniffi_backend_fn_method_palettestop_get_border(
-        ulong @ptr,
-        ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    RustBuffer uniffi_backend_fn_method_palettestop_get_color(
-        ulong @ptr,
-        ref UniffiRustCallStatus _uniffi_out_err
-    );
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    double uniffi_backend_fn_method_palettestop_get_max(
-        ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -5718,7 +5647,7 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    ushort uniffi_backend_checksum_method_palette_add_stop_color();
+    ushort uniffi_backend_checksum_method_palette_add_iso_line();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -5728,7 +5657,7 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    ushort uniffi_backend_checksum_method_palette_add_stop_gradient();
+    ushort uniffi_backend_checksum_method_palette_clear();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -5738,7 +5667,7 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    ushort uniffi_backend_checksum_method_palette_clear_stops();
+    ushort uniffi_backend_checksum_method_palette_get_bands();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -5758,6 +5687,16 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_palette_get_iso_lines();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_palette_get_name();
 
 #if NET8_0_OR_GREATER
@@ -5768,17 +5707,7 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    ushort uniffi_backend_checksum_method_palette_get_stops();
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    ushort uniffi_backend_checksum_method_palette_remove_stop();
+    ushort uniffi_backend_checksum_method_palette_remove_iso_line();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -5798,47 +5727,17 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_palette_set_band_color();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_palette_set_name();
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    ushort uniffi_backend_checksum_method_palette_set_stops();
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    ushort uniffi_backend_checksum_method_palettestop_get_border();
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    ushort uniffi_backend_checksum_method_palettestop_get_color();
-
-#if NET8_0_OR_GREATER
-    [LibraryImport("libbackend.so")]
-    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
-    public static partial
-#else
-    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
-    public static extern
-#endif
-    ushort uniffi_backend_checksum_method_palettestop_get_max();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -7555,29 +7454,29 @@ static class _UniFFILib
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_add_stop_color();
-            if (checksum != 16892)
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_add_iso_line();
+            if (checksum != 44099)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_add_stop_color` checksum `16892`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_add_iso_line` checksum `44099`, library returned `{checksum}`"
                 );
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_add_stop_gradient();
-            if (checksum != 4941)
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_clear();
+            if (checksum != 5908)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_add_stop_gradient` checksum `4941`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_clear` checksum `5908`, library returned `{checksum}`"
                 );
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_clear_stops();
-            if (checksum != 65373)
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_bands();
+            if (checksum != 496)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_clear_stops` checksum `65373`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_bands` checksum `496`, library returned `{checksum}`"
                 );
             }
         }
@@ -7591,6 +7490,15 @@ static class _UniFFILib
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_iso_lines();
+            if (checksum != 62034)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_iso_lines` checksum `62034`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_name();
             if (checksum != 3477)
             {
@@ -7600,20 +7508,11 @@ static class _UniFFILib
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_get_stops();
-            if (checksum != 31256)
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_remove_iso_line();
+            if (checksum != 59813)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_get_stops` checksum `31256`, library returned `{checksum}`"
-                );
-            }
-        }
-        {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_remove_stop();
-            if (checksum != 3216)
-            {
-                throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_remove_stop` checksum `3216`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_remove_iso_line` checksum `59813`, library returned `{checksum}`"
                 );
             }
         }
@@ -7627,47 +7526,20 @@ static class _UniFFILib
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_set_band_color();
+            if (checksum != 22132)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_set_band_color` checksum `22132`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_set_name();
             if (checksum != 32355)
             {
                 throw new UniffiContractChecksumException(
                     $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_set_name` checksum `32355`, library returned `{checksum}`"
-                );
-            }
-        }
-        {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palette_set_stops();
-            if (checksum != 58842)
-            {
-                throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palette_set_stops` checksum `58842`, library returned `{checksum}`"
-                );
-            }
-        }
-        {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palettestop_get_border();
-            if (checksum != 28381)
-            {
-                throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palettestop_get_border` checksum `28381`, library returned `{checksum}`"
-                );
-            }
-        }
-        {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palettestop_get_color();
-            if (checksum != 54063)
-            {
-                throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palettestop_get_color` checksum `54063`, library returned `{checksum}`"
-                );
-            }
-        }
-        {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_palettestop_get_max();
-            if (checksum != 22085)
-            {
-                throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_palettestop_get_max` checksum `22085`, library returned `{checksum}`"
                 );
             }
         }
@@ -11265,25 +11137,18 @@ class FfiConverterTypeMark : FfiConverter<Mark, ulong>
 
 public interface IPalette
 {
-    void AddStopColor(double @max, Color @color, Color? @border);
-    void AddStopGradient(
-        double @max,
-        double @min,
-        Color @from,
-        Color @to,
-        GradientFormula @formula,
-        Color? @border
-    );
-    void ClearStops();
+    ulong AddIsoLine(double @value, Color? @stroke);
+    void Clear();
+    Band[] GetBands();
     string GetId();
+    IsoLine[] GetIsoLines();
     string GetName();
-    PaletteStop[] GetStops();
-    void RemoveStop(PaletteStop @stop);
+    void RemoveIsoLine(double @value);
 
     /// <exception cref="Exception"></exception>
     void Save(string @path);
+    void SetBandColor(ulong @index, Color @color);
     void SetName(string @name);
-    void SetStops(PaletteStop[] @stops);
 }
 
 public class Palette : IPalette, IDisposable
@@ -11403,54 +11268,41 @@ public class Palette : IPalette, IDisposable
         }
     }
 
-    public void AddStopColor(double @max, Color @color, Color? @border)
+    public ulong AddIsoLine(double @value, Color? @stroke)
     {
-        CallWithPointer(thisPtr =>
-            _UniffiHelpers.RustCall(
-                (ref UniffiRustCallStatus _status) =>
-                    _UniFFILib.uniffi_backend_fn_method_palette_add_stop_color(
-                        thisPtr,
-                        FfiConverterDouble.INSTANCE.Lower(@max),
-                        FfiConverterTypeColor.INSTANCE.Lower(@color),
-                        FfiConverterOptionalTypeColor.INSTANCE.Lower(@border),
-                        ref _status
-                    )
+        return CallWithPointer(thisPtr =>
+            FfiConverterUInt64.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_palette_add_iso_line(
+                            thisPtr,
+                            FfiConverterDouble.INSTANCE.Lower(@value),
+                            FfiConverterOptionalTypeColor.INSTANCE.Lower(@stroke),
+                            ref _status
+                        )
+                )
             )
         );
     }
 
-    public void AddStopGradient(
-        double @max,
-        double @min,
-        Color @from,
-        Color @to,
-        GradientFormula @formula,
-        Color? @border
-    )
+    public void Clear()
     {
         CallWithPointer(thisPtr =>
             _UniffiHelpers.RustCall(
                 (ref UniffiRustCallStatus _status) =>
-                    _UniFFILib.uniffi_backend_fn_method_palette_add_stop_gradient(
-                        thisPtr,
-                        FfiConverterDouble.INSTANCE.Lower(@max),
-                        FfiConverterDouble.INSTANCE.Lower(@min),
-                        FfiConverterTypeColor.INSTANCE.Lower(@from),
-                        FfiConverterTypeColor.INSTANCE.Lower(@to),
-                        FfiConverterTypeGradientFormula.INSTANCE.Lower(@formula),
-                        FfiConverterOptionalTypeColor.INSTANCE.Lower(@border),
-                        ref _status
-                    )
+                    _UniFFILib.uniffi_backend_fn_method_palette_clear(thisPtr, ref _status)
             )
         );
     }
 
-    public void ClearStops()
+    public Band[] GetBands()
     {
-        CallWithPointer(thisPtr =>
-            _UniffiHelpers.RustCall(
-                (ref UniffiRustCallStatus _status) =>
-                    _UniFFILib.uniffi_backend_fn_method_palette_clear_stops(thisPtr, ref _status)
+        return CallWithPointer(thisPtr =>
+            FfiConverterSequenceTypeBand.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_palette_get_bands(thisPtr, ref _status)
+                )
             )
         );
     }
@@ -11462,6 +11314,21 @@ public class Palette : IPalette, IDisposable
                 _UniffiHelpers.RustCall(
                     (ref UniffiRustCallStatus _status) =>
                         _UniFFILib.uniffi_backend_fn_method_palette_get_id(thisPtr, ref _status)
+                )
+            )
+        );
+    }
+
+    public IsoLine[] GetIsoLines()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterSequenceTypeIsoLine.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_palette_get_iso_lines(
+                            thisPtr,
+                            ref _status
+                        )
                 )
             )
         );
@@ -11479,26 +11346,14 @@ public class Palette : IPalette, IDisposable
         );
     }
 
-    public PaletteStop[] GetStops()
-    {
-        return CallWithPointer(thisPtr =>
-            FfiConverterSequenceTypePaletteStop.INSTANCE.Lift(
-                _UniffiHelpers.RustCall(
-                    (ref UniffiRustCallStatus _status) =>
-                        _UniFFILib.uniffi_backend_fn_method_palette_get_stops(thisPtr, ref _status)
-                )
-            )
-        );
-    }
-
-    public void RemoveStop(PaletteStop @stop)
+    public void RemoveIsoLine(double @value)
     {
         CallWithPointer(thisPtr =>
             _UniffiHelpers.RustCall(
                 (ref UniffiRustCallStatus _status) =>
-                    _UniFFILib.uniffi_backend_fn_method_palette_remove_stop(
+                    _UniFFILib.uniffi_backend_fn_method_palette_remove_iso_line(
                         thisPtr,
-                        FfiConverterTypePaletteStop.INSTANCE.Lower(@stop),
+                        FfiConverterDouble.INSTANCE.Lower(@value),
                         ref _status
                     )
             )
@@ -11521,6 +11376,21 @@ public class Palette : IPalette, IDisposable
         );
     }
 
+    public void SetBandColor(ulong @index, Color @color)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_palette_set_band_color(
+                        thisPtr,
+                        FfiConverterUInt64.INSTANCE.Lower(@index),
+                        FfiConverterTypeColor.INSTANCE.Lower(@color),
+                        ref _status
+                    )
+            )
+        );
+    }
+
     public void SetName(string @name)
     {
         CallWithPointer(thisPtr =>
@@ -11529,20 +11399,6 @@ public class Palette : IPalette, IDisposable
                     _UniFFILib.uniffi_backend_fn_method_palette_set_name(
                         thisPtr,
                         FfiConverterString.INSTANCE.Lower(@name),
-                        ref _status
-                    )
-            )
-        );
-    }
-
-    public void SetStops(PaletteStop[] @stops)
-    {
-        CallWithPointer(thisPtr =>
-            _UniffiHelpers.RustCall(
-                (ref UniffiRustCallStatus _status) =>
-                    _UniFFILib.uniffi_backend_fn_method_palette_set_stops(
-                        thisPtr,
-                        FfiConverterSequenceTypePaletteStop.INSTANCE.Lower(@stops),
                         ref _status
                     )
             )
@@ -11575,202 +11431,6 @@ class FfiConverterTypePalette : FfiConverter<Palette, ulong>
     }
 
     public override void Write(Palette value, BigEndianStream stream)
-    {
-        stream.WriteULong(Lower(value));
-    }
-}
-
-public interface IPaletteStop
-{
-    Color? GetBorder();
-
-    /// <exception cref="Exception"></exception>
-    Color GetColor();
-    double GetMax();
-}
-
-public class PaletteStop : IPaletteStop, IDisposable
-{
-    protected ulong pointer;
-    private int _wasDestroyed = 0;
-    private long _callCounter = 1;
-
-    public PaletteStop(ulong pointer)
-    {
-        this.pointer = pointer;
-    }
-
-    ~PaletteStop()
-    {
-        Destroy();
-    }
-
-    protected void FreeRustArcPtr()
-    {
-        _UniffiHelpers.RustCall(
-            (ref UniffiRustCallStatus status) =>
-            {
-                _UniFFILib.uniffi_backend_fn_free_palettestop(this.pointer, ref status);
-            }
-        );
-    }
-
-    protected ulong CloneRustArcPtr()
-    {
-        return _UniffiHelpers.RustCall(
-            (ref UniffiRustCallStatus status) =>
-            {
-                return _UniFFILib.uniffi_backend_fn_clone_palettestop(this.pointer, ref status);
-            }
-        );
-    }
-
-    public void Destroy()
-    {
-        // Only allow a single call to this method.
-        if (Interlocked.CompareExchange(ref _wasDestroyed, 1, 0) == 0)
-        {
-            // This decrement always matches the initial count of 1 given at creation time.
-            if (Interlocked.Decrement(ref _callCounter) == 0)
-            {
-                FreeRustArcPtr();
-            }
-        }
-    }
-
-    public void Dispose()
-    {
-        Destroy();
-        GC.SuppressFinalize(this); // Suppress finalization to avoid unnecessary GC overhead.
-    }
-
-    private void IncrementCallCounter()
-    {
-        // Check and increment the call counter, to keep the object alive.
-        // This needs a compare-and-set retry loop in case of concurrent updates.
-        long count;
-        do
-        {
-            count = Interlocked.Read(ref _callCounter);
-            if (count == 0L)
-                throw new System.ObjectDisposedException(
-                    String.Format("'{0}' object has already been destroyed", this.GetType().Name)
-                );
-            if (count == long.MaxValue)
-                throw new System.OverflowException(
-                    String.Format("'{0}' call counter would overflow", this.GetType().Name)
-                );
-        } while (Interlocked.CompareExchange(ref _callCounter, count + 1, count) != count);
-    }
-
-    private void DecrementCallCounter()
-    {
-        // This decrement always matches the increment we performed above.
-        if (Interlocked.Decrement(ref _callCounter) == 0)
-        {
-            FreeRustArcPtr();
-        }
-    }
-
-    internal void CallWithPointer(Action<ulong> action)
-    {
-        IncrementCallCounter();
-        try
-        {
-            action(CloneRustArcPtr());
-        }
-        finally
-        {
-            DecrementCallCounter();
-        }
-    }
-
-    internal T CallWithPointer<T>(Func<ulong, T> func)
-    {
-        IncrementCallCounter();
-        try
-        {
-            return func(CloneRustArcPtr());
-        }
-        finally
-        {
-            DecrementCallCounter();
-        }
-    }
-
-    public Color? GetBorder()
-    {
-        return CallWithPointer(thisPtr =>
-            FfiConverterOptionalTypeColor.INSTANCE.Lift(
-                _UniffiHelpers.RustCall(
-                    (ref UniffiRustCallStatus _status) =>
-                        _UniFFILib.uniffi_backend_fn_method_palettestop_get_border(
-                            thisPtr,
-                            ref _status
-                        )
-                )
-            )
-        );
-    }
-
-    /// <exception cref="Exception"></exception>
-    public Color GetColor()
-    {
-        return CallWithPointer(thisPtr =>
-            FfiConverterTypeColor.INSTANCE.Lift(
-                _UniffiHelpers.RustCallWithError(
-                    FfiConverterTypeError.INSTANCE,
-                    (ref UniffiRustCallStatus _status) =>
-                        _UniFFILib.uniffi_backend_fn_method_palettestop_get_color(
-                            thisPtr,
-                            ref _status
-                        )
-                )
-            )
-        );
-    }
-
-    public double GetMax()
-    {
-        return CallWithPointer(thisPtr =>
-            FfiConverterDouble.INSTANCE.Lift(
-                _UniffiHelpers.RustCall(
-                    (ref UniffiRustCallStatus _status) =>
-                        _UniFFILib.uniffi_backend_fn_method_palettestop_get_max(
-                            thisPtr,
-                            ref _status
-                        )
-                )
-            )
-        );
-    }
-}
-
-class FfiConverterTypePaletteStop : FfiConverter<PaletteStop, ulong>
-{
-    public static FfiConverterTypePaletteStop INSTANCE = new FfiConverterTypePaletteStop();
-
-    public override ulong Lower(PaletteStop value)
-    {
-        return value.CallWithPointer(thisPtr => thisPtr);
-    }
-
-    public override PaletteStop Lift(ulong value)
-    {
-        return new PaletteStop(value);
-    }
-
-    public override PaletteStop Read(BigEndianStream stream)
-    {
-        return Lift(stream.ReadULong());
-    }
-
-    public override int AllocationSize(PaletteStop value)
-    {
-        return 8;
-    }
-
-    public override void Write(PaletteStop value, BigEndianStream stream)
     {
         stream.WriteULong(Lower(value));
     }
@@ -13738,6 +13398,34 @@ class FfiConverterTypeHitTestResult : FfiConverterRustBuffer<HitTestResult>
     }
 }
 
+public record IsoLine(double Value, Color? Stroke) { }
+
+class FfiConverterTypeIsoLine : FfiConverterRustBuffer<IsoLine>
+{
+    public static FfiConverterTypeIsoLine INSTANCE = new FfiConverterTypeIsoLine();
+
+    public override IsoLine Read(BigEndianStream stream)
+    {
+        return new IsoLine(
+            Value: FfiConverterDouble.INSTANCE.Read(stream),
+            Stroke: FfiConverterOptionalTypeColor.INSTANCE.Read(stream)
+        );
+    }
+
+    public override int AllocationSize(IsoLine value)
+    {
+        return 0
+            + FfiConverterDouble.INSTANCE.AllocationSize(value.Value)
+            + FfiConverterOptionalTypeColor.INSTANCE.AllocationSize(value.Stroke);
+    }
+
+    public override void Write(IsoLine value, BigEndianStream stream)
+    {
+        FfiConverterDouble.INSTANCE.Write(value.Value, stream);
+        FfiConverterOptionalTypeColor.INSTANCE.Write(value.Stroke, stream);
+    }
+}
+
 public record LabelFollowConfig(Point[] Path, bool Rotate) { }
 
 class FfiConverterTypeLabelFollowConfig : FfiConverterRustBuffer<LabelFollowConfig>
@@ -13921,6 +13609,61 @@ class FfiConverterTypeVecRaw : FfiConverterRustBuffer<VecRaw>
     {
         FfiConverterUInt64.INSTANCE.Write(value.Addr, stream);
         FfiConverterUInt64.INSTANCE.Write(value.Len, stream);
+    }
+}
+
+public record Band
+{
+    public record Color(Mapress.Backend.Color V1) : Band { }
+}
+
+class FfiConverterTypeBand : FfiConverterRustBuffer<Band>
+{
+    public static FfiConverterRustBuffer<Band> INSTANCE = new FfiConverterTypeBand();
+
+    public override Band Read(BigEndianStream stream)
+    {
+        var value = stream.ReadInt();
+        switch (value)
+        {
+            case 1:
+                return new Band.Color(FfiConverterTypeColor.INSTANCE.Read(stream));
+            default:
+                throw new InternalException(
+                    String.Format("invalid enum value '{0}' in FfiConverterTypeBand.Read()", value)
+                );
+        }
+    }
+
+    public override int AllocationSize(Band value)
+    {
+        switch (value)
+        {
+            case Band.Color variant_value:
+                return 4 + FfiConverterTypeColor.INSTANCE.AllocationSize(variant_value.V1);
+            default:
+                throw new InternalException(
+                    String.Format(
+                        "invalid enum value '{0}' in FfiConverterTypeBand.AllocationSize()",
+                        value
+                    )
+                );
+        }
+    }
+
+    public override void Write(Band value, BigEndianStream stream)
+    {
+        switch (value)
+        {
+            case Band.Color variant_value:
+                stream.WriteInt(1);
+                FfiConverterTypeColor.INSTANCE.Write(variant_value.V1, stream);
+                break;
+            default:
+                throw new InternalException(
+                    String.Format("invalid enum value '{0}' in FfiConverterTypeBand.Write()", value)
+                );
+        }
     }
 }
 
@@ -16020,58 +15763,6 @@ class FfiConverterSequenceTypeMark : FfiConverterRustBuffer<Mark[]>
     }
 }
 
-class FfiConverterSequenceTypePaletteStop : FfiConverterRustBuffer<PaletteStop[]>
-{
-    public static FfiConverterSequenceTypePaletteStop INSTANCE =
-        new FfiConverterSequenceTypePaletteStop();
-
-    public override PaletteStop[] Read(BigEndianStream stream)
-    {
-        var length = stream.ReadInt();
-        if (length == 0)
-        {
-            return [];
-        }
-
-        var result = new PaletteStop[length];
-        var readFn = FfiConverterTypePaletteStop.INSTANCE.Read;
-        for (int i = 0; i < length; i++)
-        {
-            result[i] = readFn(stream);
-        }
-        return result;
-    }
-
-    public override int AllocationSize(PaletteStop[] value)
-    {
-        var sizeForLength = 4;
-
-        // details/1-empty-list-as-default-method-parameter.md
-        if (value == null)
-        {
-            return sizeForLength;
-        }
-
-        var allocationSizeFn = FfiConverterTypePaletteStop.INSTANCE.AllocationSize;
-        var sizeForItems = value.Sum(item => allocationSizeFn(item));
-        return sizeForLength + sizeForItems;
-    }
-
-    public override void Write(PaletteStop[] value, BigEndianStream stream)
-    {
-        // details/1-empty-list-as-default-method-parameter.md
-        if (value == null)
-        {
-            stream.WriteInt(0);
-            return;
-        }
-
-        stream.WriteInt(value.Length);
-        var writerFn = FfiConverterTypePaletteStop.INSTANCE.Write;
-        value.ForEach(item => writerFn(item, stream));
-    }
-}
-
 class FfiConverterSequenceTypePointElement : FfiConverterRustBuffer<PointElement[]>
 {
     public static FfiConverterSequenceTypePointElement INSTANCE =
@@ -16227,6 +15918,57 @@ class FfiConverterSequenceTypeHitTestResult : FfiConverterRustBuffer<HitTestResu
     }
 }
 
+class FfiConverterSequenceTypeIsoLine : FfiConverterRustBuffer<IsoLine[]>
+{
+    public static FfiConverterSequenceTypeIsoLine INSTANCE = new FfiConverterSequenceTypeIsoLine();
+
+    public override IsoLine[] Read(BigEndianStream stream)
+    {
+        var length = stream.ReadInt();
+        if (length == 0)
+        {
+            return [];
+        }
+
+        var result = new IsoLine[length];
+        var readFn = FfiConverterTypeIsoLine.INSTANCE.Read;
+        for (int i = 0; i < length; i++)
+        {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(IsoLine[] value)
+    {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null)
+        {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeIsoLine.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(IsoLine[] value, BigEndianStream stream)
+    {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null)
+        {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeIsoLine.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
 class FfiConverterSequenceTypePoint : FfiConverterRustBuffer<Point[]>
 {
     public static FfiConverterSequenceTypePoint INSTANCE = new FfiConverterSequenceTypePoint();
@@ -16274,6 +16016,57 @@ class FfiConverterSequenceTypePoint : FfiConverterRustBuffer<Point[]>
 
         stream.WriteInt(value.Length);
         var writerFn = FfiConverterTypePoint.INSTANCE.Write;
+        value.ForEach(item => writerFn(item, stream));
+    }
+}
+
+class FfiConverterSequenceTypeBand : FfiConverterRustBuffer<Band[]>
+{
+    public static FfiConverterSequenceTypeBand INSTANCE = new FfiConverterSequenceTypeBand();
+
+    public override Band[] Read(BigEndianStream stream)
+    {
+        var length = stream.ReadInt();
+        if (length == 0)
+        {
+            return [];
+        }
+
+        var result = new Band[length];
+        var readFn = FfiConverterTypeBand.INSTANCE.Read;
+        for (int i = 0; i < length; i++)
+        {
+            result[i] = readFn(stream);
+        }
+        return result;
+    }
+
+    public override int AllocationSize(Band[] value)
+    {
+        var sizeForLength = 4;
+
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null)
+        {
+            return sizeForLength;
+        }
+
+        var allocationSizeFn = FfiConverterTypeBand.INSTANCE.AllocationSize;
+        var sizeForItems = value.Sum(item => allocationSizeFn(item));
+        return sizeForLength + sizeForItems;
+    }
+
+    public override void Write(Band[] value, BigEndianStream stream)
+    {
+        // details/1-empty-list-as-default-method-parameter.md
+        if (value == null)
+        {
+            stream.WriteInt(0);
+            return;
+        }
+
+        stream.WriteInt(value.Length);
+        var writerFn = FfiConverterTypeBand.INSTANCE.Write;
         value.ForEach(item => writerFn(item, stream));
     }
 }

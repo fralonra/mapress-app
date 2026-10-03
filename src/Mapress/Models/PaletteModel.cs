@@ -40,29 +40,34 @@ public sealed class PaletteModel : NotifyPropChanged
         }
     }
 
-    public void AddStopColor(double max, Color color, Color? border)
+    public ulong AddIsoLine(double value, Color? stroke)
     {
-        Data.AddStopColor(max, color, border);
+        return Data.AddIsoLine(value, stroke);
     }
 
-    public void AddStopGradient(double max, double min, Color from, Color to, GradientFormula formula, Color? border)
+    public Band[] Bands()
     {
-        Data.AddStopGradient(max, min, from, to, formula, border);
+        return Data.GetBands();
     }
 
-    public void ClearStops()
+    public void Clear()
     {
-        Data.ClearStops();
+        Data.Clear();
     }
 
-    public void RemoveStop(PaletteStop stop)
+    public IsoLine[] IsoLines()
     {
-        Data.RemoveStop(stop);
+        return Data.GetIsoLines();
     }
 
-    public PaletteStop[] Stops()
+    public void RemoveIsoLine(double value)
     {
-        return [.. Data.GetStops()];
+        Data.RemoveIsoLine(value);
+    }
+
+    public void SetBandColor(ulong index, Color color)
+    {
+        Data.SetBandColor(index, color);
     }
 
     /// <exception cref="ApplicationException"></exception>
@@ -76,13 +81,4 @@ public sealed class PaletteModel : NotifyPropChanged
 
         Data.Save(FileUri.LocalPath);
     }
-}
-
-public sealed class PaletteStopModel(PaletteStop data) : NotifyPropChanged
-{
-    public PaletteStop Data { get; } = data;
-
-    public Color? Border => Data.GetBorder();
-    public Color Color => Data.GetColor();
-    public double Max => Data.GetMax();
 }
