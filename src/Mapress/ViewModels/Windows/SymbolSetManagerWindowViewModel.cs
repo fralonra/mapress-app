@@ -187,9 +187,9 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private async Task RemoveSymbolAsync(SymbolViewModel symbol)
     {
         var window = LifetimeService.Current.MainWindow!;
-        var dialog = new ConfirmDialog("Are you sure you want to delete this symbol: " + symbol.Desc + " ?");
+        var dialog = new ConfirmDialog($"Are you sure you want to delete this symbol: {symbol.Desc}?");
 
-        bool? result = await dialog.ShowDialog<bool?>(window);
+        var result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
             _syncUI = false;

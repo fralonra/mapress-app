@@ -47,7 +47,7 @@ public abstract partial class SymbolViewModel : ViewModelBase
         var window = LifetimeService.Current.MainWindow!;
         var dialog = new ConfirmDialog("Are you sure you want to delete this style element?");
 
-        bool? result = await dialog.ShowDialog<bool?>(window);
+        var result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
             var index = list.IndexOf(element);

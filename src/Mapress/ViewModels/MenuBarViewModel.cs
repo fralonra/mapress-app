@@ -3,6 +3,7 @@ using System.Reactive.Disposables.Fluent;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using Mapress.Actions;
+using Mapress.Models;
 using Mapress.Services;
 using Mapress.Views;
 using ReactiveUI;
@@ -13,17 +14,20 @@ namespace Mapress.ViewModels;
 public partial class MenuBarViewModel : ViewModelBase
 {
     private readonly IObservable<bool> _hasActivedDocumentFlag;
+    private readonly IObservable<bool> _isRasterLayerFlag;
     private readonly IObservable<bool> _isVectorLayerFlag;
 
     public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
 
     [Reactive] private bool _hasActivedDocument;
     [Reactive] private bool _isGridVisible;
+    [Reactive] private bool _isRasterLayer;
     [Reactive] private bool _isVectorLayer;
 
     public MenuBarViewModel()
     {
         _hasActivedDocumentFlag = this.WhenAnyValue(x => x.HasActivedDocument, (bool value) => value);
+        _isRasterLayerFlag = this.WhenAnyValue(x => x.IsRasterLayer, (bool value) => value);
         _isVectorLayerFlag = this.WhenAnyValue(x => x.IsVectorLayer, (bool value) => value);
 
         var documentPipeline = WorkspaceService.Current
@@ -31,7 +35,11 @@ public partial class MenuBarViewModel : ViewModelBase
             .Subscribe(value => HasActivedDocument = value is not null);
         var layerPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentLayer)
-            .Subscribe(value => IsVectorLayer = value?.IsVector() ?? false);
+            .Subscribe(value =>
+            {
+                IsRasterLayer = value?.IsRaster() ?? false;
+                IsVectorLayer = value?.IsVector() ?? false;
+            });
         this.WhenActivated(d =>
         {
             documentPipeline.DisposeWith(d);
@@ -120,16 +128,48 @@ public partial class MenuBarViewModel : ViewModelBase
         LifetimeService.Current.OpenSubWindow(window);
     }
 
-    [ReactiveCommand]
-    private async Task ResizeDocumentAsync()
+    [ReactiveCommand(CanExecute = nameof(_isRasterLayerFlag))]
+    private async Task RationalizeAsync()
     {
         var workspace = WorkspaceService.Current;
-        var project = workspace.CurrentProject;
-        if (project is null)
+        var documentId = workspace.CurrentDocumentId;
+        if (documentId is null)
         {
             return;
         }
 
+        var layerId = workspace.CurrentLayerId;
+        if (layerId is null)
+        {
+            return;
+        }
+
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new RationalizeDialog((Guid)documentId, (ulong)layerId);
+
+        var result = await dialog.ShowDialog<RationalizeParameter[]?>(window);
+        if (result is RationalizeParameter[] parameters)
+        {
+            var layer = LayerService.Current.Get((Guid)documentId, (ulong)layerId);
+            if (layer is not RasterLayerModel model)
+            {
+                Serilog.Log.Error($"Trying to apply rationalize action on non-raster layer. Document id: {documentId}. Layer id: {layerId}");
+                return;
+            }
+
+            var action = new RationalizeAction("Rationalize layer")
+            {
+                Parameters = parameters,
+                Raw = model.TryRasterRaw()
+            };
+            ActionService.Current?.ExecuteCommand(action);
+        }
+    }
+
+    [ReactiveCommand]
+    private async Task ResizeDocumentAsync()
+    {
+        var workspace = WorkspaceService.Current;
         var documentId = workspace.CurrentDocumentId;
         if (documentId is null)
         {
@@ -139,7 +179,7 @@ public partial class MenuBarViewModel : ViewModelBase
         var window = LifetimeService.Current.MainWindow!;
         var dialog = new ResizeDocumentDialog((Guid)documentId);
 
-        ResizeParameters? result = await dialog.ShowDialog<ResizeParameters?>(window);
+        var result = await dialog.ShowDialog<ResizeParameters?>(window);
         if (result is ResizeParameters parameters)
         {
             var action = new ResizeDocumentAction("Resize document")

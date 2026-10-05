@@ -90,9 +90,9 @@ public abstract partial class MarkViewModel : ViewModelBase
     private async Task RemoveAsync()
     {
         var window = LifetimeService.Current.MainWindow!;
-        var dialog = new ConfirmDialog("Are you sure you want to delete this mark: " + Name + " ?");
+        var dialog = new ConfirmDialog($"Are you sure you want to delete this mark: {Name}?");
 
-        bool? result = await dialog.ShowDialog<bool?>(window);
+        var result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
             var workspace = WorkspaceService.Current;

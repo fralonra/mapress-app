@@ -1,0 +1,54 @@
+<Window
+    x:Class="Mapress.Views.RationalizeDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Mapress.UIKit"
+    xmlns:vm="using:Mapress.ViewModels"
+    Title="{Binding Title}"
+    x:DataType="vm:RationalizeDialogViewModel"
+    CanResize="False"
+    ShowInTaskbar="False"
+    SizeToContent="WidthAndHeight"
+    WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="12" Spacing="12">
+        <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="4" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Rectangle
+                            Grid.Column="0"
+                            Width="36"
+                            Height="36"
+                            Fill="{Binding Color}"
+                            Stroke="Black"
+                            StrokeThickness="1" />
+                        <ui:SafeNumericUpDown
+                            Grid.Column="1"
+                            Width="130"
+                            VerticalContentAlignment="Center"
+                            Maximum="{Binding Max}"
+                            Minimum="{Binding Min}"
+                            Value="{Binding Value}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel
+            Margin="16"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="8">
+            <Button Command="{Binding CancelCommand}" Content="{Binding CancelText}" />
+            <Button Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" />
+        </StackPanel>
+    </StackPanel>
+
+</Window>

@@ -75,6 +75,8 @@
             <MenuItem Header="Add _External Objects">
                 <MenuItem Command="{Binding AddExternalImageCommand}" Header="_Images" />
             </MenuItem>
+            <Separator />
+            <MenuItem Command="{Binding RationalizeCommand}" Header="_Rationalize" />
         </MenuItem>
 
         <MenuItem Header="_Plugins" />

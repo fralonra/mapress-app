@@ -15,8 +15,8 @@ public abstract partial class DialogViewModelBase : ViewModelBase
     public virtual string CancelText { get; } = "Cancel";
 
     [ReactiveCommand]
-    private async Task CancelAsync() => await CloseInteraction.Handle(false);
+    protected virtual async Task CancelAsync() => await CloseInteraction.Handle(false);
 
     [ReactiveCommand]
-    private async Task ConfirmAsync() => await CloseInteraction.Handle(true);
+    protected virtual async Task ConfirmAsync() => await CloseInteraction.Handle(true);
 }

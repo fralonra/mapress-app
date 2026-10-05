@@ -9,8 +9,8 @@ public abstract class BrushActionBase(string label) : ActionBase(label)
 {
     private bool _isProcessing = true;
 
-    private Dictionary<int, double> _finalDiffs = [];
-    private Dictionary<int, double> _processedDiffs = [];
+    private readonly Dictionary<int, double> _finalDiffs = [];
+    private readonly Dictionary<int, double> _processedDiffs = [];
 
     public required VecRaw Raw;
 

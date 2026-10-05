@@ -10,16 +10,16 @@
     SizeToContent="WidthAndHeight"
     WindowStartupLocation="CenterOwner">
 
-    <StackPanel>
+    <StackPanel Margin="12" Spacing="12">
         <TabControl>
             <TabItem Header="Vector Layer">
-                <StackPanel Margin="12" Spacing="8">
+                <StackPanel Spacing="8">
                     <TextBlock Text="Create a vector layer" />
                     <TextBlock Text="TODO: symbol set?" />
                 </StackPanel>
             </TabItem>
             <TabItem Header="Raster Layer">
-                <StackPanel Margin="12" Spacing="8">
+                <StackPanel Spacing="8">
                     <TextBlock Text="Appearance settings content" />
                     <ComboBox
                         ItemsSource="{Binding Palettes}"
