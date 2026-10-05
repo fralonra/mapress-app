@@ -21,9 +21,9 @@ public partial class BlockElementViewModel : ViewModelBase
     private readonly ObservableCollection<LineElementViewModel> _strokes = [];
     public ReadOnlyObservableCollection<LineElementViewModel> Strokes { get; }
 
-    [Reactive] private bool _fillEnabled;
+    public FillViewModel FillViewModel { get; }
 
-    [Reactive] private FillViewModel? _fillViewModel;
+    [Reactive] private bool _fillEnabled;
 
     [Reactive] private PatternExtendRule _patternExtendRule;
 
@@ -120,12 +120,12 @@ public partial class LineElementViewModel : ViewModelBase
 
     private readonly LineElement _data;
 
+    public FillViewModel FillViewModel { get; }
+    public StrokeViewModel StrokeViewModel { get; }
+
     [Reactive] private bool _fillEnabled;
     [Reactive] private bool _isLineJoinMiter;
     [Reactive] private bool _strokeEnabled;
-
-    [Reactive] private FillViewModel? _fillViewModel;
-    [Reactive] private StrokeViewModel? _strokeViewModel;
 
     [Reactive] private double _dashOffset;
     [Reactive] private LineCap _lineCap;
