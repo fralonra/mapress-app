@@ -29,6 +29,8 @@ public partial class LabelViewModel : ViewModelBase
     private readonly ObservableCollection<FontStyleViewModel> _fontStyles = [];
     public ReadOnlyObservableCollection<FontStyleViewModel> FontStyles { get; }
 
+    public LabelPositionViewModel PositionViewModel { get; }
+
     [Reactive] private bool _isLabelMark;
     [Reactive] private bool _isLineMark;
 
@@ -40,18 +42,6 @@ public partial class LabelViewModel : ViewModelBase
     [Reactive] private double _fontSize;
     [Reactive] private double _letterSpacing;
     [Reactive] private string _text;
-
-    [Reactive] private bool _isAlignCenter;
-    [Reactive] private bool _isAlignLeft;
-    [Reactive] private bool _isAlignTop;
-    [Reactive] private bool _isAlignRight;
-    [Reactive] private bool _isAlignBottom;
-
-    [Reactive] private bool _isAlignFollow;
-    [Reactive] private bool _orientToPath;
-
-    [Reactive] private double _x;
-    [Reactive] private double _y;
 
     [Reactive] private double _xOffset;
     [Reactive] private double _yOffset;
@@ -69,6 +59,8 @@ public partial class LabelViewModel : ViewModelBase
         _symbolStyle = symbolStyle;
 
         _data = data;
+
+        PositionViewModel = new LabelPositionViewModel(documentId, markId, data.Position);
 
         var mark = MarkService.Current.Get(_documentId, _markId)!;
         IsLabelMark = mark is LabelMarkModel;
@@ -134,30 +126,6 @@ public partial class LabelViewModel : ViewModelBase
                 _action?.SetFontWeight(value.Weight, data);
                 ActionService.Current?.ExecuteCommand(_action!);
 
-                _syncModel = true;
-            });
-        this.WhenAnyValue(x => x.OrientToPath)
-            .Subscribe(_ =>
-            {
-                if (!IsAlignFollow)
-                {
-                    return;
-                }
-                SetupPositionFollowAction();
-            });
-        this.WhenAnyValue(
-                x => x.X,
-                x => x.Y
-            )
-            .Subscribe(_ =>
-            {
-                if (!_syncAction)
-                {
-                    return;
-                }
-
-                _syncModel = false;
-                EmitPositionChange(new LabelPosition.Static(new Point(X, Y)));
                 _syncModel = true;
             });
         this.WhenAnyValue(
@@ -385,26 +353,27 @@ public partial class LabelViewModel : ViewModelBase
                     _syncAction = true;
                 }
             });
-        var positionPipeline = data
+        var positionDownstreamPipeline = data
             .WhenAnyValue(x => x.Position)
+            .Skip(1)
             .Subscribe(value =>
             {
-                IsAlignCenter = value is LabelPosition.AlignCenter;
-                IsAlignLeft = value is LabelPosition.AlignLeft;
-                IsAlignTop = value is LabelPosition.AlignTop;
-                IsAlignRight = value is LabelPosition.AlignRight;
-                IsAlignBottom = value is LabelPosition.AlignBottom;
-                IsAlignFollow = value is LabelPosition.Follow;
+                _syncAction = false;
 
-                if (value is LabelPosition.Static position)
+                PositionViewModel.Data = value;
+
+                _syncAction = true;
+            });
+        var positionUpstreamPipeline = PositionViewModel
+            .WhenAnyValue(x => x.Data)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (!_syncAction)
                 {
-                    _syncAction = false;
-
-                    X = position.V1.X;
-                    Y = position.V1.Y;
-
-                    _syncAction = true;
+                    return;
                 }
+                EmitPositionChange(value);
             });
         var textPipeline = data
             .WhenAnyValue(x => x.Text)
@@ -420,7 +389,8 @@ public partial class LabelViewModel : ViewModelBase
             fontSizePipeline.DisposeWith(d);
             fontStylePipeline.DisposeWith(d);
             letterSpacingPipeline.DisposeWith(d);
-            positionPipeline.DisposeWith(d);
+            positionDownstreamPipeline.DisposeWith(d);
+            positionUpstreamPipeline.DisposeWith(d);
             textPipeline.DisposeWith(d);
         });
 
@@ -432,7 +402,8 @@ public partial class LabelViewModel : ViewModelBase
         Disposables.Add(fontSizePipeline);
         Disposables.Add(fontStylePipeline);
         Disposables.Add(letterSpacingPipeline);
-        Disposables.Add(positionPipeline);
+        Disposables.Add(positionDownstreamPipeline);
+        Disposables.Add(positionUpstreamPipeline);
         Disposables.Add(textPipeline);
 
         _syncAction = true;
@@ -480,82 +451,6 @@ public partial class LabelViewModel : ViewModelBase
                 SymbolStyle = _symbolStyle
             };
         }
-    }
-
-    private void SetupPositionFollowAction()
-    {
-        Point[] path = [];
-        var mark = MarkService.Current.Get(_documentId, _markId)!;
-        if (mark is LineMarkModel line)
-        {
-            path = [.. line.Path];
-        }
-        else
-        {
-            // TODO
-        }
-
-        EmitPositionChange(new LabelPosition.Follow(new LabelFollowConfig(path, OrientToPath)));
-    }
-
-    [ReactiveCommand]
-    private void AlignCenter()
-    {
-        if (IsAlignCenter)
-        {
-            return;
-        }
-        EmitPositionChange(new LabelPosition.AlignCenter());
-    }
-
-    [ReactiveCommand]
-    private void AlignBottom()
-    {
-        if (IsAlignBottom)
-        {
-            return;
-        }
-        EmitPositionChange(new LabelPosition.AlignBottom(4));
-    }
-
-    [ReactiveCommand]
-    private void AlignFollow()
-    {
-        if (IsAlignFollow)
-        {
-            return;
-        }
-        SetupPositionFollowAction();
-    }
-
-    [ReactiveCommand]
-    private void AlignLeft()
-    {
-        if (IsAlignLeft)
-        {
-            return;
-        }
-        EmitPositionChange(new LabelPosition.AlignLeft(4));
-    }
-
-    [ReactiveCommand]
-    private void AlignRight()
-    {
-        if (IsAlignRight)
-        {
-            return;
-        }
-        EmitPositionChange(new LabelPosition.AlignRight(4));
-    }
-
-    [ReactiveCommand]
-    private void AlignTop()
-    {
-        if (IsAlignTop)
-        {
-            return;
-        }
-        EmitPositionChange(new LabelPosition.AlignTop(4));
     }
 
     [ReactiveCommand]

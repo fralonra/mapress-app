@@ -1,0 +1,107 @@
+<UserControl
+    x:Class="Mapress.Views.LabelPositionPanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:LabelPositionViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.checked">
+            <Setter Property="Background" Value="{DynamicResource ToggleButtonBackgroundChecked}" />
+            <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForegroundChecked}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ToggleButtonBorderBrushChecked}" />
+
+            <Style Selector="^:pointerover /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ToggleButtonBackgroundCheckedPointerOver}" />
+                <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForegroundCheckedPointerOver}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ToggleButtonBorderBrushCheckedPointerOver}" />
+            </Style>
+
+            <Style Selector="^:pressed /template/ ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource ToggleButtonBackgroundCheckedPressed}" />
+                <Setter Property="Foreground" Value="{DynamicResource ToggleButtonForegroundCheckedPressed}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ToggleButtonBorderBrushCheckedPressed}" />
+            </Style>
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Orientation="Horizontal" Spacing="4">
+        <StackPanel
+            IsVisible="{Binding IsLabelMark}"
+            Orientation="Horizontal"
+            Spacing="4">
+            <Label
+                VerticalAlignment="Center"
+                Content="X"
+                Target="X" />
+            <ui:SafeNumericUpDown
+                x:Name="X"
+                Width="120"
+                VerticalContentAlignment="Center"
+                Value="{Binding X}" />
+            <Label
+                VerticalAlignment="Center"
+                Content="Y"
+                Target="Y" />
+            <ui:SafeNumericUpDown
+                x:Name="Y"
+                Width="120"
+                VerticalContentAlignment="Center"
+                Value="{Binding Y}" />
+        </StackPanel>
+
+        <StackPanel
+            IsVisible="{Binding !IsLabelMark}"
+            Orientation="Horizontal"
+            Spacing="1">
+            <Button
+                Classes.checked="{Binding IsAlignCenter}"
+                Command="{Binding AlignCenterCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignCenter}"
+                ToolTip.Tip="Align to Center" />
+            <Button
+                Classes.checked="{Binding IsAlignLeft}"
+                Command="{Binding AlignLeftCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignLeft}"
+                ToolTip.Tip="Align to Left" />
+            <Button
+                Classes.checked="{Binding IsAlignRight}"
+                Command="{Binding AlignRightCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatHorizontalAlignRight}"
+                ToolTip.Tip="Align to Right" />
+            <Button
+                Classes.checked="{Binding IsAlignTop}"
+                Command="{Binding AlignTopCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignTop}"
+                ToolTip.Tip="Align to Top" />
+            <Button
+                Classes.checked="{Binding IsAlignBottom}"
+                Command="{Binding AlignBottomCommand}"
+                Content="{materialIcons:MaterialIconExt Kind=FormatVerticalAlignBottom}"
+                ToolTip.Tip="Align to Bottom" />
+        </StackPanel>
+
+        <Button
+            Margin="4,0,0,0"
+            Classes.checked="{Binding IsAlignFollow}"
+            Command="{Binding AlignFollowCommand}"
+            Content="{materialIcons:MaterialIconExt Kind=FormatTextRotationAngleDown}"
+            IsVisible="{Binding IsLineMark}"
+            ToolTip.Tip="Put on Path">
+            <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                    <StackPanel Orientation="Horizontal">
+                        <Label
+                            VerticalAlignment="Center"
+                            Content="Orient to Path"
+                            Target="Orient" />
+                        <CheckBox x:Name="Orient" IsChecked="{Binding OrientToPath}" />
+                    </StackPanel>
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+    </StackPanel>
+
+</UserControl>
