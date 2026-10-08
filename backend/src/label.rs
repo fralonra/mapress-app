@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use mapress_core::{
-    styles::label::LabelStyle,
+    styles::label,
     vector::mark::{self, LabelConfig},
 };
 use parking_lot::RwLock;
@@ -10,6 +10,7 @@ use crate::{
     color::Color,
     font::{FontSlant, FontWeight},
     label_position::LabelPosition,
+    label_style::LabelStyle,
     primitive::Point,
 };
 
@@ -105,6 +106,14 @@ impl Label {
         LabelPosition::from(&self.inner.read().position)
     }
 
+    fn get_style(&self) -> Option<LabelStyle> {
+        self.inner
+            .read()
+            .style
+            .as_ref()
+            .map(|style| LabelStyle::from(style))
+    }
+
     fn get_text(&self) -> String {
         self.inner.read().text.clone()
     }
@@ -112,7 +121,7 @@ impl Label {
     fn set_decoration_line_through(&self, line_through: bool) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -123,7 +132,7 @@ impl Label {
     fn set_decoration_overline(&self, overline: bool) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -134,7 +143,7 @@ impl Label {
     fn set_decoration_underline(&self, underline: bool) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -145,7 +154,7 @@ impl Label {
     fn set_fill(&self, fill: Color) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -156,7 +165,7 @@ impl Label {
     fn set_font_family(&self, family: String) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -167,7 +176,7 @@ impl Label {
     fn set_font_size(&self, size: f64) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -178,7 +187,7 @@ impl Label {
     fn set_font_slant(&self, slant: FontSlant) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -189,7 +198,7 @@ impl Label {
     fn set_font_weight(&self, weight: FontWeight) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -200,7 +209,7 @@ impl Label {
     fn set_letter_spacing(&self, spacing: f64) {
         let mut label = self.inner.write();
         if label.style.is_none() {
-            label.style = Some(LabelStyle::default());
+            label.style = Some(label::LabelStyle::default());
         }
 
         if let Some(style) = &mut label.style {
@@ -222,6 +231,11 @@ impl Label {
     fn set_position(&self, position: LabelPosition) {
         self.inner.write().position = position.into();
     }
+
+    fn set_style(&self, style: Option<LabelStyle>) {
+        self.inner.write().style = style.map(|style| style.into());
+    }
+
     fn set_text(&self, text: String) {
         self.inner.write().text = text;
     }

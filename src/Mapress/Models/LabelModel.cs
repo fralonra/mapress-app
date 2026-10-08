@@ -139,6 +139,15 @@ public class LabelModel(Label data) : NotifyPropChanged
             }
         }
     }
+    public LabelStyle? Style
+    {
+        get => Data.GetStyle();
+        set
+        {
+            Data.SetStyle(value);
+            OnPropChanged();
+        }
+    }
     public string Text
     {
         get => Data.GetText();

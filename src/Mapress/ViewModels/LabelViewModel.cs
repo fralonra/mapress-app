@@ -28,6 +28,7 @@ public partial class LabelViewModel : ViewModelBase
     public LabelStyleViewModel StyleViewModel { get; }
 
     [Reactive] private bool _isLabelMark;
+    [Reactive] private bool _styleEnabled;
 
     [Reactive] private string _text;
 
@@ -44,26 +45,48 @@ public partial class LabelViewModel : ViewModelBase
 
         PositionViewModel = new LabelPositionViewModel(documentId, markId, data.Position);
 
-        var style = new LabelStyle(
-            data.DecorationLineThrough ?? _symbolStyle?.LineThrough ?? false,
-            data.DecorationOverline ?? _symbolStyle?.Overline ?? false,
-            data.DecorationUnderline ?? _symbolStyle?.Underline ?? false,
-            data.Fill ?? _symbolStyle?.Fill ?? new Backend.Color(0, 0, 0, 0),
-            data.FontFamily ?? _symbolStyle?.Family ?? "sans",
-            data.FontSize ?? _symbolStyle?.Size ?? 0,
-            data.FontSlant ?? _symbolStyle?.Slant ?? FontSlant.Normal,
-            data.FontWeight ?? _symbolStyle?.Weight ?? Backend.FontWeight.Normal,
-            data.LetterSpacing ?? _symbolStyle?.LetterSpacing ?? 0,
-            null, // TODO: stroke
-            0 // TODO: strokeWidth
+        var style = data.Style;
+        StyleEnabled = style is not null;
+
+        StyleViewModel = new LabelStyleViewModel(
+            style ?? _symbolStyle ??
+            new LabelStyle(
+                false,
+                false,
+                false,
+                new Color(0, 0, 0, 0),
+                "sans",
+                0,
+                FontSlant.Normal,
+                Backend.FontWeight.Normal,
+                0,
+                null, // TODO: stroke
+                0 // TODO: strokeWidth
+            )
         );
-        StyleViewModel = new LabelStyleViewModel(style);
 
         var mark = MarkService.Current.Get(_documentId, _markId)!;
         IsLabelMark = mark is LabelMarkModel;
 
         Text = data.Text;
 
+        this.WhenAnyValue(x => x.StyleEnabled)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (!_syncAction)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                SetupAction("Change label's style", LabelModificationType.Style);
+                _action?.SetStyle(value ? StyleViewModel.Data : null, _data);
+                ActionService.Current?.ExecuteCommand(_action!);
+
+                _syncModel = true;
+            });
         this.WhenAnyValue(x => x.Text)
             .Subscribe(value =>
             {
@@ -111,7 +134,7 @@ public partial class LabelViewModel : ViewModelBase
         StyleViewModel.WhenAnyValue(x => x.SelectedFontFamily)
             .Subscribe(value =>
             {
-                if (!_syncAction || value is null)
+                if (!_syncAction || !StyleEnabled || value is null)
                 {
                     return;
                 }
@@ -127,7 +150,7 @@ public partial class LabelViewModel : ViewModelBase
         StyleViewModel.WhenAnyValue(x => x.SelectedFontStyle)
             .Subscribe(value =>
             {
-                if (!_syncAction || value is null)
+                if (!_syncAction || !StyleEnabled || value is null)
                 {
                     return;
                 }
@@ -145,7 +168,7 @@ public partial class LabelViewModel : ViewModelBase
         StyleViewModel.WhenAnyValue(x => x.IsLineThrough)
             .Subscribe(value =>
             {
-                if (!_syncAction)
+                if (!_syncAction || !StyleEnabled)
                 {
                     return;
                 }
@@ -163,7 +186,7 @@ public partial class LabelViewModel : ViewModelBase
         StyleViewModel.WhenAnyValue(x => x.IsOverline)
             .Subscribe(value =>
             {
-                if (!_syncAction)
+                if (!_syncAction || !StyleEnabled)
                 {
                     return;
                 }
@@ -181,7 +204,7 @@ public partial class LabelViewModel : ViewModelBase
         StyleViewModel.WhenAnyValue(x => x.IsUnderline)
             .Subscribe(value =>
             {
-                if (!_syncAction)
+                if (!_syncAction || !StyleEnabled)
                 {
                     return;
                 }
@@ -199,7 +222,7 @@ public partial class LabelViewModel : ViewModelBase
         StyleViewModel.WhenAnyValue(x => x.Fill)
             .Subscribe(value =>
             {
-                if (!_syncAction)
+                if (!_syncAction || !StyleEnabled)
                 {
                     return;
                 }
@@ -215,7 +238,7 @@ public partial class LabelViewModel : ViewModelBase
         StyleViewModel.WhenAnyValue(x => x.FontSize)
             .Subscribe(value =>
             {
-                if (!_syncAction)
+                if (!_syncAction || !StyleEnabled)
                 {
                     return;
                 }
@@ -231,7 +254,7 @@ public partial class LabelViewModel : ViewModelBase
         StyleViewModel.WhenAnyValue(x => x.LetterSpacing)
             .Subscribe(value =>
             {
-                if (!_syncAction)
+                if (!_syncAction || !StyleEnabled)
                 {
                     return;
                 }

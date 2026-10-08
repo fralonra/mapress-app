@@ -17,6 +17,7 @@ public enum LabelModificationType
     LetterSpacing,
     Offset,
     Position,
+    Style,
     Text,
 }
 
@@ -33,6 +34,7 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     private double? _originalLetterSpacing;
     private Point? _originalOffset;
     private LabelPosition? _originalPosition;
+    private LabelStyle? _originalStyle;
     private string? _originalText;
 
     private bool? _pendingDecorationLineThrough;
@@ -46,6 +48,7 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     private double? _pendingLetterSpacing;
     private Point? _pendingOffset;
     private LabelPosition? _pendingPosition;
+    private LabelStyle? _pendingStyle;
     private string? _pendingText;
 
     public required Guid DocumentId;
@@ -223,6 +226,18 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                     var label = LabelService.Current.Get(DocumentId, MarkId) ??
                     throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
                     label.Position = _pendingPosition;
+                }
+                break;
+            case LabelModificationType.Style:
+                if (Type != LabelModificationType.Style)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.Style = _pendingStyle;
                 }
                 break;
             case LabelModificationType.Text:
@@ -419,6 +434,18 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                     label.Position = _originalPosition;
                 }
                 break;
+            case LabelModificationType.Style:
+                if (Type != LabelModificationType.Style)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.Style = _originalStyle;
+                }
+                break;
             case LabelModificationType.Text:
                 if (Type != LabelModificationType.Text)
                 {
@@ -561,6 +588,17 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
 
         _originalPosition ??= data.Position;
         _pendingPosition = position;
+    }
+
+    public void SetStyle(LabelStyle? style, LabelModel data)
+    {
+        if (Type != LabelModificationType.Style)
+        {
+            throw new ApplicationException("Unmatched LabelModificationType");
+        }
+
+        _originalStyle ??= data.Style;
+        _pendingStyle = style;
     }
 
     public void SetText(string text, LabelModel data)

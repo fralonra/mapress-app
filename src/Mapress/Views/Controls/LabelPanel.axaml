@@ -14,13 +14,20 @@
             PlaceholderText="Label Text"
             Text="{Binding Text}" />
 
-        <ContentControl Content="{Binding StyleViewModel}">
-            <ContentControl.DataTemplates>
-                <DataTemplate DataType="vm:LabelStyleViewModel">
-                    <v:LabelStylePanel />
-                </DataTemplate>
-            </ContentControl.DataTemplates>
-        </ContentControl>
+        <SplitButton>
+            <CheckBox IsChecked="{Binding StyleEnabled}">Custom Style</CheckBox>
+            <SplitButton.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                    <ContentControl Content="{Binding StyleViewModel}">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:LabelStyleViewModel">
+                                <v:LabelStylePanel />
+                            </DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
+                </Flyout>
+            </SplitButton.Flyout>
+        </SplitButton>
 
         <ContentControl Content="{Binding PositionViewModel}">
             <ContentControl.DataTemplates>
