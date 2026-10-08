@@ -1,0 +1,65 @@
+<UserControl
+    x:Class="Mapress.Views.LabelStylePanel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:LabelStyleViewModel">
+
+    <StackPanel Orientation="Horizontal" Spacing="4">
+        <c:FontSelect
+            Width="180"
+            VerticalAlignment="Center"
+            PlaceholderFont="{Binding SelectedFontName}"
+            SelectedItem="{Binding SelectedFontFamily}"
+            ToolTip.Tip="Font Family" />
+        <ui:SafeNumericUpDown
+            Width="105"
+            VerticalContentAlignment="Center"
+            FormatString="0"
+            Maximum="255"
+            Minimum="4"
+            ToolTip.Tip="Font Size"
+            Value="{Binding FontSize}" />
+        <ComboBox
+            VerticalAlignment="Center"
+            ItemsSource="{Binding FontStyles}"
+            SelectedItem="{Binding SelectedFontStyle}"
+            ToolTip.Tip="Font Style">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:FontStyleViewModel">
+                    <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <materialIcons:MaterialIcon Kind="FormatLetterSpacing" />
+        <ui:SafeNumericUpDown
+            Width="105"
+            VerticalContentAlignment="Center"
+            FormatString="0"
+            Maximum="255"
+            Minimum="0"
+            ToolTip.Tip="Letter Spacing"
+            Value="{Binding LetterSpacing}" />
+        <ColorPicker ToolTip.Tip="Label Color" Color="{Binding Fill}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="1">
+            <ToggleButton
+                Content="{materialIcons:MaterialIconExt Kind=FormatStrikethrough}"
+                IsChecked="{Binding IsLineThrough}"
+                ToolTip.Tip="Strikethrough" />
+            <ToggleButton
+                Content="{materialIcons:MaterialIconExt Kind=FormatOverline}"
+                IsChecked="{Binding IsOverline}"
+                ToolTip.Tip="Overline" />
+            <ToggleButton
+                Content="{materialIcons:MaterialIconExt Kind=FormatUnderline}"
+                IsChecked="{Binding IsUnderline}"
+                ToolTip.Tip="Underline" />
+        </StackPanel>
+    </StackPanel>
+
+</UserControl>

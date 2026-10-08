@@ -2,7 +2,6 @@
     x:Class="Mapress.Views.LabelPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:c="using:Mapress.Controls"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:ui="using:Mapress.UIKit"
     xmlns:v="using:Mapress.Views"
@@ -14,41 +13,14 @@
             VerticalAlignment="Center"
             PlaceholderText="Label Text"
             Text="{Binding Text}" />
-        <c:FontSelect
-            Width="180"
-            VerticalAlignment="Center"
-            PlaceholderFont="{Binding SelectedFontName}"
-            SelectedItem="{Binding SelectedFontFamily}"
-            ToolTip.Tip="Font Family" />
-        <ui:SafeNumericUpDown
-            Width="105"
-            VerticalContentAlignment="Center"
-            FormatString="0"
-            Maximum="255"
-            Minimum="4"
-            ToolTip.Tip="Font Size"
-            Value="{Binding FontSize}" />
-        <ComboBox
-            VerticalAlignment="Center"
-            ItemsSource="{Binding FontStyles}"
-            SelectedItem="{Binding SelectedFontStyle}"
-            ToolTip.Tip="Font Style">
-            <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:FontStyleViewModel">
-                    <TextBlock Text="{Binding Name}" />
+
+        <ContentControl Content="{Binding StyleViewModel}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:LabelStyleViewModel">
+                    <v:LabelStylePanel />
                 </DataTemplate>
-            </ComboBox.ItemTemplate>
-        </ComboBox>
-        <materialIcons:MaterialIcon Kind="FormatLetterSpacing" />
-        <ui:SafeNumericUpDown
-            Width="105"
-            VerticalContentAlignment="Center"
-            FormatString="0"
-            Maximum="255"
-            Minimum="0"
-            ToolTip.Tip="Letter Spacing"
-            Value="{Binding LetterSpacing}" />
-        <ColorPicker ToolTip.Tip="Label Color" Color="{Binding Fill}" />
+            </ContentControl.DataTemplates>
+        </ContentControl>
 
         <ContentControl Content="{Binding PositionViewModel}">
             <ContentControl.DataTemplates>
@@ -73,24 +45,6 @@
                 VerticalContentAlignment="Center"
                 ToolTip.Tip="Y Offset"
                 Value="{Binding YOffset}" />
-        </StackPanel>
-
-        <StackPanel Orientation="Horizontal" Spacing="1">
-            <ToggleButton
-                Command="{Binding LineThroughCommand}"
-                Content="{materialIcons:MaterialIconExt Kind=FormatStrikethrough}"
-                IsChecked="{Binding IsLineThrough}"
-                ToolTip.Tip="Strikethrough" />
-            <ToggleButton
-                Command="{Binding OverlineCommand}"
-                Content="{materialIcons:MaterialIconExt Kind=FormatOverline}"
-                IsChecked="{Binding IsOverline}"
-                ToolTip.Tip="Overline" />
-            <ToggleButton
-                Command="{Binding UnderlineCommand}"
-                Content="{materialIcons:MaterialIconExt Kind=FormatUnderline}"
-                IsChecked="{Binding IsUnderline}"
-                ToolTip.Tip="Underline" />
         </StackPanel>
     </StackPanel>
 
