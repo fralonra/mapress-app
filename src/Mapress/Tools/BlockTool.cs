@@ -66,17 +66,18 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             });
     }
 
-    public override void OnActivated()
+    public override bool OnActivated()
     {
         var workspace = WorkspaceService.Current;
         var documentId = workspace.CurrentDocumentId;
         if (documentId is null)
         {
-            return;
+            return false;
         }
 
         var selectedMarks = DocumentService.Current.Get((Guid)documentId)!.SelectedMarks;
         SetMarks((Guid)documentId, [.. selectedMarks]);
+        return false;
     }
 
     public override void OnDeactivated()

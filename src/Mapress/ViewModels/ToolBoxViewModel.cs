@@ -200,10 +200,11 @@ public partial class ToolBoxViewModel : ViewModelBase
             prevTool.OnDeactivated();
         }
 
-        tool.IsActivated = true;
-        tool.OnActivated();
         _data.Tool = tool;
-
-        CanvasService.Current.RequestRedraw();
+        tool.IsActivated = true;
+        if (tool.OnActivated())
+        {
+            CanvasService.Current.RequestRedraw();
+        }
     }
 }

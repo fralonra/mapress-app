@@ -36,7 +36,10 @@ public abstract partial class ToolBase(
     [Reactive] private bool _isActivated;
     [Reactive] public bool _isVisible;
 
-    public virtual void OnActivated() { }
+    public virtual bool OnActivated()
+    {
+        return false;
+    }
 
     public virtual void OnDeactivated() { }
 
