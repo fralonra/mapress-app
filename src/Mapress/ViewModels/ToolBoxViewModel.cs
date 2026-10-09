@@ -65,19 +65,19 @@ public partial class ToolBoxViewModel : ViewModelBase
             }
         }
 
-        var tools = new (string, Func<UserControl>)[]
+        var tools = new (string, UserControl)[]
         {
-            (ZoomTool.ToolKey, () => new ZoomConfig()),
-            (InspectTool.ToolKey, () => new InspectConfig()),
-            (NodeTool.ToolKey, () => new NodeConfig()),
-            (PointTool.ToolKey, () => new PointConfig()),
-            (LineTool.ToolKey, () => new LineConfig()),
-            (BlockTool.ToolKey, () => new BlockConfig()),
-            (LabelTool.ToolKey, () => new LabelConfig()),
-            (BrushTool.ToolKey, () => new BrushConfig()),
-            (SculptTool.ToolKey, () => new SculptConfig()),
-            (BulldozerTool.ToolKey, () => new BulldozerConfig()),
-            (BucketFillTool.ToolKey, () => new BucketFillConfig()),
+            (ZoomTool.ToolKey, new ZoomConfig()),
+            (InspectTool.ToolKey, new InspectConfig()),
+            (NodeTool.ToolKey, new NodeConfig()),
+            (PointTool.ToolKey, new PointConfig()),
+            (LineTool.ToolKey, new LineConfig()),
+            (BlockTool.ToolKey, new BlockConfig()),
+            (LabelTool.ToolKey, new LabelConfig()),
+            (BrushTool.ToolKey, new BrushConfig()),
+            (SculptTool.ToolKey, new SculptConfig()),
+            (BulldozerTool.ToolKey, new BulldozerConfig()),
+            (BucketFillTool.ToolKey, new BucketFillConfig()),
         };
 
         foreach (var (key, view) in tools)
