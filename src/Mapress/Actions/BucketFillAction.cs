@@ -12,7 +12,7 @@ public sealed class BucketFillAction(string label) : ActionBase(label)
 
     public override void Execute()
     {
-        var buffer = Utils.GenerateSpan(Raw);
+        var buffer = Utils.GenerateSpan<double>(Raw);
         foreach (var (index, diff) in _diffs)
         {
             buffer[index] += diff;
@@ -21,7 +21,7 @@ public sealed class BucketFillAction(string label) : ActionBase(label)
 
     public override void Undo()
     {
-        var buffer = Utils.GenerateSpan(Raw);
+        var buffer = Utils.GenerateSpan<double>(Raw);
         foreach (var (index, diff) in _diffs)
         {
             buffer[index] -= diff;

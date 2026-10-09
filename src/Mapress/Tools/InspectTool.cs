@@ -41,7 +41,7 @@ public sealed partial class InspectTool : ToolBase
         _width = document.Width;
         _height = document.Height;
 
-        var buffer = Utils.GenerateSpan(_raw);
+        var buffer = Utils.GenerateSpan<double>(_raw);
         Inspect(position, data.Raster, buffer);
 
         return false;

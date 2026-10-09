@@ -16,7 +16,7 @@ public abstract class BrushActionBase(string label) : ActionBase(label)
 
     public override void Execute()
     {
-        var buffer = Utils.GenerateSpan(Raw);
+        var buffer = Utils.GenerateSpan<double>(Raw);
         if (_isProcessing)
         {
             foreach (var index in _processedDiffs.Keys.ToArray())
@@ -48,7 +48,7 @@ public abstract class BrushActionBase(string label) : ActionBase(label)
     {
         _isProcessing = false;
 
-        var buffer = Utils.GenerateSpan(Raw);
+        var buffer = Utils.GenerateSpan<double>(Raw);
         foreach (var (index, diff) in _finalDiffs)
         {
             buffer[index] -= diff;

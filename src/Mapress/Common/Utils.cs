@@ -5,14 +5,14 @@ namespace Mapress.Common;
 
 public static class Utils
 {
-    public static Span<double> GenerateSpan(Backend.VecRaw raw)
+    public static Span<T> GenerateSpan<T>(Backend.VecRaw raw)
     {
         unsafe
         {
             byte* ptr = (byte*)raw.Addr;
             int length = (int)raw.Len;
 
-            return new Span<double>(ptr, length);
+            return new Span<T>(ptr, length);
         }
     }
 

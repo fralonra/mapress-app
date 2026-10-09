@@ -72,7 +72,7 @@ public abstract partial class BrushToolBase<T>(
             return false;
         }
 
-        var buffer = Utils.GenerateSpan(_raw);
+        var buffer = Utils.GenerateSpan<double>(_raw);
         var redrawn = Apply(position, data.Raster, buffer);
 
         _lastMousePosition = position;
@@ -94,7 +94,7 @@ public abstract partial class BrushToolBase<T>(
 
         _action = NewAction(_raw);
 
-        var buffer = Utils.GenerateSpan(_raw);
+        var buffer = Utils.GenerateSpan<double>(_raw);
         return Apply(position, data.Raster, buffer);
     }
 

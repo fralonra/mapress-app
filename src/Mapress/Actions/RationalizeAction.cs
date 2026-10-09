@@ -15,7 +15,7 @@ public sealed class RationalizeAction(string label) : ActionBase(label)
 
     public override void Execute()
     {
-        var buffer = Utils.GenerateSpan(Raw);
+        var buffer = Utils.GenerateSpan<double>(Raw);
         _originalBuffer = buffer.ToArray();
 
         for (var i = 0; i < buffer.Length; i++)
@@ -31,7 +31,7 @@ public sealed class RationalizeAction(string label) : ActionBase(label)
             throw new ApplicationException($"Failed to undo {typeof(RationalizeAction)}: originalBuffer is null");
         }
 
-        _originalBuffer.CopyTo(Utils.GenerateSpan(Raw));
+        _originalBuffer.CopyTo(Utils.GenerateSpan<double>(Raw));
     }
 
     private double Rationalize(double value)

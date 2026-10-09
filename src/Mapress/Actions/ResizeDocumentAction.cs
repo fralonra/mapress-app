@@ -33,7 +33,7 @@ public sealed class ResizeDocumentAction(string label) : ActionBase(label)
                 if (layer is RasterLayerModel model)
                 {
                     var raw = model.TryRasterRaw()!;
-                    var buffer = Utils.GenerateSpan(raw);
+                    var buffer = Utils.GenerateSpan<double>(raw);
                     _rasters.Add(layerId, buffer.ToArray());
                 }
             }

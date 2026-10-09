@@ -39,7 +39,7 @@ public sealed partial class BucketFillTool : ToolBase
         {
             Raw = raw
         };
-        var buffer = Utils.GenerateSpan(raw);
+        var buffer = Utils.GenerateSpan<double>(raw);
 
         var points = new Queue<Point>([position]);
         var visited = new HashSet<Point>();
