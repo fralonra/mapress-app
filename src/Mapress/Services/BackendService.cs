@@ -50,14 +50,19 @@ public sealed class BackendService(ushort width, ushort height)
         return _backend.HitTestMany(x1, y1, x2, y2);
     }
 
-    public void RenderDocument(Guid id)
+    public void LayoutDocument(Guid id)
     {
         var document = DocumentService.Current.Get(id)!;
-        _backend.RenderDocument(
+        _backend.LayoutDocument(
             ProjectService.Current.Get(document.ProjectId)!.Data,
             document.Data,
             _resources
         );
+    }
+
+    public void RenderDocument(Guid id)
+    {
+        _backend.RenderDocument();
     }
 
     public void Resize(ushort width, ushort height)

@@ -38,7 +38,8 @@ impl RustBackend {
         viewport: Rect,
         path: String,
     ) -> Result<(), Error> {
-        self.render_document(project, doc, resource);
+        self.layout_document(project, doc, resource);
+        self.render_document();
 
         let Some(buffer) = self.inner.read().backend().snapshot(Some(viewport.into())) else {
             return Err(Error::Image(format!("No underlying pixels read")));
@@ -88,14 +89,18 @@ impl RustBackend {
             .collect::<Vec<HitTestResult>>()
     }
 
-    fn render_document(&self, project: &Project, doc: &Document, resource: &Resources) {
+    fn layout_document(&self, project: &Project, doc: &Document, resource: &Resources) {
         let mut catrographer = self.inner.write();
 
-        catrographer.draw(
+        catrographer.layout(
             &doc.inner.read(),
             &project.resource.read(),
             &resource.inner.read(),
         );
+    }
+
+    fn render_document(&self) {
+        self.inner.write().render();
     }
 
     fn scale(&self, scale: f64) {

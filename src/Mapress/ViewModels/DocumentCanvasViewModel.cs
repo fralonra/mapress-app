@@ -22,6 +22,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private bool _syncModel = true;
     private bool _syncUI = false;
 
+    private bool _redrawn = true;
+    private bool _relayouted = true;
+
     public Guid Id { get; }
 
     [Reactive] private Size _canvasSize;
@@ -113,10 +116,10 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 x => x.Scale,
                 x => x.Translate
             )
-            .Throttle(TimeSpan.Zero)
-            .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ =>
             {
+                _relayouted = true;
+
                 AdjustCanvas();
                 CalcScrollBarProps();
             });
@@ -127,8 +130,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 x => x.Translate,
                 x => x.GridVisible
             )
-            .Sample(TimeSpan.FromMilliseconds(16))
-            .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => CanvasService.Current.RequestRedraw());
 
         _canvas.WhenAnyValue(x => x.Cursor)
@@ -376,12 +377,33 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         return [.. _backend.HitTestMany(x1, y1, x2, y2).Select(res => res.Mark)];
     }
 
-    public byte[] RenderDocument()
+    public void MarkDirty()
     {
-        var paper = Paper * Scale;
-        double pivotX = (Viewport.Width - paper.Width) * 0.5;
-        double pivotY = (Viewport.Height - paper.Height) * 0.5;
-        _backend.SetPivot(pivotX, pivotY);
+        _redrawn = true;
+    }
+
+    public byte[]? RenderDocument()
+    {
+        if (!_redrawn && !_relayouted)
+        {
+            return null;
+        }
+
+        if (_relayouted)
+        {
+            var paper = Paper * Scale;
+            var pivotX = (Viewport.Width - paper.Width) * 0.5;
+            var pivotY = (Viewport.Height - paper.Height) * 0.5;
+            _backend.SetPivot(pivotX, pivotY);
+
+            _relayouted = false;
+        }
+
+        if (_redrawn)
+        {
+            _backend.LayoutDocument(Id);
+            _redrawn = false;
+        }
 
         _backend.RenderDocument(Id);
 

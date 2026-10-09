@@ -25,7 +25,6 @@ sealed class Program
 
         var builder = AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .WithDeveloperTools()
             .WithInterFont()
             .LogToTrace()
             .UseReactiveUI();

@@ -971,11 +971,24 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    void uniffi_backend_fn_method_rustbackend_render_document(
+    void uniffi_backend_fn_method_rustbackend_layout_document(
         ulong @ptr,
         ulong @project,
         ulong @doc,
         ulong @resource,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_rustbackend_render_document(
+        ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -4464,6 +4477,16 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_rustbackend_layout_document();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_rustbackend_render_document();
 
 #if NET8_0_OR_GREATER
@@ -6401,11 +6424,20 @@ static class _UniFFILib
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_render_document();
-            if (checksum != 45802)
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_layout_document();
+            if (checksum != 62276)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_render_document` checksum `45802`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_layout_document` checksum `62276`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_render_document();
+            if (checksum != 31474)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_render_document` checksum `31474`, library returned `{checksum}`"
                 );
             }
         }
@@ -12221,7 +12253,8 @@ public interface IRustBackend
     Rect GetBoundingBoxMany(ulong[] @markIds);
     HitTestResult? HitTest(double @x, double @y);
     HitTestResult[] HitTestMany(double @x1, double @y1, double @x2, double @y2);
-    void RenderDocument(Project @project, Document @doc, Resources @resource);
+    void LayoutDocument(Project @project, Document @doc, Resources @resource);
+    void RenderDocument();
     void Scale(double @scale);
     void SetPivot(double @x, double @y);
     byte[]? Snapshot(Rect @viewport);
@@ -12443,16 +12476,29 @@ public class RustBackend : IRustBackend, IDisposable
         );
     }
 
-    public void RenderDocument(Project @project, Document @doc, Resources @resource)
+    public void LayoutDocument(Project @project, Document @doc, Resources @resource)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_rustbackend_layout_document(
+                        thisPtr,
+                        FfiConverterTypeProject.INSTANCE.Lower(@project),
+                        FfiConverterTypeDocument.INSTANCE.Lower(@doc),
+                        FfiConverterTypeResources.INSTANCE.Lower(@resource),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    public void RenderDocument()
     {
         CallWithPointer(thisPtr =>
             _UniffiHelpers.RustCall(
                 (ref UniffiRustCallStatus _status) =>
                     _UniFFILib.uniffi_backend_fn_method_rustbackend_render_document(
                         thisPtr,
-                        FfiConverterTypeProject.INSTANCE.Lower(@project),
-                        FfiConverterTypeDocument.INSTANCE.Lower(@doc),
-                        FfiConverterTypeResources.INSTANCE.Lower(@resource),
                         ref _status
                     )
             )

@@ -57,7 +57,7 @@ public sealed class ActionService : NotifyPropChanged
             OnPropChanged(nameof(CanUndo));
         }
 
-        CanvasService.Current.RequestRedraw();
+        PostAction();
     }
 
     public void Redo()
@@ -75,7 +75,7 @@ public sealed class ActionService : NotifyPropChanged
         OnPropChanged(nameof(CanRedo));
         OnPropChanged(nameof(CanUndo));
 
-        CanvasService.Current.RequestRedraw();
+        PostAction();
     }
 
     public void Undo()
@@ -92,6 +92,15 @@ public sealed class ActionService : NotifyPropChanged
 
         OnPropChanged(nameof(CanUndo));
         OnPropChanged(nameof(CanRedo));
+
+        PostAction();
+    }
+
+    private static void PostAction()
+    {
+        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId)!;
+        viewModel.MarkDirty();
 
         CanvasService.Current.RequestRedraw();
     }

@@ -156,9 +156,10 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         if (ViewModel is not null)
         {
             var viewport = ViewModel.Viewport;
-            if (viewport.Width > 0 && viewport.Height > 0)
+            if (viewport.Width > 0 && viewport.Height > 0 &&
+                ViewModel.RenderDocument() is byte[] buffer)
             {
-                DrawingArea.UpdateDocument(ViewModel.RenderDocument(), viewport);
+                DrawingArea.UpdateDocument(buffer, viewport);
             }
 
             // TODO: caches
