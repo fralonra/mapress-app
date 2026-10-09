@@ -69,6 +69,11 @@ public abstract class SymbolModel : NotifyPropChanged
         return TryRenderThumbnail(targetSize);
     }
 
+    public void SetLabelStyle(LabelStyle style)
+    {
+        Data.SetLabelStyle(style);
+    }
+
     /// <exception cref="Backend.Exception"></exception>
     public abstract ulong TryAddElement();
 

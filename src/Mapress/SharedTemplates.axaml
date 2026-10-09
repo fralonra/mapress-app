@@ -55,35 +55,37 @@
                     Value="{Binding MiterLimit}" />
             </StackPanel>
 
-            <SplitButton>
-                <CheckBox IsChecked="{Binding FillEnabled}">Fill</CheckBox>
-                <SplitButton.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedLeft">
-                        <ContentControl Content="{Binding FillViewModel}">
-                            <ContentControl.DataTemplates>
-                                <DataTemplate DataType="vm:FillViewModel">
-                                    <v:FillPanel />
-                                </DataTemplate>
-                            </ContentControl.DataTemplates>
-                        </ContentControl>
-                    </Flyout>
-                </SplitButton.Flyout>
-            </SplitButton>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <SplitButton>
+                    <CheckBox IsChecked="{Binding FillEnabled}">Fill</CheckBox>
+                    <SplitButton.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedLeft">
+                            <ContentControl Content="{Binding FillViewModel}">
+                                <ContentControl.DataTemplates>
+                                    <DataTemplate DataType="vm:FillViewModel">
+                                        <v:FillPanel />
+                                    </DataTemplate>
+                                </ContentControl.DataTemplates>
+                            </ContentControl>
+                        </Flyout>
+                    </SplitButton.Flyout>
+                </SplitButton>
 
-            <SplitButton>
-                <CheckBox IsChecked="{Binding StrokeEnabled}">Stroke</CheckBox>
-                <SplitButton.Flyout>
-                    <Flyout Placement="BottomEdgeAlignedLeft">
-                        <ContentControl Content="{Binding StrokeViewModel}">
-                            <ContentControl.DataTemplates>
-                                <DataTemplate DataType="vm:StrokeViewModel">
-                                    <v:StrokePanel />
-                                </DataTemplate>
-                            </ContentControl.DataTemplates>
-                        </ContentControl>
-                    </Flyout>
-                </SplitButton.Flyout>
-            </SplitButton>
+                <SplitButton>
+                    <CheckBox IsChecked="{Binding StrokeEnabled}">Stroke</CheckBox>
+                    <SplitButton.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedLeft">
+                            <ContentControl Content="{Binding StrokeViewModel}">
+                                <ContentControl.DataTemplates>
+                                    <DataTemplate DataType="vm:StrokeViewModel">
+                                        <v:StrokePanel />
+                                    </DataTemplate>
+                                </ContentControl.DataTemplates>
+                            </ContentControl>
+                        </Flyout>
+                    </SplitButton.Flyout>
+                </SplitButton>
+            </StackPanel>
         </StackPanel>
     </DataTemplate>
 

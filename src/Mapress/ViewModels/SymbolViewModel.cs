@@ -18,6 +18,8 @@ public abstract partial class SymbolViewModel : ViewModelBase
     public ulong SymbolId { get; }
     public Guid SymbolSetId { get; }
 
+    public LabelStyleViewModel LabelViewModel { get; }
+
     [Reactive] private string _desc;
     [Reactive] private IImage? _thumbnail;
 
@@ -27,6 +29,8 @@ public abstract partial class SymbolViewModel : ViewModelBase
 
         SymbolId = data.SymbolId;
         SymbolSetId = data.SymbolSetId;
+
+        LabelViewModel = new LabelStyleViewModel(Data.GetLabelStyle());
 
         Desc = Data.Desc;
         UpdateThumbnail();

@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:vm="using:Mapress.ViewModels"
-    Title="SymbolSet Manager"
+    Title="Symbol Set Manager"
     Width="640"
     Height="480"
     MinWidth="600"

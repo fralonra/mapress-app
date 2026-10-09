@@ -7,89 +7,119 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BlockSymbolViewModel">
 
-    <ItemsControl ItemsSource="{Binding Elements}">
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="4" />
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
+    <StackPanel Spacing="4">
+        <SplitButton>
+            <StackPanel Orientation="Horizontal">
+                <materialIcons:MaterialIcon Kind="FormatText" />
+                <TextBlock Text="Label Style" />
+            </StackPanel>
+            <SplitButton.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                    <ContentControl Content="{Binding LabelViewModel}">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:LabelStyleViewModel">
+                                <v:LabelStylePanel />
+                            </DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
+                </Flyout>
+            </SplitButton.Flyout>
+        </SplitButton>
 
-        <ItemsControl.ItemTemplate>
-            <DataTemplate>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <StackPanel
-                        Grid.Column="0"
-                        HorizontalAlignment="Stretch"
-                        Spacing="4">
-                        <SplitButton>
-                            <CheckBox IsChecked="{Binding FillEnabled}">Fill</CheckBox>
-                            <SplitButton.Flyout>
-                                <Flyout Placement="BottomEdgeAlignedLeft">
-                                    <ContentControl Content="{Binding FillViewModel}">
-                                        <ContentControl.DataTemplates>
-                                            <DataTemplate DataType="vm:FillViewModel">
-                                                <v:FillPanel />
-                                            </DataTemplate>
-                                        </ContentControl.DataTemplates>
-                                    </ContentControl>
-                                </Flyout>
-                            </SplitButton.Flyout>
-                        </SplitButton>
+        <ItemsControl ItemsSource="{Binding Elements}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="4" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
 
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock VerticalAlignment="Center" Text="Stroke" />
-                            <Button HorizontalAlignment="Right" Command="{Binding AddStrokeElementCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <materialIcons:MaterialIcon Width="16" Kind="Plus" />
-                                    <TextBlock VerticalAlignment="Center" Text="Add New Stroke Element" />
-                                </StackPanel>
-                            </Button>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border
+                            Grid.Column="0"
+                            Padding="8"
+                            Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
+                            BorderBrush="{DynamicResource SystemControlForegroundBaseHighBrush}"
+                            BorderThickness="{DynamicResource ListBoxBorderThemeThickness}">
+                            <StackPanel HorizontalAlignment="Stretch" Spacing="4">
+                                <SplitButton>
+                                    <CheckBox IsChecked="{Binding FillEnabled}">Fill</CheckBox>
+                                    <SplitButton.Flyout>
+                                        <Flyout Placement="BottomEdgeAlignedLeft">
+                                            <ContentControl Content="{Binding FillViewModel}">
+                                                <ContentControl.DataTemplates>
+                                                    <DataTemplate DataType="vm:FillViewModel">
+                                                        <v:FillPanel />
+                                                    </DataTemplate>
+                                                </ContentControl.DataTemplates>
+                                            </ContentControl>
+                                        </Flyout>
+                                    </SplitButton.Flyout>
+                                </SplitButton>
+
+                                <SplitButton>
+                                    Stroke
+                                    <SplitButton.Flyout>
+                                        <Flyout Placement="BottomEdgeAlignedLeft">
+                                            <StackPanel Spacing="4">
+                                                <Button HorizontalAlignment="Right" Command="{Binding AddStrokeElementCommand}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <materialIcons:MaterialIcon Width="16" Kind="Plus" />
+                                                        <TextBlock VerticalAlignment="Center" Text="Add New Stroke Element" />
+                                                    </StackPanel>
+                                                </Button>
+
+                                                <ItemsControl ItemTemplate="{StaticResource LineElementEdit}" ItemsSource="{Binding Strokes}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Spacing="4" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                                <ContentControl
+                                                                    Grid.Row="0"
+                                                                    Content="{Binding}"
+                                                                    ContentTemplate="{StaticResource LineElementEdit}" />
+
+                                                                <StackPanel
+                                                                    Grid.Column="1"
+                                                                    Orientation="Horizontal"
+                                                                    Spacing="4">
+                                                                    <Button
+                                                                        Command="{Binding $parent[ItemsControl].((vm:BlockElementViewModel)DataContext).RemoveStrokeElementCommand}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                                                                        ToolTip.Tip="Remove Stroke Element" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Flyout>
+                                    </SplitButton.Flyout>
+                                </SplitButton>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                            <Button
+                                Command="{Binding $parent[ItemsControl].((vm:BlockSymbolViewModel)DataContext).RemoveElementCommand}"
+                                CommandParameter="{Binding}"
+                                Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                                ToolTip.Tip="Remove Element" />
                         </StackPanel>
-
-                        <ItemsControl ItemTemplate="{StaticResource LineElementEdit}" ItemsSource="{Binding Strokes}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Spacing="4" />
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                        <ContentControl
-                                            Grid.Row="0"
-                                            Content="{Binding}"
-                                            ContentTemplate="{StaticResource LineElementEdit}" />
-
-                                        <StackPanel
-                                            Grid.Column="1"
-                                            Orientation="Horizontal"
-                                            Spacing="4">
-                                            <Button
-                                                Command="{Binding $parent[ItemsControl].((vm:BlockElementViewModel)DataContext).RemoveStrokeElementCommand}"
-                                                CommandParameter="{Binding}"
-                                                Content="{materialIcons:MaterialIconExt Kind=Delete}"
-                                                ToolTip.Tip="Remove Stroke Element" />
-                                        </StackPanel>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-
-                    <StackPanel
-                        Grid.Column="1"
-                        Orientation="Horizontal"
-                        Spacing="4">
-                        <Button
-                            Command="{Binding $parent[ItemsControl].((vm:BlockSymbolViewModel)DataContext).RemoveElementCommand}"
-                            CommandParameter="{Binding}"
-                            Content="{materialIcons:MaterialIconExt Kind=Delete}"
-                            ToolTip.Tip="Remove Element" />
-                    </StackPanel>
-                </Grid>
-            </DataTemplate>
-        </ItemsControl.ItemTemplate>
-    </ItemsControl>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
 
 </UserControl>

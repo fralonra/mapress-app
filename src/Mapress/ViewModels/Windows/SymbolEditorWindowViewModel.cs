@@ -75,11 +75,14 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
     [ReactiveCommand]
     private async Task ConfirmAsync()
     {
+        var symbol = Data.Data;
+        symbol.SetLabelStyle(Data.LabelViewModel.Data);
+
         var notEqual = !BackendMethods.IsSymbolsEqual(_originalData, Data.Data.Data);
         if (notEqual)
         {
             var symbolSet = SymbolSetService.Current.Get(Data.SymbolSetId)!;
-            symbolSet.SetSymbol(Data.SymbolId, Data.Data.Data);
+            symbolSet.SetSymbol(Data.SymbolId, symbol.Data);
         }
 
         await CloseInteraction.Handle(Unit.Default);

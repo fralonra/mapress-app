@@ -3,37 +3,62 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LineSymbolViewModel">
 
-    <ItemsControl ItemTemplate="{StaticResource LineElementEdit}" ItemsSource="{Binding Elements}">
-        <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-                <StackPanel Spacing="4" />
-            </ItemsPanelTemplate>
-        </ItemsControl.ItemsPanel>
+    <StackPanel Spacing="4">
+        <SplitButton>
+            <StackPanel Orientation="Horizontal">
+                <materialIcons:MaterialIcon Kind="FormatText" />
+                <TextBlock Text="Label Style" />
+            </StackPanel>
+            <SplitButton.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                    <ContentControl Content="{Binding LabelViewModel}">
+                        <ContentControl.DataTemplates>
+                            <DataTemplate DataType="vm:LabelStyleViewModel">
+                                <v:LabelStylePanel />
+                            </DataTemplate>
+                        </ContentControl.DataTemplates>
+                    </ContentControl>
+                </Flyout>
+            </SplitButton.Flyout>
+        </SplitButton>
 
-        <ItemsControl.ItemTemplate>
-            <DataTemplate>
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <ContentControl
-                        Grid.Row="0"
-                        Content="{Binding}"
-                        ContentTemplate="{StaticResource LineElementEdit}" />
+        <ItemsControl ItemTemplate="{StaticResource LineElementEdit}" ItemsSource="{Binding Elements}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="4" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
 
-                    <StackPanel
-                        Grid.Column="1"
-                        Orientation="Horizontal"
-                        Spacing="4">
-                        <Button
-                            Command="{Binding $parent[ItemsControl].((vm:LineSymbolViewModel)DataContext).RemoveElementCommand}"
-                            CommandParameter="{Binding}"
-                            Content="{materialIcons:MaterialIconExt Kind=Delete}"
-                            ToolTip.Tip="Remove Element" />
-                    </StackPanel>
-                </Grid>
-            </DataTemplate>
-        </ItemsControl.ItemTemplate>
-    </ItemsControl>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border
+                            Grid.Column="0"
+                            Padding="8"
+                            Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}"
+                            BorderBrush="{DynamicResource SystemControlForegroundBaseHighBrush}"
+                            BorderThickness="{DynamicResource ListBoxBorderThemeThickness}">
+                            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource LineElementEdit}" />
+                        </Border>
+
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                            <Button
+                                Command="{Binding $parent[ItemsControl].((vm:LineSymbolViewModel)DataContext).RemoveElementCommand}"
+                                CommandParameter="{Binding}"
+                                Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                                ToolTip.Tip="Remove Element" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
 
 </UserControl>
