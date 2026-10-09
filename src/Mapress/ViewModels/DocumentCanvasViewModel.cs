@@ -382,7 +382,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         _redrawn = true;
     }
 
-    public byte[]? RenderDocument()
+    public Backend.VecRaw? RenderDocument()
     {
         if (!_redrawn && !_relayouted)
         {

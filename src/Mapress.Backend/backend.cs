@@ -6461,10 +6461,10 @@ static class _UniFFILib
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_snapshot();
-            if (checksum != 9483)
+            if (checksum != 19937)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_snapshot` checksum `9483`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_snapshot` checksum `19937`, library returned `{checksum}`"
                 );
             }
         }
@@ -8319,28 +8319,6 @@ class FfiConverterString : FfiConverter<string, RustBuffer>
         var bytes = System.Text.Encoding.UTF8.GetBytes(value);
         stream.WriteInt(bytes.Length);
         stream.WriteBytes(bytes);
-    }
-}
-
-class FfiConverterByteArray : FfiConverterRustBuffer<byte[]>
-{
-    public static FfiConverterByteArray INSTANCE = new FfiConverterByteArray();
-
-    public override byte[] Read(BigEndianStream stream)
-    {
-        var length = stream.ReadInt();
-        return stream.ReadBytes(length);
-    }
-
-    public override int AllocationSize(byte[] value)
-    {
-        return 4 + value.Length;
-    }
-
-    public override void Write(byte[] value, BigEndianStream stream)
-    {
-        stream.WriteInt(value.Length);
-        stream.WriteBytes(value);
     }
 }
 
@@ -12257,7 +12235,7 @@ public interface IRustBackend
     void RenderDocument();
     void Scale(double @scale);
     void SetPivot(double @x, double @y);
-    byte[]? Snapshot(Rect @viewport);
+    VecRaw? Snapshot(Rect @viewport);
     void Translate(double @x, double @y);
 }
 
@@ -12534,10 +12512,10 @@ public class RustBackend : IRustBackend, IDisposable
         );
     }
 
-    public byte[]? Snapshot(Rect @viewport)
+    public VecRaw? Snapshot(Rect @viewport)
     {
         return CallWithPointer(thisPtr =>
-            FfiConverterOptionalByteArray.INSTANCE.Lift(
+            FfiConverterOptionalTypeVecRaw.INSTANCE.Lift(
                 _UniffiHelpers.RustCall(
                     (ref UniffiRustCallStatus _status) =>
                         _UniFFILib.uniffi_backend_fn_method_rustbackend_snapshot(
@@ -15188,45 +15166,6 @@ class FfiConverterOptionalString : FfiConverterRustBuffer<string?>
     }
 }
 
-class FfiConverterOptionalByteArray : FfiConverterRustBuffer<byte[]?>
-{
-    public static FfiConverterOptionalByteArray INSTANCE = new FfiConverterOptionalByteArray();
-
-    public override byte[]? Read(BigEndianStream stream)
-    {
-        if (stream.ReadByte() == 0)
-        {
-            return null;
-        }
-        return FfiConverterByteArray.INSTANCE.Read(stream);
-    }
-
-    public override int AllocationSize(byte[]? value)
-    {
-        if (value == null)
-        {
-            return 1;
-        }
-        else
-        {
-            return 1 + FfiConverterByteArray.INSTANCE.AllocationSize((byte[])value);
-        }
-    }
-
-    public override void Write(byte[]? value, BigEndianStream stream)
-    {
-        if (value == null)
-        {
-            stream.WriteByte(0);
-        }
-        else
-        {
-            stream.WriteByte(1);
-            FfiConverterByteArray.INSTANCE.Write((byte[])value, stream);
-        }
-    }
-}
-
 class FfiConverterOptionalTypeLabel : FfiConverterRustBuffer<Label?>
 {
     public static FfiConverterOptionalTypeLabel INSTANCE = new FfiConverterOptionalTypeLabel();
@@ -15420,6 +15359,45 @@ class FfiConverterOptionalTypePoint : FfiConverterRustBuffer<Point?>
         {
             stream.WriteByte(1);
             FfiConverterTypePoint.INSTANCE.Write((Point)value, stream);
+        }
+    }
+}
+
+class FfiConverterOptionalTypeVecRaw : FfiConverterRustBuffer<VecRaw?>
+{
+    public static FfiConverterOptionalTypeVecRaw INSTANCE = new FfiConverterOptionalTypeVecRaw();
+
+    public override VecRaw? Read(BigEndianStream stream)
+    {
+        if (stream.ReadByte() == 0)
+        {
+            return null;
+        }
+        return FfiConverterTypeVecRaw.INSTANCE.Read(stream);
+    }
+
+    public override int AllocationSize(VecRaw? value)
+    {
+        if (value == null)
+        {
+            return 1;
+        }
+        else
+        {
+            return 1 + FfiConverterTypeVecRaw.INSTANCE.AllocationSize((VecRaw)value);
+        }
+    }
+
+    public override void Write(VecRaw? value, BigEndianStream stream)
+    {
+        if (value == null)
+        {
+            stream.WriteByte(0);
+        }
+        else
+        {
+            stream.WriteByte(1);
+            FfiConverterTypeVecRaw.INSTANCE.Write((VecRaw)value, stream);
         }
     }
 }

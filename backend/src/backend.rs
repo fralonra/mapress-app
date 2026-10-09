@@ -10,8 +10,8 @@ use mapress_core::{primitives, vector::mark::MarkId};
 use parking_lot::RwLock;
 
 use crate::{
-    document::Document, errors::Error, hit_test::HitTestResult, primitive::Rect, project::Project,
-    resources::Resources,
+    VecRaw, document::Document, errors::Error, hit_test::HitTestResult, primitive::Rect,
+    project::Project, resources::Resources,
 };
 
 #[derive(uniffi::Object)]
@@ -111,8 +111,13 @@ impl RustBackend {
         self.inner.read().backend().set_pivot(x, y);
     }
 
-    fn snapshot(&self, viewport: Rect) -> Option<Vec<u8>> {
-        self.inner.read().backend().snapshot(Some(viewport.into()))
+    fn snapshot(&self, viewport: Rect) -> Option<VecRaw> {
+        let buffer = self.inner.read().backend().snapshot(Some(viewport.into()));
+
+        buffer.map(|data| VecRaw {
+            addr: data.as_ptr() as u64,
+            len: data.len() as u64,
+        })
     }
 
     fn translate(&self, x: f64, y: f64) {

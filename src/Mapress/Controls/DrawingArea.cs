@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -7,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using Mapress.Common;
 using Mapress.Tool;
 
 namespace Mapress.Controls;
@@ -268,7 +268,7 @@ public sealed class DrawingArea : Control
         _bboxes = bboxes;
     }
 
-    public void UpdateDocument(byte[] rgbaData, Rect bounds)
+    public void UpdateDocument(Backend.VecRaw raw, Rect bounds)
     {
         _documentBounds = bounds;
 
@@ -286,7 +286,15 @@ public sealed class DrawingArea : Control
         }
 
         using var lockedBitmap = _bitmap.Lock();
-        Marshal.Copy(rgbaData, 0, lockedBitmap.Address, rgbaData.Length);
+
+        var buffer = Utils.GenerateSpan<byte>(raw);
+        unsafe
+        {
+            buffer.CopyTo(new Span<byte>(
+                lockedBitmap.Address.ToPointer(),
+                height * lockedBitmap.RowBytes)
+            );
+        }
     }
 
     public void UpdateHighlightNodes(Point[]? nodes)

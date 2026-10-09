@@ -23,16 +23,16 @@ public sealed class BackendService(ushort width, ushort height)
         _resources.AddSymbolSet(symbolSet.Data);
     }
 
-    public byte[] Data(Rect viewport)
+    public VecRaw? Data(Rect viewport)
     {
-        var bytes = _backend.Snapshot(viewport)!;
-        if (bytes is null)
+        var raw = _backend.Snapshot(viewport)!;
+        if (raw is null)
         {
             Serilog.Log.Warning("Failed to get snapshot");
-            return [];
+            return null;
         }
 
-        return bytes;
+        return raw;
     }
 
     public Rect GetBoundingBox(ulong markId)
