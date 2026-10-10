@@ -80,31 +80,29 @@ public sealed class LineAction(string label) : ActionBase(label)
         _mark = null;
     }
 
-    public bool AppendPoint(Avalonia.Point position)
+    public void AppendPoint(Avalonia.Point position)
     {
         // We need to know the actual node count
         // before setting insertion index
         SetOriginalIfNeeded();
 
-        return InsertPoint(_path.Count, position);
+        InsertPoint(_path.Count, position);
     }
 
-    public bool InsertPoint(int index, Avalonia.Point position)
+    public void InsertPoint(int index, Avalonia.Point position)
     {
         SetOriginalIfNeeded();
 
         var point = new Point(position.X, position.Y);
         _path.Insert(index, point);
-
-        return true;
     }
 
-    public bool PrependPoint(Avalonia.Point position)
+    public void PrependPoint(Avalonia.Point position)
     {
-        return InsertPoint(0, position);
+        InsertPoint(0, position);
     }
 
-    public bool RemovePoint(int index)
+    public void RemovePoint(int index)
     {
         SetOriginalIfNeeded();
 
@@ -118,8 +116,6 @@ public sealed class LineAction(string label) : ActionBase(label)
         {
             _path.Add(_path.First());
         }
-
-        return true;
     }
 
     private void SetOriginalIfNeeded()

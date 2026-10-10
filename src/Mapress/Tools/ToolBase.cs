@@ -36,10 +36,7 @@ public abstract partial class ToolBase(
     [Reactive] private bool _isActivated;
     [Reactive] public bool _isVisible;
 
-    public virtual bool OnActivated()
-    {
-        return false;
-    }
+    public virtual void OnActivated() { }
 
     public virtual void OnDeactivated() { }
 
@@ -47,11 +44,11 @@ public abstract partial class ToolBase(
 
     public virtual void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data) { }
 
-    public virtual bool OnMotion(Point position, ToolData data) { return false; }
+    public virtual void OnMotion(Point position, ToolData data) { }
 
-    public virtual bool OnPointerDown(Point position, ToolData data) { return false; }
+    public virtual void OnPointerDown(Point position, ToolData data) { }
 
     public virtual void OnPointerEnter(Point position, ToolData data) { }
 
-    public virtual bool OnPointerUp(Point position, ToolData data) { return false; }
+    public virtual void OnPointerUp(Point position, ToolData data) { }
 }

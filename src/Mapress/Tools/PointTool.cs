@@ -20,17 +20,12 @@ public sealed class PointTool : SymbolToolBase
     {
     }
 
-    public override bool OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(Point position, ToolData data)
     {
         var documentId = WorkspaceService.Current.CurrentDocumentId;
-        if (documentId is null)
+        if (documentId is null || data.Vector is null)
         {
-            return false;
-        }
-
-        if (data.Vector is null)
-        {
-            return false;
+            return;
         }
 
         var action = new PointAction("Add point")
@@ -43,7 +38,6 @@ public sealed class PointTool : SymbolToolBase
         };
 
         ActionService.Current?.ExecuteCommand(action);
-
-        return true;
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
     }
 }

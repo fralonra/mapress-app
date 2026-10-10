@@ -51,13 +51,11 @@ public sealed partial class BulldozerTool : BrushToolBase<BulldozerAction>
         _computePixelCount += 1;
     }
 
-    public override bool OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(Point position, ToolData data)
     {
         base.OnPointerUp(position, data);
 
         _sum = 0;
         _computePixelCount = 0;
-
-        return false;
     }
 }

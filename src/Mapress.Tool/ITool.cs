@@ -8,10 +8,10 @@ public interface ITool<T>
     string Name { get; }
     string ToolTip { get; }
 
-    bool OnActivated();
+    void OnActivated();
     void OnKeyDown(Key key, KeyModifiers modifiers, T data);
     void OnKeyUp(Key key, KeyModifiers modifiers, T data);
-    bool OnMotion(Point position, T data);
-    bool OnPointerDown(Point position, T data);
-    bool OnPointerUp(Point position, T data);
+    void OnMotion(Point position, T data);
+    void OnPointerDown(Point position, T data);
+    void OnPointerUp(Point position, T data);
 }

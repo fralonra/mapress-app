@@ -65,27 +65,26 @@ public abstract partial class BrushToolBase<T>(
         }
     }
 
-    public override bool OnMotion(Point position, ToolData data)
+    public override void OnMotion(Point position, ToolData data)
     {
         if (_raw is null || data.Raster is null)
         {
-            return false;
+            return;
         }
 
         var buffer = Utils.GenerateSpan<double>(_raw);
-        var redrawn = Apply(position, data.Raster, buffer);
+        Apply(position, data.Raster, buffer);
 
         _lastMousePosition = position;
-        return redrawn;
     }
 
-    public override bool OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(Point position, ToolData data)
     {
         _raw = data.Raster?.TryRasterRaw();
         _lastMousePosition = position;
         if (_raw is null || data.Raster is null)
         {
-            return false;
+            return;
         }
 
         var document = DocumentService.Current.Get(data.Raster.DocumentId)!;
@@ -95,27 +94,26 @@ public abstract partial class BrushToolBase<T>(
         _action = NewAction(_raw);
 
         var buffer = Utils.GenerateSpan<double>(_raw);
-        return Apply(position, data.Raster, buffer);
+        Apply(position, data.Raster, buffer);
     }
 
-    public override bool OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(Point position, ToolData data)
     {
         _raw = null;
         _lastMousePosition = null;
         _visitedPoints.Clear();
 
         _action = null;
-
-        return false;
     }
 
-    private bool Apply(Point position, RasterLayerModel data, Span<double> buffer)
+    private void Apply(Point position, RasterLayerModel data, Span<double> buffer)
     {
-        var modified = false;
         if (_action is null || _lastMousePosition is null)
         {
-            return modified;
+            return;
         }
+
+        var modified = false;
 
         var lastPosition = _lastMousePosition.Value;
         var halfSize = Size * 0.5;

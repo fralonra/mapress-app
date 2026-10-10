@@ -38,18 +38,13 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         DisplayLineSegments = true;
     }
 
-    public override bool OnActivated()
+    public override void OnActivated()
     {
-        var workspace = WorkspaceService.Current;
-        var documentId = workspace.CurrentDocumentId;
-        if (documentId is null)
+        if (WorkspaceService.Current.CurrentDocumentId is Guid id)
         {
-            return false;
+            var selectedMarks = DocumentService.Current.Get(id)!.SelectedMarks;
+            SetMarks(id, [.. selectedMarks]);
         }
-
-        var selectedMarks = DocumentService.Current.Get((Guid)documentId)!.SelectedMarks;
-        SetMarks((Guid)documentId, [.. selectedMarks]);
-        return false;
     }
 
     public override void OnDeactivated()
@@ -83,10 +78,8 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         }
     }
 
-    public override bool OnMotion(Point position, ToolData data)
+    public override void OnMotion(Point position, ToolData data)
     {
-        var modified = false;
-
         if (MarkId is ulong markId)
         {
             var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
@@ -116,7 +109,7 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 
                 if (prevHighlightNode != line.HighlightNode)
                 {
-                    modified = true;
+                    ChoreographyService.MarkStaleHighlightNodesCurrent();
                 }
             }
         }
@@ -127,30 +120,22 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
             {
                 var line = new AuxiliaryLine([point, position]);
                 CanvasService.Current.SetToolAuxiliaries([line]);
-                modified = true;
             }
         }
         else if (!_isCtrlPressed)
         {
-            return Apply(position);
+            Apply(position);
         }
-
-        return modified;
     }
 
-    public override bool OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(Point position, ToolData data)
     {
         _isPointerPressed = true;
 
         var documentId = WorkspaceService.Current.CurrentDocumentId;
-        if (documentId is null)
+        if (documentId is null || data.Vector is null)
         {
-            return false;
-        }
-
-        if (data.Vector is null)
-        {
-            return false;
+            return;
         }
 
         var pendingStraightLine = _isCtrlPressed && _straightLineStartPoint is not null;
@@ -220,17 +205,13 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 
         if (pendingStraightLine)
         {
-            return Apply(position);
+            Apply(position);
         }
-
-        return false;
     }
 
-    public override bool OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(Point position, ToolData data)
     {
         _isPointerPressed = false;
-
-        return false;
     }
 
     public void SetMarks(Guid documentId, ulong[]? marks)
@@ -279,51 +260,48 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         MarkId = null;
     }
 
-    private bool Apply(Point position)
+    private void Apply(Point position)
     {
-        var modified = false;
         if (_action is null)
         {
-            return modified;
+            return;
         }
 
         if (_isPrependMode)
         {
-            modified = _action.PrependPoint(position);
+            _action.PrependPoint(position);
         }
         else
         {
-            modified = _action.AppendPoint(position);
+            _action.AppendPoint(position);
         }
 
-        if (modified)
+        ActionService.Current?.ExecuteCommand(_action);
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
+
+        MarkId ??= _action.MarkId;
+
+        if (_isCtrlPressed)
         {
-            ActionService.Current?.ExecuteCommand(_action);
-
-            MarkId ??= _action.MarkId;
-
-            if (_isCtrlPressed)
-            {
-                _straightLineStartPoint = position;
-            }
-            else
-            {
-                _straightLineStartPoint = null;
-            }
-
-
-            if (_isPrependMode)
-            {
-                _startPoint = position;
-                _endPoint ??= position;
-            }
-            else
-            {
-                _startPoint ??= position;
-                _endPoint = position;
-            }
+            _straightLineStartPoint = position;
+        }
+        else
+        {
+            _straightLineStartPoint = null;
         }
 
-        return modified;
+
+        if (_isPrependMode)
+        {
+            _startPoint = position;
+            _endPoint ??= position;
+        }
+        else
+        {
+            _startPoint ??= position;
+            _endPoint = position;
+        }
     }
 }

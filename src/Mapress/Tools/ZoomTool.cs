@@ -69,11 +69,11 @@ public sealed partial class ZoomTool : ToolWithChangingCursorBase
         }
     }
 
-    public override bool OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(Point position, ToolData data)
     {
         if (data.Canvas is null)
         {
-            return false;
+            return;
         }
 
         if (Mode == ZoomMode.In)
@@ -86,8 +86,6 @@ public sealed partial class ZoomTool : ToolWithChangingCursorBase
         }
         // TODO
         // CanvasService.TranslateTo(data.Canvas, Vector.Zero);
-
-        return false;
     }
 
     private void SwitchMode()

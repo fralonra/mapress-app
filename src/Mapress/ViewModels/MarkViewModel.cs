@@ -180,6 +180,7 @@ public sealed partial class BlockMarkViewModel(BlockMarkModel data) : MarkViewMo
 
             MarkService.Current.DeselectAllNodes(documentId, Id);
             ActionService.Current?.ExecuteCommand(command);
+            ChoreographyService.MarkStaleLineSegments(documentId);
         }
     }
 }
@@ -209,14 +210,16 @@ public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewMode
                 return;
             }
 
+            var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
             var command = new ModifyLineAction("Simplify line")
             {
-                DocumentId = (Guid)WorkspaceService.Current.CurrentDocumentId!,
+                DocumentId = documentId,
                 MarkId = Id
             };
             command.SetPath([.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
 
             ActionService.Current?.ExecuteCommand(command);
+            ChoreographyService.MarkStaleLineSegments(documentId);
         }
     }
 }

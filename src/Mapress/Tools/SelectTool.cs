@@ -76,14 +76,12 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         _isCtrlPressed = !(key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl));
     }
 
-    public override bool OnMotion(Point position, ToolData data)
+    public override void OnMotion(Point position, ToolData data)
     {
-        var modified = false;
-
         var documentId = WorkspaceService.Current.CurrentDocumentId;
         if (documentId is null)
         {
-            return modified;
+            return;
         }
 
         if (_isDragging)
@@ -108,9 +106,9 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
                         position.X - lastPosition.X,
                         position.Y - lastPosition.Y
                     );
-                    modified = true;
 
                     ActionService.Current?.ExecuteCommand(_action);
+                    ChoreographyService.MarkStaleBoundingBoxesCurrent();
                 }
             }
             else if (_draggingStartPosition is Point startPosition)
@@ -123,8 +121,6 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
                 );
                 var rect = new AuxiliaryRect(new(topLeft, bottomRight));
                 CanvasService.Current.SetToolAuxiliaries([rect]);
-
-                modified = true;
             }
 
             _lastMousePosition = position;
@@ -133,11 +129,9 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         {
             HoveredId = HitTestService.HitTestMark((Guid)documentId, position);
         }
-
-        return modified;
     }
 
-    public override bool OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(Point position, ToolData data)
     {
         _isDragging = true;
 
@@ -155,26 +149,26 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
                 {
                     selectedMarks.Add(markId);
                 }
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
             }
             else if (!_selectedMarks.Contains(markId))
             {
                 DocumentService.Current.DeselecAllMarks(documentId);
                 DocumentService.Current.SelectMark(documentId, markId);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
             }
         }
         else if (!_isCtrlPressed)
         {
             DocumentService.Current.DeselecAllMarks(documentId);
+            ChoreographyService.MarkStaleBoundingBoxesCurrent();
         }
 
         HoveredId = id;
-
-        return true;
     }
 
-    public override bool OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(Point position, ToolData data)
     {
-        var modified = false;
         if (!_isCtrlPressed && _action is null && _draggingStartPosition is Point startPosition)
         {
             if (Math.Abs(startPosition.X - position.X) > 1 &&
@@ -192,7 +186,6 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
                 );
 
                 DocumentService.Current.DeselecAllMarks(documentId);
-
                 if (result is not null)
                 {
                     foreach (var markId in result)
@@ -200,6 +193,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
                         DocumentService.Current.SelectMark(documentId, markId);
                     }
                 }
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
 
                 CanvasService.Current.SetToolAuxiliaries(null);
             }
@@ -213,8 +207,6 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         HoveredId = null;
 
         _action = null;
-
-        return modified;
     }
 
     public void SetMarks(Guid Document, ulong[]? marks)

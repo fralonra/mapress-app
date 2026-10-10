@@ -98,10 +98,6 @@ public sealed class ActionService : NotifyPropChanged
 
     private static void PostAction()
     {
-        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId)!;
-        viewModel.MarkDirty();
-
-        CanvasService.Current.RequestRedraw();
+        ChoreographyService.MarkDirtyCurrent();
     }
 }

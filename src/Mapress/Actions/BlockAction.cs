@@ -144,21 +144,21 @@ public sealed class BlockAction(string label) : ActionBase(label)
         _mark = null;
     }
 
-    public bool AppendPoint(Avalonia.Point position)
+    public void AppendPoint(Avalonia.Point position)
     {
-        return InsertPoint(_pendingExterior?.Count ?? 0, position);
+        InsertPoint(_pendingExterior?.Count ?? 0, position);
     }
 
-    public bool AppendInteriorPoint(ulong interiorIndex, Avalonia.Point position)
+    public void AppendInteriorPoint(ulong interiorIndex, Avalonia.Point position)
     {
-        return InsertInteriorPoint(
-            interiorIndex,
-            _pendingInterirors.GetValueOrDefault(interiorIndex)?.Count ?? 0,
-            position
-        );
+        InsertInteriorPoint(
+           interiorIndex,
+           _pendingInterirors.GetValueOrDefault(interiorIndex)?.Count ?? 0,
+           position
+       );
     }
 
-    public bool InsertPoint(int index, Avalonia.Point position)
+    public void InsertPoint(int index, Avalonia.Point position)
     {
         SetOriginalExteriorIfNeeded();
 
@@ -166,18 +166,14 @@ public sealed class BlockAction(string label) : ActionBase(label)
         var point = new Point(position.X, position.Y);
         _pendingExterior ??= [];
         _pendingExterior.Insert(index, point);
-
-        return true;
     }
 
-    public bool InsertInteriorPoint(ulong interiorIndex, int index, Avalonia.Point position)
+    public void InsertInteriorPoint(ulong interiorIndex, int index, Avalonia.Point position)
     {
         SetOriginalInteriorIfNeeded(interiorIndex);
 
         var point = new Point(position.X, position.Y);
         _pendingInterirors[interiorIndex].Insert(index, point);
-
-        return true;
     }
 
     public bool RemovePoint(int index)

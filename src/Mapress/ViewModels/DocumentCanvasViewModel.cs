@@ -357,16 +357,15 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
     }
 
-    public bool HandlePaperPointerDown(Point position)
+    public void HandlePaperPointerDown(Point position)
     {
         if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
-            return tool.OnPointerDown(position, BatchToolData(tool));
+            tool.OnPointerDown(position, BatchToolData(tool));
         }
-        return false;
     }
 
-    public bool HandlePaperPointerMove(Point position)
+    public void HandlePaperPointerMove(Point position)
     {
         if (_canvas.IsPointInsidePaper(position))
         {
@@ -379,18 +378,16 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
-            return tool.OnMotion(position, BatchToolData(tool));
+            tool.OnMotion(position, BatchToolData(tool));
         }
-        return false;
     }
 
-    public bool HandlePaperPointerUp(Point position)
+    public void HandlePaperPointerUp(Point position)
     {
         if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
-            return tool.OnPointerUp(position, BatchToolData(tool));
+            tool.OnPointerUp(position, BatchToolData(tool));
         }
-        return false;
     }
 
     public void HandlePointerEntered(Point position)

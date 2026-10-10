@@ -66,18 +66,14 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             });
     }
 
-    public override bool OnActivated()
+    public override void OnActivated()
     {
-        var workspace = WorkspaceService.Current;
-        var documentId = workspace.CurrentDocumentId;
-        if (documentId is null)
+        if (WorkspaceService.Current.CurrentDocumentId is Guid id)
         {
-            return false;
+            var selectedMarks = DocumentService.Current.Get(id)!.SelectedMarks;
+            SetMarks(id, [.. selectedMarks]);
+            ChoreographyService.MarkStaleBoundingBoxes(id);
         }
-
-        var selectedMarks = DocumentService.Current.Get((Guid)documentId)!.SelectedMarks;
-        SetMarks((Guid)documentId, [.. selectedMarks]);
-        return false;
     }
 
     public override void OnDeactivated()
@@ -108,11 +104,11 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         }
     }
 
-    public override bool OnMotion(Point position, ToolData data)
+    public override void OnMotion(Point position, ToolData data)
     {
         if (_action is null)
         {
-            return false;
+            return;
         }
 
         if (_startPoint is Point sp && _auxiliaryPath.Count > 2)
@@ -129,7 +125,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
                 highlightNodes.Add(sp);
                 if (!alreadyContained)
                 {
-                    CanvasService.Current.RequestRedraw();
+                    ChoreographyService.MarkStaleHighlightNodesCurrent();
                 }
             }
             else
@@ -137,14 +133,14 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
                 highlightNodes.Clear();
                 if (alreadyContained)
                 {
-                    CanvasService.Current.RequestRedraw();
+                    ChoreographyService.MarkStaleHighlightNodesCurrent();
                 }
             }
         }
 
         if (!_isCtrlPressed && _isPointerPressed)
         {
-            return Draft(position);
+            Draft(position);
         }
 
         if (_isCtrlPressed && _straightBlockStartPoint is Point point)
@@ -154,25 +150,18 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
                 _auxiliaryPath.RemoveAt(_auxiliaryPath.Count - 1);
             }
             _auxiliaryPath.Add(position);
-            return true;
+            ChoreographyService.RequestRedrawCurrent();
         }
-
-        return false;
     }
 
-    public override bool OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(Point position, ToolData data)
     {
         _isPointerPressed = true;
 
         var documentId = WorkspaceService.Current.CurrentDocumentId;
-        if (documentId is null)
+        if (documentId is null || data.Vector is null)
         {
-            return false;
-        }
-
-        if (data.Vector is null)
-        {
-            return false;
+            return;
         }
 
         var pendingStraightBlock = _isCtrlPressed && _straightBlockStartPoint is not null;
@@ -231,33 +220,31 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
                     handleSize, handleSize
                 ).Contains(position))
             {
-                return Apply();
+                Apply();
             }
         }
 
         if (pendingStraightBlock)
         {
-            return Draft(position);
+            Draft(position);
         }
-
-        return false;
     }
 
-    public override bool OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(Point position, ToolData data)
     {
         _isPointerPressed = false;
 
         if (_action is null)
         {
-            return false;
+            return;
         }
 
         if (!_isCtrlPressed && _auxiliaryPath.Count > 2)
         {
-            return Apply();
+            Apply();
         }
 
-        return Draft(position);
+        Draft(position);
     }
 
     public void SetMarks(Guid documentId, ulong[]? marks)
@@ -289,57 +276,61 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         MarkId = null;
     }
 
-    private bool Apply()
+    private void Apply()
     {
-        if (_action is null || ActionService.Current is not ActionService service)
+        if (_action is null)
         {
-            return false;
+            return;
         }
 
-        service.ExecuteCommand(_action);
+        ActionService.Current?.ExecuteCommand(_action);
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
 
         _action = null;
         _startPoint = null;
 
         _interiorIndex = null;
 
-        _auxiliaryPath.Clear();
-        CanvasService.Current.HighlightNodes.Clear();
-
-        return true;
+        if (_auxiliaryPath.Count > 0)
+        {
+            _auxiliaryPath.Clear();
+        }
+        if (CanvasService.Current.HighlightNodes.Count > 0)
+        {
+            CanvasService.Current.HighlightNodes.Clear();
+            ChoreographyService.MarkStaleHighlightNodesCurrent();
+        }
     }
 
-    private bool Draft(Point position)
+    private void Draft(Point position)
     {
-        var modified = false;
         if (_action is null)
         {
-            return modified;
+            return;
         }
 
         if (IsInteriorMode)
         {
-            modified = _action.AppendInteriorPoint((ulong)_interiorIndex!, position);
+            _action.AppendInteriorPoint((ulong)_interiorIndex!, position);
         }
         else
         {
-            modified = _action.AppendPoint(position);
+            _action.AppendPoint(position);
         }
 
-        if (modified)
+        if (_isCtrlPressed)
         {
-            if (_isCtrlPressed)
-            {
-                _straightBlockStartPoint = position;
-            }
-            else
-            {
-                _straightBlockStartPoint = null;
-            }
-
-            _auxiliaryPath.Add(position);
+            _straightBlockStartPoint = position;
+        }
+        else
+        {
+            _straightBlockStartPoint = null;
         }
 
-        return modified;
+        _auxiliaryPath.Add(position);
+
+        ChoreographyService.MarkDirtyCurrent();
     }
 }

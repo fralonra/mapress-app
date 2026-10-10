@@ -202,9 +202,6 @@ public partial class ToolBoxViewModel : ViewModelBase
 
         _data.Tool = tool;
         tool.IsActivated = true;
-        if (tool.OnActivated())
-        {
-            CanvasService.Current.RequestRedraw();
-        }
+        tool.OnActivated();
     }
 }

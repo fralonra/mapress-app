@@ -23,18 +23,13 @@ public sealed partial class LabelTool : SymbolToolBase
     {
     }
 
-    public override bool OnPointerDown(Avalonia.Point position, ToolData data)
+    public override void OnPointerDown(Avalonia.Point position, ToolData data)
     {
         var workspace = WorkspaceService.Current;
         var documentId = workspace.CurrentDocumentId;
-        if (documentId is null)
+        if (documentId is null || data.Vector is null)
         {
-            return false;
-        }
-
-        if (data.Vector is null)
-        {
-            return false;
+            return;
         }
 
         var action = new LabelAction("Add label mark")
@@ -47,7 +42,6 @@ public sealed partial class LabelTool : SymbolToolBase
         };
 
         ActionService.Current?.ExecuteCommand(action);
-
-        return true;
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
     }
 }

@@ -29,12 +29,12 @@ public sealed partial class InspectTool : ToolBase
     {
     }
 
-    public override bool OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(Point position, ToolData data)
     {
         _raw = data.Raster?.TryRasterRaw();
         if (_raw is null || data.Raster is null)
         {
-            return false;
+            return;
         }
 
         var document = DocumentService.Current.Get(data.Raster.DocumentId)!;
@@ -43,8 +43,6 @@ public sealed partial class InspectTool : ToolBase
 
         var buffer = Utils.GenerateSpan<double>(_raw);
         Inspect(position, data.Raster, buffer);
-
-        return false;
     }
 
     public void Inspect(Point position, RasterLayerModel data, Span<double> buffer)

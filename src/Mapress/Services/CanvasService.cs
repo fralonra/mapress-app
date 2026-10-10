@@ -23,18 +23,6 @@ public sealed class CanvasService : NotifyPropChanged
             }
         }
     }
-    public bool RedrawFlag
-    {
-        get;
-        private set
-        {
-            if (field != value)
-            {
-                field = value;
-                OnPropChanged();
-            }
-        }
-    }
     public AuxiliaryPrimitive[]? ToolAuxiliaries
     {
         get;
@@ -57,14 +45,10 @@ public sealed class CanvasService : NotifyPropChanged
         CursorFlag = !CursorFlag;
     }
 
-    public void RequestRedraw()
-    {
-        RedrawFlag = !RedrawFlag;
-    }
-
     public void SetToolAuxiliaries(AuxiliaryPrimitive[]? auxiliaries)
     {
         ToolAuxiliaries = auxiliaries;
+        ChoreographyService.RequestRedrawCurrent();
     }
 
     public static Rect ProcessedPaper(CanvasModel canvas)

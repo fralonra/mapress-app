@@ -13,6 +13,8 @@ namespace Mapress.Views;
 
 public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewModel>
 {
+    private IDisposable? _redrawPipeline;
+
     private Guid? _documentId;
 
     public DocumentCanvas()
@@ -33,23 +35,21 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         var projectPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentProjectId)
             .Subscribe(SetProject);
-        var redrawPipeline = CanvasService.Current
-            .WhenAnyValue(x => x.RedrawFlag)
-            .Sample(TimeSpan.FromMilliseconds(16))
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(_ => Redraw());
         var toolAuxiliariesPipeline = CanvasService.Current
             .WhenAnyValue(x => x.ToolAuxiliaries)
             .Subscribe(value =>
             {
                 DrawingArea.UpdateToolAuxiliaries(value);
-                CanvasService.Current.RequestRedraw();
+                if (_documentId is Guid id)
+                {
+                    ChoreographyService.RequestRedraw(id);
+                }
             });
         this.WhenActivated(d =>
         {
+            _redrawPipeline?.DisposeWith(d);
             documentPipeline.DisposeWith(d);
             projectPipeline.DisposeWith(d);
-            redrawPipeline.DisposeWith(d);
             toolAuxiliariesPipeline.DisposeWith(d);
         });
     }
@@ -115,26 +115,17 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
     private void OnDrawingAreaPaperPointerDown(object? sender, PaperPointerEventArgs e)
     {
-        if (ViewModel?.HandlePaperPointerDown(e.Position) ?? false)
-        {
-            CanvasService.Current.RequestRedraw();
-        }
+        ViewModel?.HandlePaperPointerDown(e.Position);
     }
 
     private void OnDrawingAreaPaperPointerMove(object? sender, PaperPointerEventArgs e)
     {
-        if (ViewModel?.HandlePaperPointerMove(e.Position) ?? false)
-        {
-            CanvasService.Current.RequestRedraw();
-        }
+        ViewModel?.HandlePaperPointerMove(e.Position);
     }
 
     private void OnDrawingAreaPaperPointerUp(object? sender, PaperPointerEventArgs e)
     {
-        if (ViewModel?.HandlePaperPointerUp(e.Position) ?? false)
-        {
-            CanvasService.Current.RequestRedraw();
-        }
+        ViewModel?.HandlePaperPointerUp(e.Position);
     }
 
     private void OnDrawingAreaPointerEntered(object? sender, PointerEventArgs e)
@@ -184,9 +175,15 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             }
             _documentId = documentId;
 
+            _redrawPipeline?.Dispose();
             ViewModel?.Dispose();
 
             ViewModel = WorkspaceService.Current.GetDocumentViewModel(id);
+            _redrawPipeline = ViewModel.WhenAnyValue(x => x.RedrawFlag)
+                .Throttle(TimeSpan.Zero)
+                .ObserveOn(RxApp.MainThreadScheduler)
+                .Subscribe(_ => Redraw());
+
             SetViewport();
         }
         else { }

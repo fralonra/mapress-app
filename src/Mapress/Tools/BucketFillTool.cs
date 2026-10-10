@@ -26,14 +26,15 @@ public sealed partial class BucketFillTool : ToolBase
     {
     }
 
-    public override bool OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(Point position, ToolData data)
     {
-        var modified = false;
         var raw = data.Raster?.TryRasterRaw();
         if (raw is null || data.Raster is null)
         {
-            return modified;
+            return;
         }
+
+        var modified = false;
 
         var action = new BucketFillAction("Brush")
         {
@@ -98,8 +99,6 @@ public sealed partial class BucketFillTool : ToolBase
         {
             ActionService.Current?.ExecuteCommand(action);
         }
-
-        return modified;
     }
 }
 

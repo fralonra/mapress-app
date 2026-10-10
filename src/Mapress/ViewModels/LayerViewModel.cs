@@ -59,7 +59,7 @@ public abstract partial class LayerViewModel : ViewModelBase
             .Subscribe(value =>
             {
                 _data.Visible = value;
-                CanvasService.Current.RequestRedraw();
+                ChoreographyService.MarkDirty(DocumentId);
             });
         this.WhenAnyValue(x => x.Locked)
             .Subscribe(value =>
@@ -71,7 +71,7 @@ public abstract partial class LayerViewModel : ViewModelBase
             .Subscribe(value =>
             {
                 _data.Opacity = value;
-                CanvasService.Current.RequestRedraw();
+                ChoreographyService.MarkDirty(DocumentId);
             });
 
         var namePipeline = _data
@@ -135,7 +135,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
                 if (_data is RasterLayerModel data && value is not null)
                 {
                     data.TrySetPalette(PaletteService.Current.Get(value.Id)!.Data);
-                    CanvasService.Current.RequestRedraw();
+                    ChoreographyService.MarkDirty(DocumentId);
                 }
             });
     }
@@ -158,7 +158,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
             SelectedMarks
                 .ToObservableChangeSet()
                 .ToCollection()
-                .ObserveOn(RxApp.MainThreadScheduler)
+                // .ObserveOn(RxApp.MainThreadScheduler)
                 .Subscribe(value =>
                 {
                     if (!_syncService)
@@ -174,7 +174,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                         DocumentService.Current.SelectMark(documentId, mark.Id);
                     }
 
-                    CanvasService.Current.RequestRedraw();
+                    ChoreographyService.MarkStaleBoundingBoxes(documentId);
 
                     _syncViewModel = true;
                 });
