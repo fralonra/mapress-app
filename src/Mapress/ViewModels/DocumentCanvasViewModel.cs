@@ -20,14 +20,23 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private readonly CanvasModel _canvas = new();
     private readonly DocumentModel _data;
 
+    private Rect[]? _boundingBoxes;
+    private Point[]? _highlightNodes;
+    private Point[][]? _lineSegments;
+
     private bool _syncModel = true;
     private bool _syncUI = false;
 
     private bool _backendLocked = false;
-    private bool _redrawn = true;
-    private bool _relayouted = true;
+    private bool _needRedraw = false;
+    private bool _needRelayout = false;
+    private bool _needUpdateBoundingBoxes = false;
+    private bool _needUpdateHighlightNodes = false;
+    private bool _needUpdateLineSegments = false;
 
     public Guid Id { get; }
+
+    [Reactive] private bool _redrawFlag;
 
     [Reactive] private Size _canvasSize;
     [Reactive] private Rect _viewport;
@@ -120,7 +129,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             )
             .Subscribe(_ =>
             {
-                _relayouted = true;
+                _needRelayout = true;
 
                 AdjustCanvas();
                 CalcScrollBarProps();
@@ -132,7 +141,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 x => x.Translate,
                 x => x.GridVisible
             )
-            .Subscribe(_ => CanvasService.Current.RequestRedraw());
+            .Subscribe(_ => RequestRedraw());
 
         _canvas.WhenAnyValue(x => x.Cursor)
             .Subscribe(value => Cursor = value);
@@ -207,27 +216,42 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public Rect[]? GetBoundingBoxes()
     {
-        if (_data.SelectedMarks.Count == 0)
+        if (!_needUpdateBoundingBoxes)
         {
-            return null;
+            return _boundingBoxes;
         }
 
-        var bboxes = _data.SelectedMarks
-            .Select(value =>
-            {
-                var bounds = _backend.GetBoundingBox(value);
-                return new Rect(
-                    bounds.X,
-                    bounds.Y,
-                    bounds.Width,
-                    bounds.Height
-                );
-            });
-        return [.. bboxes];
+        if (_data.SelectedMarks.Count == 0)
+        {
+            _boundingBoxes = null;
+        }
+        else
+        {
+            var bboxes = _data.SelectedMarks
+                .Select(value =>
+                {
+                    var bounds = _backend.GetBoundingBox(value);
+                    return new Rect(
+                        bounds.X,
+                        bounds.Y,
+                        bounds.Width,
+                        bounds.Height
+                    );
+                });
+            _boundingBoxes = [.. bboxes];
+        }
+
+        _needUpdateBoundingBoxes = false;
+        return _boundingBoxes;
     }
 
     public Point[]? GetHighlightNodes()
     {
+        if (!_needUpdateHighlightNodes)
+        {
+            return _highlightNodes;
+        }
+
         List<Point> nodes = [];
 
         foreach (var markId in _data.SelectedMarks)
@@ -265,43 +289,56 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         nodes.AddRange(CanvasService.Current.HighlightNodes);
 
-        return nodes.Count != 0 ? [.. nodes] : null;
+        _highlightNodes = nodes.Count != 0 ? [.. nodes] : null;
+
+        _needUpdateHighlightNodes = false;
+        return _highlightNodes;
     }
 
     public Point[][]? GetLineSegments()
     {
+        if (!_needUpdateLineSegments)
+        {
+            return _lineSegments;
+        }
+
         if (_data.SelectedMarks.Count == 0 ||
             ToolService.Current.Tool is null ||
             !ToolService.Current.Tool.DisplayLineSegments)
         {
-            return null;
+            _lineSegments = null;
         }
-
-        List<Point[]> segments = [];
-
-        var marks = _data.SelectedMarks
-            .Select(value => MarkService.Current.Get(Id, value))
-            .Where(x => x is BlockMarkModel || x is LineMarkModel);
-        foreach (var mark in marks)
+        else
         {
-            if (mark is BlockMarkModel block)
-            {
-                var interiors = block.Interiors
-                    .Select(value => value.Select(value => new Point(value.X, value.Y)));
-                foreach (var interior in interiors)
-                {
-                    segments.Add([.. interior]);
-                }
+            List<Point[]> segments = [];
 
-                segments.Add([.. block.Exterior.Select(value => new Point(value.X, value.Y))]);
-            }
-            else if (mark is LineMarkModel line)
+            var marks = _data.SelectedMarks
+                .Select(value => MarkService.Current.Get(Id, value))
+                .Where(x => x is BlockMarkModel || x is LineMarkModel);
+            foreach (var mark in marks)
             {
-                segments.Add([.. line.Path.Select(value => new Point(value.X, value.Y))]);
+                if (mark is BlockMarkModel block)
+                {
+                    var interiors = block.Interiors
+                        .Select(value => value.Select(value => new Point(value.X, value.Y)));
+                    foreach (var interior in interiors)
+                    {
+                        segments.Add([.. interior]);
+                    }
+
+                    segments.Add([.. block.Exterior.Select(value => new Point(value.X, value.Y))]);
+                }
+                else if (mark is LineMarkModel line)
+                {
+                    segments.Add([.. line.Path.Select(value => new Point(value.X, value.Y))]);
+                }
             }
+
+            _lineSegments = [.. segments];
         }
 
-        return [.. segments];
+        _needUpdateLineSegments = false;
+        return _lineSegments;
     }
 
     public void HandleKeyDown(Key key, KeyModifiers modifiers)
@@ -381,12 +418,27 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public void MarkDirty()
     {
-        _redrawn = true;
+        _needRedraw = true;
+    }
+
+    public void MarkStaleBoundingBoxes()
+    {
+        _needUpdateBoundingBoxes = true;
+    }
+
+    public void MarkStaleHighlightNodes()
+    {
+        _needUpdateHighlightNodes = true;
+    }
+
+    public void MarkStaleLineSegments()
+    {
+        _needUpdateLineSegments = true;
     }
 
     public async Task<Backend.VecRaw?> RenderDocument()
     {
-        if (!_redrawn && !_relayouted || _backendLocked)
+        if (!_needRedraw && !_needRelayout || _backendLocked)
         {
             return null;
         }
@@ -394,9 +446,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         _backendLocked = true;
         var data = await Task.Run(() =>
         {
-            if (_relayouted)
+            if (_needRelayout)
             {
-                _relayouted = false;
+                _needRelayout = false;
 
                 var paper = Paper * Scale;
                 var pivotX = (Viewport.Width - paper.Width) * 0.5;
@@ -404,9 +456,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 _backend.SetPivot(pivotX, pivotY);
             }
 
-            if (_redrawn)
+            if (_needRedraw)
             {
-                _redrawn = false;
+                _needRedraw = false;
                 _backend.LayoutDocument(Id);
             }
 
@@ -422,12 +474,17 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         });
         _backendLocked = false;
 
-        if (_redrawn || _relayouted)
+        if (_needRedraw || _needRelayout)
         {
-            CanvasService.Current.RequestRedraw();
+            RequestRedraw();
         }
 
         return data;
+    }
+
+    public void RequestRedraw()
+    {
+        RedrawFlag = !RedrawFlag;
     }
 
     public void SetViewport(Rect bounds)
