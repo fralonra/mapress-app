@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Input;
 using Mapress.Models;
@@ -22,6 +23,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private bool _syncModel = true;
     private bool _syncUI = false;
 
+    private bool _backendLocked = false;
     private bool _redrawn = true;
     private bool _relayouted = true;
 
@@ -382,38 +384,50 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         _redrawn = true;
     }
 
-    public Backend.VecRaw? RenderDocument()
+    public async Task<Backend.VecRaw?> RenderDocument()
     {
-        if (!_redrawn && !_relayouted)
+        if (!_redrawn && !_relayouted || _backendLocked)
         {
             return null;
         }
 
-        if (_relayouted)
+        _backendLocked = true;
+        var data = await Task.Run(() =>
         {
-            var paper = Paper * Scale;
-            var pivotX = (Viewport.Width - paper.Width) * 0.5;
-            var pivotY = (Viewport.Height - paper.Height) * 0.5;
-            _backend.SetPivot(pivotX, pivotY);
+            if (_relayouted)
+            {
+                _relayouted = false;
 
-            _relayouted = false;
+                var paper = Paper * Scale;
+                var pivotX = (Viewport.Width - paper.Width) * 0.5;
+                var pivotY = (Viewport.Height - paper.Height) * 0.5;
+                _backend.SetPivot(pivotX, pivotY);
+            }
+
+            if (_redrawn)
+            {
+                _redrawn = false;
+                _backend.LayoutDocument(Id);
+            }
+
+            _backend.RenderDocument(Id);
+
+            var viewport = new Backend.Rect(
+                0, 0,
+                Viewport.Width,
+                Viewport.Height
+            );
+
+            return _backend.Data(viewport);
+        });
+        _backendLocked = false;
+
+        if (_redrawn || _relayouted)
+        {
+            CanvasService.Current.RequestRedraw();
         }
 
-        if (_redrawn)
-        {
-            _backend.LayoutDocument(Id);
-            _redrawn = false;
-        }
-
-        _backend.RenderDocument(Id);
-
-        var viewport = new Backend.Rect(
-            0, 0,
-            Viewport.Width,
-            Viewport.Height
-        );
-
-        return _backend.Data(viewport);
+        return data;
     }
 
     public void SetViewport(Rect bounds)

@@ -151,15 +151,18 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         }
     }
 
-    private void Redraw()
+    private async void Redraw()
     {
         if (ViewModel is not null)
         {
             var viewport = ViewModel.Viewport;
-            if (viewport.Width > 0 && viewport.Height > 0 &&
-                ViewModel.RenderDocument() Backend.VecRaw raw)
+            if (viewport.Width > 0 && viewport.Height > 0)
             {
-                DrawingArea.UpdateDocument(raw, viewport);
+                var data = await ViewModel.RenderDocument();
+                if (data is Backend.VecRaw raw)
+                {
+                    DrawingArea.UpdateDocument(raw, viewport);
+                }
             }
 
             // TODO: caches
