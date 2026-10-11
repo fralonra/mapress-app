@@ -52,6 +52,10 @@ public sealed class MarkService
         MarkViewModel? vm = _markVMMap.GetValueOrDefault(documentId)?.GetValueOrDefault(markId);
         if (vm is not null)
         {
+            if (vm.Suspended)
+            {
+                vm.Resume();
+            }
             return vm;
         }
 

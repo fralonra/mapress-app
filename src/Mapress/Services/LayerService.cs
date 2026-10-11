@@ -26,6 +26,10 @@ public sealed class LayerService
         LayerViewModel? vm = _layerVMMap.GetValueOrDefault(documentId)?.GetValueOrDefault(layerId);
         if (vm is not null)
         {
+            if (vm.Suspended)
+            {
+                vm.Resume();
+            }
             return vm;
         }
 

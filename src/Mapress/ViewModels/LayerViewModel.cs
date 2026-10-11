@@ -19,8 +19,10 @@ public abstract partial class LayerViewModel : ViewModelBase
 {
     protected readonly LayerModel _data;
 
-    public Guid DocumentId;
-    public ulong Id;
+    public Guid DocumentId { get; }
+    public ulong Id { get; }
+
+    public bool Suspended { get; private set; }
 
     [Reactive] private string _name = string.Empty;
     [Reactive] private bool _visible;
@@ -74,6 +76,18 @@ public abstract partial class LayerViewModel : ViewModelBase
                 ChoreographyService.MarkDirty(DocumentId);
             });
 
+        Resume();
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        Suspended = true;
+    }
+
+    public virtual void Resume()
+    {
         var namePipeline = _data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
@@ -86,13 +100,11 @@ public abstract partial class LayerViewModel : ViewModelBase
         var visiblePipeline = _data
             .WhenAnyValue(x => x.Visible)
             .Subscribe(value => Visible = value);
-        this.WhenActivated(d =>
-        {
-            namePipeline.DisposeWith(d);
-            lockedPipeline.DisposeWith(d);
-            opacityPipeline.DisposeWith(d);
-            visiblePipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(namePipeline);
+        Disposables.Add(lockedPipeline);
+        Disposables.Add(opacityPipeline);
+        Disposables.Add(visiblePipeline);
     }
 
     [ReactiveCommand]
@@ -146,7 +158,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
     private bool _syncService = true;
     private bool _syncViewModel = true;
 
-    private readonly ReadOnlyObservableCollection<MarkViewModel> _marks;
+    private ReadOnlyObservableCollection<MarkViewModel> _marks;
     public ReadOnlyObservableCollection<MarkViewModel> Marks => _marks;
 
     public ObservableCollectionExtended<MarkViewModel> SelectedMarks { get; } = [];
@@ -158,7 +170,6 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
             SelectedMarks
                 .ToObservableChangeSet()
                 .ToCollection()
-                // .ObserveOn(RxApp.MainThreadScheduler)
                 .Subscribe(value =>
                 {
                     if (!_syncService)
@@ -173,51 +184,49 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                     {
                         DocumentService.Current.SelectMark(documentId, mark.Id);
                     }
-
                     ChoreographyService.MarkStaleBoundingBoxes(documentId);
 
                     _syncViewModel = true;
                 });
+        }
+    }
 
-            var marksPipeline = data.Marks
-                .ToObservableChangeSet()
-                .Transform(markId => MarkService.Current.GetOrRegisterViewModel(documentId, markId))
-                .ObserveOn(RxApp.MainThreadScheduler)
-                .Bind(out _marks)
-                .Subscribe();
-            var selectedMarksPipeline = DocumentService.Current.Get(documentId)!.SelectedMarks
-                .ToObservableChangeSet()
-                .Transform(id =>
-                {
-                    var mark = Marks.FirstOrDefault(x => x.Id == id);
-                    return mark is not null ? Optional.Some(mark) : Optional.None<MarkViewModel>();
-                })
-                .Filter(optional => optional.HasValue)
-                .Transform(optional => optional.Value)
-                .ObserveOn(RxApp.MainThreadScheduler)
-                .Subscribe(value =>
-                {
-                    if (!_syncViewModel)
-                    {
-                        return;
-                    }
+    public override void Resume()
+    {
+        base.Resume();
 
-                    _syncService = false;
-
-                    SelectedMarks.Clone(value);
-
-                    _syncService = true;
-                });
-
-            this.WhenActivated(d =>
+        var marksPipeline = ((VectorLayerModel)_data).Marks
+            .ToObservableChangeSet()
+            .Transform(markId => MarkService.Current.GetOrRegisterViewModel(DocumentId, markId))
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Bind(out _marks)
+            .Subscribe();
+        var selectedMarksPipeline = DocumentService.Current.Get(DocumentId)!.SelectedMarks
+            .ToObservableChangeSet()
+            .Transform(id =>
             {
-                marksPipeline.DisposeWith(d);
-                selectedMarksPipeline.DisposeWith(d);
+                var mark = Marks.FirstOrDefault(x => x.Id == id);
+                return mark is not null ? Optional.Some(mark) : Optional.None<MarkViewModel>();
+            })
+            .Filter(optional => optional.HasValue)
+            .Transform(optional => optional.Value)
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Subscribe(value =>
+            {
+                if (!_syncViewModel)
+                {
+                    return;
+                }
+
+                _syncService = false;
+
+                SelectedMarks.Clone(value);
+
+                _syncService = true;
             });
 
-            Disposables.Add(marksPipeline);
-            Disposables.Add(selectedMarksPipeline);
-        }
+        Disposables.Add(marksPipeline);
+        Disposables.Add(selectedMarksPipeline);
     }
 
     public void MoveMark(int from, int to)

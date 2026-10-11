@@ -182,6 +182,5 @@ public abstract partial class BrushToolBase<T>(
             ActionService.Current?.ExecuteCommand(_action);
         }
 
-        return modified;
     }
 }

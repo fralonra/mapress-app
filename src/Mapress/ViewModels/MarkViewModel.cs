@@ -20,6 +20,7 @@ public abstract partial class MarkViewModel : ViewModelBase
     protected MarkModel _data;
 
     public ulong Id => _data.Id;
+    public bool Suspended { get; private set; }
 
     [Reactive] private LabelViewModel? _labelViewModel;
     [Reactive] private string _name = string.Empty;
@@ -30,7 +31,19 @@ public abstract partial class MarkViewModel : ViewModelBase
 
         Name = $"Mark {Id}";
 
-        var labelPipeline = data.WhenAnyValue(x => x.HasLabel)
+        Resume();
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        Suspended = true;
+    }
+
+    public virtual void Resume()
+    {
+        var labelPipeline = _data.WhenAnyValue(x => x.HasLabel)
             // .Throttle(TimeSpan.FromMicroseconds(16))
             .Subscribe(value =>
             {
@@ -43,8 +56,8 @@ public abstract partial class MarkViewModel : ViewModelBase
 
                     SymbolModel? symbol = null;
 
-                    var symbol_id = data.GetSymbolId();
-                    var symbol_set_id = data.GetSymbolSetId();
+                    var symbol_id = _data.GetSymbolId();
+                    var symbol_set_id = _data.GetSymbolSetId();
                     if (symbol_id is not null && symbol_set_id is not null)
                     {
                         if (Guid.TryParse(symbol_set_id, out Guid id))
@@ -80,8 +93,6 @@ public abstract partial class MarkViewModel : ViewModelBase
                     LabelViewModel = null;
                 }
             });
-
-        this.WhenActivated(d => labelPipeline.DisposeWith(d));
 
         Disposables.Add(labelPipeline);
     }
@@ -269,8 +280,13 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                     }
                 }
             });
+    }
 
-        var positionPipeline = data
+    public override void Resume()
+    {
+        base.Resume();
+
+        var positionPipeline = ((PointMarkModel)_data)
             .WhenAnyValue(x => x.Position)
             .Subscribe(value =>
             {
@@ -280,7 +296,6 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                     Y = value.Y;
                 }
             });
-        this.WhenActivated(d => positionPipeline.DisposeWith(d));
 
         Disposables.Add(positionPipeline);
     }
