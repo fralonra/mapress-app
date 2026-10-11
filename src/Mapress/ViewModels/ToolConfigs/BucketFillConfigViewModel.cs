@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Tools;
 using ReactiveUI;
@@ -32,10 +31,8 @@ public partial class BucketFillConfigViewModel : ToolConfigViewModelBase<BucketF
             .Subscribe(value => Threshold = value);
         var valuePipeline = _tool.WhenAnyValue(x => x.Value)
             .Subscribe(value => Value = value);
-        this.WhenActivated(d =>
-        {
-            thresholdPipeline.DisposeWith(d);
-            valuePipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(thresholdPipeline);
+        Disposables.Add(valuePipeline);
     }
 }

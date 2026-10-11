@@ -1,10 +1,7 @@
 using System;
 using System.Linq;
-using System.Reactive.Disposables;
-using System.Reactive.Disposables.Fluent;
 using DynamicData;
 using DynamicData.Binding;
-using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -51,14 +48,15 @@ public partial class MarkPanelViewModel : ViewModelBase
                         });
                 }
             });
-        this.WhenActivated(d =>
-        {
-            Disposable
-                .Create(() => SubViewModel?.Dispose())
-                .DisposeWith(d);
 
-            _marksPipeline?.DisposeWith(d);
-            documentPipeline.DisposeWith(d);
-        });
+        Disposables.Add(documentPipeline);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _marksPipeline?.Dispose();
+        SubViewModel?.Dispose();
     }
 }

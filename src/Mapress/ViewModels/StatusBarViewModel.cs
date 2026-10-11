@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using Avalonia;
 using Mapress.Services;
 using ReactiveUI;
@@ -37,11 +36,9 @@ public partial class StatusBarViewModel : ViewModelBase
         var zoomPipeline = SharedInfoService.Current
             .WhenAnyValue(x => x.CanvasScale)
             .Subscribe(value => Zoom = $"{value * 100:0}%".ToString());
-        this.WhenActivated(d =>
-       {
-           cursorPipeline.DisposeWith(d);
-           tipsPipeline.DisposeWith(d);
-           zoomPipeline.DisposeWith(d);
-       });
+
+        Disposables.Add(cursorPipeline);
+        Disposables.Add(tipsPipeline);
+        Disposables.Add(zoomPipeline);
     }
 }

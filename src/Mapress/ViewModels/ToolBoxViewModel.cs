@@ -1,6 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Controls;
 using DynamicData;
@@ -156,13 +155,17 @@ public partial class ToolBoxViewModel : ViewModelBase
         var layerPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentLayerId)
             .Subscribe(_ => SetMode());
-        this.WhenActivated(d =>
-        {
-            _selectedMarkPipeline?.DisposeWith(d);
-            documentPipeline.DisposeWith(d);
-            layerPipeline.DisposeWith(d);
-            toolPipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(documentPipeline);
+        Disposables.Add(layerPipeline);
+        Disposables.Add(toolPipeline);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _selectedMarkPipeline?.Dispose();
     }
 
     private void SetMode()

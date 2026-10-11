@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -37,6 +36,7 @@ public partial class DocumentViewModel : ViewModelBase
         var namePipeline = _data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
-        this.WhenActivated(d => namePipeline.DisposeWith(d));
+
+        Disposables.Add(namePipeline);
     }
 }

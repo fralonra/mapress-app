@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using Mapress.Actions;
@@ -40,11 +39,9 @@ public partial class MenuBarViewModel : ViewModelBase
                 IsRasterLayer = value?.IsRaster() ?? false;
                 IsVectorLayer = value?.IsVector() ?? false;
             });
-        this.WhenActivated(d =>
-        {
-            documentPipeline.DisposeWith(d);
-            layerPipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(documentPipeline);
+        Disposables.Add(layerPipeline);
     }
 
     [ReactiveCommand(CanExecute = nameof(_isVectorLayerFlag))]

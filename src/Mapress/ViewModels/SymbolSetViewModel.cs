@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -29,7 +28,8 @@ public partial class SymbolSetViewModel : ViewModelBase
         var namePipeline = Data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
-        this.WhenActivated(d => namePipeline.DisposeWith(d));
+
+        Disposables.Add(namePipeline);
     }
 
     private void PropChanged(object? sender, PropertyChangedEventArgs e)

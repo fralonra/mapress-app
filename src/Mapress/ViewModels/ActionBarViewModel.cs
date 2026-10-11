@@ -1,6 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
@@ -55,7 +54,10 @@ public partial class ActionBarViewModel : ViewModelBase
             .Subscribe(value =>
             {
                 _historyPipeline?.Dispose();
+                _historyCursorPipeline?.Dispose();
+
                 _historyPipeline = null;
+                _historyCursorPipeline = null;
 
                 if (value is Guid documentId)
                 {
@@ -89,12 +91,16 @@ public partial class ActionBarViewModel : ViewModelBase
                         });
                 }
             });
-        this.WhenActivated(d =>
-        {
-            _historyPipeline?.DisposeWith(d);
-            _historyCursorPipeline?.DisposeWith(d);
-            documentPipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(documentPipeline);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _historyPipeline?.Dispose();
+        _historyCursorPipeline?.Dispose();
     }
 
     [ReactiveCommand]

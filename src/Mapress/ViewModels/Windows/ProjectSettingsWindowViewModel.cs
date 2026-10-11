@@ -1,6 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
@@ -49,12 +48,10 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
         var namePipeline = _data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
-        this.WhenActivated(d =>
-        {
-            authorPipeline.DisposeWith(d);
-            documentsPipeline.DisposeWith(d);
-            namePipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(authorPipeline);
+        Disposables.Add(documentsPipeline);
+        Disposables.Add(namePipeline);
     }
 
     [ReactiveCommand]

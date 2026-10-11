@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Actions;
 using Mapress.Backend;
@@ -301,13 +300,6 @@ public partial class LabelViewModel : ViewModelBase
         var textPipeline = data
             .WhenAnyValue(x => x.Text)
             .Subscribe(value => Text = value);
-
-        this.WhenActivated(d =>
-        {
-            offsetPipeline.DisposeWith(d);
-            positionPipeline.DisposeWith(d);
-            textPipeline.DisposeWith(d);
-        });
 
         Disposables.Add(offsetPipeline);
         Disposables.Add(positionPipeline);

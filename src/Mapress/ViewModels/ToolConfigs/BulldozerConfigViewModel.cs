@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Tools;
 using ReactiveUI;
@@ -26,6 +25,7 @@ public partial class BulldozerConfigViewModel : ToolConfigViewModelBase<Bulldoze
 
         var sizePipeline = _tool.WhenAnyValue(x => x.Size)
             .Subscribe(value => Size = value);
-        this.WhenActivated(d => sizePipeline.DisposeWith(d));
+
+        Disposables.Add(sizePipeline);
     }
 }

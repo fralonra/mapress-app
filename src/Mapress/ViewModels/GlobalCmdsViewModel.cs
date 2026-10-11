@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
@@ -57,7 +56,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                     Actions = null;
                 }
             });
-        this.WhenActivated(d => actionsPipeline.DisposeWith(d));
+        Disposables.Add(actionsPipeline);
 
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);

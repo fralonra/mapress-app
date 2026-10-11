@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Tools;
 using ReactiveUI;
@@ -115,14 +114,12 @@ public partial class SculptConfigViewModel : ToolConfigViewModelBase<SculptTool>
             .Subscribe(value => Offset = value);
         var sizePipeline = _tool.WhenAnyValue(x => x.Size)
             .Subscribe(value => Size = value);
-        this.WhenActivated(d =>
-        {
-            incrementPipeline.DisposeWith(d);
-            maxPipeline.DisposeWith(d);
-            minPipeline.DisposeWith(d);
-            modePipeline.DisposeWith(d);
-            offsetPipeline.DisposeWith(d);
-            sizePipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(incrementPipeline);
+        Disposables.Add(maxPipeline);
+        Disposables.Add(minPipeline);
+        Disposables.Add(modePipeline);
+        Disposables.Add(offsetPipeline);
+        Disposables.Add(sizePipeline);
     }
 }

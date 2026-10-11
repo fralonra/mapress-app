@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
@@ -211,11 +210,15 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
 
                 _syncTool = true;
             });
-        this.WhenActivated(d =>
-        {
-            _nodePositionPipeline?.DisposeWith(d);
-            indexesPipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(indexesPipeline);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _nodePositionPipeline?.Dispose();
     }
 
     [ReactiveCommand]

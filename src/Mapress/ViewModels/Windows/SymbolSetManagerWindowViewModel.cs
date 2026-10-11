@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Reactive;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input.Platform;
@@ -89,7 +88,13 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                         }
                     });
             });
-        this.WhenActivated(d => _symbolSetPipeline?.DisposeWith(d));
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _symbolSetPipeline?.Dispose();
     }
 
     private void AddSymbolViewModel(Symbol symbol)

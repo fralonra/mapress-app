@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Reactive.Disposables.Fluent;
 using Avalonia.Media;
 using Mapress.Backend;
 using Mapress.Common;
@@ -140,7 +139,8 @@ public partial class PaletteViewModel : ViewModelBase
         var namePipeline = Data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
-        this.WhenActivated(d => namePipeline.DisposeWith(d));
+
+        Disposables.Add(namePipeline);
     }
 
     /// <exception cref="ApplicationException"></exception>

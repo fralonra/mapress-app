@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -180,13 +179,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         var toolPipeline = ToolService.Current
            .WhenAnyValue(x => x.Tool)
            .Subscribe(_ => SetCursor());
-        this.WhenActivated(d =>
-        {
-            cursorPipeline.DisposeWith(d);
-            layerPipeline.DisposeWith(d);
-            sizePipeline.DisposeWith(d);
-            toolPipeline.DisposeWith(d);
-        });
 
         Disposables.Add(cursorPipeline);
         Disposables.Add(layerPipeline);

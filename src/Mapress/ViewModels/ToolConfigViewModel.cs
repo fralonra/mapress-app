@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using Avalonia.Controls;
 using Mapress.Services;
 using Mapress.Tools;
@@ -30,6 +29,7 @@ public partial class ToolConfigViewModel : ViewModelBase
                     Content = null;
                 }
             });
-        this.WhenActivated(d => toolPipeline.DisposeWith(d));
+
+        Disposables.Add(toolPipeline);
     }
 }

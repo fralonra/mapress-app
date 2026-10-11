@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using DynamicData;
 using DynamicData.Binding;
@@ -48,11 +47,15 @@ public abstract partial class SymbolConfigViewModelBase<T> : ToolConfigViewModel
                         });
                 }
             });
-        this.WhenActivated(d =>
-        {
-            _marksPipeline?.DisposeWith(d);
-            documentPipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(documentPipeline);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _marksPipeline?.Dispose();
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasMarkSelectedFlag))]

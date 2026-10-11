@@ -1,6 +1,4 @@
 using System;
-using System.Reactive.Disposables;
-using System.Reactive.Disposables.Fluent;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -29,13 +27,13 @@ public partial class LayerPanelViewModel : ViewModelBase
                     }
                 }
             });
-        this.WhenActivated(d =>
-        {
-            Disposable
-                .Create(() => SubViewModel?.Dispose())
-                .DisposeWith(d);
+        Disposables.Add(vmPipeline);
+    }
 
-            vmPipeline.DisposeWith(d);
-        });
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        SubViewModel?.Dispose();
     }
 }

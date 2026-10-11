@@ -1,7 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -49,11 +48,6 @@ public partial class LayersViewModel : ViewModelBase
         var layerPipeline = _document
             .WhenAnyValue(x => x.Layer)
             .Subscribe(value => SelectedLayer = Layers.FirstOrDefault(x => x.Id == value));
-        this.WhenActivated(d =>
-        {
-            layerPipeline.DisposeWith(d);
-            layersPipeline.DisposeWith(d);
-        });
 
         Disposables.Add(layerPipeline);
         Disposables.Add(layersPipeline);

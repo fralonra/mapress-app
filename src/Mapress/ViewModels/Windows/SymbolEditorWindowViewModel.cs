@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.Reactive;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media;
@@ -29,8 +28,13 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
         _originalData = symbol;
 
         ResetData();
+    }
 
-        this.WhenActivated(d => _thumbnailPipeline?.DisposeWith(d));
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _thumbnailPipeline?.Dispose();
     }
 
     private void ResetData()

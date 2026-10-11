@@ -1,7 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.Linq;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Mapress.Actions;
@@ -39,6 +38,8 @@ public abstract partial class MarkViewModel : ViewModelBase
         base.Dispose();
 
         Suspended = true;
+
+        LabelViewModel?.Dispose();
     }
 
     public virtual void Resume()

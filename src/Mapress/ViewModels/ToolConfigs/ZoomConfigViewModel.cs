@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Tools;
 using ReactiveUI;
@@ -45,6 +44,7 @@ public partial class ZoomConfigViewModel : ToolConfigViewModelBase<ZoomTool>
                         break;
                 }
             });
-        this.WhenActivated(d => modePipeline.DisposeWith(d));
+
+        Disposables.Add(modePipeline);
     }
 }

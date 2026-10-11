@@ -1,6 +1,5 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Mapress.Backend;
@@ -79,7 +78,13 @@ public partial class BlockElementViewModel : ViewModelBase
                 .Skip(1)
                 .Subscribe(value => _data.SetFill(value));
             });
-        this.WhenActivated(d => _fillPipeline?.DisposeWith(d));
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _fillPipeline?.Dispose();
     }
 
     [ReactiveCommand]
@@ -259,9 +264,9 @@ public partial class LineElementViewModel : ViewModelBase
                 }
 
                 _fillPipeline = value
-                .WhenAnyValue(x => x.Data)
-                .Skip(1)
-                .Subscribe(value => _data.SetFill(value));
+                    .WhenAnyValue(x => x.Data)
+                    .Skip(1)
+                    .Subscribe(value => _data.SetFill(value));
             });
         this.WhenAnyValue(x => x.StrokeViewModel)
             .Subscribe(value =>
@@ -283,12 +288,15 @@ public partial class LineElementViewModel : ViewModelBase
                    .Skip(1)
                    .Subscribe(value => _data.SetStrokeWidth(value));
             });
-        this.WhenActivated(d =>
-        {
-            _fillPipeline?.DisposeWith(d);
-            _strokePipeline?.DisposeWith(d);
-            _strokeWidthPipeline?.DisposeWith(d);
-        });
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _fillPipeline?.Dispose();
+        _strokePipeline?.Dispose();
+        _strokeWidthPipeline?.Dispose();
     }
 }
 
@@ -304,10 +312,9 @@ public partial class PointElementViewModel : ViewModelBase
 
         PatternViewModel = new PatternViewModel(data.GetPattern());
 
-        var patternPipeline = PatternViewModel
+        PatternViewModel
             .WhenAnyValue(x => x.Data)
             .Skip(1)
             .Subscribe(value => _data.SetPattern(value));
-        this.WhenActivated(d => patternPipeline.DisposeWith(d));
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Backend;
 using Mapress.Common;
@@ -46,11 +45,16 @@ public partial class FillViewModel : ViewModelBase
 
         Data = data;
 
+        // TODO: fix
         this.WhenAnyValue(x => x.Type)
             .Subscribe(value =>
             {
                 IsColor = value == FillType.Color;
                 IsPattern = value == FillType.Pattern;
+
+                PatternViewModel?.Dispose();
+                PatternViewModel = null;
+
                 if (IsPattern)
                 {
                     PatternViewModel = new PatternViewModel(new Pattern.Svg(
@@ -66,7 +70,15 @@ public partial class FillViewModel : ViewModelBase
             .WhenAnyValue(x => x.Data)
             .Skip(1)
             .Subscribe(_ => UpdateData());
-        this.WhenActivated(d => patternPipeline.DisposeWith(d));
+
+        Disposables.Add(patternPipeline);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        PatternViewModel?.Dispose();
     }
 
     private void UpdateData()

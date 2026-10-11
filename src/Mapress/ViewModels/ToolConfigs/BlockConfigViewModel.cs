@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Mapress.Controls;
 using Mapress.Services;
@@ -54,10 +53,8 @@ public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
             .Subscribe(value => CanEditInteriors = value is not null);
         var modePipeline = _tool.WhenAnyValue(x => x.IsInteriorMode)
             .Subscribe(value => IsInteriorMode = value);
-        this.WhenActivated(d =>
-        {
-            markPipeline.DisposeWith(d);
-            modePipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(markPipeline);
+        Disposables.Add(modePipeline);
     }
 }

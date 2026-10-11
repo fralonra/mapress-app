@@ -1,5 +1,4 @@
 using System;
-using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia;
 using Mapress.Services;
@@ -31,11 +30,9 @@ public partial class InspectConfigViewModel : ToolConfigViewModelBase<InspectToo
             .Subscribe(value => Position = value);
         var valuePipeline = inspector.WhenAnyValue(x => x.Value)
             .Subscribe(value => Value = value);
-        this.WhenActivated(d =>
-        {
-            inspectedPipeline.DisposeWith(d);
-            positionPipeline.DisposeWith(d);
-            valuePipeline.DisposeWith(d);
-        });
+
+        Disposables.Add(inspectedPipeline);
+        Disposables.Add(positionPipeline);
+        Disposables.Add(valuePipeline);
     }
 }
