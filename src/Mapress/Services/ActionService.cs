@@ -76,6 +76,10 @@ public sealed class ActionService : NotifyPropChanged
         OnPropChanged(nameof(CanUndo));
 
         PostAction();
+
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
     }
 
     public void Undo()
@@ -94,6 +98,10 @@ public sealed class ActionService : NotifyPropChanged
         OnPropChanged(nameof(CanRedo));
 
         PostAction();
+
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
     }
 
     private static void PostAction()
