@@ -987,7 +987,7 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    void uniffi_backend_fn_method_rustbackend_render_document(
+    void uniffi_backend_fn_method_rustbackend_render(
         ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
     );
@@ -4487,7 +4487,7 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    ushort uniffi_backend_checksum_method_rustbackend_render_document();
+    ushort uniffi_backend_checksum_method_rustbackend_render();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -6433,11 +6433,11 @@ static class _UniFFILib
             }
         }
         {
-            var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_render_document();
-            if (checksum != 31474)
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_rustbackend_render();
+            if (checksum != 45074)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_render_document` checksum `31474`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_rustbackend_render` checksum `45074`, library returned `{checksum}`"
                 );
             }
         }
@@ -12232,7 +12232,7 @@ public interface IRustBackend
     HitTestResult? HitTest(double @x, double @y);
     HitTestResult[] HitTestMany(double @x1, double @y1, double @x2, double @y2);
     void LayoutDocument(Project @project, Document @doc, Resources @resource);
-    void RenderDocument();
+    void Render();
     void Scale(double @scale);
     void SetPivot(double @x, double @y);
     VecRaw? Snapshot(Rect @viewport);
@@ -12470,15 +12470,12 @@ public class RustBackend : IRustBackend, IDisposable
         );
     }
 
-    public void RenderDocument()
+    public void Render()
     {
         CallWithPointer(thisPtr =>
             _UniffiHelpers.RustCall(
                 (ref UniffiRustCallStatus _status) =>
-                    _UniFFILib.uniffi_backend_fn_method_rustbackend_render_document(
-                        thisPtr,
-                        ref _status
-                    )
+                    _UniFFILib.uniffi_backend_fn_method_rustbackend_render(thisPtr, ref _status)
             )
         );
     }
@@ -13884,22 +13881,6 @@ public class Exception : UniffiException
             : base() { }
     }
 
-    public class InvalidArgument : Exception
-    {
-        // Members
-        public string @v1;
-        public string @v2;
-
-        // Constructor
-        public InvalidArgument(string @v1, string @v2)
-            : base("@v1" + "=" + @v1 + ", " + "@v2" + "=" + @v2)
-        {
-            this.@v1 = @v1;
-
-            this.@v2 = @v2;
-        }
-    }
-
     public class InvalidDataLength : Exception
     {
         // Members
@@ -14035,35 +14016,30 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
             case 8:
                 return new Exception.LayerLimitReached();
             case 9:
-                return new Exception.InvalidArgument(
-                    FfiConverterString.INSTANCE.Read(stream),
-                    FfiConverterString.INSTANCE.Read(stream)
-                );
-            case 10:
                 return new Exception.InvalidDataLength(
                     FfiConverterUInt64.INSTANCE.Read(stream),
                     FfiConverterUInt64.INSTANCE.Read(stream)
                 );
-            case 11:
+            case 10:
                 return new Exception.InvalidIndex(
                     FfiConverterUInt64.INSTANCE.Read(stream),
                     FfiConverterUInt64.INSTANCE.Read(stream)
                 );
-            case 12:
+            case 11:
                 return new Exception.InvalidLayerId(FfiConverterUInt64.INSTANCE.Read(stream));
-            case 13:
+            case 12:
                 return new Exception.InvalidMarkId(FfiConverterUInt64.INSTANCE.Read(stream));
-            case 14:
+            case 13:
                 return new Exception.InvalidSymbolId(FfiConverterUInt64.INSTANCE.Read(stream));
-            case 15:
+            case 14:
                 return new Exception.InvalidUuid(FfiConverterString.INSTANCE.Read(stream));
-            case 16:
+            case 15:
                 return new Exception.UnmatchedLayerType();
-            case 17:
+            case 16:
                 return new Exception.UnmatchedMarkType();
-            case 18:
+            case 17:
                 return new Exception.UnmatchedPatternType();
-            case 19:
+            case 18:
                 return new Exception.UnmatchedSymbolType();
             default:
                 throw new InternalException(
@@ -14102,11 +14078,6 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
 
             case Exception.LayerLimitReached variant_value:
                 return 4;
-
-            case Exception.InvalidArgument variant_value:
-                return 4
-                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v1)
-                    + FfiConverterString.INSTANCE.AllocationSize(variant_value.@v2);
 
             case Exception.InvalidDataLength variant_value:
                 return 4
@@ -14185,48 +14156,43 @@ class FfiConverterTypeError : FfiConverterRustBuffer<Exception>, CallStatusError
             case Exception.LayerLimitReached variant_value:
                 stream.WriteInt(8);
                 break;
-            case Exception.InvalidArgument variant_value:
-                stream.WriteInt(9);
-                FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
-                FfiConverterString.INSTANCE.Write(variant_value.@v2, stream);
-                break;
             case Exception.InvalidDataLength variant_value:
-                stream.WriteInt(10);
+                stream.WriteInt(9);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v2, stream);
                 break;
             case Exception.InvalidIndex variant_value:
-                stream.WriteInt(11);
+                stream.WriteInt(10);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v2, stream);
                 break;
             case Exception.InvalidLayerId variant_value:
-                stream.WriteInt(12);
+                stream.WriteInt(11);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
             case Exception.InvalidMarkId variant_value:
-                stream.WriteInt(13);
+                stream.WriteInt(12);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
             case Exception.InvalidSymbolId variant_value:
-                stream.WriteInt(14);
+                stream.WriteInt(13);
                 FfiConverterUInt64.INSTANCE.Write(variant_value.@v1, stream);
                 break;
             case Exception.InvalidUuid variant_value:
-                stream.WriteInt(15);
+                stream.WriteInt(14);
                 FfiConverterString.INSTANCE.Write(variant_value.@v1, stream);
                 break;
             case Exception.UnmatchedLayerType variant_value:
-                stream.WriteInt(16);
+                stream.WriteInt(15);
                 break;
             case Exception.UnmatchedMarkType variant_value:
-                stream.WriteInt(17);
+                stream.WriteInt(16);
                 break;
             case Exception.UnmatchedPatternType variant_value:
-                stream.WriteInt(18);
+                stream.WriteInt(17);
                 break;
             case Exception.UnmatchedSymbolType variant_value:
-                stream.WriteInt(19);
+                stream.WriteInt(18);
                 break;
             default:
                 throw new InternalException(

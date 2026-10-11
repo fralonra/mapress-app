@@ -17,6 +17,7 @@ use crate::{
 #[derive(uniffi::Object)]
 struct RustBackend {
     inner: Arc<RwLock<Cartographer<SkiaBackend>>>,
+    buffer_cache: Arc<RwLock<Option<Vec<u8>>>>,
 }
 
 #[uniffi::export]
@@ -27,7 +28,12 @@ impl RustBackend {
         let inner = Cartographer::new(backend);
         let inner = Arc::new(RwLock::new(inner));
 
-        RustBackend { inner }
+        let buffer_cache = Arc::new(RwLock::new(None));
+
+        RustBackend {
+            inner,
+            buffer_cache,
+        }
     }
 
     fn export_document_to_png(
@@ -39,7 +45,7 @@ impl RustBackend {
         path: String,
     ) -> Result<(), Error> {
         self.layout_document(project, doc, resource);
-        self.render_document();
+        self.render();
 
         let Some(buffer) = self.inner.read().backend().snapshot(Some(viewport.into())) else {
             return Err(Error::Image(format!("No underlying pixels read")));
@@ -99,7 +105,7 @@ impl RustBackend {
         );
     }
 
-    fn render_document(&self) {
+    fn render(&self) {
         self.inner.write().render();
     }
 
@@ -114,7 +120,9 @@ impl RustBackend {
     fn snapshot(&self, viewport: Rect) -> Option<VecRaw> {
         let buffer = self.inner.read().backend().snapshot(Some(viewport.into()));
 
-        buffer.map(|data| VecRaw {
+        *self.buffer_cache.write() = buffer;
+
+        self.buffer_cache.read().as_ref().map(|data| VecRaw {
             addr: data.as_ptr() as u64,
             len: data.len() as u64,
         })
