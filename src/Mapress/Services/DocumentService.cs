@@ -42,7 +42,7 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         base.Remove(id);
     }
 
-    public void DeselecAllMarks(Guid id)
+    public void DeselectAllMarks(Guid id)
     {
         Get(id)!.SelectedMarks.Clear();
     }

@@ -46,7 +46,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
             _mark?.GetLabel()?.SetText($"Mark {MarkId}");
 
             LayerService.Current.RegisterMark(DocumentId, layerId, _mark!);
-            DocumentService.Current.DeselecAllMarks(DocumentId);
+            DocumentService.Current.DeselectAllMarks(DocumentId);
             DocumentService.Current.SelectMark(DocumentId, (ulong)MarkId);
         }
         else _mark ??= MarkService.Current.Get(DocumentId, (ulong)MarkId)?.Data ??

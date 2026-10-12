@@ -127,8 +127,6 @@ public sealed class LifetimeService
                     }
                 }
                 service.TryNewLayerVector(docId);
-
-                WorkspaceService.Current.OpenDocument(docId);
             }
             else
             {

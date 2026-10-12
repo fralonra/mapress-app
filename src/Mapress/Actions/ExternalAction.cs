@@ -24,7 +24,7 @@ public sealed class ExternalAction(string label) : ActionBase(label)
         mark.GetLabel()?.SetText($"Mark {_markId}");
 
         LayerService.Current.RegisterMark(DocumentId, LayerId, mark);
-        DocumentService.Current.DeselecAllMarks(DocumentId);
+        DocumentService.Current.DeselectAllMarks(DocumentId);
         DocumentService.Current.SelectMark(DocumentId, (ulong)_markId);
     }
 

@@ -230,6 +230,7 @@ public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewMode
             };
             command.SetPath([.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
 
+            MarkService.Current.DeselectAllNodes(documentId, Id);
             ActionService.Current?.ExecuteCommand(command);
             ChoreographyService.MarkStaleLineSegments(documentId);
         }

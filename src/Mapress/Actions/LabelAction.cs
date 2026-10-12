@@ -26,7 +26,7 @@ public sealed class LabelAction(string label) : ActionBase(label)
 
         LayerService.Current.RegisterMark(DocumentId, LayerId, mark);
         LabelService.Current.GetOrRegister(DocumentId, (ulong)_markId);
-        DocumentService.Current.DeselecAllMarks(DocumentId);
+        DocumentService.Current.DeselectAllMarks(DocumentId);
         DocumentService.Current.SelectMark(DocumentId, (ulong)_markId);
     }
 

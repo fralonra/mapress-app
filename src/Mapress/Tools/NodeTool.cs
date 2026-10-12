@@ -301,7 +301,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             var id = HitTestService.HitTestMark(documentId, position);
             if (id != HitTestedId)
             {
-                DocumentService.Current.DeselecAllMarks(documentId);
+                DocumentService.Current.DeselectAllMarks(documentId);
                 if (id is ulong hitTestedId)
                 {
                     DocumentService.Current.SelectMark(documentId, hitTestedId);

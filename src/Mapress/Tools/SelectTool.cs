@@ -153,14 +153,14 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
             }
             else if (!_selectedMarks.Contains(markId))
             {
-                DocumentService.Current.DeselecAllMarks(documentId);
+                DocumentService.Current.DeselectAllMarks(documentId);
                 DocumentService.Current.SelectMark(documentId, markId);
                 ChoreographyService.MarkStaleBoundingBoxesCurrent();
             }
         }
         else if (!_isCtrlPressed)
         {
-            DocumentService.Current.DeselecAllMarks(documentId);
+            DocumentService.Current.DeselectAllMarks(documentId);
             ChoreographyService.MarkStaleBoundingBoxesCurrent();
         }
 
@@ -185,7 +185,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
                     documentId, new(topLeft, bottomRight)
                 );
 
-                DocumentService.Current.DeselecAllMarks(documentId);
+                DocumentService.Current.DeselectAllMarks(documentId);
                 if (result is not null)
                 {
                     foreach (var markId in result)

@@ -178,7 +178,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
 
                     _syncViewModel = false;
 
-                    DocumentService.Current.DeselecAllMarks(documentId);
+                    DocumentService.Current.DeselectAllMarks(documentId);
                     foreach (var mark in value)
                     {
                         DocumentService.Current.SelectMark(documentId, mark.Id);
