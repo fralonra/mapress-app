@@ -3,6 +3,8 @@ using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Input;
+using DynamicData;
+using DynamicData.Binding;
 using Mapress.Actions;
 using Mapress.Models;
 using Mapress.Services;
@@ -29,6 +31,8 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         }
     }
 
+    private IDisposable? _selectedNodesPipeline;
+
     private MoveNodeAction? _moveAction;
 
     private bool _isCtrlPressed;
@@ -38,7 +42,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     private Point? _lastMousePosition;
 
     private ObservableCollection<int>? _internalNodeIndexes;
-    private readonly ObservableCollection<int> _nodeIndexes = [];
+    private readonly ObservableCollectionExtended<int> _nodeIndexes = [];
     public ReadOnlyObservableCollection<int> NodeIndexes { get; }
 
     [Reactive] private ulong? _hitTestedId;
@@ -59,6 +63,9 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         this.WhenAnyValue(x => x.HitTestedId)
             .Subscribe(value =>
             {
+                _selectedNodesPipeline?.Dispose();
+                _selectedNodesPipeline = null;
+
                 _internalNodeIndexes?.Clear();
                 _nodeIndexes.Clear();
                 if (value is null)
@@ -73,21 +80,43 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                 {
                     _internalNodeIndexes = block.SelectedNodes;
 
-                    _nodeIndexes.Clear();
                     foreach (var index in _internalNodeIndexes)
                     {
                         _nodeIndexes.Add(index);
                     }
+
+                    _selectedNodesPipeline = _internalNodeIndexes
+                        .ToObservableChangeSet()
+                        .Subscribe(value =>
+                        {
+                            // Why clone not work here?
+                            _nodeIndexes.Clear();
+                            foreach (var index in _internalNodeIndexes)
+                            {
+                                _nodeIndexes.Add(index);
+                            }
+                        });
                 }
                 else if (mark is LineMarkModel line)
                 {
                     _internalNodeIndexes = line.SelectedNodes;
 
-                    _nodeIndexes.Clear();
                     foreach (var index in _internalNodeIndexes)
                     {
                         _nodeIndexes.Add(index);
                     }
+
+                    _selectedNodesPipeline = _internalNodeIndexes
+                        .ToObservableChangeSet()
+                        .Subscribe(value =>
+                        {
+                            // Why clone not work here?
+                            _nodeIndexes.Clear();
+                            foreach (var index in _internalNodeIndexes)
+                            {
+                                _nodeIndexes.Add(index);
+                            }
+                        });
                 }
             });
         this.WhenAnyValue(x => x.HoveredNodeIndex)

@@ -192,7 +192,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         _backend.Scale(1);
         _backend.Translate(0, 0);
 
-        _backend.RenderDocument(Id);
+        _backend.Render();
 
         var viewport = new Backend.Rect(
             0, 0,
@@ -451,7 +451,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 _backend.LayoutDocument(Id);
             }
 
-            _backend.RenderDocument(Id);
+            _backend.Render();
 
             var viewport = new Backend.Rect(
                 0, 0,

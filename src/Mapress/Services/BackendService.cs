@@ -60,9 +60,9 @@ public sealed class BackendService(ushort width, ushort height)
         );
     }
 
-    public void RenderDocument(Guid id)
+    public void Render()
     {
-        _backend.RenderDocument();
+        _backend.Render();
     }
 
     public void Resize(ushort width, ushort height)
