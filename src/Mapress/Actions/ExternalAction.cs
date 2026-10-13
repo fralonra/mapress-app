@@ -16,8 +16,7 @@ public sealed class ExternalAction(string label) : ActionBase(label)
     {
         var document = DocumentService.Current.Get(DocumentId)!;
 
-        _markId = document.TryNewExternal(LayerId, External) ??
-            throw new ApplicationException("Failed to add new external mark");
+        _markId = document.TryNewExternal(LayerId, External);
 
         var mark = document.TryGetMark((ulong)_markId);
         mark.NewLabel();

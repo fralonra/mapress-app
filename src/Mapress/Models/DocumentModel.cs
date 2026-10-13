@@ -100,6 +100,37 @@ public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropCha
     }
 
     /// <exception cref="Exception"></exception>
+    public ulong TryNewBlock(ulong layerId, Point[] exterior)
+    {
+        var id = Data.NewBlock(layerId);
+
+        var mark = Data.GetMark(id);
+        mark.SetBlockExterior(exterior);
+
+        return id;
+    }
+
+    /// <exception cref="Exception"></exception>
+    public ulong TryNewExternal(ulong layerId, External external)
+    {
+        return Data.NewExternal(layerId, external);
+    }
+
+    /// <exception cref="Exception"></exception>
+    public ulong TryNewLabel(ulong layerId, string text, Color fill, LabelPosition position)
+    {
+        var id = Data.NewLabel(layerId);
+
+        var mark = Data.GetMark(id);
+        var label = mark.GetLabel()!;
+        label.SetText(text);
+        label.SetFill(fill);
+        label.SetPosition(position);
+
+        return id;
+    }
+
+    /// <exception cref="Exception"></exception>
     public ulong TryNewLayerRaster()
     {
         return Data.NewLayerRaster();
@@ -112,86 +143,22 @@ public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropCha
     }
 
     /// <exception cref="Exception"></exception>
-    public ulong? TryNewBlock(ulong layerId, Point[] exterior)
-    {
-        var id = Data.NewBlock(layerId);
-
-        var mark = Data.GetMark(id);
-        if (mark is null)
-        {
-            Serilog.Log.Error($"Cannot access mark {id}");
-            return null;
-        }
-
-        mark.SetBlockExterior(exterior);
-
-        return id;
-    }
-
-    /// <exception cref="Exception"></exception>
-    public ulong? TryNewExternal(ulong layerId, External external)
-    {
-        var id = Data.NewExternal(layerId, external);
-
-        var mark = Data.GetMark(id);
-        if (mark is null)
-        {
-            Serilog.Log.Error($"Cannot access mark {id}");
-            return null;
-        }
-
-        return id;
-    }
-
-    /// <exception cref="Exception"></exception>
-    public ulong? TryNewLabel(ulong layerId, string text, Color fill, LabelPosition position)
-    {
-        var id = Data.NewLabel(layerId);
-
-        var mark = Data.GetMark(id);
-        if (mark is null)
-        {
-            Serilog.Log.Error($"Cannot access mark {id}");
-            return null;
-        }
-
-        var label = mark.GetLabel()!;
-        label.SetText(text);
-        label.SetFill(fill);
-        label.SetPosition(position);
-
-        return id;
-    }
-
-    /// <exception cref="Exception"></exception>
-    public ulong? TryNewLine(ulong layerId, Point[] path)
+    public ulong TryNewLine(ulong layerId, Point[] path)
     {
         var id = Data.NewLine(layerId);
 
         var mark = Data.GetMark(id);
-        if (mark is null)
-        {
-            Serilog.Log.Error($"Cannot access mark {id}");
-            return null;
-        }
-
         mark.SetLineGeo(path);
 
         return id;
     }
 
     /// <exception cref="Exception"></exception>
-    public ulong? TryNewPoint(ulong layerId, Avalonia.Point position)
+    public ulong TryNewPoint(ulong layerId, Avalonia.Point position)
     {
         var id = Data.NewPoint(layerId);
 
         var mark = Data.GetMark(id);
-        if (mark is null)
-        {
-            Serilog.Log.Error($"Cannot access mark {id}");
-            return null;
-        }
-
         mark.SetPointGeo(position.X, position.Y);
 
         return id;

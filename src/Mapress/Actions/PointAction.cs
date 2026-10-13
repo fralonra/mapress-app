@@ -18,8 +18,7 @@ public sealed class PointAction(string label) : ActionBase(label)
     {
         var document = DocumentService.Current.Get(DocumentId)!;
 
-        _markId = document.TryNewPoint(LayerId, Position) ??
-            throw new ApplicationException("Failed to add new point mark");
+        _markId = document.TryNewPoint(LayerId, Position);
 
         var mark = document.TryGetMark((ulong)_markId);
         if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)

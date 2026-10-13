@@ -265,7 +265,7 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                 var lastPosition = data.Position;
                 if (!lastPosition.Equals(position))
                 {
-                    _action ??= new MoveAction("Move object")
+                    _action ??= new MoveAction("Move mark")
                     {
                         DocumentId = _documentId,
                         MarkIds = [data.Id],

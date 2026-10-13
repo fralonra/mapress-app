@@ -32,8 +32,7 @@ public sealed class LineAction(string label) : ActionBase(label)
 
             var document = DocumentService.Current.Get(DocumentId)!;
 
-            MarkId = document.TryNewLine(layerId, []) ??
-                throw new ApplicationException("Failed to add new line mark");
+            MarkId = document.TryNewLine(layerId, []);
 
             _mark = document.TryGetMark((ulong)MarkId);
             if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)

@@ -34,8 +34,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
 
             var document = DocumentService.Current.Get(DocumentId)!;
 
-            MarkId = document.TryNewBlock(layerId, []) ??
-                throw new ApplicationException("Failed to add new block mark");
+            MarkId = document.TryNewBlock(layerId, []);
 
             _mark = document.TryGetMark((ulong)MarkId);
             if (SymbolSetId is Guid symbolSet && SymbolId is ulong symbol)
