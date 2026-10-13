@@ -38,7 +38,6 @@ public sealed class LabelAction(string label) : ActionBase(label)
         }
 
         DocumentService.Current.TryRemoveMark(DocumentId, LayerId, (ulong)_markId);
-        DocumentService.Current.DeselectMark(DocumentId, (ulong)_markId);
         LabelService.Current.Remove(DocumentId, (ulong)_markId);
     }
 }
