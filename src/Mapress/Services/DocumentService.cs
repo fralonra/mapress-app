@@ -121,13 +121,15 @@ public class DocumentService : StoreServiceBase<DocumentModel>
     }
 
     /// <exception cref="Backend.Exception"></exception>
-    public void TryRemoveMark(Guid documentId, ulong layerId, ulong markId)
+    public ulong TryRemoveMark(Guid documentId, ulong layerId, ulong markId)
     {
-        Get(documentId)!.TryRemoveMark(markId);
+        var index = Get(documentId)!.TryRemoveMark(markId);
 
         LayerService.Current.RemoveMark(documentId, layerId, markId);
 
         DeselectMark(documentId, markId);
+
+        return index;
     }
 
     private void RegisterLayer(Guid id, Layer layer)

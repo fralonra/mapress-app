@@ -364,7 +364,7 @@ impl Document {
             .ok_or(Error::InvalidLayerId(id))
     }
 
-    fn remove_mark(&self, id: MarkId) -> Result<(), Error> {
+    fn remove_mark(&self, id: MarkId) -> Result<u64, Error> {
         let mark_layer_map = self.mark_layer_map.read();
         let Some(layer_id) = mark_layer_map.get(&id) else {
             return Err(Error::InvalidMarkId(id));
@@ -382,10 +382,16 @@ impl Document {
 
         self.mark_id_factory.write().remove(id);
         self.mark_layer_map.write().remove(&id);
+
+        let Some(index) = data.marks.get_index_of(&id) else {
+            return Err(Error::InvalidMarkId(id));
+        };
         data.marks
             .shift_remove(&id)
             .map(|_| ())
-            .ok_or(Error::InvalidLayerId(id))
+            .ok_or(Error::InvalidMarkId(id))?;
+
+        Ok(index as u64)
     }
 
     fn resize(&self, width: u16, height: u16, offset_x: i32, offset_y: i32) {

@@ -121,9 +121,8 @@ public abstract partial class MarkViewModel : ViewModelBase
                 new RemoveMarkAction("Remove mark")
                 {
                     DocumentId = documentId,
-                    Index = (ulong)model.Marks.IndexOf(Id),
                     LayerId = layerId,
-                    MarkId = Id
+                    MarkIds = [Id]
                 });
         }
     }

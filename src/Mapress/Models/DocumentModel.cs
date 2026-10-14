@@ -187,8 +187,8 @@ public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropCha
     }
 
     /// <exception cref="Exception"></exception>
-    public void TryRemoveMark(ulong id)
+    public ulong TryRemoveMark(ulong id)
     {
-        Data.RemoveMark(id);
+        return Data.RemoveMark(id);
     }
 }

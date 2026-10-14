@@ -1328,7 +1328,7 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
-    void uniffi_backend_fn_method_document_remove_mark(
+    ulong uniffi_backend_fn_method_document_remove_mark(
         ulong @ptr,
         ulong @id,
         ref UniffiRustCallStatus _uniffi_out_err
@@ -6697,10 +6697,10 @@ static class _UniFFILib
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_remove_mark();
-            if (checksum != 49541)
+            if (checksum != 5341)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_remove_mark` checksum `49541`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_remove_mark` checksum `5341`, library returned `{checksum}`"
                 );
             }
         }
@@ -8753,7 +8753,7 @@ public interface IDocument
     void RemoveLayer(ulong @id);
 
     /// <exception cref="Exception"></exception>
-    void RemoveMark(ulong @id);
+    ulong RemoveMark(ulong @id);
     void Resize(ushort @width, ushort @height, int @offsetX, int @offsetY);
     void SetName(string @name);
 }
@@ -9168,17 +9168,19 @@ public class Document : IDocument, IDisposable
     }
 
     /// <exception cref="Exception"></exception>
-    public void RemoveMark(ulong @id)
+    public ulong RemoveMark(ulong @id)
     {
-        CallWithPointer(thisPtr =>
-            _UniffiHelpers.RustCallWithError(
-                FfiConverterTypeError.INSTANCE,
-                (ref UniffiRustCallStatus _status) =>
-                    _UniFFILib.uniffi_backend_fn_method_document_remove_mark(
-                        thisPtr,
-                        FfiConverterUInt64.INSTANCE.Lower(@id),
-                        ref _status
-                    )
+        return CallWithPointer(thisPtr =>
+            FfiConverterUInt64.INSTANCE.Lift(
+                _UniffiHelpers.RustCallWithError(
+                    FfiConverterTypeError.INSTANCE,
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_document_remove_mark(
+                            thisPtr,
+                            FfiConverterUInt64.INSTANCE.Lower(@id),
+                            ref _status
+                        )
+                )
             )
         );
     }
