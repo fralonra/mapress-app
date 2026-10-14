@@ -2,6 +2,7 @@ using System;
 using System.Reactive.Linq;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
+using Mapress.Actions;
 using Mapress.Backend;
 using Mapress.Common;
 using Mapress.Models;
@@ -19,10 +20,12 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     [Reactive] public ActionService? _actions;
 
     [Reactive] public CommandBinding _closeEditorCB;
+    [Reactive] public CommandBinding _copyCB;
     [Reactive] public CommandBinding _exitAppCB;
     [Reactive] public CommandBinding _exportCB;
     [Reactive] public CommandBinding _newProjectCB;
     [Reactive] public CommandBinding _openCB;
+    [Reactive] public CommandBinding _pasteCB;
     [Reactive] public CommandBinding _redoCB;
     [Reactive] public CommandBinding _saveAsCB;
     [Reactive] public CommandBinding _saveCB;
@@ -43,26 +46,29 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             (service, canUndo) => service is not null && canUndo
         );
 
-        var actionsPipeline = WorkspaceService.Current
+        var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
             {
+                Actions = null;
+
                 if (value is Guid id)
                 {
-                    Actions = DocumentService.Current.Get(id)!.Action;
-                }
-                else
-                {
-                    Actions = null;
+                    var document = DocumentService.Current.Get(id)!;
+
+                    Actions = document.Action;
                 }
             });
-        Disposables.Add(actionsPipeline);
+
+        Disposables.Add(documentPipeline);
 
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
+        CopyCB = new("_Copy", new(Key.C, KeyModifiers.Control), CopyCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control), ExportCommand);
         NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
         OpenCB = new("_Open", new(Key.O, KeyModifiers.Control), OpenCommand);
+        PasteCB = new("_Paste", new(Key.V, KeyModifiers.Control), PasteCommand);
         RedoCB = new("_Redo", new(Key.Y, KeyModifiers.Control), RedoCommand);
         SaveAsCB = new("Save _As", new(Key.S, KeyModifiers.Control | KeyModifiers.Shift), SaveAsCommand);
         SaveCB = new("_Save", new(Key.S, KeyModifiers.Control), SaveCommand);
@@ -73,6 +79,20 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     private void CloseEditor()
     {
         LifetimeService.Current.CloseEditor();
+    }
+
+    [ReactiveCommand]
+    private void Copy()
+    {
+        var documentId = WorkspaceService.Current.CurrentDocumentId;
+        if (documentId is not Guid id)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(id)!.SelectedMarks;
+
+        ClipboardService.Current.SetSource(id, [.. selectedMarks]);
     }
 
     [ReactiveCommand]
@@ -170,6 +190,50 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 }
             }
         }
+    }
+
+    [ReactiveCommand]
+    private void Paste()
+    {
+        if (!ClipboardService.Current.HasItems)
+        {
+            return;
+        }
+
+        var documentId = WorkspaceService.Current.CurrentDocumentId;
+        if (documentId is null)
+        {
+            return;
+        }
+
+        var layerId = WorkspaceService.Current.CurrentLayerId;
+        if (layerId is null)
+        {
+            return;
+        }
+
+        var layer = LayerService.Current.Get((Guid)documentId, (ulong)layerId)!;
+        if (!layer.IsVector())
+        {
+            return;
+        }
+
+        var source = ClipboardService.Current.GetSource();
+        if (source is null)
+        {
+            return;
+        }
+
+        var action = new PasteAction("Paste mark")
+        {
+            DstDocumentId = (Guid)documentId,
+            SrcDocumentId = source.Value.Item1,
+            LayerId = (ulong)layerId,
+            MarkIds = source.Value.Item2
+        };
+
+        ActionService.Current?.ExecuteCommand(action);
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
     }
 
     [ReactiveCommand(CanExecute = nameof(_canRedo))]

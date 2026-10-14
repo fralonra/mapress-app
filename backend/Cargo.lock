@@ -32,9 +32,9 @@ dependencies = [
 
 [[package]]
 name = "aict"
-version = "0.4.0"
+version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff545364a777819c11429e78f864c60da9dafbc6c2cea49cd01ab8c7e6b0de62"
+checksum = "24e16d513cfe7c000219762ed2dc580c49954dba1ab7ede882a045d27df6f8cd"
 
 [[package]]
 name = "aligned"

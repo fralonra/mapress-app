@@ -376,3 +376,11 @@ impl From<(MarkId, Arc<RwLock<mark::Mark>>)> for Mark {
         Mark { id, inner: value }
     }
 }
+
+#[uniffi::export]
+fn clone_mark(id: MarkId, mark: &Mark) -> Mark {
+    let mut mark = (*mark.inner.read()).clone();
+    mark.id = id;
+
+    Mark::from((id, mark))
+}

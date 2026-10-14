@@ -68,10 +68,9 @@ public sealed class ActionService : NotifyPropChanged
         }
 
         Cursor += 1;
-        OnPropChanged(nameof(Cursor));
-
         _actions.ElementAt(Cursor).Execute();
 
+        OnPropChanged(nameof(Cursor));
         OnPropChanged(nameof(CanRedo));
         OnPropChanged(nameof(CanUndo));
 
@@ -90,10 +89,9 @@ public sealed class ActionService : NotifyPropChanged
         }
 
         _actions.ElementAt(Cursor).Undo();
-
         Cursor -= 1;
-        OnPropChanged(nameof(Cursor));
 
+        OnPropChanged(nameof(Cursor));
         OnPropChanged(nameof(CanUndo));
         OnPropChanged(nameof(CanRedo));
 

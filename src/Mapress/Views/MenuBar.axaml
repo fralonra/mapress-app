@@ -56,6 +56,15 @@
                 Header="{Binding Cmds.RedoCB.Header}"
                 InputGesture="{Binding Cmds.RedoCB.Hotkey}" />
             <Separator />
+            <MenuItem
+                Command="{Binding Cmds.CopyCB.Action}"
+                Header="{Binding Cmds.CopyCB.Header}"
+                InputGesture="{Binding Cmds.CopyCB.Hotkey}" />
+            <MenuItem
+                Command="{Binding Cmds.PasteCB.Action}"
+                Header="{Binding Cmds.PasteCB.Header}"
+                InputGesture="{Binding Cmds.PasteCB.Hotkey}" />
+            <Separator />
             <MenuItem Header="_Preferences" />
         </MenuItem>
 

@@ -82,6 +82,22 @@ public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropCha
     }
 
     /// <exception cref="Exception"></exception>
+    public Mark TryCloneMark(ulong layerId, Mark mark)
+    {
+        var markId = Data.GetNextMarkId();
+        return TryCloneMark(layerId, markId, mark);
+    }
+
+    /// <exception cref="Exception"></exception>
+    public Mark TryCloneMark(ulong layerId, ulong markId, Mark mark)
+    {
+        var newMark = BackendMethods.CloneMark(markId, mark);
+        Data.AddMark(layerId, null, newMark);
+
+        return newMark;
+    }
+
+    /// <exception cref="Exception"></exception>
     public Layer TryGetLayer(ulong id)
     {
         return Data.GetLayer(id);

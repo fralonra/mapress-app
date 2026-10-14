@@ -1096,7 +1096,7 @@ static class _UniFFILib
     void uniffi_backend_fn_method_document_add_mark(
         ulong @ptr,
         ulong @layerId,
-        ulong @index,
+        RustBuffer @index,
         ulong @mark,
         ref UniffiRustCallStatus _uniffi_out_err
     );
@@ -1164,6 +1164,19 @@ static class _UniFFILib
     public static extern
 #endif
     RustBuffer uniffi_backend_fn_method_document_get_name(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ulong uniffi_backend_fn_method_document_get_next_mark_id(
         ulong @ptr,
         ref UniffiRustCallStatus _uniffi_out_err
     );
@@ -3720,6 +3733,20 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ulong uniffi_backend_fn_func_clone_mark(
+        ulong @id,
+        ulong @mark,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ulong uniffi_backend_fn_func_load_palette(
         RustBuffer @path,
         ref UniffiRustCallStatus _uniffi_out_err
@@ -4367,6 +4394,16 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_func_clone_mark();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_func_load_palette();
 
 #if NET8_0_OR_GREATER
@@ -4598,6 +4635,16 @@ static class _UniFFILib
     public static extern
 #endif
     ushort uniffi_backend_checksum_method_document_get_name();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_document_get_next_mark_id();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -6323,6 +6370,15 @@ static class _UniFFILib
     static void uniffiCheckApiChecksums()
     {
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_func_clone_mark();
+            if (checksum != 9143)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_func_clone_mark` checksum `9143`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum = _UniFFILib.uniffi_backend_checksum_func_load_palette();
             if (checksum != 38604)
             {
@@ -6488,10 +6544,10 @@ static class _UniFFILib
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_document_add_mark();
-            if (checksum != 40551)
+            if (checksum != 25640)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_add_mark` checksum `40551`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_add_mark` checksum `25640`, library returned `{checksum}`"
                 );
             }
         }
@@ -6537,6 +6593,15 @@ static class _UniFFILib
             {
                 throw new UniffiContractChecksumException(
                     $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_get_name` checksum `62312`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_document_get_next_mark_id();
+            if (checksum != 33398)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_document_get_next_mark_id` checksum `33398`, library returned `{checksum}`"
                 );
             }
         }
@@ -8645,7 +8710,7 @@ public interface IDocument
     void AddLayer(ulong @index, Layer @layer);
 
     /// <exception cref="Exception"></exception>
-    void AddMark(ulong @layerId, ulong @index, Mark @mark);
+    void AddMark(ulong @layerId, ulong? @index, Mark @mark);
     ushort GetHeight();
 
     /// <exception cref="Exception"></exception>
@@ -8655,6 +8720,9 @@ public interface IDocument
     /// <exception cref="Exception"></exception>
     Mark GetMark(ulong @markId);
     string GetName();
+
+    /// <exception cref="Exception"></exception>
+    ulong GetNextMarkId();
     ushort GetWidth();
 
     /// <exception cref="Exception"></exception>
@@ -8817,7 +8885,7 @@ public class Document : IDocument, IDisposable
     }
 
     /// <exception cref="Exception"></exception>
-    public void AddMark(ulong @layerId, ulong @index, Mark @mark)
+    public void AddMark(ulong @layerId, ulong? @index, Mark @mark)
     {
         CallWithPointer(thisPtr =>
             _UniffiHelpers.RustCallWithError(
@@ -8826,7 +8894,7 @@ public class Document : IDocument, IDisposable
                     _UniFFILib.uniffi_backend_fn_method_document_add_mark(
                         thisPtr,
                         FfiConverterUInt64.INSTANCE.Lower(@layerId),
-                        FfiConverterUInt64.INSTANCE.Lower(@index),
+                        FfiConverterOptionalUInt64.INSTANCE.Lower(@index),
                         FfiConverterTypeMark.INSTANCE.Lower(@mark),
                         ref _status
                     )
@@ -8907,6 +8975,23 @@ public class Document : IDocument, IDisposable
                 _UniffiHelpers.RustCall(
                     (ref UniffiRustCallStatus _status) =>
                         _UniFFILib.uniffi_backend_fn_method_document_get_name(thisPtr, ref _status)
+                )
+            )
+        );
+    }
+
+    /// <exception cref="Exception"></exception>
+    public ulong GetNextMarkId()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterUInt64.INSTANCE.Lift(
+                _UniffiHelpers.RustCallWithError(
+                    FfiConverterTypeError.INSTANCE,
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_document_get_next_mark_id(
+                            thisPtr,
+                            ref _status
+                        )
                 )
             )
         );
@@ -16248,6 +16333,20 @@ class FfiConverterSequenceSequenceTypePoint : FfiConverterRustBuffer<Point[][]>
 #pragma warning restore 8625
 public static class BackendMethods
 {
+    public static Mark CloneMark(ulong @id, Mark @mark)
+    {
+        return FfiConverterTypeMark.INSTANCE.Lift(
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_func_clone_mark(
+                        FfiConverterUInt64.INSTANCE.Lower(@id),
+                        FfiConverterTypeMark.INSTANCE.Lower(@mark),
+                        ref _status
+                    )
+            )
+        );
+    }
+
     /// <exception cref="Exception"></exception>
     public static Palette LoadPalette(string @path)
     {

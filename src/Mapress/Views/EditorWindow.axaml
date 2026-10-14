@@ -14,8 +14,10 @@
     WindowStartupLocation="CenterOwner">
 
     <Window.KeyBindings>
+        <KeyBinding Command="{Binding Cmds.CopyCB.Action}" Gesture="{Binding Cmds.CopyCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.NewProjectCB.Action}" Gesture="{Binding Cmds.NewProjectCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.OpenCB.Action}" Gesture="{Binding Cmds.OpenCB.Hotkey}" />
+        <KeyBinding Command="{Binding Cmds.PasteCB.Action}" Gesture="{Binding Cmds.PasteCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.SaveAsCB.Action}" Gesture="{Binding Cmds.SaveAsCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.SaveCB.Action}" Gesture="{Binding Cmds.SaveCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.ExportCB.Action}" Gesture="{Binding Cmds.ExportCB.Hotkey}" />

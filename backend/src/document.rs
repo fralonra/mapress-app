@@ -57,7 +57,7 @@ impl Document {
         Ok(())
     }
 
-    fn add_mark(&self, layer_id: LayerId, index: u64, mark: &Mark) -> Result<(), Error> {
+    fn add_mark(&self, layer_id: LayerId, index: Option<u64>, mark: &Mark) -> Result<(), Error> {
         if self.mark_id_factory.write().take_up(mark.id).is_err() {
             return Err(Error::MarkAlreadyExisted(mark.id));
         }
@@ -77,7 +77,13 @@ impl Document {
 
         if data
             .marks
-            .insert_before(index as usize, mark.id, mark.inner.clone())
+            .insert_before(
+                index
+                    .map(|index| index as usize)
+                    .unwrap_or(data.marks.len()),
+                mark.id,
+                mark.inner.clone(),
+            )
             .1
             .is_some()
         {
@@ -135,6 +141,10 @@ impl Document {
 
     fn get_name(&self) -> String {
         self.inner.read().name.clone()
+    }
+
+    fn get_next_mark_id(&self) -> Result<MarkId, Error> {
+        Ok(self.mark_id_factory.read().sniff()?)
     }
 
     fn get_width(&self) -> u16 {

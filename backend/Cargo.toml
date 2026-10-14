@@ -7,7 +7,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-aict = "0.4.0"
+aict = "0.5.0"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
 mapress_backend_skia = { path = "../../../rust/mapress/crates/backend_skia" }
 mapress_cartographer = { path = "../../../rust/mapress/crates/cartographer", features = [
