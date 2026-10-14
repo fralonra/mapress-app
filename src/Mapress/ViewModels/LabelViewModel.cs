@@ -83,6 +83,7 @@ public partial class LabelViewModel : ViewModelBase
                 SetupAction("Change label's style", LabelModificationType.Style);
                 _action?.SetStyle(value ? StyleViewModel.Data : null, _data);
                 ActionService.Current?.ExecuteCommand(_action!);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
 
                 _syncModel = true;
             });
@@ -97,6 +98,7 @@ public partial class LabelViewModel : ViewModelBase
                 SetupAction("Change label's text", LabelModificationType.Text);
                 _action?.SetText(value, data);
                 ActionService.Current?.ExecuteCommand(_action!);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
             });
         this.WhenAnyValue(
                 x => x.XOffset,
@@ -114,6 +116,7 @@ public partial class LabelViewModel : ViewModelBase
                 SetupAction("Change label's offset", LabelModificationType.Offset);
                 _action?.SetOffset(new Point(XOffset, YOffset), data);
                 ActionService.Current?.ExecuteCommand(_action!);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
 
                 _syncModel = true;
             });
@@ -143,6 +146,7 @@ public partial class LabelViewModel : ViewModelBase
                 SetupAction("Change label's font family", LabelModificationType.FontFamily);
                 _action?.SetFontFamily(value.Name, data);
                 ActionService.Current?.ExecuteCommand(_action!);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
 
                 _syncModel = true;
             });
@@ -160,6 +164,7 @@ public partial class LabelViewModel : ViewModelBase
                 _action?.SetFontSlant(value.Slant, data);
                 _action?.SetFontWeight(value.Weight, data);
                 ActionService.Current?.ExecuteCommand(_action!);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
 
                 _syncModel = true;
             });
@@ -247,6 +252,7 @@ public partial class LabelViewModel : ViewModelBase
                 SetupAction("Change label's font size", LabelModificationType.FontSize);
                 _action?.SetFontSize(value, data);
                 ActionService.Current?.ExecuteCommand(_action!);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
 
                 _syncModel = true;
             });
@@ -263,6 +269,7 @@ public partial class LabelViewModel : ViewModelBase
                 SetupAction("Change label's letter spacing", LabelModificationType.LetterSpacing);
                 _action?.SetLetterSpacing(value, data);
                 ActionService.Current?.ExecuteCommand(_action!);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
 
                 _syncModel = true;
             });
@@ -314,6 +321,7 @@ public partial class LabelViewModel : ViewModelBase
         SetupAction("Change label's position", LabelModificationType.Position);
         _action?.SetPosition(position, _data);
         ActionService.Current?.ExecuteCommand(_action!);
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
     }
 
     private void SetupAction(string label, LabelModificationType type)
