@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mapress.Backend;
@@ -9,6 +10,7 @@ public abstract class BrushActionBase(string label) : ActionBase(label)
 {
     private bool _isProcessing = true;
 
+    private double[]? _originalData;
     private readonly Dictionary<int, double> _finalDiffs = [];
     private readonly Dictionary<int, double> _processedDiffs = [];
 
@@ -19,6 +21,8 @@ public abstract class BrushActionBase(string label) : ActionBase(label)
         var buffer = Utils.GenerateSpan<double>(Raw);
         if (_isProcessing)
         {
+            _originalData ??= buffer.ToArray();
+
             foreach (var index in _processedDiffs.Keys.ToArray())
             {
                 if (_processedDiffs.Remove(index, out double diff))
@@ -46,13 +50,14 @@ public abstract class BrushActionBase(string label) : ActionBase(label)
 
     public override void Undo()
     {
+        if (_originalData is null)
+        {
+            throw new ApplicationException($"Failed to undo {GetType().Name} originalData is null");
+        }
+
         _isProcessing = false;
 
-        var buffer = Utils.GenerateSpan<double>(Raw);
-        foreach (var (index, diff) in _finalDiffs)
-        {
-            buffer[index] -= diff;
-        }
+        _originalData.CopyTo(Utils.GenerateSpan<double>(Raw));
     }
 
     public double GetDiff(int index)
