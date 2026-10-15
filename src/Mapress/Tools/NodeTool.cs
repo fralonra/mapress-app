@@ -159,6 +159,12 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             });
     }
 
+    public override void OnActivated()
+    {
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
+    }
+
     public override void OnDeactivated()
     {
         _internalNodeIndexes?.Clear();
