@@ -75,6 +75,9 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 }
 
                 ActionService.Current?.ExecuteCommand(_action);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
+                ChoreographyService.MarkStaleLineSegmentsCurrent();
+                ChoreographyService.MarkStaleHighlightNodesCurrent();
 
                 _lastX = X;
                 _lastY = Y;

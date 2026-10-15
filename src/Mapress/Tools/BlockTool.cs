@@ -307,9 +307,6 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         }
 
         ActionService.Current?.ExecuteCommand(_action);
-        ChoreographyService.MarkStaleBoundingBoxesCurrent();
-        ChoreographyService.MarkStaleLineSegmentsCurrent();
-        ChoreographyService.MarkStaleHighlightNodesCurrent();
 
         _action = null;
         _startPoint = null;
@@ -323,8 +320,11 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         if (CanvasService.Current.HighlightNodes.Count > 0)
         {
             CanvasService.Current.HighlightNodes.Clear();
-            ChoreographyService.MarkStaleHighlightNodesCurrent();
         }
+
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
     }
 
     private void Draft(Point position)

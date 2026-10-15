@@ -188,8 +188,11 @@ public sealed partial class BlockMarkViewModel(BlockMarkModel data) : MarkViewMo
                 return;
             }
 
+            model.SelectedNodes.Clear();
+
             MarkService.Current.DeselectAllNodes(documentId, Id);
             ActionService.Current?.ExecuteCommand(command);
+            ChoreographyService.MarkStaleHighlightNodes(documentId);
             ChoreographyService.MarkStaleLineSegments(documentId);
         }
     }
@@ -228,8 +231,11 @@ public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewMode
             };
             command.SetPath([.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))]);
 
+            model.SelectedNodes.Clear();
+
             MarkService.Current.DeselectAllNodes(documentId, Id);
             ActionService.Current?.ExecuteCommand(command);
+            ChoreographyService.MarkStaleHighlightNodes(documentId);
             ChoreographyService.MarkStaleLineSegments(documentId);
         }
     }
@@ -277,6 +283,7 @@ public sealed partial class PointMarkViewModel : MarkViewModel
                         );
 
                         ActionService.Current?.ExecuteCommand(action);
+                        ChoreographyService.MarkStaleBoundingBoxes(_documentId);
                     }
                 }
             });
