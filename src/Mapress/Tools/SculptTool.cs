@@ -20,6 +20,7 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
     [Reactive] private SculptMode _mode = SculptMode.Elevate;
 
     [Reactive] private double _offset = 0.1;
+    [Reactive] private double _decay = 0.5;
     [Reactive] private double? _max = 1;
     [Reactive] private double? _min = -1;
 
@@ -64,14 +65,21 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
             return 0;
         }
 
+        var diff = Offset * force;
+        var currentDiff = Math.Abs(_action!.GetDiff(index));
+        if (Math.Clamp(Decay, 0, 1) > 0 && diff > 0 && currentDiff > 0)
+        {
+            diff *= diff / currentDiff * (1 - Decay);
+        }
+
         double value;
         if (Mode == SculptMode.Depress)
         {
-            value = buffer[index] - Offset * force;
+            value = buffer[index] - diff;
         }
         else
         {
-            value = buffer[index] + Offset * force;
+            value = buffer[index] + diff;
         }
 
         value = Math.Clamp(value, Min ?? double.MinValue, Max ?? double.MaxValue);

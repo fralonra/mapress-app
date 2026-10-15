@@ -55,6 +55,11 @@ public abstract class BrushActionBase(string label) : ActionBase(label)
         }
     }
 
+    public double GetDiff(int index)
+    {
+        return _finalDiffs.GetValueOrDefault(index);
+    }
+
     public void SetDiff(int index, double diff)
     {
         if (!_isProcessing)
