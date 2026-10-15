@@ -13,8 +13,8 @@ public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropCha
     public Guid ProjectId { get; } = projectId;
 
     public ActionService Action { get; } = new();
-    public ObservableCollection<ulong> Layers = [];
-    public ObservableCollection<ulong> SelectedMarks = [];
+    public readonly ObservableCollection<ulong> Layers = [];
+    public readonly ObservableCollection<ulong> SelectedMarks = [];
 
     public ulong? Layer
     {

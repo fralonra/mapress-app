@@ -2,17 +2,23 @@ using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Input;
+using DynamicData;
+using DynamicData.Binding;
 using Mapress.Actions;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tool;
 using Material.Icons;
+using ReactiveUI;
 
 namespace Mapress.Tools;
 
 public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Line";
+
+    private IDisposable? _documentPipeline;
+    private IDisposable? _selectedMarksPipeline;
 
     private LineAction? _action;
 
@@ -40,15 +46,36 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 
     public override void OnActivated()
     {
-        if (WorkspaceService.Current.CurrentDocumentId is Guid id)
-        {
-            var selectedMarks = DocumentService.Current.Get(id)!.SelectedMarks;
-            SetMarks(id, [.. selectedMarks]);
-        }
+        _documentPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentDocumentId)
+            .Subscribe(value =>
+            {
+                if (value is not Guid documentId)
+                {
+                    return;
+                }
+
+                var document = WorkspaceService.Current.CurrentDocument!;
+                _selectedMarksPipeline = document.SelectedMarks
+                    .ToObservableChangeSet()
+                    .ToCollection()
+                    .Subscribe(value =>
+                    {
+                        SetMarks(documentId, [.. value]);
+
+                        ChoreographyService.MarkStaleHighlightNodesCurrent();
+                        ChoreographyService.MarkStaleLineSegmentsCurrent();
+                    });
+            });
     }
 
     public override void OnDeactivated()
     {
+        _documentPipeline?.Dispose();
+        _selectedMarksPipeline?.Dispose();
+        _documentPipeline = null;
+        _selectedMarksPipeline = null;
+
         _action = null;
 
         _isCtrlPressed = false;

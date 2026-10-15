@@ -206,5 +206,8 @@ public partial class ToolBoxViewModel : ViewModelBase
         _data.Tool = tool;
         tool.IsActivated = true;
         tool.OnActivated();
+
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
     }
 }

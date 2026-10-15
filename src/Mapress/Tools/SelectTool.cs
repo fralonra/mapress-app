@@ -66,12 +66,6 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
             });
     }
 
-    public override void OnActivated()
-    {
-        ChoreographyService.MarkStaleHighlightNodesCurrent();
-        ChoreographyService.MarkStaleLineSegmentsCurrent();
-    }
-
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
         _isCtrlPressed = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);

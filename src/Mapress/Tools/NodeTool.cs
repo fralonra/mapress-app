@@ -165,11 +165,14 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                 _selectedMarksPipeline = document.SelectedMarks
                     .ToObservableChangeSet()
                     .ToCollection()
-                    .Subscribe(value => SetMarks(documentId, [.. value]));
-            });
+                    .Subscribe(value =>
+                    {
+                        SetMarks(documentId, [.. value]);
 
-        ChoreographyService.MarkStaleHighlightNodesCurrent();
-        ChoreographyService.MarkStaleLineSegmentsCurrent();
+                        ChoreographyService.MarkStaleHighlightNodesCurrent();
+                        ChoreographyService.MarkStaleLineSegmentsCurrent();
+                    });
+            });
     }
 
     public override void OnDeactivated()
