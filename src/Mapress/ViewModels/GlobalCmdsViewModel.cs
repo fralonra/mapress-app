@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reactive.Linq;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
@@ -21,6 +22,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
     [Reactive] public CommandBinding _closeEditorCB;
     [Reactive] public CommandBinding _copyCB;
+    [Reactive] public CommandBinding _cutCB;
     [Reactive] public CommandBinding _exitAppCB;
     [Reactive] public CommandBinding _exportCB;
     [Reactive] public CommandBinding _newProjectCB;
@@ -64,6 +66,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
         CopyCB = new("_Copy", new(Key.C, KeyModifiers.Control), CopyCommand);
+        CutCB = new("Cu_t", new(Key.X, KeyModifiers.Control), CutCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control), ExportCommand);
         NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
@@ -91,8 +94,43 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         }
 
         var selectedMarks = DocumentService.Current.Get(id)!.SelectedMarks;
+        if (selectedMarks.Count == 0)
+        {
+            return;
+        }
 
         ClipboardService.Current.SetSource(id, [.. selectedMarks]);
+    }
+
+    [ReactiveCommand]
+    private void Cut()
+    {
+        var documentId = WorkspaceService.Current.CurrentDocumentId;
+        if (documentId is not Guid id)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(id)!.SelectedMarks;
+        if (selectedMarks.Count == 0)
+        {
+            return;
+        }
+
+        var marks = selectedMarks
+            .ToArray()
+            .Select(x => MarkService.Current.Get(id, x)!.Data)
+            .ToArray();
+
+        var label = selectedMarks.Count == 1 ? "Remove mark" : "Remove marks";
+        ActionService.Current?.ExecuteCommand(
+            new RemoveMarkAction(label)
+            {
+                DocumentId = id,
+                MarkIds = [.. selectedMarks]
+            });
+
+        ClipboardService.Current.SetSource(id, marks);
     }
 
     [ReactiveCommand]
@@ -228,9 +266,17 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         {
             DstDocumentId = (Guid)documentId,
             SrcDocumentId = source.Value.Item1,
-            LayerId = (ulong)layerId,
-            MarkIds = source.Value.Item2
+            LayerId = (ulong)layerId
         };
+
+        if (source.Value.Item2 is ulong[] markIds)
+        {
+            action.SetTargets(markIds);
+        }
+        if (source.Value.Item3 is Mark[] marks)
+        {
+            action.SetTargets(marks);
+        }
 
         ActionService.Current?.ExecuteCommand(action);
         ChoreographyService.MarkStaleBoundingBoxesCurrent();

@@ -58,6 +58,11 @@ public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropCha
         return Data.GetLayers();
     }
 
+    public ulong? GetMarkLayer(ulong markId)
+    {
+        return Data.GetMarkLayer(markId);
+    }
+
     public void Resize(ResizeParameters parameters)
     {
         Data.Resize(

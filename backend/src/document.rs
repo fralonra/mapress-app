@@ -139,6 +139,10 @@ impl Document {
         Ok(Mark::from((mark_id, mark.clone())))
     }
 
+    fn get_mark_layer(&self, mark_id: MarkId) -> Option<LayerId> {
+        self.mark_layer_map.read().get(&mark_id).copied()
+    }
+
     fn get_name(&self) -> String {
         self.inner.read().name.clone()
     }

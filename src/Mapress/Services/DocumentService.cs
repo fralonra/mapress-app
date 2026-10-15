@@ -52,6 +52,11 @@ public class DocumentService : StoreServiceBase<DocumentModel>
         Get(documentId)!.SelectedMarks.Remove(markId);
     }
 
+    public ulong? GetLayerIndexOfMark(Guid documentId, ulong markId)
+    {
+        return Get(documentId)!.GetMarkLayer(markId);
+    }
+
     public void SelectMark(Guid documentId, ulong markId)
     {
         Get(documentId)!.SelectedMarks.Add(markId);

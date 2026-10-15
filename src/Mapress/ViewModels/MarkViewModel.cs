@@ -112,7 +112,7 @@ public abstract partial class MarkViewModel : ViewModelBase
             var layerId = (ulong)workspace.CurrentLayerId!;
             var layer = LayerService.Current.Get(documentId, layerId)!;
 
-            if (layer is not VectorLayerModel model)
+            if (layer is not VectorLayerModel)
             {
                 throw new UnreachableException("THIS SHOULD NOT HAPPEN");
             }
@@ -121,7 +121,6 @@ public abstract partial class MarkViewModel : ViewModelBase
                 new RemoveMarkAction("Remove mark")
                 {
                     DocumentId = documentId,
-                    LayerId = layerId,
                     MarkIds = [Id]
                 });
         }

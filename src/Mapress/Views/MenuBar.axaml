@@ -57,6 +57,10 @@
                 InputGesture="{Binding Cmds.RedoCB.Hotkey}" />
             <Separator />
             <MenuItem
+                Command="{Binding Cmds.CutCB.Action}"
+                Header="{Binding Cmds.CutCB.Header}"
+                InputGesture="{Binding Cmds.CutCB.Hotkey}" />
+            <MenuItem
                 Command="{Binding Cmds.CopyCB.Action}"
                 Header="{Binding Cmds.CopyCB.Header}"
                 InputGesture="{Binding Cmds.CopyCB.Hotkey}" />

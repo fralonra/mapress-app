@@ -7,10 +7,9 @@ namespace Mapress.Actions;
 
 public sealed class RemoveMarkAction(string label) : ActionBase(label)
 {
-    private readonly List<(Mark, ulong)> _marks = [];
+    private readonly List<(Mark, ulong, ulong)> _marks = [];
 
     public required Guid DocumentId;
-    public required ulong LayerId;
     public required ulong[] MarkIds;
 
     public override void Execute()
@@ -20,9 +19,10 @@ public sealed class RemoveMarkAction(string label) : ActionBase(label)
         foreach (var markId in MarkIds)
         {
             var mark = MarkService.Current.Get(DocumentId, markId)!.Data;
-            var index = DocumentService.Current.TryRemoveMark(DocumentId, LayerId, markId);
+            var layerId = (ulong)DocumentService.Current.GetLayerIndexOfMark(DocumentId, markId)!;
+            var index = DocumentService.Current.TryRemoveMark(DocumentId, layerId, markId);
 
-            _marks.Add((mark, index));
+            _marks.Add((mark, layerId, index));
         }
     }
 
@@ -33,9 +33,9 @@ public sealed class RemoveMarkAction(string label) : ActionBase(label)
             throw new ApplicationException($"Failed to undo {typeof(RemoveMarkAction)}: mark is null");
         }
 
-        foreach (var (mark, index) in _marks)
+        foreach (var (mark, layerId, index) in _marks)
         {
-            DocumentService.Current.TryAddMark(DocumentId, LayerId, index, mark);
+            DocumentService.Current.TryAddMark(DocumentId, layerId, index, mark);
         }
     }
 }
