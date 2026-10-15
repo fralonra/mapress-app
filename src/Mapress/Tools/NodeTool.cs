@@ -31,6 +31,8 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         }
     }
 
+    private IDisposable? _documentPipeline;
+    private IDisposable? _selectedMarksPipeline;
     private IDisposable? _selectedNodesPipeline;
 
     private MoveNodeAction? _moveAction;
@@ -67,57 +69,42 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                 _selectedNodesPipeline = null;
 
                 _internalNodeIndexes?.Clear();
-                _nodeIndexes.Clear();
+
                 if (value is null)
                 {
                     _internalNodeIndexes = null;
-                    return;
                 }
-
-                var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-                var mark = MarkService.Current.Get(documentId, (ulong)value)!;
-                if (mark is BlockMarkModel block)
+                else
                 {
-                    _internalNodeIndexes = block.SelectedNodes;
-
-                    foreach (var index in _internalNodeIndexes)
+                    var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+                    var mark = MarkService.Current.Get(documentId, (ulong)value)!;
+                    if (mark is BlockMarkModel block)
                     {
-                        _nodeIndexes.Add(index);
+                        _internalNodeIndexes = block.SelectedNodes;
+                    }
+                    else if (mark is LineMarkModel line)
+                    {
+                        _internalNodeIndexes = line.SelectedNodes;
                     }
 
-                    _selectedNodesPipeline = _internalNodeIndexes
-                        .ToObservableChangeSet()
-                        .Subscribe(value =>
-                        {
-                            // Why clone not work here?
-                            _nodeIndexes.Clear();
-                            foreach (var index in _internalNodeIndexes)
-                            {
-                                _nodeIndexes.Add(index);
-                            }
-                        });
-                }
-                else if (mark is LineMarkModel line)
-                {
-                    _internalNodeIndexes = line.SelectedNodes;
-
-                    foreach (var index in _internalNodeIndexes)
+                    if (_internalNodeIndexes is not null)
                     {
-                        _nodeIndexes.Add(index);
-                    }
-
-                    _selectedNodesPipeline = _internalNodeIndexes
-                        .ToObservableChangeSet()
-                        .Subscribe(value =>
-                        {
-                            // Why clone not work here?
-                            _nodeIndexes.Clear();
-                            foreach (var index in _internalNodeIndexes)
+                        _selectedNodesPipeline = _internalNodeIndexes
+                            .ToObservableChangeSet()
+                            .Subscribe(value =>
                             {
-                                _nodeIndexes.Add(index);
-                            }
-                        });
+                                // Why clone not work here?
+                                _nodeIndexes.Clear();
+                                foreach (var index in _internalNodeIndexes)
+                                {
+                                    _nodeIndexes.Add(index);
+                                }
+                            });
+                    }
                 }
+
+                ChoreographyService.MarkStaleLineSegmentsCurrent();
+                ChoreographyService.MarkStaleLineSegmentsCurrent();
             });
         this.WhenAnyValue(x => x.HoveredNodeIndex)
             .Subscribe(value =>
@@ -161,6 +148,26 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
     public override void OnActivated()
     {
+        _documentPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentDocumentId)
+            .Subscribe(value =>
+            {
+                _selectedMarksPipeline?.Dispose();
+                _selectedMarksPipeline = null;
+
+                if (value is not Guid documentId)
+                {
+                    HitTestedId = null;
+                    return;
+                }
+
+                var document = WorkspaceService.Current.CurrentDocument!;
+                _selectedMarksPipeline = document.SelectedMarks
+                    .ToObservableChangeSet()
+                    .ToCollection()
+                    .Subscribe(value => SetMarks(documentId, [.. value]));
+            });
+
         ChoreographyService.MarkStaleHighlightNodesCurrent();
         ChoreographyService.MarkStaleLineSegmentsCurrent();
     }
@@ -168,7 +175,13 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     public override void OnDeactivated()
     {
         _internalNodeIndexes?.Clear();
-        _nodeIndexes.Clear();
+
+        _documentPipeline?.Dispose();
+        _selectedMarksPipeline?.Dispose();
+        _selectedNodesPipeline?.Dispose();
+        _documentPipeline = null;
+        _selectedMarksPipeline = null;
+        _selectedNodesPipeline = null;
     }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
@@ -270,27 +283,21 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                     if (_nodeIndexes.Contains(index))
                     {
                         _internalNodeIndexes!.Remove(index);
-                        _nodeIndexes.Remove(index);
                     }
                     else
                     {
                         _internalNodeIndexes!.Add(index);
-                        _nodeIndexes.Add(index);
                     }
                 }
                 else if (!_nodeIndexes!.Contains(index))
                 {
                     _internalNodeIndexes!.Clear();
-                    _nodeIndexes.Clear();
-
                     _internalNodeIndexes!.Add(index);
-                    _nodeIndexes.Add(index);
                 }
             }
             else if (!_isCtrlPressed)
             {
                 _internalNodeIndexes?.Clear();
-                _nodeIndexes.Clear();
             }
         }
     }
@@ -315,14 +322,12 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                 );
 
                 _internalNodeIndexes?.Clear();
-                _nodeIndexes.Clear();
 
                 if (result is not null && result.Length > 0)
                 {
                     foreach (var item in result)
                     {
                         _internalNodeIndexes!.Add(item.Item1);
-                        _nodeIndexes.Add(item.Item1);
                     }
                 }
 
