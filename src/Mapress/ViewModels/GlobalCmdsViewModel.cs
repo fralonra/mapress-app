@@ -24,6 +24,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     [Reactive] public CommandBinding _closeEditorCB;
     [Reactive] public CommandBinding _copyCB;
     [Reactive] public CommandBinding _cutCB;
+    [Reactive] public CommandBinding _deleteCB;
     [Reactive] public CommandBinding _duplicateCB;
     [Reactive] public CommandBinding _exitAppCB;
     [Reactive] public CommandBinding _exportCB;
@@ -69,6 +70,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
         CopyCB = new("_Copy", new(Key.C, KeyModifiers.Control), CopyCommand);
         CutCB = new("Cu_t", new(Key.X, KeyModifiers.Control), CutCommand);
+        DeleteCB = new("_Delete", new(Key.Delete), DeleteCommand);
         DuplicateCB = new("_Duplicate", new(Key.D, KeyModifiers.Control), DuplicateCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control | KeyModifiers.Shift), ExportCommand);
@@ -84,6 +86,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             CloseEditorCB,
             CopyCB,
             CutCB,
+            DeleteCB,
             DuplicateCB,
             ExitAppCB,
             ExportCB,
@@ -157,6 +160,43 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             });
 
         ClipboardService.Current.SetSource(documentId, marks);
+    }
+
+    [ReactiveCommand]
+    private void Delete(ulong[]? markIds)
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        if (markIds is ulong[] ids)
+        {
+            var label = ids.Length == 1 ? "Remove mark" : "Remove marks";
+            ActionService.Current?.ExecuteCommand(
+                new RemoveMarkAction(label)
+                {
+                    DocumentId = documentId,
+                    MarkIds = ids
+                });
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
+        if (selectedMarks.Count == 0)
+        {
+            return;
+        }
+
+        {
+            var label = selectedMarks.Count == 1 ? "Remove mark" : "Remove marks";
+            ActionService.Current?.ExecuteCommand(
+                new RemoveMarkAction(label)
+                {
+                    DocumentId = documentId,
+                    MarkIds = [.. selectedMarks]
+                });
+        }
     }
 
     [ReactiveCommand]

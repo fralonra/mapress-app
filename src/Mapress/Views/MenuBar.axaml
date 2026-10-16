@@ -74,6 +74,11 @@
                 Header="{Binding Cmds.DuplicateCB.Header}"
                 InputGesture="{Binding Cmds.DuplicateCB.Hotkey}" />
             <Separator />
+            <MenuItem
+                Command="{Binding Cmds.DeleteCB.Action}"
+                Header="{Binding Cmds.DeleteCB.Header}"
+                InputGesture="{Binding Cmds.DeleteCB.Hotkey}" />
+            <Separator />
             <MenuItem Header="_Preferences" />
         </MenuItem>
 

@@ -101,29 +101,7 @@ public abstract partial class MarkViewModel : ViewModelBase
     [ReactiveCommand]
     private async Task RemoveAsync()
     {
-        var window = LifetimeService.Current.MainWindow!;
-        var dialog = new ConfirmDialog($"Are you sure you want to delete this mark: {Name}?");
-
-        var result = await dialog.ShowDialog<bool?>(window);
-        if (result == true)
-        {
-            var workspace = WorkspaceService.Current;
-            var documentId = (Guid)workspace.CurrentDocumentId!;
-            var layerId = (ulong)workspace.CurrentLayerId!;
-            var layer = LayerService.Current.Get(documentId, layerId)!;
-
-            if (layer is not VectorLayerModel)
-            {
-                throw new UnreachableException("THIS SHOULD NOT HAPPEN");
-            }
-
-            ActionService.Current?.ExecuteCommand(
-                new RemoveMarkAction("Remove mark")
-                {
-                    DocumentId = documentId,
-                    MarkIds = [Id]
-                });
-        }
+        await GlobalCmdsViewModel.Current.DeleteCommand.Execute([Id]);
     }
 
     [ReactiveCommand]
