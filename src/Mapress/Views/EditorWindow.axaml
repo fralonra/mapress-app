@@ -15,6 +15,7 @@
 
     <Window.KeyBindings>
         <KeyBinding Command="{Binding Cmds.CopyCB.Action}" Gesture="{Binding Cmds.CopyCB.Hotkey}" />
+        <KeyBinding Command="{Binding Cmds.DuplicateCB.Action}" Gesture="{Binding Cmds.DuplicateCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.NewProjectCB.Action}" Gesture="{Binding Cmds.NewProjectCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.OpenCB.Action}" Gesture="{Binding Cmds.OpenCB.Hotkey}" />
         <KeyBinding Command="{Binding Cmds.PasteCB.Action}" Gesture="{Binding Cmds.PasteCB.Hotkey}" />

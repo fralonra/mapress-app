@@ -69,6 +69,11 @@
                 Header="{Binding Cmds.PasteCB.Header}"
                 InputGesture="{Binding Cmds.PasteCB.Hotkey}" />
             <Separator />
+            <MenuItem
+                Command="{Binding Cmds.DuplicateCB.Action}"
+                Header="{Binding Cmds.DuplicateCB.Header}"
+                InputGesture="{Binding Cmds.DuplicateCB.Hotkey}" />
+            <Separator />
             <MenuItem Header="_Preferences" />
         </MenuItem>
 

@@ -23,6 +23,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     [Reactive] public CommandBinding _closeEditorCB;
     [Reactive] public CommandBinding _copyCB;
     [Reactive] public CommandBinding _cutCB;
+    [Reactive] public CommandBinding _duplicateCB;
     [Reactive] public CommandBinding _exitAppCB;
     [Reactive] public CommandBinding _exportCB;
     [Reactive] public CommandBinding _newProjectCB;
@@ -67,6 +68,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
         CopyCB = new("_Copy", new(Key.C, KeyModifiers.Control), CopyCommand);
         CutCB = new("Cu_t", new(Key.X, KeyModifiers.Control), CutCommand);
+        DuplicateCB = new("_Duplicate", new(Key.D, KeyModifiers.Control), DuplicateCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control | KeyModifiers.Shift), ExportCommand);
         NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
@@ -87,31 +89,29 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     [ReactiveCommand]
     private void Copy()
     {
-        var documentId = WorkspaceService.Current.CurrentDocumentId;
-        if (documentId is not Guid id)
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
         {
             return;
         }
 
-        var selectedMarks = DocumentService.Current.Get(id)!.SelectedMarks;
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
         if (selectedMarks.Count == 0)
         {
             return;
         }
 
-        ClipboardService.Current.SetSource(id, [.. selectedMarks]);
+        ClipboardService.Current.SetSource(documentId, [.. selectedMarks]);
     }
 
     [ReactiveCommand]
     private void Cut()
     {
-        var documentId = WorkspaceService.Current.CurrentDocumentId;
-        if (documentId is not Guid id)
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
         {
             return;
         }
 
-        var selectedMarks = DocumentService.Current.Get(id)!.SelectedMarks;
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
         if (selectedMarks.Count == 0)
         {
             return;
@@ -119,18 +119,56 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         var marks = selectedMarks
             .ToArray()
-            .Select(x => MarkService.Current.Get(id, x)!.Data)
+            .Select(x => MarkService.Current.Get(documentId, x)!.Data)
             .ToArray();
 
         var label = selectedMarks.Count == 1 ? "Remove mark" : "Remove marks";
         ActionService.Current?.ExecuteCommand(
             new RemoveMarkAction(label)
             {
-                DocumentId = id,
+                DocumentId = documentId,
                 MarkIds = [.. selectedMarks]
             });
 
-        ClipboardService.Current.SetSource(id, marks);
+        ClipboardService.Current.SetSource(documentId, marks);
+    }
+
+    [ReactiveCommand]
+    private void Duplicate()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
+        if (selectedMarks.Count == 0)
+        {
+            return;
+        }
+
+        var layerId = WorkspaceService.Current.CurrentLayerId;
+        if (layerId is null)
+        {
+            return;
+        }
+
+        if (!WorkspaceService.Current.CurrentLayer!.IsVector())
+        {
+            return;
+        }
+
+        var action = new PasteAction("Duplicate mark")
+        {
+            DstDocumentId = documentId,
+            SrcDocumentId = documentId,
+            LayerId = (ulong)layerId
+        };
+
+        action.SetTargets([.. selectedMarks]);
+
+        ActionService.Current?.ExecuteCommand(action);
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
     }
 
     [ReactiveCommand]
@@ -238,8 +276,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             return;
         }
 
-        var documentId = WorkspaceService.Current.CurrentDocumentId;
-        if (documentId is null)
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
         {
             return;
         }
@@ -250,8 +287,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             return;
         }
 
-        var layer = LayerService.Current.Get((Guid)documentId, (ulong)layerId)!;
-        if (!layer.IsVector())
+        if (!WorkspaceService.Current.CurrentLayer!.IsVector())
         {
             return;
         }
@@ -264,7 +300,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         var action = new PasteAction("Paste mark")
         {
-            DstDocumentId = (Guid)documentId,
+            DstDocumentId = documentId,
             SrcDocumentId = source.Value.Item1,
             LayerId = (ulong)layerId
         };
