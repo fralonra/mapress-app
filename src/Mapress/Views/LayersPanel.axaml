@@ -37,12 +37,12 @@
                                     <materialIcons:MaterialIcon IsVisible="{Binding !Visible}" Kind="EyeOffOutline" />
                                 </Panel>
                             </Button>
-                            <Button Command="{Binding ToggleLockedCommand}" ToolTip.Tip="Toggle Lock State">
+                            <!-- <Button Command="{Binding ToggleLockedCommand}" ToolTip.Tip="Toggle Lock State">
                                 <Panel>
                                     <materialIcons:MaterialIcon IsVisible="{Binding Locked}" Kind="LockOutline" />
                                     <materialIcons:MaterialIcon IsVisible="{Binding !Locked}" Kind="LockOpenVariantOutline" />
                                 </Panel>
-                            </Button>
+                            </Button>-->
                             <Button Content="{materialIcons:MaterialIconExt Kind=SquareOpacity}" ToolTip.Tip="Change Opacity">
                                 <Button.Flyout>
                                     <Flyout Placement="TopEdgeAlignedLeft">
