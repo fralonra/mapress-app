@@ -68,7 +68,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         CopyCB = new("_Copy", new(Key.C, KeyModifiers.Control), CopyCommand);
         CutCB = new("Cu_t", new(Key.X, KeyModifiers.Control), CutCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
-        ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control), ExportCommand);
+        ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control | KeyModifiers.Shift), ExportCommand);
         NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
         OpenCB = new("_Open", new(Key.O, KeyModifiers.Control), OpenCommand);
         PasteCB = new("_Paste", new(Key.V, KeyModifiers.Control), PasteCommand);
