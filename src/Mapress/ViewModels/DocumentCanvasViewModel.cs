@@ -165,6 +165,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             {
                 _backend.Resize((ushort)value.Width, (ushort)value.Height);
                 Viewport = value;
+
+                _needRedraw = true;
             });
 
         var cursorPipeline = CanvasService.Current
@@ -437,18 +439,18 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         {
             if (_needRelayout)
             {
-                _needRelayout = false;
-
                 var paper = Paper * Scale;
                 var pivotX = (Viewport.Width - paper.Width) * 0.5;
                 var pivotY = (Viewport.Height - paper.Height) * 0.5;
                 _backend.SetPivot(pivotX, pivotY);
+
+                _needRelayout = false;
             }
 
             if (_needRedraw)
             {
-                _needRedraw = false;
                 _backend.LayoutDocument(Id);
+                _needRedraw = false;
             }
 
             _backend.Render();

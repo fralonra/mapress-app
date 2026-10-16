@@ -96,9 +96,7 @@ impl RustBackend {
     }
 
     fn layout_document(&self, project: &Project, doc: &Document, resource: &Resources) {
-        let mut catrographer = self.inner.write();
-
-        catrographer.layout(
+        self.inner.write().layout(
             &doc.inner.read(),
             &project.resource.read(),
             &resource.inner.read(),
