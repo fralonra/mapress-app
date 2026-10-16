@@ -8,6 +8,7 @@ using Mapress.Backend;
 using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
+using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -78,6 +79,31 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         SaveAsCB = new("Save _As", new(Key.S, KeyModifiers.Control | KeyModifiers.Shift), SaveAsCommand);
         SaveCB = new("_Save", new(Key.S, KeyModifiers.Control), SaveCommand);
         UndoCB = new("_Undo", new(Key.Z, KeyModifiers.Control), UndoCommand);
+
+        CommandBinding[] cbs = [
+            CloseEditorCB,
+            CopyCB,
+            CutCB,
+            DuplicateCB,
+            ExitAppCB,
+            ExportCB,
+            NewProjectCB,
+            OpenCB,
+            PasteCB,
+            RedoCB,
+            SaveAsCB,
+            SaveCB,
+            UndoCB
+        ];
+        var bindings = cbs
+            .Where(x => x.Hotkey is not null)
+            .Select(x => new KeyBinding
+            {
+                Gesture = x.Hotkey!,
+                Command = x.Action
+            });
+
+        HotKeyService.Current.RegisterBindings(typeof(EditorWindow), bindings);
     }
 
     [ReactiveCommand]
