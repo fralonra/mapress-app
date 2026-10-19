@@ -37,12 +37,11 @@ public sealed partial class BrushTool : BrushToolBase<BrushAction>
             return 0;
         }
 
-        var value = Value * Math.Clamp(force, 0, 1);
-        if (buffer[index] == value)
+        if (buffer[index] == Value)
         {
             return 0;
         }
 
-        return value - buffer[index];
+        return Value - buffer[index];
     }
 }
