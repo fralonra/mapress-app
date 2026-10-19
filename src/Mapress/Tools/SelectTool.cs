@@ -4,6 +4,7 @@ using System.Reactive.Linq;
 using Avalonia;
 using Avalonia.Input;
 using Mapress.Actions;
+using Mapress.Common;
 using Mapress.Services;
 using Mapress.Tool;
 using Material.Icons;
@@ -76,7 +77,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         _isCtrlPressed = !(key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl));
     }
 
-    public override void OnMotion(Point position, ToolData data)
+    public override void OnMotion(PaperPointerEventArgs e, ToolData data)
     {
         var documentId = WorkspaceService.Current.CurrentDocumentId;
         if (documentId is null)
@@ -84,6 +85,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
             return;
         }
 
+        var position = e.Position;
         if (_isDragging)
         {
             if (_selectedMarks?.Count > 0 && _lastMousePosition is not null)
@@ -131,8 +133,9 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         }
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
+        var position = e.Position;
         _isDragging = true;
 
         _draggingStartPosition = position;
@@ -167,10 +170,11 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         HoveredId = id;
     }
 
-    public override void OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
         if (!_isCtrlPressed && _action is null && _draggingStartPosition is Point startPosition)
         {
+            var position = e.Position;
             if (Math.Abs(startPosition.X - position.X) > 1 &&
                 Math.Abs(startPosition.Y - position.Y) > 1)
             {

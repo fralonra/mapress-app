@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Input;
+using Mapress.Common;
 using Mapress.Services;
 using Material.Icons;
 using ReactiveUI;
@@ -69,7 +70,7 @@ public sealed partial class ZoomTool : ToolWithChangingCursorBase
         }
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
         if (data.Canvas is null)
         {

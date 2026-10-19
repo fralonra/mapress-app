@@ -3,6 +3,7 @@ using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Mapress.Common;
 using Mapress.Controls;
 using Mapress.Services;
 using Mapress.ViewModels;
@@ -115,17 +116,17 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
     private void OnDrawingAreaPaperPointerDown(object? sender, PaperPointerEventArgs e)
     {
-        ViewModel?.HandlePaperPointerDown(e.Position);
+        ViewModel?.HandlePaperPointerDown(e);
     }
 
     private void OnDrawingAreaPaperPointerMove(object? sender, PaperPointerEventArgs e)
     {
-        ViewModel?.HandlePaperPointerMove(e.Position);
+        ViewModel?.HandlePaperPointerMove(e);
     }
 
     private void OnDrawingAreaPaperPointerUp(object? sender, PaperPointerEventArgs e)
     {
-        ViewModel?.HandlePaperPointerUp(e.Position);
+        ViewModel?.HandlePaperPointerUp(e);
     }
 
     private void OnDrawingAreaPointerEntered(object? sender, PointerEventArgs e)

@@ -65,7 +65,7 @@ public abstract partial class BrushToolBase<T>(
         }
     }
 
-    public override void OnMotion(Point position, ToolData data)
+    public override void OnMotion(PaperPointerEventArgs e, ToolData data)
     {
         if (_raw is null || data.Raster is null)
         {
@@ -73,15 +73,15 @@ public abstract partial class BrushToolBase<T>(
         }
 
         var buffer = Utils.GenerateSpan<double>(_raw);
-        Apply(position, data.Raster, buffer);
+        Apply(e.Position, data.Raster, buffer);
 
-        _lastMousePosition = position;
+        _lastMousePosition = e.Position;
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
         _raw = data.Raster?.TryRasterRaw();
-        _lastMousePosition = position;
+        _lastMousePosition = e.Position;
         if (_raw is null || data.Raster is null)
         {
             return;
@@ -94,10 +94,10 @@ public abstract partial class BrushToolBase<T>(
         _action = NewAction(_raw);
 
         var buffer = Utils.GenerateSpan<double>(_raw);
-        Apply(position, data.Raster, buffer);
+        Apply(e.Position, data.Raster, buffer);
     }
 
-    public override void OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
         _raw = null;
         _lastMousePosition = null;

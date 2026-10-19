@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Input;
+using Mapress.Common;
 using Mapress.Tool;
 using Material.Icons;
 using ReactiveUI;
@@ -44,11 +45,11 @@ public abstract partial class ToolBase(
 
     public virtual void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data) { }
 
-    public virtual void OnMotion(Point position, ToolData data) { }
+    public virtual void OnMotion(PaperPointerEventArgs e, ToolData data) { }
 
-    public virtual void OnPointerDown(Point position, ToolData data) { }
+    public virtual void OnPointerDown(PaperPointerEventArgs en, ToolData data) { }
 
     public virtual void OnPointerEnter(Point position, ToolData data) { }
 
-    public virtual void OnPointerUp(Point position, ToolData data) { }
+    public virtual void OnPointerUp(PaperPointerEventArgs e, ToolData data) { }
 }

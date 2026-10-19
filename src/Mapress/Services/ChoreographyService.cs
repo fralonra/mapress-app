@@ -7,9 +7,9 @@ public sealed class ChoreographyService : NotifyPropChanged
 {
     public static void MarkDirty(Guid documentId)
     {
-        var vm = WorkspaceService.Current.GetDocumentViewModel(documentId);
-        vm?.MarkDirty();
-        vm?.RequestRedraw();
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        viewModel?.MarkDirty();
+        viewModel?.RequestRedraw();
     }
 
     public static void MarkDirtyCurrent()
@@ -23,9 +23,9 @@ public sealed class ChoreographyService : NotifyPropChanged
 
     public static void MarkStaleBoundingBoxes(Guid documentId)
     {
-        var vm = WorkspaceService.Current.GetDocumentViewModel(documentId);
-        vm?.MarkStaleBoundingBoxes();
-        vm?.RequestRedraw();
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        viewModel?.MarkStaleBoundingBoxes();
+        viewModel?.RequestRedraw();
     }
 
     public static void MarkStaleBoundingBoxesCurrent()
@@ -39,9 +39,9 @@ public sealed class ChoreographyService : NotifyPropChanged
 
     public static void MarkStaleHighlightNodes(Guid documentId)
     {
-        var vm = WorkspaceService.Current.GetDocumentViewModel(documentId);
-        vm?.MarkStaleHighlightNodes();
-        vm?.RequestRedraw();
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        viewModel?.MarkStaleHighlightNodes();
+        viewModel?.RequestRedraw();
     }
 
     public static void MarkStaleHighlightNodesCurrent()
@@ -55,9 +55,9 @@ public sealed class ChoreographyService : NotifyPropChanged
 
     public static void MarkStaleLineSegments(Guid documentId)
     {
-        var vm = WorkspaceService.Current.GetDocumentViewModel(documentId);
-        vm?.MarkStaleLineSegments();
-        vm?.RequestRedraw();
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        viewModel?.MarkStaleLineSegments();
+        viewModel?.RequestRedraw();
     }
 
     public static void MarkStaleLineSegmentsCurrent()
@@ -71,8 +71,8 @@ public sealed class ChoreographyService : NotifyPropChanged
 
     public static void RequestRedraw(Guid documentId)
     {
-        var vm = WorkspaceService.Current.GetDocumentViewModel(documentId);
-        vm?.RequestRedraw();
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        viewModel?.RequestRedraw();
     }
 
     public static void RequestRedrawCurrent()

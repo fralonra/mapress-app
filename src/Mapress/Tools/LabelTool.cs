@@ -1,6 +1,7 @@
 using System;
 using Mapress.Actions;
 using Mapress.Backend;
+using Mapress.Common;
 using Mapress.Services;
 using Material.Icons;
 using ReactiveUI.SourceGenerators;
@@ -23,7 +24,7 @@ public sealed partial class LabelTool : SymbolToolBase
     {
     }
 
-    public override void OnPointerDown(Avalonia.Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
         var workspace = WorkspaceService.Current;
         var documentId = workspace.CurrentDocumentId;
@@ -38,7 +39,7 @@ public sealed partial class LabelTool : SymbolToolBase
             LayerId = data.Vector.Id,
             Text = "Label",
             Fill = Fill,
-            Position = new LabelPosition.Static(new(position.X, position.Y)),
+            Position = new LabelPosition.Static(new(e.Position.X, e.Position.Y)),
         };
 
         ActionService.Current?.ExecuteCommand(action);

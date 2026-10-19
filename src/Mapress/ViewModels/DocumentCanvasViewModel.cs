@@ -5,6 +5,7 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Input;
+using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tools;
@@ -351,19 +352,19 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
     }
 
-    public void HandlePaperPointerDown(Point position)
+    public void HandlePaperPointerDown(PaperPointerEventArgs e)
     {
         if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
-            tool.OnPointerDown(position, BatchToolData(tool));
+            tool.OnPointerDown(e, BatchToolData(tool));
         }
     }
 
-    public void HandlePaperPointerMove(Point position)
+    public void HandlePaperPointerMove(PaperPointerEventArgs e)
     {
-        if (_canvas.IsPointInsidePaper(position))
+        if (_canvas.IsPointInsidePaper(e.Position))
         {
-            SharedInfoService.Current.CanvasPointerPosition = position;
+            SharedInfoService.Current.CanvasPointerPosition = e.Position;
         }
         else
         {
@@ -372,15 +373,15 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
-            tool.OnMotion(position, BatchToolData(tool));
+            tool.OnMotion(e, BatchToolData(tool));
         }
     }
 
-    public void HandlePaperPointerUp(Point position)
+    public void HandlePaperPointerUp(PaperPointerEventArgs e)
     {
         if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
-            tool.OnPointerUp(position, BatchToolData(tool));
+            tool.OnPointerUp(e, BatchToolData(tool));
         }
     }
 

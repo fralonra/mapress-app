@@ -7,6 +7,7 @@ using Avalonia.Input;
 using DynamicData;
 using DynamicData.Binding;
 using Mapress.Actions;
+using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tool;
@@ -127,13 +128,14 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         }
     }
 
-    public override void OnMotion(Point position, ToolData data)
+    public override void OnMotion(PaperPointerEventArgs e, ToolData data)
     {
         if (_action is null)
         {
             return;
         }
 
+        var position = e.Position;
         if (_startPoint is Point sp && _auxiliaryPath.Count > 2)
         {
             var highlightNodes = CanvasService.Current.HighlightNodes;
@@ -177,7 +179,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         }
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
         _isPointerPressed = true;
 
@@ -187,6 +189,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             return;
         }
 
+        var position = e.Position;
         var pendingStraightBlock = _isCtrlPressed && _straightBlockStartPoint is not null;
         if (!pendingStraightBlock)
         {
@@ -253,7 +256,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         }
     }
 
-    public override void OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
         _isPointerPressed = false;
 
@@ -267,7 +270,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             Apply();
         }
 
-        Draft(position);
+        Draft(e.Position);
     }
 
     public void SetMarks(Guid documentId, ulong[]? marks)

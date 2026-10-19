@@ -26,7 +26,7 @@ public sealed partial class BucketFillTool : ToolBase
     {
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
         var raw = data.Raster?.TryRasterRaw();
         if (raw is null || data.Raster is null)
@@ -42,6 +42,7 @@ public sealed partial class BucketFillTool : ToolBase
         };
         var buffer = Utils.GenerateSpan<double>(raw);
 
+        var position = e.Position;
         var points = new Queue<Point>([position]);
         var visited = new HashSet<Point>();
 

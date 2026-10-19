@@ -5,6 +5,7 @@ using Avalonia.Input;
 using DynamicData;
 using DynamicData.Binding;
 using Mapress.Actions;
+using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tool;
@@ -105,8 +106,9 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         }
     }
 
-    public override void OnMotion(Point position, ToolData data)
+    public override void OnMotion(PaperPointerEventArgs e, ToolData data)
     {
+        var position = e.Position;
         if (MarkId is ulong markId)
         {
             var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
@@ -155,7 +157,7 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         }
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
         _isPointerPressed = true;
 
@@ -165,6 +167,7 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
             return;
         }
 
+        var position = e.Position;
         var pendingStraightLine = _isCtrlPressed && _straightLineStartPoint is not null;
         if (!pendingStraightLine)
         {
@@ -236,7 +239,7 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         }
     }
 
-    public override void OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
         _isPointerPressed = false;
     }

@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Mapress.Actions;
+using Mapress.Common;
 using Material.Icons;
 using ReactiveUI.SourceGenerators;
 
@@ -51,9 +52,9 @@ public sealed partial class BulldozerTool : BrushToolBase<BulldozerAction>
         _computePixelCount += 1;
     }
 
-    public override void OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
-        base.OnPointerUp(position, data);
+        base.OnPointerUp(e, data);
 
         _sum = 0;
         _computePixelCount = 0;

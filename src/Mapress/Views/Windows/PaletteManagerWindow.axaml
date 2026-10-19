@@ -63,10 +63,6 @@
                             </ContentControl>
 
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Separator
-                                    Width="1"
-                                    Height="NaN"
-                                    Margin="4,0" />
                                 <Button
                                     Command="{Binding SavePaletteCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSave}"

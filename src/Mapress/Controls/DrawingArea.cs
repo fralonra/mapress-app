@@ -11,11 +11,6 @@ using Mapress.Tool;
 
 namespace Mapress.Controls;
 
-public class PaperPointerEventArgs(RoutedEvent routedEvent, Point position) : RoutedEventArgs(routedEvent)
-{
-    public Point Position { get; set; } = position;
-}
-
 public sealed class DrawingArea : Control
 {
     public static readonly DirectProperty<DrawingArea, bool> AutoRedrawProperty =
@@ -92,7 +87,6 @@ public sealed class DrawingArea : Control
     private AuxiliaryPrimitive[]? _toolAuxiliaries;
 
     private Point _cursorPosition;
-    private Point _cursorPositionInPaper;
 
     public bool AutoRedraw
     {
@@ -205,24 +199,21 @@ public sealed class DrawingArea : Control
     {
         base.OnPointerMoved(e);
 
-        _cursorPosition = e.GetPosition(this);
-        SetCursorInPaperAndRaise(PaperPointerMoveEvent);
+        SetCursorInPaperAndRaise(PaperPointerMoveEvent, e);
     }
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
 
-        _cursorPosition = e.GetPosition(this);
-        SetCursorInPaperAndRaise(PaperPointerDownEvent);
+        SetCursorInPaperAndRaise(PaperPointerDownEvent, e);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
 
-        _cursorPosition = e.GetPosition(this);
-        SetCursorInPaperAndRaise(PaperPointerUpEvent);
+        SetCursorInPaperAndRaise(PaperPointerUpEvent, e);
     }
 
     public override void Render(DrawingContext context)
@@ -507,9 +498,25 @@ public sealed class DrawingArea : Control
 
     private void SetCursorInPaperAndRaise(RoutedEvent routedEvent)
     {
-        _cursorPositionInPaper = ViewportToPaper(_cursorPosition);
+        SetCursorInPaperAndRaise(routedEvent, null);
+    }
 
-        RaiseEvent(new PaperPointerEventArgs(routedEvent, _cursorPositionInPaper));
+    private void SetCursorInPaperAndRaise(RoutedEvent routedEvent, PointerEventArgs? pointerEvent)
+    {
+        Point cursorPositionInPaper;
+        if (pointerEvent is not null)
+        {
+            _cursorPosition = pointerEvent.GetPosition(this);
+        }
+        cursorPositionInPaper = ViewportToPaper(_cursorPosition);
+
+        var properties = pointerEvent?.Properties;
+
+        RaiseEvent(new PaperPointerEventArgs(routedEvent)
+        {
+            Position = cursorPositionInPaper,
+            Properties = properties
+        });
     }
 
     private Point ViewportToPaper(Point origin)

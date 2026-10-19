@@ -6,6 +6,7 @@ using Avalonia.Input;
 using DynamicData;
 using DynamicData.Binding;
 using Mapress.Actions;
+using Mapress.Common;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Tool;
@@ -197,7 +198,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         _isCtrlPressed = !(key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl));
     }
 
-    public override void OnMotion(Point position, ToolData data)
+    public override void OnMotion(PaperPointerEventArgs e, ToolData data)
     {
         if (HitTestedId is null)
         {
@@ -210,6 +211,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             return;
         }
 
+        var position = e.Position;
         if (_isDragging)
         {
             if (NodeIndexes.Count > 0 && _lastMousePosition is not null)
@@ -263,8 +265,10 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         }
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
+        var position = e.Position;
+
         _isDragging = true;
 
         _draggingStartPosition = position;
@@ -305,8 +309,10 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         }
     }
 
-    public override void OnPointerUp(Point position, ToolData data)
+    public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
+        var position = e.Position;
+
         if (HitTestedId is ulong markId && NodeIndexes.Count == 0 && !_isCtrlPressed &&
             _draggingStartPosition is Point startPosition)
         {

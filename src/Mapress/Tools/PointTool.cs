@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Mapress.Actions;
+using Mapress.Common;
 using Mapress.Services;
 using Material.Icons;
 
@@ -20,7 +21,7 @@ public sealed class PointTool : SymbolToolBase
     {
     }
 
-    public override void OnPointerDown(Point position, ToolData data)
+    public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
         var documentId = WorkspaceService.Current.CurrentDocumentId;
         if (documentId is null || data.Vector is null)
@@ -32,7 +33,7 @@ public sealed class PointTool : SymbolToolBase
         {
             DocumentId = (Guid)documentId,
             LayerId = data.Vector.Id,
-            Position = position,
+            Position = e.Position,
             SymbolId = SymbolId,
             SymbolSetId = SymbolSetId,
         };
