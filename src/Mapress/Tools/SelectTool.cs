@@ -79,6 +79,11 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
 
     public override void OnMotion(PaperPointerEventArgs e, ToolData data)
     {
+        if (!e.IsPrimary)
+        {
+            return;
+        }
+
         var documentId = WorkspaceService.Current.CurrentDocumentId;
         if (documentId is null)
         {
@@ -136,13 +141,33 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
         var position = e.Position;
+        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+        var id = HitTestService.HitTestMark(documentId, position);
+
+        if (!e.IsPrimary)
+        {
+            if (id is ulong hitTestedId)
+            {
+                DocumentService.Current.DeselectAllMarks(documentId);
+                DocumentService.Current.SelectMark(documentId, hitTestedId);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
+                ChoreographyService.MarkStaleHighlightNodesCurrent();
+                ChoreographyService.MarkStaleLineSegmentsCurrent();
+
+                ContextMenuService.Current.Open(ContextMenuKey.OnMark);
+            }
+            else if (ClipboardService.Current.HasItems)
+            {
+                ContextMenuService.Current.Open(ContextMenuKey.ToPaste);
+            }
+            return;
+        }
+
         _isDragging = true;
 
         _draggingStartPosition = position;
         _lastMousePosition = position;
 
-        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-        var id = HitTestService.HitTestMark(documentId, position);
         if (id is ulong markId)
         {
             if (_isCtrlPressed)
@@ -172,6 +197,11 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
 
     public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
+        if (!e.IsPrimary)
+        {
+            return;
+        }
+
         if (!_isCtrlPressed && _action is null && _draggingStartPosition is Point startPosition)
         {
             var position = e.Position;

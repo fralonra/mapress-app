@@ -13,6 +13,40 @@
     Icon="/Assets/avalonia-logo.ico"
     WindowStartupLocation="CenterOwner">
 
+    <Window.Resources>
+        <ContextMenu x:Key="ContextMenuOnCanvas" Placement="Pointer" />
+        <ContextMenu x:Key="ContextMenuOnMark" Placement="Pointer">
+            <MenuItem
+                Command="{Binding Cmds.CutCB.Action}"
+                Header="{Binding Cmds.CutCB.Header}"
+                InputGesture="{Binding Cmds.CutCB.Hotkey}" />
+            <MenuItem
+                Command="{Binding Cmds.CopyCB.Action}"
+                Header="{Binding Cmds.CopyCB.Header}"
+                InputGesture="{Binding Cmds.CopyCB.Hotkey}" />
+            <MenuItem
+                Command="{Binding Cmds.PasteCB.Action}"
+                Header="{Binding Cmds.PasteCB.Header}"
+                InputGesture="{Binding Cmds.PasteCB.Hotkey}" />
+            <Separator />
+            <MenuItem
+                Command="{Binding Cmds.DuplicateCB.Action}"
+                Header="{Binding Cmds.DuplicateCB.Header}"
+                InputGesture="{Binding Cmds.DuplicateCB.Hotkey}" />
+            <Separator />
+            <MenuItem
+                Command="{Binding Cmds.DeleteCB.Action}"
+                Header="{Binding Cmds.DeleteCB.Header}"
+                InputGesture="{Binding Cmds.DeleteCB.Hotkey}" />
+        </ContextMenu>
+        <ContextMenu x:Key="ContextMenuToPaste" Placement="Pointer">
+            <MenuItem
+                Command="{Binding Cmds.PasteCB.Action}"
+                Header="{Binding Cmds.PasteCB.Header}"
+                InputGesture="{Binding Cmds.PasteCB.Hotkey}" />
+        </ContextMenu>
+    </Window.Resources>
+
     <Grid RowDefinitions="Auto,Auto,*,Auto">
         <Border
             Grid.Row="0"
