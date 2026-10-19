@@ -14,7 +14,21 @@
     WindowStartupLocation="CenterOwner">
 
     <Window.Resources>
-        <ContextMenu x:Key="ContextMenuOnCanvas" Placement="Pointer" />
+        <ContextMenu x:Key="ContextMenuOnCanvas" Placement="Pointer">
+            <MenuItem
+                Command="{Binding Cmds.ZoomInCB.Action}"
+                Header="{Binding Cmds.ZoomInCB.Header}"
+                InputGesture="{Binding Cmds.ZoomInCB.Hotkey}" />
+            <MenuItem
+                Command="{Binding Cmds.ZoomOutCB.Action}"
+                Header="{Binding Cmds.ZoomOutCB.Header}"
+                InputGesture="{Binding Cmds.ZoomOutCB.Hotkey}" />
+            <Separator />
+            <MenuItem
+                Command="{Binding Cmds.ZoomToOriginalCB.Action}"
+                Header="{Binding Cmds.ZoomToOriginalCB.Header}"
+                InputGesture="{Binding Cmds.ZoomToOriginalCB.Hotkey}" />
+        </ContextMenu>
         <ContextMenu x:Key="ContextMenuOnMark" Placement="Pointer">
             <MenuItem
                 Command="{Binding Cmds.CutCB.Action}"

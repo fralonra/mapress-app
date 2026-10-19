@@ -90,14 +90,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                     );
                     e.Handled = true;
                     break;
-                case Key.OemMinus:
-                    ViewModel?.Zoom(-SettingService.Current.AppSettings.ZoomStep);
-                    e.Handled = true;
-                    break;
-                case Key.OemPlus:
-                    ViewModel?.Zoom(SettingService.Current.AppSettings.ZoomStep);
-                    e.Handled = true;
-                    break;
             }
         }
 

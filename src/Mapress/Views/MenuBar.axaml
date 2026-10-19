@@ -83,6 +83,22 @@
         </MenuItem>
 
         <MenuItem Header="_View">
+            <MenuItem Header="_Zoom">
+                <MenuItem
+                    Command="{Binding Cmds.ZoomInCB.Action}"
+                    Header="{Binding Cmds.ZoomInCB.Header}"
+                    InputGesture="{Binding Cmds.ZoomInCB.Hotkey}" />
+                <MenuItem
+                    Command="{Binding Cmds.ZoomOutCB.Action}"
+                    Header="{Binding Cmds.ZoomOutCB.Header}"
+                    InputGesture="{Binding Cmds.ZoomOutCB.Hotkey}" />
+                <Separator />
+                <MenuItem
+                    Command="{Binding Cmds.ZoomToOriginalCB.Action}"
+                    Header="{Binding Cmds.ZoomToOriginalCB.Header}"
+                    InputGesture="{Binding Cmds.ZoomToOriginalCB.Hotkey}" />
+            </MenuItem>
+            <Separator />
             <MenuItem
                 Command="{Binding ToggleGridCommand}"
                 Header="Show Grid"

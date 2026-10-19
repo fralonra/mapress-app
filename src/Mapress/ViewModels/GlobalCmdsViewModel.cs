@@ -19,22 +19,25 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     private readonly IObservable<bool> _canRedo;
     private readonly IObservable<bool> _canUndo;
 
-    [Reactive] public ActionService? _actions;
+    public CommandBinding CloseEditorCB { get; }
+    public CommandBinding CopyCB { get; }
+    public CommandBinding CutCB { get; }
+    public CommandBinding DeleteCB { get; }
+    public CommandBinding DuplicateCB { get; }
+    public CommandBinding ExitAppCB { get; }
+    public CommandBinding ExportCB { get; }
+    public CommandBinding NewProjectCB { get; }
+    public CommandBinding OpenCB { get; }
+    public CommandBinding PasteCB { get; }
+    public CommandBinding RedoCB { get; }
+    public CommandBinding SaveAsCB { get; }
+    public CommandBinding SaveCB { get; }
+    public CommandBinding UndoCB { get; }
+    public CommandBinding ZoomInCB { get; }
+    public CommandBinding ZoomOutCB { get; }
+    public CommandBinding ZoomToOriginalCB { get; }
 
-    [Reactive] public CommandBinding _closeEditorCB;
-    [Reactive] public CommandBinding _copyCB;
-    [Reactive] public CommandBinding _cutCB;
-    [Reactive] public CommandBinding _deleteCB;
-    [Reactive] public CommandBinding _duplicateCB;
-    [Reactive] public CommandBinding _exitAppCB;
-    [Reactive] public CommandBinding _exportCB;
-    [Reactive] public CommandBinding _newProjectCB;
-    [Reactive] public CommandBinding _openCB;
-    [Reactive] public CommandBinding _pasteCB;
-    [Reactive] public CommandBinding _redoCB;
-    [Reactive] public CommandBinding _saveAsCB;
-    [Reactive] public CommandBinding _saveCB;
-    [Reactive] public CommandBinding _undoCB;
+    [Reactive] private ActionService? _actions;
 
     public static GlobalCmdsViewModel Current { get; } = new();
 
@@ -81,6 +84,9 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         SaveAsCB = new("Save _As", new(Key.S, KeyModifiers.Control | KeyModifiers.Shift), SaveAsCommand);
         SaveCB = new("_Save", new(Key.S, KeyModifiers.Control), SaveCommand);
         UndoCB = new("_Undo", new(Key.Z, KeyModifiers.Control), UndoCommand);
+        ZoomInCB = new("Zoom In", new(Key.Add), ZoomInCommand);
+        ZoomToOriginalCB = new("Zoom 1:1", new(Key.D1), ZoomToOriginalCommand);
+        ZoomOutCB = new("Zoom Out", new(Key.Subtract), ZoomOutCommand);
 
         CommandBinding[] cbs = [
             CloseEditorCB,
@@ -96,7 +102,10 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             RedoCB,
             SaveAsCB,
             SaveCB,
-            UndoCB
+            UndoCB,
+            ZoomInCB,
+            ZoomToOriginalCB,
+            ZoomOutCB
         ];
         var bindings = cbs
             .Where(x => x.Hotkey is not null)
@@ -412,6 +421,43 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         {
             service.Undo();
         }
+    }
+
+    [ReactiveCommand]
+    private void ZoomIn()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        viewModel?.Zoom(SettingService.Current.AppSettings.ZoomStep);
+    }
+
+    [ReactiveCommand]
+    private void ZoomOut()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        viewModel?.Zoom(-SettingService.Current.AppSettings.ZoomStep);
+    }
+
+    [ReactiveCommand]
+    private void ZoomToOriginal()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        Serilog.Log.Debug("origin");
+        viewModel?.ZoomTo(1);
     }
 
     private static async void SaveProjectImpl(bool save_as)

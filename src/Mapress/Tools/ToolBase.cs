@@ -35,7 +35,7 @@ public abstract partial class ToolBase(
 
     [Reactive] private MaterialIconKind _cursor = icon;
     [Reactive] private bool _isActivated;
-    [Reactive] public bool _isVisible;
+    [Reactive] private bool _isVisible;
 
     public virtual void OnActivated() { }
 
