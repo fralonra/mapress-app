@@ -50,18 +50,28 @@ public abstract partial class BrushToolBase<T>(
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
-        // TODO: fix
-        if (modifiers.HasFlag(KeyModifiers.Control))
+        switch (key)
         {
-            switch (key)
-            {
-                case Key.OemMinus:
-                    Size -= 10;
-                    break;
-                case Key.OemPlus:
+            case Key.OemCloseBrackets:
+                if (modifiers.HasFlag(KeyModifiers.Shift))
+                {
                     Size += 10;
-                    break;
-            }
+                }
+                else
+                {
+                    Size += 1;
+                }
+                break;
+            case Key.OemOpenBrackets:
+                if (modifiers.HasFlag(KeyModifiers.Shift))
+                {
+                    Size -= 10;
+                }
+                else
+                {
+                    Size -= 1;
+                }
+                break;
         }
     }
 
@@ -112,6 +122,8 @@ public abstract partial class BrushToolBase<T>(
         {
             return;
         }
+
+        long startTime = System.Diagnostics.Stopwatch.GetTimestamp();
 
         var modified = false;
 
@@ -182,5 +194,7 @@ public abstract partial class BrushToolBase<T>(
             ActionService.Current?.ExecuteCommand(_action);
         }
 
+        TimeSpan elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
+        Serilog.Log.Debug($"exec: {elapsed.TotalMilliseconds} ms");
     }
 }
