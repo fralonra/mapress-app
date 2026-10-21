@@ -85,12 +85,6 @@ public sealed class LifetimeService
         OpenEditor();
     }
 
-    private void CheckEnv()
-    {
-        Directory.CreateDirectory(SettingService.Current.SystemSettings.PaletteFolder);
-        Directory.CreateDirectory(SettingService.Current.SystemSettings.SymbolSetFolder);
-    }
-
     private void SwitchWindow(Window window)
     {
         var prevWindow = MainWindow;
@@ -104,8 +98,10 @@ public sealed class LifetimeService
     // TEST this is for test !!!
     private void TestStartup()
     {
+        // TryCreateBrushes();
         // TryCreatePalettes();
         // TryCreateSymbolSets();
+        TryLoadBrushes();
         TryLoadPalettes();
         TryLoadSymbolSets();
         CreateProject();
@@ -131,6 +127,15 @@ public sealed class LifetimeService
             else
             {
             }
+        }
+
+        static void TryCreateBrushes()
+        {
+            var brush = new Brush.Brush();
+            Brush.Writer.Write(
+                Path.Join(SettingService.Current.SystemSettings.BrushesFolder, $"{brush.Name}.yaml"),
+                brush
+            );
         }
 
         /// <exception cref="Backend.Exception"></exception>
@@ -231,6 +236,16 @@ public sealed class LifetimeService
             }
         }
 
+        static void TryLoadBrushes()
+        {
+            foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.BrushesFolder, "*.yaml"))
+            {
+                var brush = Brush.Reader.Read(file);
+
+                BrushService.Current.Register(brush);
+            }
+        }
+
         /// <exception cref="Backend.Exception"></exception>
         static void TryLoadPalettes()
         {
@@ -278,5 +293,12 @@ public sealed class LifetimeService
         }
 
         return TopLevel.GetTopLevel(MainWindow);
+    }
+
+    private static void CheckEnv()
+    {
+        Directory.CreateDirectory(SettingService.Current.SystemSettings.BrushesFolder);
+        Directory.CreateDirectory(SettingService.Current.SystemSettings.PaletteFolder);
+        Directory.CreateDirectory(SettingService.Current.SystemSettings.SymbolSetFolder);
     }
 }

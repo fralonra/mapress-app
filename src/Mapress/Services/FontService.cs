@@ -6,7 +6,7 @@ namespace Mapress.Services;
 
 public sealed class FontService
 {
-    public static IFontCollection SystemFonts = FontManager.Current.SystemFonts;
+    public static readonly IFontCollection SystemFonts = FontManager.Current.SystemFonts;
 
     public static FontFamily? FindFontByName(string name)
     {

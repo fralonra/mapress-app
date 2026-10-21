@@ -4,7 +4,6 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using Avalonia.Controls;
-using Mapress.Models;
 using Mapress.Services;
 using Mapress.ViewModels;
 
