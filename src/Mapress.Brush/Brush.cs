@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Mapress.Common;
 
@@ -108,6 +109,27 @@ public sealed class Brush : NotifyPropChanged
         var lengthRatio = distance / 0.5;
         var intensity = 1 - Hardness * lengthRatio;
         return Opacity * intensity;
+    }
+
+    public double[] Thumbnail(int size)
+    {
+        List<double> res = [];
+
+        var halfSize = size * 0.5;
+        for (var x = 0; x < size; x++)
+        {
+            for (var y = 0; y < size; y++)
+            {
+                var dx = x - halfSize;
+                var dy = y - halfSize;
+
+                var relativePosition = new Vector2((float)(dx / size), (float)(dy / size)
+                );
+                res.Add(Force(relativePosition));
+            }
+        }
+
+        return [.. res];
     }
 
     private void OnBorderRadiusChanged()
