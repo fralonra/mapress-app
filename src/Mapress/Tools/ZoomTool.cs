@@ -77,14 +77,15 @@ public sealed partial class ZoomTool : ToolWithChangingCursorBase
             return;
         }
 
-        if (Mode == ZoomMode.In)
+        var step = Mode == ZoomMode.In ?
+            SettingService.Current.AppSettings.ZoomStep :
+            -SettingService.Current.AppSettings.ZoomStep;
+        if (!e.IsPrimary)
         {
-            CanvasService.Zoom(data.Canvas, SettingService.Current.AppSettings.ZoomStep);
+            step = -step;
         }
-        else
-        {
-            CanvasService.Zoom(data.Canvas, -SettingService.Current.AppSettings.ZoomStep);
-        }
+
+        CanvasService.Zoom(data.Canvas, step);
         // TODO
         // CanvasService.TranslateTo(data.Canvas, Vector.Zero);
     }
