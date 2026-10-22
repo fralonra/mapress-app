@@ -18,6 +18,16 @@ public sealed class DrawingArea : Control
             nameof(AutoRedraw),
             o => o.AutoRedraw,
             (o, v) => o.AutoRedraw = v);
+    public static readonly DirectProperty<DrawingArea, double> BrushSizeProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, double>(
+            nameof(BrushSize),
+            o => o.BrushSize,
+            (o, v) => o.BrushSize = v);
+    public static readonly DirectProperty<DrawingArea, bool> BrushVisibleProperty =
+        AvaloniaProperty.RegisterDirect<DrawingArea, bool>(
+            nameof(BrushVisible),
+            o => o.BrushVisible,
+            (o, v) => o.BrushVisible = v);
     public static readonly DirectProperty<DrawingArea, double> GridSpacingProperty =
         AvaloniaProperty.RegisterDirect<DrawingArea, double>(
             nameof(GridSpacing),
@@ -87,6 +97,7 @@ public sealed class DrawingArea : Control
     private AuxiliaryPrimitive[]? _toolAuxiliaries;
 
     private Point _cursorPosition;
+    private Point _cursorPositionInPaper;
 
     public bool AutoRedraw
     {
@@ -94,6 +105,34 @@ public sealed class DrawingArea : Control
         set
         {
             SetAndRaise(AutoRedrawProperty, ref field, value);
+        }
+    }
+    public double BrushSize
+    {
+        get;
+        set
+        {
+            if (SetAndRaise(BrushSizeProperty, ref field, value))
+            {
+                if (BrushVisible && AutoRedraw)
+                {
+                    RequestRedraw();
+                }
+            }
+        }
+    }
+    public bool BrushVisible
+    {
+        get;
+        set
+        {
+            if (SetAndRaise(BrushVisibleProperty, ref field, value))
+            {
+                if (AutoRedraw)
+                {
+                    RequestRedraw();
+                }
+            }
         }
     }
     public double GridSpacing
@@ -247,6 +286,7 @@ public sealed class DrawingArea : Control
         RenderLineSegements(context);
         RenderHighlightNodes(context);
         RenderGrids(context);
+        RenderBrush(context);
     }
 
     public void RequestRedraw()
@@ -358,6 +398,23 @@ public sealed class DrawingArea : Control
 
             context.DrawRectangle(null, _penAuxiliaryDash, rect);
         }
+    }
+
+    private void RenderBrush(DrawingContext context)
+    {
+        if (!BrushVisible || BrushSize <= 0)
+        {
+            return;
+        }
+
+        var radius = BrushSize * Scale * 0.5;
+        context.DrawEllipse(
+            null,
+            _penAuxiliary,
+            _cursorPosition,
+            radius,
+            radius
+        );
     }
 
     private void RenderDocument(DrawingContext context)
@@ -503,18 +560,17 @@ public sealed class DrawingArea : Control
 
     private void SetCursorInPaperAndRaise(RoutedEvent routedEvent, PointerEventArgs? pointerEvent)
     {
-        Point cursorPositionInPaper;
         if (pointerEvent is not null)
         {
             _cursorPosition = pointerEvent.GetPosition(this);
+            _cursorPositionInPaper = ViewportToPaper(_cursorPosition);
         }
-        cursorPositionInPaper = ViewportToPaper(_cursorPosition);
 
         var properties = pointerEvent?.Properties;
 
         RaiseEvent(new PaperPointerEventArgs(routedEvent)
         {
-            Position = cursorPositionInPaper,
+            Position = _cursorPositionInPaper,
             Properties = properties
         });
     }

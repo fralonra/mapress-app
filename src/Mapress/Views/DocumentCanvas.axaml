@@ -12,6 +12,8 @@
                 x:Name="DrawingArea"
                 Grid.Column="0"
                 AutoRedraw="False"
+                BrushSize="{Binding BrushSize}"
+                BrushVisible="{Binding BrushVisible}"
                 Cursor="{Binding Cursor}"
                 Focusable="True"
                 GridSpacing="{Binding GridSpacing}"

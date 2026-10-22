@@ -13,7 +13,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.Tools;
 
-public abstract partial class BrushToolBase<T>(
+public abstract partial class BrushToolBaseWithoutGeneric(
     string name,
     ToolKind kind,
     MaterialIconKind icon,
@@ -24,7 +24,13 @@ public abstract partial class BrushToolBase<T>(
     RequestedData.RasterW,
     icon,
     toolTip
-) where T : BrushActionBase
+)
+{
+    [Reactive] protected double _size = 10;
+}
+
+public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
+    where T : BrushActionBase
 {
     private Backend.VecRaw? _raw;
 
@@ -32,7 +38,7 @@ public abstract partial class BrushToolBase<T>(
     private ushort _height;
 
     private Point? _lastMousePosition;
-    private HashSet<Point> _visitedPoints = [];
+    private readonly HashSet<Point> _visitedPoints = [];
 
     protected T? _action;
     protected bool _preCompute = false;
@@ -40,13 +46,27 @@ public abstract partial class BrushToolBase<T>(
     public Brush.Brush Brush = new();
 
     [Reactive] protected bool _incremental = true;
-    [Reactive] protected double _size = 10;
 
     protected abstract T NewAction(Backend.VecRaw raw);
 
     protected abstract double Plot(Span<double> buffer, int index, double force);
 
     protected virtual void PreCompute(Span<double> buffer, int index) { }
+
+    public BrushToolBase(
+        string name,
+        ToolKind kind,
+        MaterialIconKind icon,
+        string toolTip
+    ) : base(
+        name,
+        kind,
+        icon,
+        toolTip
+    )
+    {
+        CursorNeedReticle = false;
+    }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
@@ -195,6 +215,6 @@ public abstract partial class BrushToolBase<T>(
         }
 
         TimeSpan elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-        Serilog.Log.Debug($"exec: {elapsed.TotalMilliseconds} ms");
+        // Serilog.Log.Debug($"exec: {elapsed.TotalMilliseconds} ms");
     }
 }

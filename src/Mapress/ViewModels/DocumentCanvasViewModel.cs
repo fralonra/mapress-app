@@ -20,6 +20,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     private readonly CanvasModel _canvas = new();
     private readonly DocumentModel _data;
 
+    private IDisposable? _brushPipeline;
+
     private Rect[]? _boundingBoxes;
     private Point[]? _highlightNodes;
     private Point[][]? _lineSegments;
@@ -53,6 +55,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     [Reactive] private double _scale = 1;
     [Reactive] private Vector _translate;
 
+    [Reactive] private double _brushSize;
+    [Reactive] private bool _brushVisible;
     [Reactive] private double _gridSpacing = SettingService.Current.AppSettings.GridSpacing;
     [Reactive] private bool _gridVisible;
     [Reactive] private double _nodeHandleSize = SettingService.Current.AppSettings.NodeHandleSize;
@@ -139,6 +143,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 x => x.Paper,
                 x => x.Scale,
                 x => x.Translate,
+                x => x.BrushSize,
+                x => x.BrushVisible,
                 x => x.GridVisible
             )
             .Subscribe(_ => RequestRedraw());
@@ -181,8 +187,13 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             .Subscribe(value => SetPaper(value.Item1, value.Item2));
         var toolPipeline = ToolService.Current
            .WhenAnyValue(x => x.Tool)
-           .Subscribe(_ => SetCursor());
+           .Subscribe(_ =>
+           {
+               SetBrush();
+               SetCursor();
+           });
 
+        Disposables.Add(_brushPipeline);
         Disposables.Add(cursorPipeline);
         Disposables.Add(layerPipeline);
         Disposables.Add(sizePipeline);
@@ -371,6 +382,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
             SharedInfoService.Current.CanvasPointerPosition = null;
         }
 
+        if (BrushVisible && BrushSize > 0)
+        {
+            RequestRedraw();
+        }
+
         if (ToolService.Current.Tool is ToolBase tool && tool.IsVisible)
         {
             tool.OnMotion(e, BatchToolData(tool));
@@ -482,6 +498,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     public void SetViewport(Rect bounds)
     {
         Viewport = bounds.Translate(new Vector(-bounds.Width * 0.5, -bounds.Height * 0.5));
+    }
+
+    public void ToggleBrushVisibility()
+    {
+        BrushVisible = !BrushVisible;
     }
 
     public void ToggleGridVisibility()
@@ -627,6 +648,24 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         }
 
         _syncUI = true;
+    }
+
+    private void SetBrush()
+    {
+        _brushPipeline?.Dispose();
+        _brushPipeline = null;
+
+        if (ToolService.Current.Tool is not BrushToolBaseWithoutGeneric tool)
+        {
+            BrushVisible = false;
+            return;
+        }
+
+        BrushVisible = true;
+        BrushSize = tool.Size;
+
+        _brushPipeline = tool.WhenAnyValue(x => x.Size)
+            .Subscribe(value => BrushSize = value);
     }
 
     private void SetCursor()
