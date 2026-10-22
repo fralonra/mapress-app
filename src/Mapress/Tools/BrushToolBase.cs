@@ -18,7 +18,7 @@ public abstract partial class BrushToolBaseWithoutGeneric(
     ToolKind kind,
     MaterialIconKind icon,
     string toolTip
-) : ToolBase(
+) : ToolWithChangingCursorBase(
     name,
     kind,
     RequestedData.RasterW,
@@ -27,6 +27,23 @@ public abstract partial class BrushToolBaseWithoutGeneric(
 )
 {
     [Reactive] protected double _size = 10;
+
+    public override string CursorKey
+    {
+        get
+        {
+            if (CursorNeedReticle)
+            {
+                return Name + "Reticle";
+            }
+            return Name + "NoReticle";
+        }
+    }
+
+    public void SetReticle(bool needReticle)
+    {
+        CursorNeedReticle = needReticle;
+    }
 }
 
 public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric

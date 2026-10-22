@@ -104,6 +104,11 @@
                 Header="Show Grid"
                 IsChecked="{Binding IsGridVisible}"
                 ToggleType="CheckBox" />
+            <MenuItem
+                Command="{Binding ToggleBrushCommand}"
+                Header="Show Brush"
+                IsChecked="{Binding IsBrushVisible}"
+                ToggleType="CheckBox" />
         </MenuItem>
 
         <MenuItem Header="_Document">

@@ -56,7 +56,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     [Reactive] private Vector _translate;
 
     [Reactive] private double _brushSize;
-    [Reactive] private bool _brushVisible;
+    [Reactive] private bool _brushNeedsRendered;
+    [Reactive] private bool _brushVisible = true;
     [Reactive] private double _gridSpacing = SettingService.Current.AppSettings.GridSpacing;
     [Reactive] private bool _gridVisible;
     [Reactive] private double _nodeHandleSize = SettingService.Current.AppSettings.NodeHandleSize;
@@ -144,10 +145,16 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                 x => x.Scale,
                 x => x.Translate,
                 x => x.BrushSize,
-                x => x.BrushVisible,
+                x => x.BrushNeedsRendered,
                 x => x.GridVisible
             )
             .Subscribe(_ => RequestRedraw());
+        this.WhenAnyValue(x => x.BrushVisible)
+            .Subscribe(_ =>
+            {
+                SetBrush();
+                SetCursor();
+            });
 
         _canvas.WhenAnyValue(x => x.Cursor)
             .Subscribe(value => Cursor = value);
@@ -657,11 +664,18 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
         if (ToolService.Current.Tool is not BrushToolBaseWithoutGeneric tool)
         {
-            BrushVisible = false;
+            BrushNeedsRendered = false;
             return;
         }
 
-        BrushVisible = true;
+        tool.SetReticle(!BrushVisible);
+        if (!BrushVisible)
+        {
+            BrushNeedsRendered = false;
+            return;
+        }
+
+        BrushNeedsRendered = true;
         BrushSize = tool.Size;
 
         _brushPipeline = tool.WhenAnyValue(x => x.Size)

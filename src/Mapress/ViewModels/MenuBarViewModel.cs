@@ -19,6 +19,7 @@ public partial class MenuBarViewModel : ViewModelBase
     public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
 
     [Reactive] private bool _hasActivedDocument;
+    [Reactive] private bool _isBrushVisible = true;
     [Reactive] private bool _isGridVisible;
     [Reactive] private bool _isRasterLayer;
     [Reactive] private bool _isVectorLayer;
@@ -186,6 +187,19 @@ public partial class MenuBarViewModel : ViewModelBase
             };
             ActionService.Current?.ExecuteCommand(action);
         }
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_hasActivedDocumentFlag))]
+    private void ToggleBrush()
+    {
+        var documentId = WorkspaceService.Current.CurrentDocumentId;
+        if (documentId is null)
+        {
+            return;
+        }
+
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel((Guid)documentId!);
+        viewModel?.ToggleBrushVisibility();
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasActivedDocumentFlag))]

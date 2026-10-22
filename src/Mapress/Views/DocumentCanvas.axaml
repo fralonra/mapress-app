@@ -13,7 +13,7 @@
                 Grid.Column="0"
                 AutoRedraw="False"
                 BrushSize="{Binding BrushSize}"
-                BrushVisible="{Binding BrushVisible}"
+                BrushVisible="{Binding BrushNeedsRendered}"
                 Cursor="{Binding Cursor}"
                 Focusable="True"
                 GridSpacing="{Binding GridSpacing}"
