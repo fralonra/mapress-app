@@ -107,8 +107,13 @@ public sealed class Brush : NotifyPropChanged
         }
 
         var lengthRatio = distance / 0.5;
-        var intensity = 1 - Hardness * lengthRatio;
-        return Opacity * intensity;
+        if (lengthRatio > Hardness)
+        {
+            var intensity = 1 - (lengthRatio - Hardness) / (1 - Hardness);
+            return Opacity * intensity;
+        }
+
+        return 1;
     }
 
     public double[] Thumbnail(int size)

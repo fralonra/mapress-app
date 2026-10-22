@@ -2,11 +2,25 @@
     x:Class="Mapress.Views.BulldozerConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
     xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BulldozerConfigViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">
+        <c:BrushSelect SelectedItem="{Binding Brush}">
+            <c:BrushSelect.ItemTemplate>
+                <DataTemplate x:DataType="vm:BrushViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Image
+                            Width="24"
+                            Height="24"
+                            Source="{Binding Thumbnail}" />
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Data.Name}" />
+                    </StackPanel>
+                </DataTemplate>
+            </c:BrushSelect.ItemTemplate>
+        </c:BrushSelect>
         <Label
             VerticalAlignment="Center"
             Content="Brush Size"

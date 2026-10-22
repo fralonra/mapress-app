@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using System.Reactive.Linq;
+using Mapress.Services;
 using Mapress.Tools;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -8,6 +10,8 @@ namespace Mapress.ViewModels;
 
 public partial class SculptConfigViewModel : ToolConfigViewModelBase<SculptTool>
 {
+    [Reactive] private BrushViewModel _brush;
+
     [Reactive] private bool _decayEnabled;
 
     [Reactive] private double _decay;
@@ -29,6 +33,10 @@ public partial class SculptConfigViewModel : ToolConfigViewModelBase<SculptTool>
             return;
         }
 
+        Brush = BrushService.Current.List.First();
+
+        this.WhenAnyValue(x => x.Brush)
+            .Subscribe(value => _tool.Brush = value.Data);
         this.WhenAnyValue(x => x.Decay)
             .Skip(1)
             .Subscribe(value => _tool.Decay = value);
