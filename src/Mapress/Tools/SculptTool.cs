@@ -75,11 +75,11 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
         double value;
         if (Mode == SculptMode.Depress)
         {
-            value = buffer[index] - diff;
+            value = buffer[index] + (_isPrimary ? -diff : diff);
         }
         else
         {
-            value = buffer[index] + diff;
+            value = buffer[index] + (_isPrimary ? diff : -diff);
         }
 
         value = Math.Clamp(value, Min ?? double.MinValue, Max ?? double.MaxValue);

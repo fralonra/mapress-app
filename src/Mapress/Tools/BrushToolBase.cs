@@ -41,6 +41,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
     private readonly HashSet<Point> _visitedPoints = [];
 
     protected T? _action;
+    protected bool _isPrimary;
     protected bool _preCompute = false;
 
     public Brush.Brush Brush = new();
@@ -110,6 +111,8 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
+        _isPrimary = e.IsPrimary;
+
         _raw = data.Raster?.TryRasterRaw();
         _lastMousePosition = e.Position;
         if (_raw is null || data.Raster is null)
@@ -134,6 +137,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
         _visitedPoints.Clear();
 
         _action = null;
+        _isPrimary = false;
     }
 
     private void Apply(Point position, RasterLayerModel data, Span<double> buffer)
