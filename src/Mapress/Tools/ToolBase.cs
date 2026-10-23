@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Input;
 using Mapress.Common;
+using Mapress.Services;
 using Mapress.Tool;
 using Material.Icons;
 using ReactiveUI;
@@ -32,14 +33,21 @@ public abstract partial class ToolBase(
     public bool DisplayLineSegments { get; protected set; } = false;
 
     public virtual string CursorKey => Name;
+    public virtual string DetailedTip => ToolTip;
 
     [Reactive] private MaterialIconKind _cursor = icon;
     [Reactive] private bool _isActivated;
     [Reactive] private bool _isVisible;
 
-    public virtual void OnActivated() { }
+    public virtual void OnActivated()
+    {
+        SharedInfoService.Current.SetTip(DetailedTip);
+    }
 
-    public virtual void OnDeactivated() { }
+    public virtual void OnDeactivated()
+    {
+        SharedInfoService.Current.SetTip(null);
+    }
 
     public virtual void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data) { }
 

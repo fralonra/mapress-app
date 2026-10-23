@@ -63,7 +63,9 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 
     public Brush.Brush Brush = new();
 
-    [Reactive] protected bool _incremental = true;
+    public override string DetailedTip => $"{ToolTip}. Press (Shift+)[/] to decrease/increase brush size.";
+
+    [Reactive] private bool _incremental = true;
 
     protected abstract T NewAction(Backend.VecRaw raw);
 

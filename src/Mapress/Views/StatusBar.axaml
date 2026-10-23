@@ -6,13 +6,13 @@
     x:DataType="vm:StatusBarViewModel">
 
     <Border Padding="8">
-        <Grid ColumnDefinitions="*,*,*">
+        <Grid ColumnDefinitions="12,*,Auto">
             <StackPanel
                 Grid.Column="0"
                 HorizontalAlignment="Left"
                 Orientation="Horizontal"
                 Spacing="12" />
-            <TextBlock Grid.Column="1" Text="{Binding AppTips}" />
+            <TextBlock Grid.Column="1" Text="{Binding AppTip}" />
             <StackPanel
                 Grid.Column="2"
                 HorizontalAlignment="Right"

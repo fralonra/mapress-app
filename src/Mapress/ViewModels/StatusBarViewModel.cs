@@ -8,7 +8,7 @@ namespace Mapress.ViewModels;
 
 public partial class StatusBarViewModel : ViewModelBase
 {
-    [Reactive] private string? _appTips;
+    [Reactive] private string? _appTip;
 
     [Reactive] private string _cursor = string.Empty;
     [Reactive] private string _zoom = "100%";
@@ -31,8 +31,8 @@ public partial class StatusBarViewModel : ViewModelBase
                 }
             });
         var tipsPipeline = SharedInfoService.Current
-            .WhenAnyValue(x => x.AppTips)
-            .Subscribe(value => AppTips = value);
+            .WhenAnyValue(x => x.AppTip)
+            .Subscribe(value => AppTip = value);
         var zoomPipeline = SharedInfoService.Current
             .WhenAnyValue(x => x.CanvasScale)
             .Subscribe(value => Zoom = $"{value * 100:0}%".ToString());

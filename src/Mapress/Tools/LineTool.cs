@@ -47,6 +47,8 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 
     public override void OnActivated()
     {
+        base.OnActivated();
+
         _documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
@@ -72,6 +74,8 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 
     public override void OnDeactivated()
     {
+        base.OnDeactivated();
+
         _documentPipeline?.Dispose();
         _selectedMarksPipeline?.Dispose();
         _documentPipeline = null;

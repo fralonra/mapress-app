@@ -149,6 +149,8 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
     public override void OnActivated()
     {
+        base.OnActivated();
+
         _documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(value =>
@@ -178,6 +180,8 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
     public override void OnDeactivated()
     {
+        base.OnDeactivated();
+
         _internalNodeIndexes?.Clear();
 
         _documentPipeline?.Dispose();

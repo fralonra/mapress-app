@@ -36,6 +36,8 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
+        base.OnKeyDown(key, modifiers, data);
+
         if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
         {
             SwitchMode();
