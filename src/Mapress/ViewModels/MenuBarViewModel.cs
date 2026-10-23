@@ -200,6 +200,7 @@ public partial class MenuBarViewModel : ViewModelBase
 
         var viewModel = WorkspaceService.Current.GetDocumentViewModel((Guid)documentId!);
         viewModel?.ToggleBrushVisibility();
+        IsBrushVisible = viewModel?.BrushVisible ?? false;
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasActivedDocumentFlag))]
@@ -213,5 +214,6 @@ public partial class MenuBarViewModel : ViewModelBase
 
         var viewModel = WorkspaceService.Current.GetDocumentViewModel((Guid)documentId!);
         viewModel?.ToggleGridVisibility();
+        IsGridVisible = viewModel?.GridVisible ?? false;
     }
 }

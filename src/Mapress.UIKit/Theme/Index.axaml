@@ -4,6 +4,7 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="avares://Mapress.UIKit/Theme/DraggableList.axaml" />
+                <ResourceInclude Source="avares://Mapress.UIKit/Theme/PaddedMenuItem.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

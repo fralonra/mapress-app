@@ -8,21 +8,13 @@ public sealed class SafeNumericUpDown : NumericUpDown
 {
     protected override Type StyleKeyOverride => typeof(NumericUpDown);
 
-    private decimal _lastValidValue;
-
-    public SafeNumericUpDown()
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        this.GetObservable(ValueProperty).Subscribe(OnValueChanged);
-    }
+        base.OnPropertyChanged(change);
 
-    private void OnValueChanged(decimal? value)
-    {
-        if (value is null)
+        if (change.Property == ValueProperty && Value is null)
         {
-            Value = _lastValidValue;
-            return;
+            Value = change.OldValue is null ? 0 : (decimal)change.OldValue;
         }
-
-        _lastValidValue = (decimal)value;
     }
 }

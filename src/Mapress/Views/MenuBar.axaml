@@ -2,131 +2,130 @@
     x:Class="Mapress.Views.MenuBar"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:MenuBarViewModel">
 
     <Menu>
         <MenuItem Header="_File">
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.NewProjectCB.Action}"
                 Header="{Binding Cmds.NewProjectCB.Header}"
                 InputGesture="{Binding Cmds.NewProjectCB.Hotkey}" />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.OpenCB.Action}"
                 Header="{Binding Cmds.OpenCB.Header}"
                 InputGesture="{Binding Cmds.OpenCB.Hotkey}" />
-            <MenuItem Header="Open _Recent" />
+            <ui:PaddedMenuItem Header="Open _Recent" />
             <Separator />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.SaveCB.Action}"
                 Header="{Binding Cmds.SaveCB.Header}"
                 InputGesture="{Binding Cmds.SaveCB.Hotkey}" />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.SaveAsCB.Action}"
                 Header="{Binding Cmds.SaveAsCB.Header}"
                 InputGesture="{Binding Cmds.SaveAsCB.Hotkey}" />
             <Separator />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.ExportCB.Action}"
                 Header="_Export"
                 InputGesture="{Binding Cmds.ExportCB.Hotkey}" />
             <Separator />
-            <MenuItem Command="{Binding OpenProjectSettingsCommand}" Header="_Project Settings" />
+            <ui:PaddedMenuItem Command="{Binding OpenProjectSettingsCommand}" Header="_Project Settings" />
             <Separator />
-            <MenuItem Command="{Binding OpenPaletteManagerCommand}" Header="Palette _Manager" />
-            <MenuItem Command="{Binding OpenSymbolSetManagerCommand}" Header="S_ymbol Set Manager" />
+            <ui:PaddedMenuItem Command="{Binding OpenPaletteManagerCommand}" Header="Palette _Manager" />
+            <ui:PaddedMenuItem Command="{Binding OpenSymbolSetManagerCommand}" Header="S_ymbol Set Manager" />
             <Separator />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.CloseEditorCB.Action}"
                 Header="{Binding Cmds.CloseEditorCB.Header}"
                 InputGesture="{Binding Cmds.CloseEditorCB.Hotkey}" />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.ExitAppCB.Action}"
                 Header="{Binding Cmds.ExitAppCB.Header}"
                 InputGesture="{Binding Cmds.ExitAppCB.Hotkey}" />
         </MenuItem>
 
         <MenuItem Header="_Edit">
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.UndoCB.Action}"
                 Header="{Binding Cmds.UndoCB.Header}"
                 InputGesture="{Binding Cmds.UndoCB.Hotkey}" />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.RedoCB.Action}"
                 Header="{Binding Cmds.RedoCB.Header}"
                 InputGesture="{Binding Cmds.RedoCB.Hotkey}" />
             <Separator />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.CutCB.Action}"
                 Header="{Binding Cmds.CutCB.Header}"
                 InputGesture="{Binding Cmds.CutCB.Hotkey}" />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.CopyCB.Action}"
                 Header="{Binding Cmds.CopyCB.Header}"
                 InputGesture="{Binding Cmds.CopyCB.Hotkey}" />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.PasteCB.Action}"
                 Header="{Binding Cmds.PasteCB.Header}"
                 InputGesture="{Binding Cmds.PasteCB.Hotkey}" />
             <Separator />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.DuplicateCB.Action}"
                 Header="{Binding Cmds.DuplicateCB.Header}"
                 InputGesture="{Binding Cmds.DuplicateCB.Hotkey}" />
             <Separator />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.DeleteCB.Action}"
                 Header="{Binding Cmds.DeleteCB.Header}"
                 InputGesture="{Binding Cmds.DeleteCB.Hotkey}" />
             <Separator />
-            <MenuItem Header="_Preferences" />
+            <ui:PaddedMenuItem Header="_Preferences" />
         </MenuItem>
 
         <MenuItem Header="_View">
-            <MenuItem Header="_Zoom">
-                <MenuItem
+            <ui:PaddedMenuItem Header="_Zoom">
+                <ui:PaddedMenuItem
                     Command="{Binding Cmds.ZoomInCB.Action}"
                     Header="{Binding Cmds.ZoomInCB.Header}"
                     InputGesture="{Binding Cmds.ZoomInCB.Hotkey}" />
-                <MenuItem
+                <ui:PaddedMenuItem
                     Command="{Binding Cmds.ZoomOutCB.Action}"
                     Header="{Binding Cmds.ZoomOutCB.Header}"
                     InputGesture="{Binding Cmds.ZoomOutCB.Hotkey}" />
                 <Separator />
-                <MenuItem
+                <ui:PaddedMenuItem
                     Command="{Binding Cmds.ZoomToOriginalCB.Action}"
                     Header="{Binding Cmds.ZoomToOriginalCB.Header}"
                     InputGesture="{Binding Cmds.ZoomToOriginalCB.Hotkey}" />
-            </MenuItem>
+            </ui:PaddedMenuItem>
             <Separator />
-            <MenuItem
+            <ui:PaddedMenuItem
                 Command="{Binding ToggleGridCommand}"
                 Header="Show Grid"
-                IsChecked="{Binding IsGridVisible}"
-                ToggleType="CheckBox" />
-            <MenuItem
+                IsChecked="{Binding IsGridVisible}" />
+            <ui:PaddedMenuItem
                 Command="{Binding ToggleBrushCommand}"
                 Header="Show Brush"
-                IsChecked="{Binding IsBrushVisible}"
-                ToggleType="CheckBox" />
+                IsChecked="{Binding IsBrushVisible}" />
         </MenuItem>
 
         <MenuItem Header="_Document">
-            <MenuItem Command="{Binding ResizeDocumentCommand}" Header="_Resize" />
+            <ui:PaddedMenuItem Command="{Binding ResizeDocumentCommand}" Header="_Resize" />
         </MenuItem>
 
         <MenuItem Header="_Layer">
-            <MenuItem Header="Add _External Objects">
-                <MenuItem Command="{Binding AddExternalImageCommand}" Header="_Images" />
-            </MenuItem>
+            <ui:PaddedMenuItem Header="Add _External Objects">
+                <ui:PaddedMenuItem Command="{Binding AddExternalImageCommand}" Header="_Images" />
+            </ui:PaddedMenuItem>
             <Separator />
-            <MenuItem Command="{Binding RationalizeCommand}" Header="_Rationalize" />
+            <ui:PaddedMenuItem Command="{Binding RationalizeCommand}" Header="_Rationalize" />
         </MenuItem>
 
         <MenuItem Header="_Plugins" />
 
         <MenuItem Header="_Help">
-            <MenuItem Header="_About" />
+            <ui:PaddedMenuItem Header="_About" />
         </MenuItem>
     </Menu>
 

@@ -15,7 +15,7 @@ public class ItemMovedEventArgs(RoutedEvent routedEvent, int from, int to) : Rou
 
 public sealed class DraggableList : ListBox
 {
-    private static readonly double MinDragDistance = 4;
+    private static readonly double _minDragDistance = 4;
 
     public static readonly RoutedEvent<ItemMovedEventArgs> ItemMovedEvent =
     RoutedEvent.Register<DraggableList, ItemMovedEventArgs>(nameof(ItemMoved), RoutingStrategies.Bubble);
@@ -32,8 +32,6 @@ public sealed class DraggableList : ListBox
 
     private ListBoxItem? _hoveredItem;
     private PointerPressedEventArgs? _pressedEvent;
-
-    protected override Type StyleKeyOverride => typeof(DraggableList);
 
     public DraggableList()
     {
@@ -106,8 +104,8 @@ public sealed class DraggableList : ListBox
 
         var pressedPosition = _pressedEvent.GetPosition(this);
         var currentPosition = e.GetPosition(this);
-        if (Math.Abs(currentPosition.X - pressedPosition.X) <= MinDragDistance ||
-            Math.Abs(currentPosition.Y - pressedPosition.Y) <= MinDragDistance)
+        if (Math.Abs(currentPosition.X - pressedPosition.X) <= _minDragDistance ||
+            Math.Abs(currentPosition.Y - pressedPosition.Y) <= _minDragDistance)
         {
             return;
         }
