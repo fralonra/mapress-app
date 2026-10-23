@@ -1,17 +1,20 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Media;
 
 namespace Mapress.UIKit.Controls;
 
 public class PaddedMenuItem : MenuItem
 {
-    private readonly PathIcon _checkedIcon = new()
+    private readonly Path _checkedIcon = new()
     {
-        Data = StreamGeometry.Parse("M4,10l4,4l8-8"),
-        Width = 16,
-        Height = 16
+        Data = StreamGeometry.Parse("M0,7 L3,11 L12,3"),
+        Stroke = new SolidColorBrush(Colors.Black),
+        StrokeThickness = 2,
+        Width = 12,
+        Height = 12
     };
     private object? _uncheckedIcon;
 

@@ -11,7 +11,7 @@
         <Setter Property="MinWidth" Value="150" />
         <Setter Property="Icon">
             <Template>
-                <Panel Width="16" Height="16" />
+                <Panel />
             </Template>
         </Setter>
 
