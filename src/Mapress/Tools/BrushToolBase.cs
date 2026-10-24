@@ -203,10 +203,9 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
                 }
 
                 var closestPoint = GeoUtils.GetClosestPointOnSegment(new(x, y), segmentA, segmentB);
-                var centerPoint = new Point(closestPoint.X, closestPoint.Y);
 
-                var dx = x - centerPoint.X;
-                var dy = y - centerPoint.Y;
+                var dx = x - closestPoint.X;
+                var dy = y - closestPoint.Y;
                 if (Math.Abs(dx) > halfSize || Math.Abs(dy) > halfSize)
                 {
                     continue;

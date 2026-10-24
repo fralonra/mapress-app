@@ -99,21 +99,65 @@ public sealed class Brush : NotifyPropChanged
     {
         var dx = Math.Abs(vector.X);
         var dy = Math.Abs(vector.Y);
+        var borderCircleCenter = 0.5 - BorderRadius;
+
+        if (BorderRadius > 0 && dx >= borderCircleCenter && dy >= borderCircleCenter)
+        {
+            var dxToBorderCircleCenter = Math.Abs(dx - borderCircleCenter);
+            var dyToBorderCircleCenter = Math.Abs(dy - borderCircleCenter);
+            if (dxToBorderCircleCenter * dxToBorderCircleCenter +
+                dyToBorderCircleCenter * dyToBorderCircleCenter >
+                BorderRadius * BorderRadius)
+            {
+                return 0;
+            }
+        }
+
+        if (Hardness >= 1)
+        {
+            return Opacity;
+        }
+
         var distance = MathF.Sqrt(dx * dx + dy * dy);
-
-        if (dx > _borderCircleDx && dy > _borderCircleDx && distance > _borderCircleThreshold)
+        if (distance == 0)
         {
-            return 0;
+            return Opacity;
         }
 
-        var lengthRatio = distance / 0.5;
-        if (lengthRatio > Hardness)
+        float maxDistance;
+        if (dx < borderCircleCenter || dy < borderCircleCenter)
         {
-            var intensity = 1 - (lengthRatio - Hardness) / (1 - Hardness);
-            return Opacity * intensity;
+            if (dx > dy)
+            {
+                maxDistance = MathF.Sqrt(0.25f + dy * dy);
+            }
+            else
+            {
+                maxDistance = MathF.Sqrt(dx * dx + 0.25f);
+            }
+        }
+        else
+        {
+            var dirX = dx / distance;
+            var dirY = dy / distance;
+
+            var b = 2 * (borderCircleCenter * dirX + borderCircleCenter * dirY);
+            var c = 2 * borderCircleCenter * borderCircleCenter - BorderRadius * BorderRadius;
+            var discriminant = b * b - 4 * c;
+
+            maxDistance = discriminant >= 0 ?
+                (-(float)b + MathF.Sqrt((float)discriminant)) * 0.5f :
+                distance;
         }
 
-        return 1;
+        var lengthRatio = distance / maxDistance;
+        if (lengthRatio < Hardness)
+        {
+            return Opacity;
+        }
+
+        var intensity = 1 - (lengthRatio - Hardness) / (1 - Hardness);
+        return Opacity * intensity;
     }
 
     public double[] Thumbnail(int size)
