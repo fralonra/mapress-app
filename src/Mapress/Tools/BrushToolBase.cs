@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Timers;
 using Avalonia;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Mapress.Actions;
 using Mapress.Algorithm;
 using Mapress.Common;
-using Mapress.Models;
 using Mapress.Services;
 using Material.Icons;
 using ReactiveUI.SourceGenerators;
@@ -51,11 +52,16 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 {
     private Backend.VecRaw? _raw;
 
+    private readonly DispatcherTimer _pileUpTimer;
+    private readonly Timer _waitForPileUpTimer;
+
     private ushort _width;
     private ushort _height;
 
+    private bool _isPilingUp;
+
     private Point? _lastMousePosition;
-    private readonly HashSet<Point> _visitedPoints = [];
+    private readonly Dictionary<Point, long> _visitedPoints = [];
 
     protected T? _action;
     protected bool _isPrimary;
@@ -86,6 +92,15 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
     )
     {
         CursorNeedReticle = false;
+
+        _pileUpTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(100)
+        };
+        _pileUpTimer.Tick += OnPileUp;
+
+        _waitForPileUpTimer = new Timer(TimeSpan.FromSeconds(1));
+        _waitForPileUpTimer.Elapsed += OnPileUpEnabled;
     }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
@@ -122,10 +137,18 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
             return;
         }
 
+        _waitForPileUpTimer.Stop();
+        if (_isPilingUp)
+        {
+            DisablePilingUp();
+        }
+
         var buffer = Utils.GenerateSpan<double>(_raw);
-        Apply(e.Position, data.Raster, buffer);
+        Apply(e.Position, buffer);
 
         _lastMousePosition = e.Position;
+
+        _waitForPileUpTimer.Start();
     }
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
@@ -146,20 +169,29 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
         _action = NewAction(_raw);
 
         var buffer = Utils.GenerateSpan<double>(_raw);
-        Apply(e.Position, data.Raster, buffer);
+        Apply(e.Position, buffer);
+
+        _waitForPileUpTimer.Start();
     }
 
     public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
         _raw = null;
         _lastMousePosition = null;
+
         _visitedPoints.Clear();
+
+        _waitForPileUpTimer.Stop();
+        if (_isPilingUp)
+        {
+            DisablePilingUp();
+        }
 
         _action = null;
         _isPrimary = false;
     }
 
-    private void Apply(Point position, RasterLayerModel data, Span<double> buffer)
+    private void Apply(Point position, Span<double> buffer)
     {
         if (_action is null || _lastMousePosition is null)
         {
@@ -181,6 +213,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
         var segmentA = new Vector2((float)lastPosition.X, (float)lastPosition.Y);
         var segmentB = new Vector2((float)position.X, (float)position.Y);
 
+        // TODO: fix
         if (_preCompute)
         {
             for (var x = minX; x <= maxX; x++)
@@ -192,14 +225,28 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
             }
         }
 
+        HashSet<Point> appliedPoints = [];
         for (var x = minX; x <= maxX; x++)
         {
             for (var y = minY; y <= maxY; y++)
             {
                 var point = new Point(x, y);
-                if (!Incremental && _visitedPoints.Contains(point))
+
+                if (!_isPilingUp)
                 {
-                    continue;
+                    if (_visitedPoints.TryGetValue(point, out var start))
+                    {
+                        if (!Incremental)
+                        {
+                            continue;
+                        }
+
+                        var delay = System.Diagnostics.Stopwatch.GetElapsedTime(start);
+                        if (delay.TotalMilliseconds < 100)
+                        {
+                            continue;
+                        }
+                    }
                 }
 
                 var closestPoint = GeoUtils.GetClosestPointOnSegment(new(x, y), segmentA, segmentB);
@@ -224,10 +271,9 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 
                 modified = true;
                 _action.SetDiff(index, diff);
-                if (!Incremental)
-                {
-                    _visitedPoints.Add(point);
-                }
+
+                appliedPoints.Add(point);
+                _visitedPoints[point] = System.Diagnostics.Stopwatch.GetTimestamp();
             }
         }
 
@@ -237,6 +283,42 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
         }
 
         TimeSpan elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
-        // Serilog.Log.Debug($"exec: {elapsed.TotalMilliseconds} ms");
+        Serilog.Log.Debug($"exec: {elapsed.TotalMilliseconds} ms");
+    }
+
+    private void ApplyPileUp()
+    {
+        if (_raw is null || _lastMousePosition is not Point position)
+        {
+            return;
+        }
+
+        var buffer = Utils.GenerateSpan<double>(_raw);
+        Apply(position, buffer);
+    }
+
+    private void EnablePilingUp()
+    {
+        _isPilingUp = true;
+
+        ApplyPileUp();
+        _pileUpTimer.Start();
+    }
+
+    private void DisablePilingUp()
+    {
+        _pileUpTimer.Stop();
+
+        _isPilingUp = false;
+    }
+
+    private void OnPileUp(object? sender, EventArgs e)
+    {
+        ApplyPileUp();
+    }
+
+    private void OnPileUpEnabled(object? sender, EventArgs e)
+    {
+        EnablePilingUp();
     }
 }

@@ -15,7 +15,7 @@ public sealed class HotKeyService : NotifyPropChanged
 
     public void HandleHotKey(Type type, Key key, KeyModifiers modifiers)
     {
-        if (!_hotKeyMap.TryGetValue(type, out Dictionary<(Key, KeyModifiers), KeyBinding>? hotKeys))
+        if (!_hotKeyMap.TryGetValue(type, out var hotKeys))
         {
             return;
         }
@@ -28,7 +28,7 @@ public sealed class HotKeyService : NotifyPropChanged
 
     public void RegisterBindings(Type type, IEnumerable<KeyBinding> bindings)
     {
-        if (!_hotKeyMap.TryGetValue(type, out Dictionary<(Key, KeyModifiers), KeyBinding>? hotKeys))
+        if (!_hotKeyMap.TryGetValue(type, out var hotKeys))
         {
             hotKeys = [];
             _hotKeyMap.Add(type, hotKeys);

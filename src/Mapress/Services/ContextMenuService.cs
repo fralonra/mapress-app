@@ -38,7 +38,7 @@ public sealed class ContextMenuService
 
     public void Open(ContextMenuKey key)
     {
-        if (!_menus.TryGetValue(key.ToString(), out ContextMenu? menu))
+        if (!_menus.TryGetValue(key.ToString(), out var menu))
         {
             Serilog.Log.Warning($"Failed to open context menu. Item with id {key} not found");
             return;

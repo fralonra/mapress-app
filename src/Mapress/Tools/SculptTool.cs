@@ -20,7 +20,7 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
     [Reactive] private SculptMode _mode = SculptMode.Elevate;
 
     [Reactive] private double _offset = 0.1;
-    [Reactive] private double _decay = 0.5;
+    [Reactive] private double _decay = 0;
     [Reactive] private double? _max = 1;
     [Reactive] private double? _min = -1;
 

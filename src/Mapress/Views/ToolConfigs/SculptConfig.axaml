@@ -63,7 +63,7 @@
             FormatString="F2"
             Value="{Binding Offset}" />
 
-        <Label
+        <!-- <Label
             VerticalAlignment="Center"
             Content="Incremental"
             Target="Increment" />
@@ -83,7 +83,7 @@
                         Value="{Binding Decay}" />
                 </Flyout>
             </SplitButton.Flyout>
-        </SplitButton>
+        </SplitButton>-->
 
         <SplitButton>
             <CheckBox IsChecked="{Binding RestrictUpper}">Upper Limit</CheckBox>
