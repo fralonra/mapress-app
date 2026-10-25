@@ -128,11 +128,25 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
     private void OnDrawingAreaPointerWheelChanged(object? sender, PointerWheelEventArgs e)
     {
-        if (e.Delta.Y != 0 && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (e.Delta.Y == 0)
+        {
+            return;
+        }
+
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             ViewModel?.Zoom(e.Delta.Y * SettingService.Current.AppSettings.ZoomStep);
-            e.Handled = true;
         }
+        else if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            ViewModel?.TranslateX(e.Delta.Y * 10);
+        }
+        else
+        {
+            ViewModel?.TranslateY(e.Delta.Y * 10);
+        }
+
+        e.Handled = true;
     }
 
     private async void Redraw()
