@@ -7,9 +7,6 @@ namespace Mapress.Brush;
 
 public sealed class Brush : NotifyPropChanged
 {
-    private double _borderCircleDx;
-    private double _borderCircleThreshold;
-
     public double Angle
     {
         get;
@@ -45,8 +42,6 @@ public sealed class Brush : NotifyPropChanged
             if (field != v)
             {
                 field = v;
-
-                OnBorderRadiusChanged();
                 OnPropChanged();
             }
         }
@@ -89,11 +84,6 @@ public sealed class Brush : NotifyPropChanged
             }
         }
     } = 1;
-
-    public Brush()
-    {
-        OnBorderRadiusChanged();
-    }
 
     public double Force(Vector2 vector)
     {
@@ -179,12 +169,5 @@ public sealed class Brush : NotifyPropChanged
         }
 
         return [.. res];
-    }
-
-    private void OnBorderRadiusChanged()
-    {
-        _borderCircleDx = 0.5 - BorderRadius;
-
-        _borderCircleThreshold = Math.Sqrt(_borderCircleDx * _borderCircleDx * 2) + BorderRadius;
     }
 }

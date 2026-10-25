@@ -456,7 +456,6 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         }
 
         var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
-        Serilog.Log.Debug("origin");
         viewModel?.ZoomTo(1);
     }
 

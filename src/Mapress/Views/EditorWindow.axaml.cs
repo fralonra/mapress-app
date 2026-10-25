@@ -1,5 +1,7 @@
 using System;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Mapress.Services;
 using Mapress.ViewModels;
 
@@ -13,8 +15,6 @@ public partial class EditorWindow : Window
 
         DataContext = new EditorWindowViewModel();
 
-        HotKeyService.Current.Subscribe(this);
-
         foreach (var key in ContextMenuKey.AllKeys)
         {
             if (this.TryGetResource(key.ToString(), out object? value))
@@ -25,10 +25,24 @@ public partial class EditorWindow : Window
                 }
             }
         }
+
+        AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     protected override void OnClosed(EventArgs e)
     {
         HotKeyService.Current.UnSubscribe(typeof(EditorWindow));
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+
+        var focusedElement = FocusManager.GetFocusedElement();
+        if (focusedElement is TextBox)
+        {
+            return;
+        }
+
+        HotKeyService.Current.HandleHotKey(typeof(EditorWindow), e.Key, e.KeyModifiers);
     }
 }
