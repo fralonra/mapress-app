@@ -339,7 +339,10 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             {
                 var workspace = WorkspaceService.Current;
                 var project = BackendMethods.LoadProject(path);
-                var model = new ProjectModel(project);
+                var model = new ProjectModel(project)
+                {
+                    FileUri = uri
+                };
                 var id = ProjectService.Current.Register(model);
                 workspace.OpenProject(id);
 
