@@ -291,11 +291,11 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
                 viewModel!.ExportrDocument(path);
 
-                Serilog.Log.Information($"Export document to {path}");
+                NotificationService.Info($"Export document to {path}");
             }
             catch (System.Exception ex)
             {
-                Serilog.Log.Error($"Failed to export document to {path}: {ex}");
+                NotificationService.Error($"Failed to export document to {path}: {ex}");
             }
         }
     }
@@ -343,11 +343,11 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 workspace.OpenProject(id);
                 RecentFilesService.Current.Add(uri);
 
-                Serilog.Log.Information($"Loaded project from {path}");
+                NotificationService.Info($"Loaded project from {path}");
             }
             catch (System.Exception ex)
             {
-                Serilog.Log.Error($"Failed to load project from {path}: {ex}");
+                NotificationService.Error($"Failed to load project from {path}: {ex}");
             }
         }
     }
@@ -511,7 +511,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         try
         {
             project.TrySave();
-            Serilog.Log.Information($"Saved project to {project.FileUri!.LocalPath}");
+            NotificationService.Info($"Saved project to {project.FileUri!.LocalPath}");
 
             if (newlySaved)
             {
@@ -520,7 +520,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         }
         catch (System.Exception ex)
         {
-            Serilog.Log.Error($"Failed to save project to {project.FileUri!.LocalPath}: {ex}");
+            NotificationService.Error($"Failed to save project to {project.FileUri!.LocalPath}: {ex}");
         }
     }
 }

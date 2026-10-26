@@ -244,7 +244,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         throw new UnreachableException("THIS SHOULD NOT HAPPEN");
     }
 
-    private async void SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
+    private static async void SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
     {
         if (save_as || symbolSet.FileUri is null)
         {
@@ -278,11 +278,11 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         try
         {
             symbolSet.TrySave();
-            Serilog.Log.Information($"Saved symbol set to {symbolSet.FileUri!.LocalPath}");
+            NotificationService.Info($"Saved symbol set to {symbolSet.FileUri!.LocalPath}");
         }
         catch (System.Exception ex)
         {
-            Serilog.Log.Error($"Failed to save symbol set to {symbolSet.FileUri!.LocalPath}: {ex}");
+            NotificationService.Error($"Failed to save symbol set to {symbolSet.FileUri!.LocalPath}: {ex}");
         }
     }
 }

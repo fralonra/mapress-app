@@ -53,17 +53,24 @@ public sealed class SharedInfoService : NotifyPropChanged
         AppTip = tip;
     }
 
-    public async Task SetTip(string? tip, TimeSpan duration)
+    public void SetTip(string? tip, TimeSpan duration)
     {
-        await SetTip(tip, duration, false);
+        SetTip(tip, duration, false);
     }
 
-    public async Task SetTip(string? tip, TimeSpan duration, bool reset)
+    public async void SetTip(string? tip, TimeSpan duration, bool reset)
     {
         var previousTip = AppTip;
         SetTip(tip);
 
-        await Task.Delay(duration);
+        try
+        {
+            await Task.Delay(duration);
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error($"Failed to set app tip: {ex}");
+        }
 
         SetTip(reset ? previousTip : null);
     }

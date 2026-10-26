@@ -102,7 +102,7 @@ public partial class MenuBarViewModel : ViewModelBase
                 }
                 catch (Exception ex)
                 {
-                    Serilog.Log.Error($"Failed to load external image from {path}: {ex}");
+                    NotificationService.Error($"Failed to load external image from {path}: {ex}");
                 }
             }
         }

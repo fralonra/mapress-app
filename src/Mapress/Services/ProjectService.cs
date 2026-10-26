@@ -65,7 +65,7 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
         }
         catch (System.Exception ex)
         {
-            Serilog.Log.Error($"Failed to create new document: {ex}");
+            NotificationService.Error($"Failed to create new document: {ex}");
         }
 
         return null;

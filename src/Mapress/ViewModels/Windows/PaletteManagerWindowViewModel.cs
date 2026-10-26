@@ -72,7 +72,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
             return;
         }
 
-        await clipboard.SetTextAsync(SelectedPalette!.Id.ToString());
+        await clipboard.SetTextAsync(SelectedPalette.Id.ToString());
 
         // TODO: notification
     }
@@ -120,7 +120,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         IsSaving = false;
     }
 
-    private async void SavePaletteImpl(PaletteModel palette, bool save_as)
+    private static async void SavePaletteImpl(PaletteModel palette, bool save_as)
     {
         if (save_as || palette.FileUri is null)
         {
@@ -154,11 +154,11 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         try
         {
             palette.TrySave();
-            Serilog.Log.Information($"Saved symbol set to {palette.FileUri!.LocalPath}");
+            NotificationService.Info($"Saved symbol set to {palette.FileUri!.LocalPath}");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            Serilog.Log.Error($"Failed to save symbol set to {palette.FileUri!.LocalPath}: {ex}");
+            NotificationService.Error($"Failed to save symbol set to {palette.FileUri!.LocalPath}: {ex}");
         }
     }
 }
