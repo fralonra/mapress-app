@@ -531,6 +531,11 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         CanvasService.Translate(_canvas, new Vector(x, y));
     }
 
+    public void TranslateToCenter()
+    {
+        CanvasService.Translate(_canvas, new Vector(-Translate.X, -Translate.Y));
+    }
+
     public void TranslateX(double x)
     {
         TranslateCanvas(x, 0);

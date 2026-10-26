@@ -457,6 +457,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
         viewModel?.ZoomTo(1);
+        viewModel?.TranslateToCenter();
     }
 
     private static async void SaveProjectImpl(bool save_as)
