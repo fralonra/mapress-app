@@ -31,21 +31,29 @@ public sealed class RecentFilesService : NotifyPropChanged
             {
                 if (File.Exists(line))
                 {
-                    Add(new Uri(line));
+                    Open(new Uri(line));
                 }
             }
         }
     }
 
-    public void Add(Uri uri)
+    public void Open(Uri uri)
     {
-        if (_list.Any(x => x.Path == uri.LocalPath))
+        for (var i = 0; i < _list.Count; i++)
         {
-            return;
+            if (_list[i].Path == uri.LocalPath)
+            {
+                if (i > 0)
+                {
+                    _list.Move(i, 0);
+                    _hasChanged = true;
+                }
+                return;
+            }
         }
 
         var file = new LocalFileViewModel(uri);
-        _list.Add(file);
+        _list.Insert(0, file);
 
         while (_list.Count > MaxRecentFileCount)
         {

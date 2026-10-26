@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Mapress.Actions;
@@ -341,7 +342,12 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 var model = new ProjectModel(project);
                 var id = ProjectService.Current.Register(model);
                 workspace.OpenProject(id);
-                RecentFilesService.Current.Add(uri);
+
+                // Yield here so that modification on recent file list
+                // won't prevent menu from closing
+                await Task.Yield();
+
+                RecentFilesService.Current.Open(uri);
 
                 NotificationService.Info($"Loaded project from {path}");
             }
@@ -515,7 +521,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
             if (newlySaved)
             {
-                RecentFilesService.Current.Add(project.FileUri);
+                RecentFilesService.Current.Open(project.FileUri);
             }
         }
         catch (System.Exception ex)
