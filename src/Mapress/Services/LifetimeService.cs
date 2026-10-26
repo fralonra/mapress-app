@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -8,6 +7,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using Mapress.Backend;
 using Mapress.Models;
+using Mapress.ViewModels;
 using Mapress.Views;
 
 namespace Mapress.Services;
@@ -104,30 +104,7 @@ public sealed class LifetimeService
         TryLoadBrushes();
         TryLoadPalettes();
         TryLoadSymbolSets();
-        CreateProject();
-
-        static void CreateProject()
-        {
-            var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
-            var documentId = ProjectService.Current.NewDocument(projectId);
-            if (documentId is Guid docId)
-            {
-                var service = DocumentService.Current;
-                var layerId = service.TryNewLayerRaster(docId);
-                if (layerId is ulong id)
-                {
-                    var layer = LayerService.Current.Get(docId, id)!;
-                    if (layer is RasterLayerModel model)
-                    {
-                        model.TrySetPalette(PaletteService.Current.List().First().Value.Data);
-                    }
-                }
-                service.TryNewLayerVector(docId);
-            }
-            else
-            {
-            }
-        }
+        GlobalCmdsViewModel.Current.NewProjectCommand.Execute().Subscribe();
 
         static void TryCreateBrushes()
         {

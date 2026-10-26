@@ -33,9 +33,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
             .Subscribe(SetDocument);
-        var projectPipeline = WorkspaceService.Current
-            .WhenAnyValue(x => x.CurrentProjectId)
-            .Subscribe(SetProject);
         var toolAuxiliariesPipeline = CanvasService.Current
             .WhenAnyValue(x => x.ToolAuxiliaries)
             .Subscribe(value =>
@@ -50,7 +47,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         {
             _redrawPipeline?.DisposeWith(d);
             documentPipeline.DisposeWith(d);
-            projectPipeline.DisposeWith(d);
             toolAuxiliariesPipeline.DisposeWith(d);
         });
     }
@@ -192,35 +188,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                 .Subscribe(_ => Redraw());
 
             SetViewport();
-        }
-        else { }
-    }
-
-    private void SetProject(Guid? projectId)
-    {
-        if (projectId is Guid id)
-        {
-            var service = ProjectService.Current;
-            var project = service.Get(id);
-            if (project is null)
-            {
-                return;
-            }
-
-            var documentId = project.Document;
-            if (documentId is null)
-            {
-                var docCount = project.GetDocumentCount();
-                if (docCount == 0)
-                {
-                    documentId = service.NewDocument(id);
-                }
-                else
-                {
-                    documentId = service.Get(id)!.Documents[0];
-                }
-                WorkspaceService.Current.OpenDocument((Guid)documentId!);
-            }
         }
         else { }
     }

@@ -304,6 +304,24 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     [ReactiveCommand]
     private void NewProject()
     {
+        var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
+        var documentId = ProjectService.Current.NewDocument(projectId);
+        if (documentId is Guid docId)
+        {
+            var layerId = DocumentService.Current.TryNewLayerRaster(docId);
+            if (layerId is ulong id)
+            {
+                var layer = LayerService.Current.Get(docId, id)!;
+                if (layer is RasterLayerModel model)
+                {
+                    model.TrySetPalette(PaletteService.Current.List().First().Value.Data);
+                }
+            }
+            DocumentService.Current.TryNewLayerVector(docId);
+        }
+        else
+        {
+        }
     }
 
     [ReactiveCommand]
@@ -351,7 +369,6 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 await Task.Yield();
 
                 RecentFilesService.Current.Open(uri);
-
                 NotificationService.Info($"Loaded project from {path}");
             }
             catch (System.Exception ex)

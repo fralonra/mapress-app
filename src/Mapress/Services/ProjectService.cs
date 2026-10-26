@@ -59,7 +59,12 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
             );
 
             var documentId = DocumentService.Current.Register(new(id, document));
-            Get(id)!.Documents.Add(documentId);
+            project.Documents.Add(documentId);
+
+            if (project.Document is null)
+            {
+                WorkspaceService.Current.OpenDocument(documentId);
+            }
 
             return documentId;
         }

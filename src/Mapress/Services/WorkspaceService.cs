@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using Mapress.Backend;
 using Mapress.Common;
 using Mapress.Models;
@@ -165,12 +166,11 @@ public sealed class WorkspaceService : NotifyPropChanged
             CurrentProjectId = null;
         }
 
-        var service = ProjectService.Current;
-        foreach (var documentId in service.Get(id)!.Documents)
+        foreach (var documentId in ProjectService.Current.Get(id)!.Documents)
         {
             CloseDocument(documentId);
         }
-        service.Remove(id);
+        ProjectService.Current.Remove(id);
     }
 
     public Guid GetCurrentProjectIdOrSetNew()
@@ -208,7 +208,6 @@ public sealed class WorkspaceService : NotifyPropChanged
         {
             return;
         }
-
         _docVmMap.Add(id, new DocumentCanvasViewModel(id));
 
         CurrentDocumentId = id;
@@ -222,7 +221,8 @@ public sealed class WorkspaceService : NotifyPropChanged
             CloseProject(prevId);
         }
 
-        foreach (var documentId in ProjectService.Current.Get(id)!.Documents)
+        var project = ProjectService.Current.Get(id)!;
+        foreach (var documentId in project.Documents)
         {
             foreach (var layerId in DocumentService.Current.Get(documentId)!.Layers)
             {
@@ -242,5 +242,10 @@ public sealed class WorkspaceService : NotifyPropChanged
         }
 
         CurrentProjectId = id;
+
+        if (project.Documents.Count > 0)
+        {
+            OpenDocument(project.Documents.First());
+        }
     }
 }

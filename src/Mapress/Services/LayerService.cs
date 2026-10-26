@@ -69,6 +69,8 @@ public sealed class LayerService
         }
         _layerMap[documentId].Add(model.Id, model);
 
+        Serilog.Log.Information($"Register: {typeof(LayerModel)} {model.Id}");
+
         if (model is VectorLayerModel vm)
         {
             foreach (var mark in vm.TryGetMarks())
