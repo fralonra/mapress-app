@@ -306,39 +306,48 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private async void Open()
+    private async void Open(string? path)
     {
-        var storage = LifetimeService.Current.GetStorageProvider();
-        if (storage is null)
+        Uri? uri = null;
+        if (path is null)
         {
-            return;
+            var storage = LifetimeService.Current.GetStorageProvider();
+            if (storage is null)
+            {
+                return;
+            }
+
+            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "Open a Project",
+                FileTypeFilter = [new FilePickerFileType("Mapress Files") { Patterns = ["*.mpp"] }],
+            });
+
+            if (files is not null && files.Count > 0)
+            {
+                uri = files[0].Path;
+                path = uri.LocalPath;
+            }
         }
 
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        if (path is not null)
         {
-            Title = "Open a Project",
-            FileTypeFilter = [new FilePickerFileType("Mapress Files") { Patterns = ["*.mpp"] }],
-        });
+            uri ??= new Uri(path);
 
-        if (files is not null && files.Count > 0)
-        {
-            var path = files[0].Path.LocalPath;
-            if (path is not null)
+            try
             {
-                try
-                {
-                    var workspace = WorkspaceService.Current;
-                    var project = BackendMethods.LoadProject(path);
-                    var model = new ProjectModel(project);
-                    var id = ProjectService.Current.Register(model);
-                    workspace.OpenProject(id);
+                var workspace = WorkspaceService.Current;
+                var project = BackendMethods.LoadProject(path);
+                var model = new ProjectModel(project);
+                var id = ProjectService.Current.Register(model);
+                workspace.OpenProject(id);
+                RecentFilesService.Current.Add(uri);
 
-                    Serilog.Log.Information($"Loaded project from {path}");
-                }
-                catch (System.Exception ex)
-                {
-                    Serilog.Log.Error($"Failed to load project from {path}: {ex}");
-                }
+                Serilog.Log.Information($"Loaded project from {path}");
+            }
+            catch (System.Exception ex)
+            {
+                Serilog.Log.Error($"Failed to load project from {path}: {ex}");
             }
         }
     }
@@ -468,6 +477,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             return;
         }
 
+        var newlySaved = false;
         if (save_as || project.FileUri is null)
         {
             var storage = LifetimeService.Current.GetStorageProvider();
@@ -490,6 +500,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 return;
             }
             project.FileUri = file.Path;
+            newlySaved = true;
         }
 
         if (project.FileUri is null)
@@ -501,6 +512,11 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         {
             project.TrySave();
             Serilog.Log.Information($"Saved project to {project.FileUri!.LocalPath}");
+
+            if (newlySaved)
+            {
+                RecentFilesService.Current.Add(project.FileUri);
+            }
         }
         catch (System.Exception ex)
         {

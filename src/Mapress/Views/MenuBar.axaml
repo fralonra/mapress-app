@@ -16,7 +16,26 @@
                 Command="{Binding Cmds.OpenCB.Action}"
                 Header="{Binding Cmds.OpenCB.Header}"
                 InputGesture="{Binding Cmds.OpenCB.Hotkey}" />
-            <ui:PaddedMenuItem Header="Open _Recent" />
+            <ui:PaddedMenuItem Header="Open _Recent" ItemsSource="{Binding RecentFiles}">
+                <!--  Mimic the styling for ui:PaddedMenuItem, cause we don't know how to use it directly here  -->
+                <ui:PaddedMenuItem.ItemContainerTheme>
+                    <ControlTheme
+                        x:DataType="vm:LocalFileViewModel"
+                        BasedOn="{StaticResource {x:Type ui:PaddedMenuItem}}"
+                        TargetType="MenuItem">
+                        <Setter Property="Header" Value="{Binding FileName}" />
+                        <Setter Property="Command" Value="{Binding $parent[ui:PaddedMenuItem].((vm:MenuBarViewModel)DataContext).Cmds.OpenCommand}" />
+                        <Setter Property="CommandParameter" Value="{Binding Path}" />
+                        <Setter Property="ToolTip.Tip" Value="{Binding Path}" />
+                        <Setter Property="MinWidth" Value="150" />
+                        <Setter Property="Icon">
+                            <Template>
+                                <Panel />
+                            </Template>
+                        </Setter>
+                    </ControlTheme>
+                </ui:PaddedMenuItem.ItemContainerTheme>
+            </ui:PaddedMenuItem>
             <Separator />
             <ui:PaddedMenuItem
                 Command="{Binding Cmds.SaveCB.Action}"

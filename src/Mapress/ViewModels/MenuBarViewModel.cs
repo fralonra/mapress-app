@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
 using Mapress.Actions;
@@ -17,6 +18,8 @@ public partial class MenuBarViewModel : ViewModelBase
     private readonly IObservable<bool> _isVectorLayerFlag;
 
     public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
+
+    public ReadOnlyObservableCollection<LocalFileViewModel> RecentFiles { get; } = RecentFilesService.Current.List;
 
     [Reactive] private bool _hasActivedDocument;
     [Reactive] private bool _isBrushVisible = true;
@@ -97,7 +100,7 @@ public partial class MenuBarViewModel : ViewModelBase
 
                     ActionService.Current?.ExecuteCommand(action);
                 }
-                catch (System.Exception ex)
+                catch (Exception ex)
                 {
                     Serilog.Log.Error($"Failed to load external image from {path}: {ex}");
                 }

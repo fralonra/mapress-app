@@ -32,6 +32,7 @@ public partial class EditorWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         HotKeyService.Current.UnSubscribe(typeof(EditorWindow));
+        RecentFilesService.Current.SaveToDisk();
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
