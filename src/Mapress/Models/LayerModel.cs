@@ -72,47 +72,58 @@ public abstract class LayerModel(Guid documentId, Layer data) : NotifyPropChange
     }
 }
 
-public sealed class RasterLayerModel(
-    Guid documentId,
-    Layer data
-) : LayerModel(
-    documentId,
-    data
-)
+public sealed class RasterLayerModel : LayerModel
 {
-    public Guid? PaletteId
-    {
-        get
-        {
-            try
-            {
-                var rawId = Data.GetPalette();
-                if (Guid.TryParse(rawId, out Guid id))
-                {
-                    return id;
-                }
+    private Guid _paletteId;
 
-                Serilog.Log.Warning($"Failed to parse layer Guid from string: {rawId}");
-                return null;
-            }
-            catch (System.Exception)
+    public Guid PaletteId
+    {
+        get => _paletteId;
+        set
+        {
+            if (_paletteId != value)
             {
-                return null;
+                try
+                {
+                    Data.SetPalette(value.ToString());
+                    _paletteId = value;
+
+                    OnPropChanged();
+                }
+                catch (System.Exception ex)
+                {
+                    Serilog.Log.Error($"Failed to set palette id {value}: {ex}");
+                }
             }
         }
     }
-    public bool Rational { get; set; } = false;
+    public bool Rational = false;
+
+    public RasterLayerModel(
+        Guid documentId,
+        Layer data
+    ) : base(
+        documentId,
+        data
+    )
+    {
+        try
+        {
+            var rawId = Data.GetPalette();
+            if (Guid.TryParse(rawId, out Guid id))
+            {
+                _paletteId = id;
+            }
+        }
+        catch (System.Exception)
+        {
+        }
+    }
 
     /// <exception cref="Backend.Exception"></exception>
     public VecRaw TryRasterRaw()
     {
         return Data.GetRaster();
-    }
-
-    /// <exception cref="Backend.Exception"></exception>
-    public void TrySetPalette(Palette palette)
-    {
-        Data.SetPalette(palette);
     }
 
     /// <exception cref="Backend.Exception"></exception>

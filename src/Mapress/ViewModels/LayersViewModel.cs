@@ -85,7 +85,7 @@ public partial class LayersViewModel : ViewModelBase
                 var layer = LayerService.Current.Get(DocumentId, id)!;
                 if (layer is RasterLayerModel model && dialog.DataContext is NewLayerDialogViewModel vm)
                 {
-                    model.TrySetPalette(vm.SelectedPalette.Data);
+                    model.PaletteId = vm.SelectedPalette.Id;
                 }
             }
         }

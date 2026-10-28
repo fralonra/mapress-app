@@ -2432,7 +2432,7 @@ static class _UniFFILib
 #endif
     void uniffi_backend_fn_method_layer_set_palette(
         ulong @ptr,
-        ulong @palette,
+        RustBuffer @paletteId,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -7370,10 +7370,10 @@ static class _UniFFILib
         }
         {
             var checksum = _UniFFILib.uniffi_backend_checksum_method_layer_set_palette();
-            if (checksum != 27802)
+            if (checksum != 43663)
             {
                 throw new UniffiContractChecksumException(
-                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_set_palette` checksum `27802`, library returned `{checksum}`"
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_layer_set_palette` checksum `43663`, library returned `{checksum}`"
                 );
             }
         }
@@ -9998,7 +9998,7 @@ public interface ILayer
     void SetOpacity(double @opacity);
 
     /// <exception cref="Exception"></exception>
-    void SetPalette(Palette @palette);
+    void SetPalette(string @paletteId);
 
     /// <exception cref="Exception"></exception>
     void SetRaster(double[] @raster);
@@ -10292,7 +10292,7 @@ public class Layer : ILayer, IDisposable
     }
 
     /// <exception cref="Exception"></exception>
-    public void SetPalette(Palette @palette)
+    public void SetPalette(string @paletteId)
     {
         CallWithPointer(thisPtr =>
             _UniffiHelpers.RustCallWithError(
@@ -10300,7 +10300,7 @@ public class Layer : ILayer, IDisposable
                 (ref UniffiRustCallStatus _status) =>
                     _UniFFILib.uniffi_backend_fn_method_layer_set_palette(
                         thisPtr,
-                        FfiConverterTypePalette.INSTANCE.Lower(@palette),
+                        FfiConverterString.INSTANCE.Lower(@paletteId),
                         ref _status
                     )
             )

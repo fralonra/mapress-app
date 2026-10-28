@@ -137,7 +137,13 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
 
         if (_data is RasterLayerModel data)
         {
-            SelectedPalette = Palettes.FirstOrDefault(x => x.Id == data.PaletteId);
+            var palettePipeline = data.WhenAnyValue(x => x.PaletteId)
+                .Subscribe(value =>
+                {
+                    SelectedPalette = Palettes.FirstOrDefault(x => x.Id == value);
+                });
+
+            Disposables.Add(palettePipeline);
         }
 
         this.WhenAnyValue(x => x.SelectedPalette)
@@ -145,7 +151,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
             {
                 if (_data is RasterLayerModel data && value is not null)
                 {
-                    data.TrySetPalette(PaletteService.Current.Get(value.Id)!.Data);
+                    data.PaletteId = value.Id;
                     ChoreographyService.MarkDirty(DocumentId);
                 }
             });

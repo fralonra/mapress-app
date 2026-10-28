@@ -314,7 +314,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 var layer = LayerService.Current.Get(docId, id)!;
                 if (layer is RasterLayerModel model)
                 {
-                    model.TrySetPalette(PaletteService.Current.List().First().Value.Data);
+                    model.PaletteId = PaletteService.Current.List().First().Value.Id;
                 }
             }
             DocumentService.Current.TryNewLayerVector(docId);

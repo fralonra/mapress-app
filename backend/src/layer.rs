@@ -2,11 +2,12 @@ use std::sync::Arc;
 
 use mapress_core::{
     layer::{self, LayerData, LayerId},
+    raster::palette::PaletteId,
     vector::mark::MarkId,
 };
 use parking_lot::RwLock;
 
-use crate::{VecRaw, errors::Error, mark::Mark, palette::Palette};
+use crate::{VecRaw, errors::Error, mark::Mark};
 
 #[derive(uniffi::Object)]
 pub struct Layer {
@@ -113,12 +114,16 @@ impl Layer {
         self.inner.write().opacity = opacity;
     }
 
-    fn set_palette(&self, palette: &Palette) -> Result<(), Error> {
+    fn set_palette(&self, palette_id: String) -> Result<(), Error> {
         let LayerData::Raster(data) = &mut self.inner.write().data else {
             return Err(Error::UnmatchedLayerType);
         };
 
-        data.palette = Some(palette.inner.read().id);
+        let Ok(palette_id) = PaletteId::parse_str(&palette_id) else {
+            return Err(Error::InvalidUuid(palette_id));
+        };
+
+        data.palette = Some(palette_id);
         Ok(())
     }
 

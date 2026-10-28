@@ -54,12 +54,7 @@ public partial class RationalizeDialogViewModel : DialogViewModelBase
             throw new ApplicationException($"Only raster layer can be rationalized. Document id: {documentId}. Layer id: {layerId}");
         }
 
-        if (model.PaletteId is not Guid paletteId)
-        {
-            return;
-        }
-
-        var palette = PaletteService.Current.Get(paletteId)!;
+        var palette = PaletteService.Current.Get(model.PaletteId)!;
         var bands = palette.Bands();
         var isos = palette.IsoLines();
         for (var i = 0; i < bands.Length; i++)
