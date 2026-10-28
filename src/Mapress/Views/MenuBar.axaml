@@ -135,6 +135,15 @@
 
         <MenuItem Header="_Layer">
             <ui:PaddedMenuItem
+                Command="{Binding Cmds.NewLayerRasterCB.Action}"
+                Header="{Binding Cmds.NewLayerRasterCB.Header}"
+                InputGesture="{Binding Cmds.NewLayerRasterCB.Hotkey}" />
+            <ui:PaddedMenuItem
+                Command="{Binding Cmds.NewLayerVectorCB.Action}"
+                Header="{Binding Cmds.NewLayerVectorCB.Header}"
+                InputGesture="{Binding Cmds.NewLayerVectorCB.Hotkey}" />
+            <Separator />
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.DeleteLayerCB.Action}"
                 Header="{Binding Cmds.DeleteLayerCB.Header}"
                 InputGesture="{Binding Cmds.DeleteLayerCB.Hotkey}" />

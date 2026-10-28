@@ -28,6 +28,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     public CommandBinding DuplicateCB { get; }
     public CommandBinding ExitAppCB { get; }
     public CommandBinding ExportCB { get; }
+    public CommandBinding NewLayerRasterCB { get; }
+    public CommandBinding NewLayerVectorCB { get; }
     public CommandBinding NewProjectCB { get; }
     public CommandBinding OpenCB { get; }
     public CommandBinding PasteCB { get; }
@@ -80,6 +82,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         DuplicateCB = new("_Duplicate", new(Key.D, KeyModifiers.Control), DuplicateCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control | KeyModifiers.Shift), ExportCommand);
+        NewLayerRasterCB = new("New _Raster Layer", NewLayerRasterCommand);
+        NewLayerVectorCB = new("New _Vector Layer", NewLayerVectorCommand);
         NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
         OpenCB = new("_Open", new(Key.O, KeyModifiers.Control), OpenCommand);
         PasteCB = new("_Paste", new(Key.V, KeyModifiers.Control), PasteCommand);
@@ -182,17 +186,13 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             return;
         }
 
-        if (WorkspaceService.Current.CurrentDocument is not DocumentModel document)
-        {
-            return;
-        }
-
         layerId ??= WorkspaceService.Current.CurrentLayerId;
         if (layerId is not ulong selectedLayerId)
         {
             return;
         }
 
+        var document = WorkspaceService.Current.CurrentDocument!;
         ActionService.Current?.ExecuteCommand(
             new RemoveLayerAction("Remove layer")
             {
@@ -327,6 +327,55 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             {
                 NotificationService.Error($"Failed to export document to {path}: {ex}");
             }
+        }
+    }
+
+    [ReactiveCommand]
+    private void NewLayerRaster()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var action = new AddLayerAction("Add raster layer")
+        {
+            DocumentId = documentId,
+            IsRaster = true
+        };
+        ActionService.Current?.ExecuteCommand(action);
+
+        if (action.LayerId is ulong id)
+        {
+            var layer = LayerService.Current.Get(documentId, id)!;
+            if (layer is RasterLayerModel model)
+            {
+                model.PaletteId = PaletteService.Current.List().First().Value.Id;
+            }
+
+            var document = WorkspaceService.Current.CurrentDocument!;
+            document.Layer = id;
+        }
+    }
+
+    [ReactiveCommand]
+    private void NewLayerVector()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var action = new AddLayerAction("Add vector layer")
+        {
+            DocumentId = documentId
+        };
+        ActionService.Current?.ExecuteCommand(action);
+
+        if (action.LayerId is ulong id)
+        {
+            var document = WorkspaceService.Current.CurrentDocument!;
+            document.Layer = id;
         }
     }
 

@@ -67,45 +67,13 @@ public partial class LayersViewModel : ViewModelBase
     [ReactiveCommand]
     private async Task NewRasterLayerAsync()
     {
-        var window = LifetimeService.Current.MainWindow!;
-        var dialog = new NewLayerDialog();
-
-        var result = await dialog.ShowDialog<bool?>(window);
-        if (result == true)
-        {
-            var action = new AddLayerAction("Add raster layer")
-            {
-                DocumentId = DocumentId,
-                IsRaster = true
-            };
-            ActionService.Current?.ExecuteCommand(action);
-
-            if (action.LayerId is ulong id)
-            {
-                var layer = LayerService.Current.Get(DocumentId, id)!;
-                if (layer is RasterLayerModel model && dialog.DataContext is NewLayerDialogViewModel vm)
-                {
-                    model.PaletteId = vm.SelectedPalette.Id;
-                }
-            }
-        }
+        await GlobalCmdsViewModel.Current.NewLayerRasterCommand.Execute();
     }
 
     [ReactiveCommand]
     private async Task NewVectorLayerAsync()
     {
-        var window = LifetimeService.Current.MainWindow!;
-        var dialog = new NewLayerDialog();
-
-        var result = await dialog.ShowDialog<bool?>(window);
-        if (result == true)
-        {
-            ActionService.Current?.ExecuteCommand(
-                new AddLayerAction("Add vector layer")
-                {
-                    DocumentId = DocumentId
-                });
-        }
+        await GlobalCmdsViewModel.Current.NewLayerVectorCommand.Execute();
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
