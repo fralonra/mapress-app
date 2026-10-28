@@ -95,9 +95,9 @@
                 InputGesture="{Binding Cmds.DuplicateCB.Hotkey}" />
             <Separator />
             <ui:PaddedMenuItem
-                Command="{Binding Cmds.DeleteCB.Action}"
-                Header="{Binding Cmds.DeleteCB.Header}"
-                InputGesture="{Binding Cmds.DeleteCB.Hotkey}" />
+                Command="{Binding Cmds.DeleteMarkCB.Action}"
+                Header="{Binding Cmds.DeleteMarkCB.Header}"
+                InputGesture="{Binding Cmds.DeleteMarkCB.Hotkey}" />
             <Separator />
             <ui:PaddedMenuItem Header="_Preferences" />
         </MenuItem>
@@ -134,6 +134,11 @@
         </MenuItem>
 
         <MenuItem Header="_Layer">
+            <ui:PaddedMenuItem
+                Command="{Binding Cmds.DeleteLayerCB.Action}"
+                Header="{Binding Cmds.DeleteLayerCB.Header}"
+                InputGesture="{Binding Cmds.DeleteLayerCB.Hotkey}" />
+            <Separator />
             <ui:PaddedMenuItem Header="Add _External Objects">
                 <ui:PaddedMenuItem Command="{Binding AddExternalImageCommand}" Header="_Images" />
             </ui:PaddedMenuItem>

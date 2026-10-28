@@ -116,19 +116,6 @@ public partial class LayersViewModel : ViewModelBase
             return;
         }
 
-        var window = LifetimeService.Current.MainWindow!;
-        var dialog = new ConfirmDialog($"Are you sure you want to delete this layer: {SelectedLayer.Name}?");
-
-        var result = await dialog.ShowDialog<bool?>(window);
-        if (result == true)
-        {
-            ActionService.Current?.ExecuteCommand(
-                new RemoveLayerAction("Remove layer")
-                {
-                    DocumentId = DocumentId,
-                    Index = (ulong)Layers.IndexOf(SelectedLayer),
-                    LayerId = SelectedLayer.Id
-                });
-        }
+        await GlobalCmdsViewModel.Current.DeleteLayerCommand.Execute(SelectedLayer.Id);
     }
 }

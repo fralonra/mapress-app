@@ -101,7 +101,7 @@ public abstract partial class MarkViewModel : ViewModelBase
     [ReactiveCommand]
     private async Task RemoveAsync()
     {
-        await GlobalCmdsViewModel.Current.DeleteCommand.Execute([Id]);
+        await GlobalCmdsViewModel.Current.DeleteMarkCommand.Execute([Id]);
     }
 
     [ReactiveCommand]

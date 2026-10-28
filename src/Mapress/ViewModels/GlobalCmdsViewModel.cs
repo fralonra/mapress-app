@@ -23,7 +23,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     public CommandBinding CloseEditorCB { get; }
     public CommandBinding CopyCB { get; }
     public CommandBinding CutCB { get; }
-    public CommandBinding DeleteCB { get; }
+    public CommandBinding DeleteLayerCB { get; }
+    public CommandBinding DeleteMarkCB { get; }
     public CommandBinding DuplicateCB { get; }
     public CommandBinding ExitAppCB { get; }
     public CommandBinding ExportCB { get; }
@@ -74,7 +75,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
         CopyCB = new("_Copy", new(Key.C, KeyModifiers.Control), CopyCommand);
         CutCB = new("Cu_t", new(Key.X, KeyModifiers.Control), CutCommand);
-        DeleteCB = new("_Delete", new(Key.Delete), DeleteCommand);
+        DeleteLayerCB = new("_Delete", DeleteLayerCommand);
+        DeleteMarkCB = new("_Delete", new(Key.Delete), DeleteMarkCommand);
         DuplicateCB = new("_Duplicate", new(Key.D, KeyModifiers.Control), DuplicateCommand);
         ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control | KeyModifiers.Shift), ExportCommand);
@@ -93,7 +95,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             CloseEditorCB,
             CopyCB,
             CutCB,
-            DeleteCB,
+            DeleteMarkCB,
             DuplicateCB,
             ExitAppCB,
             ExportCB,
@@ -173,7 +175,35 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void Delete(ulong[]? markIds)
+    private void DeleteLayer(ulong? layerId)
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        if (WorkspaceService.Current.CurrentDocument is not DocumentModel document)
+        {
+            return;
+        }
+
+        layerId ??= WorkspaceService.Current.CurrentLayerId;
+        if (layerId is not ulong selectedLayerId)
+        {
+            return;
+        }
+
+        ActionService.Current?.ExecuteCommand(
+            new RemoveLayerAction("Remove layer")
+            {
+                DocumentId = documentId,
+                Index = (ulong)document.Layers.IndexOf(selectedLayerId),
+                LayerId = selectedLayerId
+            });
+    }
+
+    [ReactiveCommand]
+    private void DeleteMark(ulong[]? markIds)
     {
         if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
         {
@@ -223,8 +253,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             return;
         }
 
-        var layerId = WorkspaceService.Current.CurrentLayerId;
-        if (layerId is null)
+        if (WorkspaceService.Current.CurrentLayerId is not ulong layerId)
         {
             return;
         }
@@ -391,8 +420,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             return;
         }
 
-        var layerId = WorkspaceService.Current.CurrentLayerId;
-        if (layerId is null)
+        if (WorkspaceService.Current.CurrentLayerId is not ulong layerId)
         {
             return;
         }

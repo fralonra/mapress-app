@@ -49,9 +49,9 @@
                 InputGesture="{Binding Cmds.DuplicateCB.Hotkey}" />
             <Separator />
             <MenuItem
-                Command="{Binding Cmds.DeleteCB.Action}"
-                Header="{Binding Cmds.DeleteCB.Header}"
-                InputGesture="{Binding Cmds.DeleteCB.Hotkey}" />
+                Command="{Binding Cmds.DeleteMarkCB.Action}"
+                Header="{Binding Cmds.DeleteMarkCB.Header}"
+                InputGesture="{Binding Cmds.DeleteMarkCB.Hotkey}" />
         </ContextMenu>
         <ContextMenu x:Key="ContextMenuToPaste" Placement="Pointer">
             <MenuItem
