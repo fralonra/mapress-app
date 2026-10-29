@@ -187,13 +187,31 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
     {
         _isPointerPressed = true;
 
-        var documentId = WorkspaceService.Current.CurrentDocumentId;
-        if (documentId is null || data.Vector is null)
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
         {
             return;
         }
 
         var position = e.Position;
+        if (!e.IsPrimary)
+        {
+            var hoveredMarkId = ContextMenuService.Current.OpenWithMarkCheck(ContextMenuKey.OnCanvas, position);
+            if (hoveredMarkId is ulong hitTestedId)
+            {
+                DocumentService.Current.DeselectAllMarks(documentId);
+                DocumentService.Current.SelectMark(documentId, hitTestedId);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
+                ChoreographyService.MarkStaleHighlightNodesCurrent();
+                ChoreographyService.MarkStaleLineSegmentsCurrent();
+            }
+            return;
+        }
+
+        if (data.Vector is null)
+        {
+            return;
+        }
+
         var pendingStraightBlock = _isCtrlPressed && _straightBlockStartPoint is not null;
         if (!pendingStraightBlock)
         {

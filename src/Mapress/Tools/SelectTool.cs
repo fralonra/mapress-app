@@ -140,9 +140,12 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
-        var position = e.Position;
-        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
 
+        var position = e.Position;
         if (!e.IsPrimary)
         {
             var hoveredMarkId = ContextMenuService.Current.OpenWithMarkCheck(ContextMenuKey.OnCanvas, position);

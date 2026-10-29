@@ -26,20 +26,36 @@ public sealed partial class LabelTool : SymbolToolBase
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
-        var workspace = WorkspaceService.Current;
-        var documentId = workspace.CurrentDocumentId;
-        if (documentId is null || data.Vector is null)
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var position = e.Position;
+        if (!e.IsPrimary)
+        {
+            var hoveredMarkId = ContextMenuService.Current.OpenWithMarkCheck(ContextMenuKey.OnCanvas, position);
+            if (hoveredMarkId is ulong hitTestedId)
+            {
+                DocumentService.Current.DeselectAllMarks(documentId);
+                DocumentService.Current.SelectMark(documentId, hitTestedId);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
+            }
+            return;
+        }
+
+        if (data.Vector is null)
         {
             return;
         }
 
         var action = new LabelAction("Add label mark")
         {
-            DocumentId = (Guid)documentId,
+            DocumentId = documentId,
             LayerId = data.Vector.Id,
             Text = "Label",
             Fill = Fill,
-            Position = new LabelPosition.Static(new(e.Position.X, e.Position.Y)),
+            Position = new LabelPosition.Static(new(position.X, position.Y)),
         };
 
         ActionService.Current?.ExecuteCommand(action);

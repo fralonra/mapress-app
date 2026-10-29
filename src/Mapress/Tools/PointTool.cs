@@ -23,8 +23,25 @@ public sealed class PointTool : SymbolToolBase
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
-        var documentId = WorkspaceService.Current.CurrentDocumentId;
-        if (documentId is null || data.Vector is null)
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var position = e.Position;
+        if (!e.IsPrimary)
+        {
+            var hoveredMarkId = ContextMenuService.Current.OpenWithMarkCheck(ContextMenuKey.OnCanvas, position);
+            if (hoveredMarkId is ulong hitTestedId)
+            {
+                DocumentService.Current.DeselectAllMarks(documentId);
+                DocumentService.Current.SelectMark(documentId, hitTestedId);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
+            }
+            return;
+        }
+
+        if (data.Vector is null)
         {
             return;
         }
@@ -33,7 +50,7 @@ public sealed class PointTool : SymbolToolBase
         {
             DocumentId = (Guid)documentId,
             LayerId = data.Vector.Id,
-            Position = e.Position,
+            Position = position,
             SymbolId = SymbolId,
             SymbolSetId = SymbolSetId,
         };

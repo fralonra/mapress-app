@@ -271,14 +271,31 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
         var position = e.Position;
+        if (!e.IsPrimary)
+        {
+            var hoveredMarkId = ContextMenuService.Current.OpenWithMarkCheck(ContextMenuKey.OnCanvas, position);
+            if (hoveredMarkId is ulong hitTestedId)
+            {
+                DocumentService.Current.DeselectAllMarks(documentId);
+                DocumentService.Current.SelectMark(documentId, hitTestedId);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
+                ChoreographyService.MarkStaleHighlightNodesCurrent();
+                ChoreographyService.MarkStaleLineSegmentsCurrent();
+            }
+            return;
+        }
 
         _isDragging = true;
 
         _draggingStartPosition = position;
         _lastMousePosition = position;
 
-        var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
         if (HitTestedId is ulong markId)
         {
             var result = HitTestService.HitTestNode(
