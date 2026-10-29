@@ -216,6 +216,17 @@ public sealed class LineMarkModel(Mark data) : MarkModel(data)
             if (!Path.SequenceEqual(value))
             {
                 Data.SetLineGeo(value);
+
+                if (GetLabel() is Label label)
+                {
+                    if (label.GetPosition() is LabelPosition.Follow position)
+                    {
+                        label.SetPosition(
+                            new LabelPosition.Follow(new LabelFollowConfig(value, position.V1.Rotate))
+                        );
+                    }
+                }
+
                 OnPropChanged();
             }
         }
