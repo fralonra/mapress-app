@@ -23,41 +23,45 @@
                 Command="{Binding Cmds.ZoomOutCB.Action}"
                 Header="{Binding Cmds.ZoomOutCB.Header}"
                 InputGesture="{Binding Cmds.ZoomOutCB.Hotkey}" />
-            <Separator />
             <MenuItem
                 Command="{Binding Cmds.ZoomToOriginalCB.Action}"
                 Header="{Binding Cmds.ZoomToOriginalCB.Header}"
                 InputGesture="{Binding Cmds.ZoomToOriginalCB.Hotkey}" />
-        </ContextMenu>
-        <ContextMenu x:Key="ContextMenuOnMark" Placement="Pointer">
+            <Separator>
+                <Separator.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                        <Binding Path="CtxMenu.TargetOnMark" />
+                        <Binding Path="CtxMenu.CanPaste" />
+                    </MultiBinding>
+                </Separator.IsVisible>
+            </Separator>
             <MenuItem
                 Command="{Binding Cmds.CutCB.Action}"
                 Header="{Binding Cmds.CutCB.Header}"
-                InputGesture="{Binding Cmds.CutCB.Hotkey}" />
+                InputGesture="{Binding Cmds.CutCB.Hotkey}"
+                IsVisible="{Binding CtxMenu.TargetOnMark}" />
             <MenuItem
                 Command="{Binding Cmds.CopyCB.Action}"
                 Header="{Binding Cmds.CopyCB.Header}"
-                InputGesture="{Binding Cmds.CopyCB.Hotkey}" />
+                InputGesture="{Binding Cmds.CopyCB.Hotkey}"
+                IsVisible="{Binding CtxMenu.TargetOnMark}" />
             <MenuItem
                 Command="{Binding Cmds.PasteCB.Action}"
                 Header="{Binding Cmds.PasteCB.Header}"
-                InputGesture="{Binding Cmds.PasteCB.Hotkey}" />
-            <Separator />
+                InputGesture="{Binding Cmds.PasteCB.Hotkey}"
+                IsVisible="{Binding CtxMenu.CanPaste}" />
+            <Separator IsVisible="{Binding CtxMenu.TargetOnMark}" />
             <MenuItem
                 Command="{Binding Cmds.DuplicateCB.Action}"
                 Header="{Binding Cmds.DuplicateCB.Header}"
-                InputGesture="{Binding Cmds.DuplicateCB.Hotkey}" />
-            <Separator />
+                InputGesture="{Binding Cmds.DuplicateCB.Hotkey}"
+                IsVisible="{Binding CtxMenu.TargetOnMark}" />
+            <Separator IsVisible="{Binding CtxMenu.TargetOnMark}" />
             <MenuItem
                 Command="{Binding Cmds.DeleteMarkCB.Action}"
                 Header="{Binding Cmds.DeleteMarkCB.Header}"
-                InputGesture="{Binding Cmds.DeleteMarkCB.Hotkey}" />
-        </ContextMenu>
-        <ContextMenu x:Key="ContextMenuToPaste" Placement="Pointer">
-            <MenuItem
-                Command="{Binding Cmds.PasteCB.Action}"
-                Header="{Binding Cmds.PasteCB.Header}"
-                InputGesture="{Binding Cmds.PasteCB.Hotkey}" />
+                InputGesture="{Binding Cmds.DeleteMarkCB.Hotkey}"
+                IsVisible="{Binding CtxMenu.TargetOnMark}" />
         </ContextMenu>
     </Window.Resources>
 

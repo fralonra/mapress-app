@@ -267,7 +267,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         {
             DstDocumentId = documentId,
             SrcDocumentId = documentId,
-            LayerId = (ulong)layerId
+            LayerId = layerId
         };
 
         action.SetTargets([.. selectedMarks]);
@@ -489,7 +489,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         {
             DstDocumentId = documentId,
             SrcDocumentId = source.Value.Item1,
-            LayerId = (ulong)layerId
+            LayerId = layerId
         };
 
         if (source.Value.Item2 is ulong[] markIds)

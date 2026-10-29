@@ -142,23 +142,17 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
     {
         var position = e.Position;
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-        var id = HitTestService.HitTestMark(documentId, position);
 
         if (!e.IsPrimary)
         {
-            if (id is ulong hitTestedId)
+            var hoveredMarkId = ContextMenuService.Current.OpenWithMarkCheck(ContextMenuKey.OnCanvas, position);
+            if (hoveredMarkId is ulong hitTestedId)
             {
                 DocumentService.Current.DeselectAllMarks(documentId);
                 DocumentService.Current.SelectMark(documentId, hitTestedId);
                 ChoreographyService.MarkStaleBoundingBoxesCurrent();
                 ChoreographyService.MarkStaleHighlightNodesCurrent();
                 ChoreographyService.MarkStaleLineSegmentsCurrent();
-
-                ContextMenuService.Current.Open(ContextMenuKey.OnMark);
-            }
-            else if (ClipboardService.Current.HasItems)
-            {
-                ContextMenuService.Current.Open(ContextMenuKey.ToPaste);
             }
             return;
         }
@@ -168,6 +162,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         _draggingStartPosition = position;
         _lastMousePosition = position;
 
+        var id = HitTestService.HitTestMark(documentId, position);
         if (id is ulong markId)
         {
             if (_isCtrlPressed)

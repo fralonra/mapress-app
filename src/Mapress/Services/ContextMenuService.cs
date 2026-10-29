@@ -1,19 +1,18 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using Avalonia;
 using Avalonia.Controls;
+using Mapress.Common;
 
 namespace Mapress.Services;
 
 public class ContextMenuKey
 {
     public static ContextMenuKey OnCanvas => new("ContextMenuOnCanvas");
-    public static ContextMenuKey OnMark => new("ContextMenuOnMark");
-    public static ContextMenuKey ToPaste => new("ContextMenuToPaste");
 
     public static readonly ReadOnlyCollection<ContextMenuKey> AllKeys = [
         OnCanvas,
-        OnMark,
-        ToPaste
     ];
 
     public string Key { get; }
@@ -26,9 +25,22 @@ public class ContextMenuKey
     public override string ToString() => Key;
 }
 
-public sealed class ContextMenuService
+public sealed class ContextMenuService : NotifyPropChanged
 {
     private readonly Dictionary<string, ContextMenu> _menus = [];
+
+    public bool TargetOnMark
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
 
     public static ContextMenuService Current { get; } = new();
 
@@ -46,6 +58,22 @@ public sealed class ContextMenuService
 
         var parent = LifetimeService.Current.MainWindow!;
         menu.Open(parent);
+
+        return;
+    }
+
+    public ulong? OpenWithMarkCheck(ContextMenuKey key, Point position)
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return null;
+        }
+
+        var id = HitTestService.HitTestMark(documentId, position);
+        TargetOnMark = id is ulong;
+
+        Open(key);
+        return id;
     }
 
     public void Register(ContextMenuKey key, ContextMenu contextMenu)
