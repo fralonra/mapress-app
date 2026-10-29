@@ -26,7 +26,7 @@
                 Text="{Binding Author}" />
         </StackPanel>
 
-        <Button Command="{Binding NewDocumentCommand}" Content="New Document" />
+        <!-- <Button Command="{Binding NewDocumentCommand}" Content="New Document" />
 
         <ItemsControl ItemsSource="{Binding Documents}">
             <ItemsControl.ItemsPanel>
@@ -58,7 +58,7 @@
                     </Border>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        </ItemsControl>-->
 
         <StackPanel
             HorizontalAlignment="Right"

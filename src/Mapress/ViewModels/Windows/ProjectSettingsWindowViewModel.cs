@@ -16,8 +16,8 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
 
     public Guid Id { get; }
 
-    private readonly ReadOnlyObservableCollection<DocumentViewModel> _documents;
-    public ReadOnlyObservableCollection<DocumentViewModel> Documents => _documents;
+    // private readonly ReadOnlyObservableCollection<DocumentViewModel> _documents;
+    // public ReadOnlyObservableCollection<DocumentViewModel> Documents => _documents;
 
     [Reactive] private string? _author;
     [Reactive] private string _name;
@@ -39,18 +39,18 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
         var authorPipeline = _data
             .WhenAnyValue(x => x.Author)
             .Subscribe(value => Author = value);
-        var documentsPipeline = ProjectService.Current.Get(id)!.Documents
-            .ToObservableChangeSet()
-            .Transform(id => new DocumentViewModel(id)!)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Bind(out _documents)
-            .Subscribe();
+        // var documentsPipeline = ProjectService.Current.Get(id)!.Documents
+        //     .ToObservableChangeSet()
+        //     .Transform(id => new DocumentViewModel(id)!)
+        //     .ObserveOn(RxApp.MainThreadScheduler)
+        //     .Bind(out _documents)
+        //     .Subscribe();
         var namePipeline = _data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
 
         Disposables.Add(authorPipeline);
-        Disposables.Add(documentsPipeline);
+        // Disposables.Add(documentsPipeline);
         Disposables.Add(namePipeline);
     }
 
@@ -59,21 +59,21 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
     {
     }
 
-    [ReactiveCommand]
-    private void EditDocument(DocumentViewModel document)
-    {
-        WorkspaceService.Current.OpenDocument(document.Id);
-    }
+    // [ReactiveCommand]
+    // private void EditDocument(DocumentViewModel document)
+    // {
+    //     WorkspaceService.Current.OpenDocument(document.Id);
+    // }
 
-    [ReactiveCommand]
-    private void NewDocument()
-    {
-        ProjectService.Current.NewDocument(Id);
-    }
+    // [ReactiveCommand]
+    // private void NewDocument()
+    // {
+    //     ProjectService.Current.NewDocument(Id);
+    // }
 
-    [ReactiveCommand]
-    private void RemoveDocument(DocumentViewModel document)
-    {
-        ProjectService.Current.RemoveDocument(Id, document.Id);
-    }
+    // [ReactiveCommand]
+    // private void RemoveDocument(DocumentViewModel document)
+    // {
+    //     ProjectService.Current.RemoveDocument(Id, document.Id);
+    // }
 }

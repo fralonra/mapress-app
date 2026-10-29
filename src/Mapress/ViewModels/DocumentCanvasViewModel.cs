@@ -200,11 +200,17 @@ public partial class DocumentCanvasViewModel : ViewModelBase
                SetCursor();
            });
 
-        Disposables.Add(_brushPipeline);
         Disposables.Add(cursorPipeline);
         Disposables.Add(layerPipeline);
         Disposables.Add(sizePipeline);
         Disposables.Add(toolPipeline);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        _brushPipeline?.Dispose();
     }
 
     public void ExportrDocument(string path)
