@@ -62,12 +62,15 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
                 var markId = (ulong)_tool.HitTestedId;
 
-                _action ??= new MoveNodeAction("Move node")
+                if (_action is not MoveNodeAction)
                 {
-                    DocumentId = documentId,
-                    MarkId = markId,
-                    NodeIndexes = [_tool.NodeIndexes.First()]
-                };
+                    _action = new MoveNodeAction("Move node")
+                    {
+                        DocumentId = documentId,
+                        MarkId = markId,
+                        NodeIndexes = [_tool.NodeIndexes.First()]
+                    };
+                }
 
                 if (_action is MoveNodeAction action)
                 {
@@ -104,10 +107,10 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                                 var node = block.TryGetNode(index)!;
                                 _syncTool = false;
 
-                                _lastX = X;
-                                _lastY = Y;
                                 X = node.X;
                                 Y = node.Y;
+                                _lastX = X;
+                                _lastY = Y;
 
                                 _syncTool = true;
                             });
@@ -120,10 +123,10 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                             {
                                 _syncTool = false;
 
-                                _lastX = X;
-                                _lastY = Y;
                                 X = value[index].X;
                                 Y = value[index].Y;
+                                _lastX = X;
+                                _lastY = Y;
 
                                 _syncTool = true;
                             });
@@ -152,22 +155,11 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                         if (mark is BlockMarkModel block)
                         {
                             SelectedSingleNodeIndex = value.First();
-                            var node = block.TryGetNode((int)SelectedSingleNodeIndex!)!;
-                            X = node.X;
-                            Y = node.Y;
                         }
                         else if (mark is LineMarkModel line)
                         {
                             SelectedSingleNodeIndex = value.First();
-                            var node = line.Path[(int)SelectedSingleNodeIndex!];
-                            X = node.X;
-                            Y = node.Y;
                         }
-                    }
-                    else
-                    {
-                        X = 0;
-                        Y = 0;
                     }
 
                     if (mark is BlockMarkModel model)
@@ -203,12 +195,8 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 else
                 {
                     SelectedInteriorIndex = null;
-                    X = 0;
-                    Y = 0;
                 }
 
-                _lastX = X;
-                _lastY = Y;
                 _action = null;
 
                 _syncTool = true;
@@ -327,7 +315,9 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
         }
 
         MarkService.Current.DeselectAllNodes(documentId, markId);
-        MarkService.Current.SelectNode(documentId, markId, _tool.NodeIndexes.First() + 1);
+        MarkService.Current.SelectNode(documentId, markId, insertIndex);
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasSingleInteriorSelected))]
@@ -410,6 +400,8 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             }
 
             MarkService.Current.DeselectAllNodes(documentId, markId);
+            ChoreographyService.MarkStaleLineSegmentsCurrent();
+            ChoreographyService.MarkStaleHighlightNodesCurrent();
         }
     }
 }
