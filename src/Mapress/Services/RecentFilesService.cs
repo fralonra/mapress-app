@@ -27,7 +27,7 @@ public sealed class RecentFilesService : NotifyPropChanged
         var recentFilePath = FilePath();
         if (File.Exists(recentFilePath))
         {
-            foreach (string line in File.ReadLines(recentFilePath))
+            foreach (string line in File.ReadLines(recentFilePath).Reverse())
             {
                 if (File.Exists(line))
                 {
