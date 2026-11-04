@@ -124,6 +124,8 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
     private readonly ObservableCollection<PaletteViewModel> _palettes;
     public ReadOnlyObservableCollection<PaletteViewModel> Palettes { get; }
 
+    public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
+
     [Reactive] private PaletteViewModel? _selectedPalette;
 
     public RasterLayerViewModel(Guid documentId, ulong id) : base(documentId, id)

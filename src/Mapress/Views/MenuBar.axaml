@@ -152,7 +152,7 @@
                 <ui:PaddedMenuItem Command="{Binding AddExternalImageCommand}" Header="_Images" />
             </ui:PaddedMenuItem>
             <Separator />
-            <ui:PaddedMenuItem Command="{Binding RationalizeCommand}" Header="_Rationalize" />
+            <ui:PaddedMenuItem Command="{Binding Cmds.RationalizeCommand}" Header="_Rationalize" />
         </MenuItem>
 
         <MenuItem Header="_Plugins" />

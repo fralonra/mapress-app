@@ -49,7 +49,7 @@
         <Button Content="{materialIcons:MaterialIconExt Kind=History}" ToolTip.Tip="History">
             <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedLeft">
-                    <StackPanel>
+                    <StackPanel Width="200">
                         <Button Padding="12" Command="{Binding ResetCommand}">
                             <TextBlock Classes.current="{Binding IsUnchanged}" Text="[Unchanged]" />
                         </Button>

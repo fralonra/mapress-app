@@ -10,13 +10,17 @@
         <ComboBox
             ItemsSource="{Binding Palettes}"
             PlaceholderText="Select a palette"
-            SelectedItem="{Binding SelectedPalette}"> 
+            SelectedItem="{Binding SelectedPalette}">
             <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:PaletteViewModel">
                     <TextBlock Text="{Binding Name}" />
                 </DataTemplate>
             </ComboBox.ItemTemplate>
         </ComboBox>
+        <Button
+            Command="{Binding Cmds.RationalizeCommand}"
+            Content="Rationalize"
+            ToolTip.Tip="Rationalize layer" />
     </StackPanel>
 
 </UserControl>

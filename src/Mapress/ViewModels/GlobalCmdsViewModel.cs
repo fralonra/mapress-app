@@ -19,6 +19,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 {
     private readonly IObservable<bool> _canRedo;
     private readonly IObservable<bool> _canUndo;
+    private readonly IObservable<bool> _isRasterLayerFlag;
 
     public CommandBinding CloseEditorCB { get; }
     public CommandBinding CopyCB { get; }
@@ -43,6 +44,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
     [Reactive] private ActionService? _actions;
 
+    [Reactive] private bool _isRasterLayer;
+
     public static GlobalCmdsViewModel Current { get; } = new();
 
     private GlobalCmdsViewModel()
@@ -57,6 +60,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             x => x.Actions!.CanUndo,
             (service, canUndo) => service is not null && canUndo
         );
+        _isRasterLayerFlag = this.WhenAnyValue(x => x.IsRasterLayer, (bool value) => value);
 
         var documentPipeline = WorkspaceService.Current
             .WhenAnyValue(x => x.CurrentDocumentId)
@@ -71,8 +75,15 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                     Actions = document.Action;
                 }
             });
+        var layerPipeline = WorkspaceService.Current
+            .WhenAnyValue(x => x.CurrentLayer)
+            .Subscribe(value =>
+            {
+                IsRasterLayer = value?.IsRaster() ?? false;
+            });
 
         Disposables.Add(documentPipeline);
+        Disposables.Add(layerPipeline);
 
         CloseEditorCB = new("_Close", new(Key.W, KeyModifiers.Control), CloseEditorCommand);
         CopyCB = new("_Copy", new(Key.C, KeyModifiers.Control), CopyCommand);
@@ -503,6 +514,44 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         ActionService.Current?.ExecuteCommand(action);
         ChoreographyService.MarkStaleBoundingBoxesCurrent();
+    }
+
+    [ReactiveCommand(CanExecute = nameof(_isRasterLayerFlag))]
+    private async Task RationalizeAsync()
+    {
+        var workspace = WorkspaceService.Current;
+        var documentId = workspace.CurrentDocumentId;
+        if (documentId is null)
+        {
+            return;
+        }
+
+        var layerId = workspace.CurrentLayerId;
+        if (layerId is null)
+        {
+            return;
+        }
+
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new RationalizeDialog((Guid)documentId, (ulong)layerId);
+
+        var result = await dialog.ShowDialog<RationalizeParameter[]?>(window);
+        if (result is RationalizeParameter[] parameters)
+        {
+            var layer = LayerService.Current.Get((Guid)documentId, (ulong)layerId);
+            if (layer is not RasterLayerModel model)
+            {
+                Serilog.Log.Error($"Trying to apply rationalize action on non-raster layer. Document id: {documentId}. Layer id: {layerId}");
+                return;
+            }
+
+            var action = new RationalizeAction("Rationalize layer")
+            {
+                Parameters = parameters,
+                Raw = model.TryRasterRaw()
+            };
+            ActionService.Current?.ExecuteCommand(action);
+        }
     }
 
     [ReactiveCommand(CanExecute = nameof(_canRedo))]
