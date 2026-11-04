@@ -21,9 +21,9 @@ public sealed class ToggleMarkLabelAction(string label) : ActionBase(label)
             if (label is null)
             {
                 mark?.NewLabel();
-                mark?.GetLabel()?.SetText($"Mark {markId}");
 
-                LabelService.Current.GetOrRegister(DocumentId, markId);
+                var model = LabelService.Current.GetOrRegister(DocumentId, markId);
+                model?.Text = $"Mark {markId}";
             }
             else
             {

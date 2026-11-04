@@ -8,7 +8,6 @@ using Mapress.Algorithm;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
-using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -16,6 +15,8 @@ namespace Mapress.ViewModels;
 
 public abstract partial class MarkViewModel : ViewModelBase
 {
+    private IDisposable? _namePipeline;
+
     protected MarkModel _data;
 
     public ulong Id => _data.Id;
@@ -28,8 +29,6 @@ public abstract partial class MarkViewModel : ViewModelBase
     {
         _data = data;
 
-        Name = $"Mark {Id}";
-
         Resume();
     }
 
@@ -40,6 +39,7 @@ public abstract partial class MarkViewModel : ViewModelBase
         Suspended = true;
 
         LabelViewModel?.Dispose();
+        _namePipeline?.Dispose();
     }
 
     public virtual void Resume()
@@ -49,6 +49,7 @@ public abstract partial class MarkViewModel : ViewModelBase
             .Subscribe(value =>
             {
                 LabelViewModel?.Dispose();
+                _namePipeline?.Dispose();
 
                 if (value)
                 {
@@ -88,10 +89,16 @@ public abstract partial class MarkViewModel : ViewModelBase
                     }
 
                     LabelViewModel = new LabelViewModel(documentId, Id, model, symbol?.GetLabelStyle());
+
+                    _namePipeline = LabelViewModel.WhenAnyValue(x => x.Text)
+                        .Subscribe(value => Name = value);
                 }
                 else
                 {
                     LabelViewModel = null;
+                    _namePipeline = null;
+
+                    Name = $"Mark {Id}";
                 }
             });
 
