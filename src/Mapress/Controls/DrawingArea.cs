@@ -563,8 +563,8 @@ public sealed class DrawingArea : Control
         if (pointerEvent is not null)
         {
             _cursorPosition = pointerEvent.GetPosition(this);
-            _cursorPositionInPaper = ViewportToPaper(_cursorPosition);
         }
+        _cursorPositionInPaper = ViewportToPaper(_cursorPosition);
 
         var properties = pointerEvent?.Properties;
 
