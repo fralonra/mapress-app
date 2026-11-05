@@ -41,7 +41,7 @@
             VerticalContentAlignment="Center"
             FormatString="0"
             Maximum="255"
-            Minimum="0"
+            Minimum="-255"
             ToolTip.Tip="Letter Spacing"
             Value="{Binding LetterSpacing}" />
         <ColorPicker ToolTip.Tip="Label Color" Color="{Binding Fill}" />
