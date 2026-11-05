@@ -90,28 +90,28 @@ public sealed class MarkService
         return vm;
     }
 
-    public void Register(Guid documentId, Mark mark)
+    public void Register(Guid documentId, ulong layerId, Mark mark)
     {
         MarkModel model;
         if (mark.IsBlock())
         {
-            model = new BlockMarkModel(mark);
+            model = new BlockMarkModel(layerId, mark);
         }
         else if (mark.IsExternal())
         {
-            model = new ExternalMarkModel(mark);
+            model = new ExternalMarkModel(layerId, mark);
         }
         else if (mark.IsLabel())
         {
-            model = new LabelMarkModel(mark);
+            model = new LabelMarkModel(layerId, mark);
         }
         else if (mark.IsLine())
         {
-            model = new LineMarkModel(mark);
+            model = new LineMarkModel(layerId, mark);
         }
         else if (mark.IsPoint())
         {
-            model = new PointMarkModel(mark);
+            model = new PointMarkModel(layerId, mark);
         }
         else
         {

@@ -22,10 +22,12 @@ public abstract class MarkModel : NotifyPropChanged
     }
 
     public ulong Id => Data.GetId();
+    public ulong LayerId { get; }
 
-    public MarkModel(Mark data)
+    public MarkModel(ulong layerId, Mark data)
     {
         Data = data;
+        LayerId = layerId;
 
         HasLabel = GetLabel() is not null;
     }
@@ -67,7 +69,7 @@ public abstract class MarkModel : NotifyPropChanged
     }
 }
 
-public sealed class BlockMarkModel(Mark data) : MarkModel(data)
+public sealed class BlockMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
 {
     public ObservableCollection<int> SelectedNodes = [];
     public int? HighlightNode;
@@ -183,7 +185,7 @@ public sealed class BlockMarkModel(Mark data) : MarkModel(data)
     }
 }
 
-public sealed class ExternalMarkModel(Mark data) : MarkModel(data)
+public sealed class ExternalMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
 {
     public External External
     {
@@ -199,11 +201,11 @@ public sealed class ExternalMarkModel(Mark data) : MarkModel(data)
     }
 }
 
-public sealed class LabelMarkModel(Mark data) : MarkModel(data)
+public sealed class LabelMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
 {
 }
 
-public sealed class LineMarkModel(Mark data) : MarkModel(data)
+public sealed class LineMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
 {
     public ObservableCollection<int> SelectedNodes = [];
     public int? HighlightNode;
@@ -233,7 +235,7 @@ public sealed class LineMarkModel(Mark data) : MarkModel(data)
     }
 }
 
-public sealed class PointMarkModel(Mark data) : MarkModel(data)
+public sealed class PointMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
 {
     public Point Position
     {

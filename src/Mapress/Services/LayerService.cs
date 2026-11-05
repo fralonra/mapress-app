@@ -84,7 +84,7 @@ public sealed class LayerService
 
     public void RegisterMark(Guid documentId, ulong layerId, Mark mark)
     {
-        MarkService.Current.Register(documentId, mark);
+        MarkService.Current.Register(documentId, layerId, mark);
 
         var model = (VectorLayerModel)Get(documentId, layerId)!;
         model.Marks.Add(mark.GetId());
@@ -92,7 +92,7 @@ public sealed class LayerService
 
     public void RegisterMarkAtIndex(Guid documentId, ulong layerId, int index, Mark mark)
     {
-        MarkService.Current.Register(documentId, mark);
+        MarkService.Current.Register(documentId, layerId, mark);
 
         var model = (VectorLayerModel)Get(documentId, layerId)!;
         model.Marks.Insert(index, mark.GetId());

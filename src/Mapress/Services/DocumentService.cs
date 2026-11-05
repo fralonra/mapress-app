@@ -59,7 +59,11 @@ public class DocumentService : StoreServiceBase<DocumentModel>
 
     public void SelectMark(Guid documentId, ulong markId)
     {
-        Get(documentId)!.SelectedMarks.Add(markId);
+        var document = Get(documentId)!;
+        document.SelectedMarks.Add(markId);
+
+        var layerId = MarkService.Current.Get(documentId, markId)!.LayerId;
+        document.Layer = layerId;
     }
 
     /// <exception cref="Backend.Exception"></exception>
