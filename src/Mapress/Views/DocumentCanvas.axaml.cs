@@ -1,6 +1,7 @@
 using System;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Mapress.Common;
@@ -131,7 +132,22 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
 
         if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
-            ViewModel?.Zoom(e.Delta.Y * SettingService.Current.AppSettings.ZoomStep);
+            if (ViewModel is not null)
+            {
+                var prePosition = SharedInfoService.Current.CanvasPointerPosition;
+                ViewModel.Zoom(e.Delta.Y * SettingService.Current.AppSettings.ZoomStep);
+
+                if (
+                    SharedInfoService.Current.CanvasPointerPosition is Point currentPosition &&
+                    prePosition is not null
+                )
+                {
+                    ViewModel.TranslateCanvas(
+                        (currentPosition.X - prePosition.Value.X) * ViewModel.Scale,
+                        (currentPosition.Y - prePosition.Value.Y) * ViewModel.Scale
+                    );
+                }
+            }
         }
         else if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
         {
@@ -159,7 +175,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                 }
             }
 
-            // TODO: caches
             DrawingArea.UpdateBoundingBoxes(ViewModel.GetBoundingBoxes());
             DrawingArea.UpdateLineSegments(ViewModel.GetLineSegments());
             DrawingArea.UpdateHighlightNodes(ViewModel.GetHighlightNodes());
