@@ -1,11 +1,13 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using Mapress.Backend;
+using Mapress.Common;
 using Mapress.Models;
 using Mapress.ViewModels;
 using Mapress.Views;
@@ -16,6 +18,8 @@ public sealed class LifetimeService
 {
     private readonly IClassicDesktopStyleApplicationLifetime _lifetime;
 
+    private bool _preventShutdown;
+
     public Window? MainWindow => _lifetime.MainWindow;
 
     public static LifetimeService Current { get; } = new();
@@ -25,16 +29,12 @@ public sealed class LifetimeService
         if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _lifetime = desktop;
+            _lifetime.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         }
         else
         {
             throw new NotImplementedException("App lifetime not supported");
         }
-    }
-
-    public void CloseEditor()
-    {
-        SwitchWindow(new StartupWindow());
     }
 
     public IClipboard? GetClipboard()
@@ -47,11 +47,6 @@ public sealed class LifetimeService
         return GetTopLevel()?.StorageProvider;
     }
 
-    public void OpenEditor()
-    {
-        SwitchWindow(new EditorWindow());
-    }
-
     public void OpenSubWindow(Window window)
     {
         if (MainWindow is null)
@@ -61,12 +56,7 @@ public sealed class LifetimeService
         window.Show(MainWindow);
     }
 
-    public void Shutdown()
-    {
-        _lifetime.Shutdown();
-    }
-
-    public void Startup()
+    public async void Startup()
     {
         // TODO: parse cli args
 
@@ -82,17 +72,41 @@ public sealed class LifetimeService
 
         // SwitchWindow(new StartupWindow());
 
-        OpenEditor();
+        await TrySwitchWindow<EditorWindow>();
     }
 
-    private void SwitchWindow(Window window)
+    public async Task TrySwitchWindow<T>()
+        where T : Window, new()
     {
-        var prevWindow = MainWindow;
+        await TrySwitchWindow(() => new T());
+    }
 
-        _lifetime.MainWindow = window;
-        MainWindow?.Show();
+    public async Task TrySwitchWindow<T>(Func<T> func)
+    where T : Window, new()
+    {
+        _preventShutdown = true;
 
-        prevWindow?.Close();
+        TryCloseMainWindow(() =>
+        {
+            _preventShutdown = false;
+
+            var window = func();
+            window.Closed += (sender, e) =>
+            {
+                if (!_preventShutdown)
+                {
+                    _lifetime.Shutdown();
+                }
+            };
+
+            _lifetime.MainWindow = window;
+            MainWindow?.Show();
+        });
+    }
+
+    public async Task TryShutdown()
+    {
+        TryCloseMainWindow();
     }
 
     // TEST this is for test !!!
@@ -270,6 +284,36 @@ public sealed class LifetimeService
         }
 
         return TopLevel.GetTopLevel(MainWindow);
+    }
+
+    private void TryCloseMainWindow()
+    {
+        TryCloseMainWindow(null);
+    }
+
+    private void TryCloseMainWindow(Action? onClosed)
+    {
+        var prevWindow = MainWindow;
+        if (prevWindow is CloseRequestWindow window && onClosed is Action)
+        {
+            window.OnPostClosed((closed) =>
+            {
+                if (closed)
+                {
+                    onClosed.Invoke();
+                }
+                else
+                {
+                    window.OnPostClosed(null);
+                }
+            });
+        }
+        prevWindow?.Close();
+
+        if (prevWindow is not CloseRequestWindow && onClosed is Action)
+        {
+            onClosed.Invoke();
+        }
     }
 
     private static void CheckEnv()

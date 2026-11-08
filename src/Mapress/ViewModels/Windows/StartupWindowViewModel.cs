@@ -1,4 +1,6 @@
+using System.Threading.Tasks;
 using Mapress.Services;
+using Mapress.Views;
 using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
@@ -6,10 +8,10 @@ namespace Mapress.ViewModels;
 public partial class StartupWindowViewModel : ViewModelBase
 {
     [ReactiveCommand]
-    private void Confirm()
+    private async Task ConfirmAsync()
     {
         WorkspaceService.Current.NewProjectAndSetCurrent();
 
-        LifetimeService.Current.OpenEditor();
+        await LifetimeService.Current.TrySwitchWindow<EditorWindow>();
     }
 }

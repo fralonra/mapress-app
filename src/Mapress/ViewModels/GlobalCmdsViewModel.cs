@@ -91,7 +91,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         DeleteLayerCB = new("_Delete", DeleteLayerCommand);
         DeleteMarkCB = new("_Delete", new(Key.Delete), DeleteMarkCommand);
         DuplicateCB = new("_Duplicate", new(Key.D, KeyModifiers.Control), DuplicateCommand);
-        ExitAppCB = new("E_xit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
+        ExitAppCB = new("_Quit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control | KeyModifiers.Shift), ExportCommand);
         NewLayerRasterCB = new("New _Raster Layer", NewLayerRasterCommand);
         NewLayerVectorCB = new("New _Vector Layer", NewLayerVectorCommand);
@@ -137,9 +137,9 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void CloseEditor()
+    private async Task CloseEditorAsync()
     {
-        LifetimeService.Current.CloseEditor();
+        await LifetimeService.Current.TrySwitchWindow<StartupWindow>();
     }
 
     [ReactiveCommand]
@@ -288,9 +288,9 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void ExitApp()
+    private async Task ExitAppAsync()
     {
-        LifetimeService.Current.Shutdown();
+        await LifetimeService.Current.TryShutdown();
     }
 
     [ReactiveCommand]
@@ -664,6 +664,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         {
             project.TrySave();
             NotificationService.Info($"Saved project to {project.FileUri!.LocalPath}");
+
+            ActionService.Current?.MarkChangesSaved();
 
             if (newlySaved)
             {
