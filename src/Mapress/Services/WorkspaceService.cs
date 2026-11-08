@@ -17,7 +17,7 @@ public sealed class WorkspaceService : NotifyPropChanged
     public DocumentModel? CurrentDocument
     {
         get;
-        set
+        private set
         {
             if (field != value)
             {
@@ -29,7 +29,7 @@ public sealed class WorkspaceService : NotifyPropChanged
     public Guid? CurrentDocumentId
     {
         get;
-        set
+        private set
         {
             if (field != value)
             {
@@ -54,7 +54,7 @@ public sealed class WorkspaceService : NotifyPropChanged
     public LayerModel? CurrentLayer
     {
         get;
-        set
+        private set
         {
             if (field != value)
             {
@@ -66,7 +66,7 @@ public sealed class WorkspaceService : NotifyPropChanged
     public ulong? CurrentLayerId
     {
         get;
-        set
+        private set
         {
             if (field != value)
             {
@@ -88,7 +88,7 @@ public sealed class WorkspaceService : NotifyPropChanged
     public ProjectModel? CurrentProject
     {
         get;
-        set
+        private set
         {
             if (field != value)
             {
@@ -100,7 +100,7 @@ public sealed class WorkspaceService : NotifyPropChanged
     public Guid? CurrentProjectId
     {
         get;
-        set
+        private set
         {
             if (field != value)
             {

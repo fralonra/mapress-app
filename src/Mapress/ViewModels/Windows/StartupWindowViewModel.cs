@@ -1,3 +1,4 @@
+using System.Reactive.Threading.Tasks;
 using System.Threading.Tasks;
 using Mapress.Services;
 using Mapress.Views;
@@ -10,7 +11,7 @@ public partial class StartupWindowViewModel : ViewModelBase
     [ReactiveCommand]
     private async Task ConfirmAsync()
     {
-        WorkspaceService.Current.NewProjectAndSetCurrent();
+        await GlobalCmdsViewModel.Current.NewProjectCommand.Execute().ToTask();
 
         await LifetimeService.Current.TrySwitchWindow<EditorWindow>();
     }

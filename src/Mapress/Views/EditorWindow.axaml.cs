@@ -37,6 +37,11 @@ public partial class EditorWindow : CloseRequestWindow
 
         HotKeyService.Current.UnSubscribe(typeof(EditorWindow));
         RecentFilesService.Current.SaveToDisk();
+
+        if (WorkspaceService.Current.CurrentProjectId is Guid projectId)
+        {
+            WorkspaceService.Current.CloseProject(projectId);
+        }
     }
 
     protected async override Task<bool> ShouldClose()
