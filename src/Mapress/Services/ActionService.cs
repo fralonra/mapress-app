@@ -12,6 +12,19 @@ public sealed class ActionService : NotifyPropChanged
     private readonly ObservableCollection<IAction> _actions = [];
     public ReadOnlyObservableCollection<IAction> History { get; }
 
+    public bool HasUnsavedChanges
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
+
     public int Count => _actions.Count;
     public int Cursor { get; private set; }
 
@@ -60,6 +73,11 @@ public sealed class ActionService : NotifyPropChanged
         PostAction();
     }
 
+    public void MarkChangesSaved()
+    {
+        HasUnsavedChanges = false;
+    }
+
     public void Redo()
     {
         if (!CanRedo)
@@ -102,8 +120,10 @@ public sealed class ActionService : NotifyPropChanged
         ChoreographyService.MarkStaleLineSegmentsCurrent();
     }
 
-    private static void PostAction()
+    private void PostAction()
     {
         ChoreographyService.MarkDirtyCurrent();
+
+        HasUnsavedChanges = true;
     }
 }

@@ -1,13 +1,15 @@
 using System;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Mapress.Common;
 using Mapress.Services;
 using Mapress.ViewModels;
 
 namespace Mapress.Views;
 
-public partial class EditorWindow : Window
+public partial class EditorWindow : CloseRequestWindow
 {
     public EditorWindow()
     {
@@ -31,13 +33,25 @@ public partial class EditorWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        base.OnClosed(e);
+
         HotKeyService.Current.UnSubscribe(typeof(EditorWindow));
         RecentFilesService.Current.SaveToDisk();
     }
 
+    protected async override Task<bool> ShouldClose()
+    {
+        if (ActionService.Current?.HasUnsavedChanges ?? false)
+        {
+            var dialog = new QuitConfirmDialog();
+            return await dialog.ShowDialog<bool?>(this) ?? false;
+        }
+
+        return true;
+    }
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-
         var focusedElement = FocusManager.GetFocusedElement();
         if (focusedElement is TextBox)
         {
