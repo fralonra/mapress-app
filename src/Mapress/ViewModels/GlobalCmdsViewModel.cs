@@ -564,15 +564,15 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private async void SaveAs()
+    private async Task<bool> SaveAs()
     {
-        SaveProjectImpl(true);
+        return await SaveProjectImpl(true);
     }
 
     [ReactiveCommand]
-    private async void Save()
+    private async Task<bool> Save()
     {
-        SaveProjectImpl(false);
+        return await SaveProjectImpl(false);
     }
 
     [ReactiveCommand(CanExecute = nameof(_canUndo))]
@@ -621,12 +621,12 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         viewModel?.TranslateToCenter();
     }
 
-    private static async void SaveProjectImpl(bool save_as)
+    private static async Task<bool> SaveProjectImpl(bool save_as)
     {
         var project = WorkspaceService.Current.CurrentProject;
         if (project is null)
         {
-            return;
+            return false;
         }
 
         var newlySaved = false;
@@ -635,7 +635,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             var storage = LifetimeService.Current.GetStorageProvider();
             if (storage is null)
             {
-                return;
+                return false;
             }
 
             var folder = await storage.TryGetWellKnownFolderAsync(WellKnownFolder.Documents);
@@ -649,7 +649,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
             if (file is null)
             {
-                return;
+                return false;
             }
             project.FileUri = file.Path;
             newlySaved = true;
@@ -657,7 +657,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
 
         if (project.FileUri is null)
         {
-            return;
+            return false;
         }
 
         try
@@ -676,5 +676,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         {
             NotificationService.Error($"Failed to save project to {project.FileUri!.LocalPath}: {ex}");
         }
+
+        return true;
     }
 }

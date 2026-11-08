@@ -1,4 +1,4 @@
-using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using System.Threading.Tasks;
 using ReactiveUI.SourceGenerators;
 
@@ -14,8 +14,10 @@ public partial class QuitConfirmDialogViewModel : DialogViewModelBase
     [ReactiveCommand]
     private async Task SaveAsync()
     {
-        await GlobalCmdsViewModel.Current.SaveCommand.Execute();
-
-        await base.ConfirmAsync();
+        var saved = await GlobalCmdsViewModel.Current.SaveCommand.Execute().ToTask();
+        if (saved)
+        {
+            await base.ConfirmAsync();
+        }
     }
 }
