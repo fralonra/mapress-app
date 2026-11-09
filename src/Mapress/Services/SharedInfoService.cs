@@ -58,7 +58,7 @@ public sealed class SharedInfoService : NotifyPropChanged
         SetTip(tip, duration, false);
     }
 
-    public async void SetTip(string? tip, TimeSpan duration, bool reset)
+    public async Task SetTip(string? tip, TimeSpan duration, bool reset)
     {
         var previousTip = AppTip;
         SetTip(tip);

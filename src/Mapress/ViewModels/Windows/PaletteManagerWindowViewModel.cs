@@ -120,7 +120,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         IsSaving = false;
     }
 
-    private static async void SavePaletteImpl(PaletteModel palette, bool save_as)
+    private static async Task SavePaletteImpl(PaletteModel palette, bool save_as)
     {
         if (save_as || palette.FileUri is null)
         {

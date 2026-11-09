@@ -1,6 +1,7 @@
 using System;
 using System.Reactive.Disposables.Fluent;
 using System.Reactive.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -161,7 +162,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
         e.Handled = true;
     }
 
-    private async void Redraw()
+    private async Task Redraw()
     {
         if (ViewModel is not null)
         {

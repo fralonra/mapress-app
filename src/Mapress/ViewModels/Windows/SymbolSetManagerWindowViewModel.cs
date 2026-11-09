@@ -244,7 +244,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         throw new UnreachableException("THIS SHOULD NOT HAPPEN");
     }
 
-    private static async void SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
+    private static async Task SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
     {
         if (save_as || symbolSet.FileUri is null)
         {

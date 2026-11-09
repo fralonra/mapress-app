@@ -294,7 +294,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private async void Export()
+    private async Task Export()
     {
         var storage = LifetimeService.Current.GetStorageProvider();
         if (storage is null)
@@ -415,7 +415,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private async void Open(string? path)
+    private async Task Open(string? path)
     {
         Uri? uri = null;
         if (path is null)

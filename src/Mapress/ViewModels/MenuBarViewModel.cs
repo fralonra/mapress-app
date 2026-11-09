@@ -44,7 +44,7 @@ public partial class MenuBarViewModel : ViewModelBase
     }
 
     [ReactiveCommand(CanExecute = nameof(_isVectorLayerFlag))]
-    private async void AddExternalImage()
+    private async Task AddExternalImage()
     {
         var storage = LifetimeService.Current.GetStorageProvider();
         if (storage is null)

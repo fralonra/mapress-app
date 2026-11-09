@@ -56,7 +56,7 @@ public sealed class LifetimeService
         window.Show(MainWindow);
     }
 
-    public async void Startup()
+    public async Task Startup()
     {
         // TODO: parse cli args
 
