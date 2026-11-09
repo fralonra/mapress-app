@@ -394,12 +394,23 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     private async Task NewProjectAsync()
     {
         var window = LifetimeService.Current.MainWindow!;
-        var dialog = new NewProjectDialog();
-
-        var result = await dialog.ShowDialog<NewProjectParameter?>(window);
-        if (result is NewProjectParameter parameter)
+        if (ActionService.Current?.HasUnsavedChanges ?? false)
         {
-            WorkspaceService.Current.NewProjectAndSetCurrent(parameter);
+            var dialog = new QuitConfirmDialog();
+            if (!await dialog.ShowDialog<bool?>(window) ?? false)
+            {
+                return;
+            }
+        }
+
+        {
+            var dialog = new NewProjectDialog();
+
+            var result = await dialog.ShowDialog<NewProjectParameter?>(window);
+            if (result is NewProjectParameter parameter)
+            {
+                WorkspaceService.Current.NewProjectAndSetCurrent(parameter);
+            }
         }
     }
 
