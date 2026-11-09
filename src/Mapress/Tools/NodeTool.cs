@@ -263,7 +263,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         {
             var result = HitTestService.HitTestNode(
                (Guid)documentId, (ulong)HitTestedId, position,
-               SettingService.Current.AppSettings.NodeHandleSize * 0.5
+               SettingService.Current.CanvasSettings.NodeHandleSize * 0.5
            );
             HoveredNodeIndex = result?.Item1;
         }
@@ -300,7 +300,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         {
             var result = HitTestService.HitTestNode(
                 documentId, markId, position,
-                SettingService.Current.AppSettings.NodeHandleSize * 0.5
+                SettingService.Current.CanvasSettings.NodeHandleSize * 0.5
             );
 
             var newIndex = result?.Item1;

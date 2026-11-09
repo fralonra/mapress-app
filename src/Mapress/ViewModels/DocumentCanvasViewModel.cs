@@ -58,9 +58,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     [Reactive] private double _brushSize;
     [Reactive] private bool _brushNeedsRendered;
     [Reactive] private bool _brushVisible = true;
-    [Reactive] private double _gridSpacing = SettingService.Current.AppSettings.GridSpacing;
+    [Reactive] private double _gridSpacing = SettingService.Current.CanvasSettings.GridSpacing;
     [Reactive] private bool _gridVisible;
-    [Reactive] private double _nodeHandleSize = SettingService.Current.AppSettings.NodeHandleSize;
+    [Reactive] private double _nodeHandleSize = SettingService.Current.CanvasSettings.NodeHandleSize;
 
     public DocumentCanvasViewModel(Guid id)
     {
@@ -648,7 +648,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         if (widthExceed > 0)
         {
             ScrollBarHMaximum = Math.Max(0, widthExceed) /
-                Math.Min(SettingService.Current.AppSettings.TranslateStep, widthExceed);
+                Math.Min(SettingService.Current.CanvasSettings.TranslateStep, widthExceed);
 
             ScrollBarHViewport = ScrollBarHMaximum * Viewport.Width / widthExceed;
 
@@ -664,7 +664,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         if (heightExceed > 0)
         {
             ScrollBarVMaximum = Math.Max(0, heightExceed) /
-                Math.Min(SettingService.Current.AppSettings.TranslateStep, heightExceed);
+                Math.Min(SettingService.Current.CanvasSettings.TranslateStep, heightExceed);
 
             ScrollBarVViewport = ScrollBarVMaximum * Viewport.Height / heightExceed;
 

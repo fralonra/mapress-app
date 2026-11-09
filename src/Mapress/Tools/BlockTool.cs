@@ -145,7 +145,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             var highlightNodes = CanvasService.Current.HighlightNodes;
             var alreadyContained = highlightNodes.Contains(sp);
 
-            var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
+            var handleSize = SettingService.Current.CanvasSettings.NodeHandleSize;
             if (new Rect(
                     sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
                     handleSize, handleSize
@@ -261,7 +261,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         }
         else
         {
-            var handleSize = SettingService.Current.AppSettings.NodeHandleSize;
+            var handleSize = SettingService.Current.CanvasSettings.NodeHandleSize;
             if (_startPoint is Point sp &&
                 new Rect(
                     sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,

@@ -124,7 +124,6 @@ public partial class MenuBarViewModel : ViewModelBase
         LifetimeService.Current.OpenSubWindow(window);
     }
 
-
     [ReactiveCommand]
     private async Task ResizeDocumentAsync()
     {

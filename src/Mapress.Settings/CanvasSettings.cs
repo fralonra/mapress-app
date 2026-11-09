@@ -1,6 +1,6 @@
 namespace Mapress.Settings;
 
-public sealed class AppSettings
+public sealed class CanvasSettings
 {
     public ushort DocumentWidth;
     public ushort DocumentHeight;
@@ -11,7 +11,7 @@ public sealed class AppSettings
     public double TranslateStep;
     public double ZoomStep;
 
-    public AppSettings()
+    public CanvasSettings()
     {
         Reset();
     }
