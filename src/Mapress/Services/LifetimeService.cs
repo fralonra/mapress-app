@@ -70,9 +70,9 @@ public sealed class LifetimeService
 
         TestStartup();
 
-        // SwitchWindow(new StartupWindow());
+        await TrySwitchWindow<StartupWindow>();
 
-        await TrySwitchWindow<EditorWindow>();
+        // await TrySwitchWindow<EditorWindow>();
     }
 
     public async Task TrySwitchWindow<T>()

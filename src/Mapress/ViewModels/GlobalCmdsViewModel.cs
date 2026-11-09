@@ -415,7 +415,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private async Task Open(string? path)
+    private async Task<bool> Open(string? path)
     {
         Uri? uri = null;
         if (path is null)
@@ -423,7 +423,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             var storage = LifetimeService.Current.GetStorageProvider();
             if (storage is null)
             {
-                return;
+                return false;
             }
 
             var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -439,33 +439,37 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             }
         }
 
-        if (path is not null)
+        if (path is null)
         {
-            uri ??= new Uri(path);
-
-            try
-            {
-                var workspace = WorkspaceService.Current;
-                var project = BackendMethods.LoadProject(path);
-                var model = new ProjectModel(project)
-                {
-                    FileUri = uri
-                };
-                var id = ProjectService.Current.Register(model);
-                workspace.OpenProject(id);
-
-                // Yield here so that modification on recent file list
-                // won't prevent menu from closing
-                await Task.Yield();
-
-                RecentFilesService.Current.Open(uri);
-                NotificationService.Info($"Loaded project from {path}");
-            }
-            catch (System.Exception ex)
-            {
-                NotificationService.Error($"Failed to load project from {path}: {ex}");
-            }
+            return false;
         }
+
+        uri ??= new Uri(path);
+
+        try
+        {
+            var workspace = WorkspaceService.Current;
+            var project = BackendMethods.LoadProject(path);
+            var model = new ProjectModel(project)
+            {
+                FileUri = uri
+            };
+            var id = ProjectService.Current.Register(model);
+            workspace.OpenProject(id);
+
+            // Yield here so that modification on recent file list
+            // won't prevent menu from closing
+            await Task.Yield();
+
+            RecentFilesService.Current.Open(uri);
+            NotificationService.Info($"Loaded project from {path}");
+        }
+        catch (System.Exception ex)
+        {
+            NotificationService.Error($"Failed to load project from {path}: {ex}");
+        }
+
+        return true;
     }
 
     [ReactiveCommand]

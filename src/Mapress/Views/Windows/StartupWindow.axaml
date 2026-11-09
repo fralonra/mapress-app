@@ -10,13 +10,45 @@
     SizeToContent="WidthAndHeight"
     WindowStartupLocation="CenterOwner">
 
-    <StackPanel Margin="12" Spacing="8">
-        <StackPanel
-            HorizontalAlignment="Right"
-            Orientation="Horizontal"
-            Spacing="8">
-            <Button Command="{Binding ConfirmCommand}" Content="OK" />
-        </StackPanel>
-    </StackPanel>
+    <Grid
+        Margin="12"
+        ColumnDefinitions="200,Auto"
+        ColumnSpacing="12">
+        <Grid
+            Grid.Column="0"
+            RowDefinitions="Auto,*,Auto"
+            RowSpacing="8">
+            <TextBlock Grid.Row="0" Text="Recent Files" />
+            <ListBox
+                x:Name="RecentFileList"
+                Grid.Row="1"
+                ItemsSource="{Binding RecentFiles}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding FileName}" ToolTip.Tip="{Binding Path}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <Button
+                Grid.Row="2"
+                Command="{Binding OpenCommand}"
+                Content="Open Other Project" />
+        </Grid>
+
+        <Grid
+            Grid.Column="1"
+            RowDefinitions="*,Auto"
+            RowSpacing="8">
+            <ContentControl
+                Grid.Row="0"
+                Content="{Binding NewProject}"
+                ContentTemplate="{StaticResource NewProjectSetup}" />
+            <Button
+                Grid.Row="1"
+                HorizontalAlignment="Right"
+                Command="{Binding NewCommand}"
+                Content="Create New Project" />
+        </Grid>
+    </Grid>
 
 </Window>

@@ -9,7 +9,6 @@ using DynamicData.Binding;
 using Mapress.Actions;
 using Mapress.Models;
 using Mapress.Services;
-using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -22,6 +21,8 @@ public partial class LayersViewModel : ViewModelBase
     private readonly IObservable<bool> _hasItemSelected;
 
     public Guid DocumentId { get; }
+
+    public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
 
     private readonly ReadOnlyObservableCollection<LayerViewModel> _layers;
     public ReadOnlyObservableCollection<LayerViewModel> Layers => _layers;
@@ -62,18 +63,6 @@ public partial class LayersViewModel : ViewModelBase
             To = to
         };
         ActionService.Current?.ExecuteCommand(action);
-    }
-
-    [ReactiveCommand]
-    private async Task NewRasterLayerAsync()
-    {
-        await GlobalCmdsViewModel.Current.NewLayerRasterCommand.Execute();
-    }
-
-    [ReactiveCommand]
-    private async Task NewVectorLayerAsync()
-    {
-        await GlobalCmdsViewModel.Current.NewLayerVectorCommand.Execute();
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
