@@ -391,25 +391,15 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void NewProject()
+    private async Task NewProjectAsync()
     {
-        var projectId = WorkspaceService.Current.NewProjectAndSetCurrent();
-        var documentId = ProjectService.Current.NewDocument(projectId);
-        if (documentId is Guid docId)
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new NewProjectDialog();
+
+        var result = await dialog.ShowDialog<NewProjectParameter?>(window);
+        if (result is NewProjectParameter parameter)
         {
-            var layerId = DocumentService.Current.TryNewLayerRaster(docId);
-            if (layerId is ulong id)
-            {
-                var layer = LayerService.Current.Get(docId, id)!;
-                if (layer is RasterLayerModel model)
-                {
-                    model.PaletteId = PaletteService.Current.List().First().Value.Id;
-                }
-            }
-            DocumentService.Current.TryNewLayerVector(docId);
-        }
-        else
-        {
+            WorkspaceService.Current.NewProjectAndSetCurrent(parameter);
         }
     }
 

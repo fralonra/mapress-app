@@ -10,7 +10,7 @@
     SizeToContent="WidthAndHeight"
     WindowStartupLocation="CenterOwner">
 
-    <StackPanel Margin="16" Spacing="16">
+    <StackPanel Margin="12" Spacing="8">
         <StackPanel
             HorizontalAlignment="Right"
             Orientation="Horizontal"

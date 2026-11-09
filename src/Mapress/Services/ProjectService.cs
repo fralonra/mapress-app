@@ -42,40 +42,6 @@ public sealed class ProjectService : StoreServiceBase<ProjectModel>
         base.Remove(id);
     }
 
-    public Guid? NewDocument(Guid id)
-    {
-        var project = Get(id)!;
-
-        try
-        {
-            var index = project.TryNewDocument();
-
-            var document = project.TryGetDocument(index);
-            document.SetName("Untitled Document");
-            document.Resize(
-                SettingService.Current.AppSettings.DocumentWidth,
-                SettingService.Current.AppSettings.DocumentHeight,
-                0, 0
-            );
-
-            var documentId = DocumentService.Current.Register(new(id, document));
-            project.Documents.Add(documentId);
-
-            if (project.Document is null)
-            {
-                WorkspaceService.Current.OpenDocument(documentId);
-            }
-
-            return documentId;
-        }
-        catch (System.Exception ex)
-        {
-            NotificationService.Error($"Failed to create new document: {ex}");
-        }
-
-        return null;
-    }
-
     public void RemoveDocument(Guid projectId, Guid documentId)
     {
         var project = Get(projectId)!;

@@ -1,0 +1,46 @@
+<UserControl
+    x:Class="Mapress.Views.NewDocumentControls"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Mapress.UIKit"
+    xmlns:vm="using:Mapress.ViewModels"
+    x:DataType="vm:NewDocumentViewModel">
+
+    <StackPanel Spacing="8">
+        <StackPanel Spacing="4">
+            <Label Content="Document Name" Target="NameBox" />
+            <TextBox
+                x:Name="NameBox"
+                PlaceholderText="Document Title"
+                Text="{Binding Name}" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock VerticalAlignment="Center" Text="Width" />
+            <ui:SafeNumericUpDown
+                Width="130"
+                VerticalContentAlignment="Center"
+                FormatString="F0"
+                Maximum="65535"
+                Minimum="1"
+                Value="{Binding Width}" />
+            <TextBlock
+                Margin="8,0,0,0"
+                VerticalAlignment="Center"
+                Text="Height" />
+            <ui:SafeNumericUpDown
+                Width="130"
+                VerticalContentAlignment="Center"
+                FormatString="F0"
+                Maximum="65535"
+                Minimum="1"
+                Value="{Binding Height}" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+            <CheckBox IsChecked="{Binding AddRasterLayer}">Add Raster Layer</CheckBox>
+            <CheckBox IsChecked="{Binding AddVectorLayer}">Add Vector Layer</CheckBox>
+        </StackPanel>
+    </StackPanel>
+
+</UserControl>

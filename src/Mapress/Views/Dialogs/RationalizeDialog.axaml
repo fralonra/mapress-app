@@ -42,7 +42,7 @@
         </ItemsControl>
 
         <StackPanel
-            Margin="16"
+            Margin="12"
             HorizontalAlignment="Right"
             Orientation="Horizontal"
             Spacing="8">

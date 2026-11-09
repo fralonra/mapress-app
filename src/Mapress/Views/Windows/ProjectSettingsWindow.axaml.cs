@@ -10,7 +10,7 @@ public partial class ProjectSettingsWindow : Window
     {
         InitializeComponent();
 
-        var projectId = WorkspaceService.Current.GetCurrentProjectIdOrSetNew();
-        DataContext = new ProjectSettingsWindowViewModel(projectId);
+        // var projectId = WorkspaceService.Current.GetCurrentProjectIdOrSetNew();
+        // DataContext = new ProjectSettingsWindowViewModel(projectId);
     }
 }

@@ -10,7 +10,7 @@
     Icon="/Assets/avalonia-logo.ico"
     WindowStartupLocation="CenterOwner">
 
-    <StackPanel Margin="16" Spacing="16">
+    <StackPanel Margin="12" Spacing="8">
         <StackPanel Spacing="4">
             <Label Content="Name" Target="NameBox" />
             <TextBox

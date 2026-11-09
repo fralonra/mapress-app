@@ -173,11 +173,6 @@ public sealed class WorkspaceService : NotifyPropChanged
         ProjectService.Current.Remove(id);
     }
 
-    public Guid GetCurrentProjectIdOrSetNew()
-    {
-        return CurrentProjectId ?? NewProjectAndSetCurrent();
-    }
-
     public DocumentCanvasViewModel? GetDocumentViewModel(Guid id)
     {
         return _docVmMap.GetValueOrDefault(id);
@@ -185,8 +180,20 @@ public sealed class WorkspaceService : NotifyPropChanged
 
     public Guid NewProjectAndSetCurrent()
     {
-        var project = new ProjectModel(new Project());
-        var id = ProjectService.Current.Register(project);
+        var parameter = new NewProjectParameter
+        {
+            InitialDocument = new NewDocumentParameter
+            {
+                AddRasterLayer = true,
+                AddVectorLayer = true,
+            }
+        };
+        return NewProjectAndSetCurrent(parameter);
+    }
+
+    public Guid NewProjectAndSetCurrent(NewProjectParameter parameter)
+    {
+        var id = NewProject(parameter);
         OpenProject(id);
         return id;
     }
@@ -247,5 +254,51 @@ public sealed class WorkspaceService : NotifyPropChanged
         {
             OpenDocument(project.Documents.First());
         }
+    }
+
+    private static Guid NewProject(NewProjectParameter parameter)
+    {
+        var project = new ProjectModel(new Project());
+        var id = ProjectService.Current.Register(project);
+
+        if (parameter.InitialDocument is NewDocumentParameter newDocument)
+        {
+            try
+            {
+                var index = project.TryNewDocument();
+
+                var document = project.TryGetDocument(index);
+                document.SetName(newDocument.Name);
+                document.Resize(
+                    newDocument.Width,
+                    newDocument.Height,
+                    0, 0
+                );
+
+                var documentId = DocumentService.Current.Register(new(id, document));
+                project.Documents.Add(documentId);
+
+                if (newDocument.AddRasterLayer)
+                {
+                    var layerId = DocumentService.Current.TryNewLayerRaster(documentId);
+                    var layer = LayerService.Current.Get(documentId, layerId)!;
+                    if (layer is RasterLayerModel raster)
+                    {
+                        raster.PaletteId = PaletteService.Current.List().First().Value.Id;
+                    }
+                }
+
+                if (newDocument.AddVectorLayer)
+                {
+                    DocumentService.Current.TryNewLayerVector(documentId);
+                }
+            }
+            catch (System.Exception ex)
+            {
+                NotificationService.Error($"Failed to create new document: {ex}");
+            }
+        }
+
+        return id;
     }
 }

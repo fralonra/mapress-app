@@ -118,7 +118,7 @@ public sealed class LifetimeService
         TryLoadBrushes();
         TryLoadPalettes();
         TryLoadSymbolSets();
-        GlobalCmdsViewModel.Current.NewProjectCommand.Execute().Subscribe();
+        WorkspaceService.Current.NewProjectAndSetCurrent();
 
         static void TryCreateBrushes()
         {

@@ -1,0 +1,49 @@
+<Window
+    x:Class="Mapress.Views.NewProjectDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:ui="using:Mapress.UIKit"
+    xmlns:v="using:Mapress.Views"
+    xmlns:vm="using:Mapress.ViewModels"
+    Title="{Binding Title}"
+    x:DataType="vm:NewProjectDialogViewModel"
+    CanResize="False"
+    ShowInTaskbar="False"
+    SizeToContent="WidthAndHeight"
+    WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="12" Spacing="8">
+        <StackPanel Spacing="4">
+            <Label Content="Project Name" Target="NameBox" />
+            <TextBox
+                x:Name="NameBox"
+                PlaceholderText="Project Name"
+                Text="{Binding Name}" />
+            <Label Content="Author" Target="AuthorBox" />
+            <TextBox
+                x:Name="AuthorBox"
+                PlaceholderText="Author"
+                Text="{Binding Author}" />
+        </StackPanel>
+
+        <ContentControl Content="{Binding NewDocument}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:NewDocumentViewModel">
+                    <v:NewDocumentControls />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+
+        <StackPanel
+            Margin="12"
+            HorizontalAlignment="Right"
+            Orientation="Horizontal"
+            Spacing="8">
+            <Button Command="{Binding CancelCommand}" Content="{Binding CancelText}" />
+            <Button Command="{Binding ConfirmCommand}" Content="{Binding ConfirmText}" />
+        </StackPanel>
+    </StackPanel>
+
+</Window>

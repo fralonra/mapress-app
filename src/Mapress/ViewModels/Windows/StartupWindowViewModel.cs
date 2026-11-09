@@ -11,7 +11,7 @@ public partial class StartupWindowViewModel : ViewModelBase
     [ReactiveCommand]
     private async Task ConfirmAsync()
     {
-        await GlobalCmdsViewModel.Current.NewProjectCommand.Execute().ToTask();
+        WorkspaceService.Current.NewProjectAndSetCurrent();
 
         await LifetimeService.Current.TrySwitchWindow<EditorWindow>();
     }

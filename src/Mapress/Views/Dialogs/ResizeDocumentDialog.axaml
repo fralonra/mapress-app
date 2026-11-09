@@ -52,7 +52,7 @@
                                     FormatString="F0"
                                     Maximum="65535"
                                     Minimum="1"
-                                    Value="{Binding Height, TargetNullValue=''}" />
+                                    Value="{Binding Height}" />
                             </Grid>
                         </Grid>
                         <StackPanel Orientation="Horizontal" Spacing="-4">
@@ -140,7 +140,7 @@
         </StackPanel>
 
         <StackPanel
-            Margin="16"
+            Margin="12"
             HorizontalAlignment="Right"
             Orientation="Horizontal"
             Spacing="8">
