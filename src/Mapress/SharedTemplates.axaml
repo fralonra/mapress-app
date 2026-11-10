@@ -2,7 +2,6 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:c="using:Mapress.Controls"
-    xmlns:local="clr-namespace:YourProjectNamespace"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:ui="using:Mapress.UIKit"
     xmlns:v="using:Mapress.Views"

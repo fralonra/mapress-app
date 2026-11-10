@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Double x:Key="TabItemHeaderFontSize">16</x:Double>
+    <Thickness x:Key="TabItemHeaderMargin">0,0,12,0</Thickness>
+    <Thickness x:Key="TabItemMargin">0</Thickness>
+
+    <StaticResource x:Key="TabItemHeaderBackgroundUnselected" ResourceKey="ButtonBackground" />
+    <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPointerOver" ResourceKey="ButtonBackgroundPointerOver" />
+    <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPressed" ResourceKey="ButtonBackgroundPressed" />
+    <StaticResource x:Key="TabItemHeaderForegroundUnselected" ResourceKey="ButtonForeground" />
+    <StaticResource x:Key="TabItemHeaderForegroundUnselectedPointerOver" ResourceKey="ButtonForegroundPointerOver" />
+    <StaticResource x:Key="TabItemHeaderForegroundUnselectedPressed" ResourceKey="ButtonForegroundPressed" />
+    <StaticResource x:Key="TabItemHeaderForegroundSelected" ResourceKey="ButtonForeground" />
+    <StaticResource x:Key="TabItemHeaderForegroundSelectedPointerOver" ResourceKey="ButtonForegroundPointerOver" />
+    <StaticResource x:Key="TabItemHeaderForegroundSelectedPressed" ResourceKey="ButtonForegroundPressed" />
+</ResourceDictionary>

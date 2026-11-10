@@ -16,6 +16,7 @@
 
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="/SharedTemplates.axaml" />
+                <ResourceInclude Source="/Accents/FluentControlResources.xaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Application.Resources>
@@ -32,6 +33,9 @@
         <Style Selector="RepeatButton">
             <Setter Property="Delay" Value="150" />
             <Setter Property="Interval" Value="30" />
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
         </Style>
     </Application.Styles>
 </Application>
