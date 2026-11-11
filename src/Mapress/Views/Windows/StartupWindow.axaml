@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:Mapress.ViewModels"
     Title="{StaticResource AppName}"
-    Width="510"
+    Width="530"
     Height="380"
     x:DataType="vm:StartupWindowViewModel"
     CanResize="False"
@@ -13,48 +13,49 @@
 
     <TabControl TabStripPlacement="Left">
         <TabItem Header="Open Project">
-            <Border BorderBrush="Gray" BorderThickness="1,0,0,0">
-                <Grid
-                    Margin="12"
-                    RowDefinitions="Auto,*,Auto"
-                    RowSpacing="8">
-                    <TextBlock Grid.Row="0" Text="Recent Files" />
-                    <ListBox
-                        x:Name="RecentFileList"
-                        Grid.Row="1"
-                        ItemsSource="{Binding RecentFiles}">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding FileName}" ToolTip.Tip="{Binding Path}" />
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                    <Button
-                        Grid.Row="2"
-                        HorizontalAlignment="Right"
-                        Command="{Binding OpenCommand}"
-                        Content="Open Other Project" />
-                </Grid>
-            </Border>
+            <Grid
+                Margin="12"
+                RowDefinitions="Auto,*,Auto"
+                RowSpacing="8">
+                <TextBlock Grid.Row="0" Text="Recent Files" />
+                <ListBox
+                    x:Name="RecentFileList"
+                    Grid.Row="1"
+                    ItemsSource="{Binding RecentFiles}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding FileName}" ToolTip.Tip="{Binding Path}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Button
+                    Grid.Row="2"
+                    HorizontalAlignment="Right"
+                    Command="{Binding OpenCommand}"
+                    Content="Open Other Project" />
+            </Grid>
         </TabItem>
+
         <TabItem Header="New Project">
-            <Border BorderBrush="Gray" BorderThickness="1,0,0,0">
-                <Grid
-                    Margin="12"
-                    RowDefinitions="*,Auto"
-                    RowSpacing="8">
-                    <ContentControl
-                        Grid.Row="0"
-                        Content="{Binding NewProject}"
-                        ContentTemplate="{StaticResource NewProjectSetup}" />
-                    <Button
-                        Grid.Row="1"
-                        HorizontalAlignment="Right"
-                        Command="{Binding NewCommand}"
-                        Content="Create New Project" />
-                </Grid>
-            </Border>
+            <Grid
+                Margin="12"
+                RowDefinitions="*,Auto"
+                RowSpacing="8">
+                <ContentControl
+                    Grid.Row="0"
+                    Content="{Binding NewProject}"
+                    ContentTemplate="{StaticResource NewProjectSetup}" />
+                <Button
+                    Grid.Row="1"
+                    HorizontalAlignment="Right"
+                    Command="{Binding NewCommand}"
+                    Content="Create New Project" />
+            </Grid>
         </TabItem>
+
+        <TabItem Header="About Mapress" />
+
+        <TabItem Header="Release Notes" />
     </TabControl>
 
 </Window>

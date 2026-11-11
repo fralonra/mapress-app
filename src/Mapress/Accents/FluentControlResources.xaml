@@ -3,9 +3,11 @@
     <Thickness x:Key="TabItemHeaderMargin">0,0,12,0</Thickness>
     <Thickness x:Key="TabItemMargin">0</Thickness>
 
-    <StaticResource x:Key="TabItemHeaderBackgroundUnselected" ResourceKey="ButtonBackground" />
-    <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPointerOver" ResourceKey="ButtonBackgroundPointerOver" />
-    <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPressed" ResourceKey="ButtonBackgroundPressed" />
+    <StaticResource x:Key="TabItemHeaderBackgroundUnselected" ResourceKey="SystemControlHighlightChromeHighBrush" />
+    <StaticResource x:Key="TabItemHeaderBackgroundUnselectedPointerOver" ResourceKey="SystemControlBackgroundChromeMediumBrush" />
+    <StaticResource x:Key="TabItemHeaderBackgroundSelected" ResourceKey="SystemControlBackgroundChromeWhiteBrush" />
+    <StaticResource x:Key="TabItemHeaderBackgroundSelectedPointerOver" ResourceKey="SystemControlBackgroundChromeWhiteBrush" />
+    <StaticResource x:Key="TabItemHeaderBackgroundSelectedPressed" ResourceKey="SystemControlBackgroundChromeWhiteBrush" />
     <StaticResource x:Key="TabItemHeaderForegroundUnselected" ResourceKey="ButtonForeground" />
     <StaticResource x:Key="TabItemHeaderForegroundUnselectedPointerOver" ResourceKey="ButtonForegroundPointerOver" />
     <StaticResource x:Key="TabItemHeaderForegroundUnselectedPressed" ResourceKey="ButtonForegroundPressed" />
