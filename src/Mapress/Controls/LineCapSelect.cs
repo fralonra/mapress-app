@@ -7,11 +7,7 @@ namespace Mapress.Controls;
 
 public sealed class LineCapSelect : ComboBox
 {
-    private static readonly LineCap[] _values = [
-        LineCap.Butt,
-        LineCap.Round,
-        LineCap.Square
-    ];
+    private static readonly LineCap[] _values = Enum.GetValues<LineCap>();
 
     protected override Type StyleKeyOverride => typeof(ComboBox);
 

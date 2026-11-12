@@ -13,11 +13,7 @@ public sealed class LineJoinSelect : ComboBox
         Round
     }
 
-    private static readonly LineJoin[] _values = [
-        LineJoin.Bevel,
-        LineJoin.Miter,
-        LineJoin.Round
-    ];
+    private static readonly LineJoin[] _values = Enum.GetValues<LineJoin>();
 
     protected override Type StyleKeyOverride => typeof(ComboBox);
 

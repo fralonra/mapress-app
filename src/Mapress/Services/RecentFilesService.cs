@@ -3,15 +3,15 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
 using Mapress.Common;
-using Mapress.Settings;
 using Mapress.ViewModels;
 
 namespace Mapress.Services;
 
 public sealed class RecentFilesService : NotifyPropChanged
 {
-    private const string FileName = "recent_files";
     private const int MaxRecentFileCount = 10;
+
+    public static readonly string RecentFile = Path.Join(SettingService.ConfigFolder, "recent_files");
 
     private bool _hasChanged;
 
@@ -24,10 +24,9 @@ public sealed class RecentFilesService : NotifyPropChanged
     {
         List = new(_list);
 
-        var recentFilePath = FilePath();
-        if (File.Exists(recentFilePath))
+        if (File.Exists(RecentFile))
         {
-            foreach (string line in File.ReadLines(recentFilePath).Reverse())
+            foreach (string line in File.ReadLines(RecentFile).Reverse())
             {
                 if (File.Exists(line))
                 {
@@ -72,21 +71,12 @@ public sealed class RecentFilesService : NotifyPropChanged
 
         var lines = _list.Select(x => x.Path);
 
-        var recentFilePath = FilePath();
-        using var streamWriter = new StreamWriter(recentFilePath);
+        using var streamWriter = new StreamWriter(RecentFile);
         foreach (var line in lines)
         {
             streamWriter.WriteLine(line);
         }
 
         _hasChanged = false;
-    }
-
-    private static string FilePath()
-    {
-        return Path.Join(
-            SystemSettings.ResourceFolder,
-            FileName
-        );
     }
 }

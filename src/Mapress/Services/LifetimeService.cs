@@ -124,7 +124,7 @@ public sealed class LifetimeService
         {
             var brush = new Brush.Brush();
             Brush.Writer.Write(
-                Path.Join(SettingService.Current.SystemSettings.BrushesFolder, $"{brush.Name}.yaml"),
+                Path.Join(SettingService.BrushesFolder, $"{brush.Name}.yaml"),
                 brush
             );
         }
@@ -147,7 +147,7 @@ public sealed class LifetimeService
                 palette.SetBandColor(4, new Color(255, 255, 255, 255));
 
                 palette.Save(Path.Join(
-                    SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}.yaml")
+                    SettingService.PaletteFolder, $"{palette.GetId()}.yaml")
                 );
             }
 
@@ -168,7 +168,7 @@ public sealed class LifetimeService
                 palette.SetBandColor(5, new Color(255, 255, 255, 255));
 
                 palette.Save(Path.Join(
-                    SettingService.Current.SystemSettings.PaletteFolder, $"{palette.GetId()}.yaml")
+                    SettingService.PaletteFolder, $"{palette.GetId()}.yaml")
                 );
             }
         }
@@ -222,17 +222,16 @@ public sealed class LifetimeService
                 }
 
                 symbolSet.Save(Path.Join(
-                    SettingService.Current.SystemSettings.SymbolSetFolder, $"{symbolSet.GetId()}.yaml")
+                    SettingService.SymbolSetFolder, $"{symbolSet.GetId()}.yaml")
                 );
             }
         }
 
         static void TryLoadBrushes()
         {
-            foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.BrushesFolder, "*.yaml"))
+            foreach (string file in Directory.EnumerateFiles(SettingService.BrushesFolder, "*.yaml"))
             {
                 var brush = Brush.Reader.Read(file);
-
                 BrushService.Current.Register(brush);
             }
         }
@@ -240,7 +239,7 @@ public sealed class LifetimeService
         /// <exception cref="Backend.Exception"></exception>
         static void TryLoadPalettes()
         {
-            foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.PaletteFolder, "*.yaml"))
+            foreach (string file in Directory.EnumerateFiles(SettingService.PaletteFolder, "*.yaml"))
             {
                 try
                 {
@@ -259,7 +258,7 @@ public sealed class LifetimeService
         /// <exception cref="Backend.Exception"></exception>
         static void TryLoadSymbolSets()
         {
-            foreach (string file in Directory.EnumerateFiles(SettingService.Current.SystemSettings.SymbolSetFolder, "*.yaml"))
+            foreach (string file in Directory.EnumerateFiles(SettingService.SymbolSetFolder, "*.yaml"))
             {
                 try
                 {
@@ -318,8 +317,9 @@ public sealed class LifetimeService
 
     private static void CheckEnv()
     {
-        Directory.CreateDirectory(SettingService.Current.SystemSettings.BrushesFolder);
-        Directory.CreateDirectory(SettingService.Current.SystemSettings.PaletteFolder);
-        Directory.CreateDirectory(SettingService.Current.SystemSettings.SymbolSetFolder);
+        Directory.CreateDirectory(SettingService.ConfigFolder);
+        Directory.CreateDirectory(SettingService.BrushesFolder);
+        Directory.CreateDirectory(SettingService.PaletteFolder);
+        Directory.CreateDirectory(SettingService.SymbolSetFolder);
     }
 }

@@ -78,8 +78,8 @@ public sealed partial class ZoomTool : ToolWithChangingCursorBase
         }
 
         var step = Mode == ZoomMode.In ?
-            SettingService.Current.CanvasSettings.ZoomStep :
-            -SettingService.Current.CanvasSettings.ZoomStep;
+            SettingService.Current.Settings.ZoomStep :
+            -SettingService.Current.Settings.ZoomStep;
         if (!e.IsPrimary)
         {
             step = -step;

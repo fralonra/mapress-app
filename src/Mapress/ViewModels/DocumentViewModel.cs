@@ -11,8 +11,8 @@ public record NewDocumentParameter
     public const string DefaultName = "Untitled Document";
 
     public string Name { get; init; } = DefaultName;
-    public ushort Width { get; init; } = SettingService.Current.CanvasSettings.DocumentWidth;
-    public ushort Height { get; init; } = SettingService.Current.CanvasSettings.DocumentHeight;
+    public ushort Width { get; init; } = SettingService.Current.Settings.DocumentWidth;
+    public ushort Height { get; init; } = SettingService.Current.Settings.DocumentHeight;
     public bool AddRasterLayer { get; init; }
     public bool AddVectorLayer { get; init; }
 }
@@ -55,8 +55,8 @@ public partial class DocumentViewModel : ViewModelBase
 public partial class NewDocumentViewModel : ViewModelBase
 {
     [Reactive] private string _name = NewDocumentParameter.DefaultName;
-    [Reactive] private ushort _width = SettingService.Current.CanvasSettings.DocumentWidth;
-    [Reactive] private ushort _height = SettingService.Current.CanvasSettings.DocumentHeight;
+    [Reactive] private ushort _width = SettingService.Current.Settings.DocumentWidth;
+    [Reactive] private ushort _height = SettingService.Current.Settings.DocumentHeight;
     [Reactive] private bool _addRasterLayer = true;
     [Reactive] private bool _addVectorLayer = true;
 

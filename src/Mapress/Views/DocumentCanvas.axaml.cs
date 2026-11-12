@@ -66,25 +66,25 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             {
                 case Key.Left:
                     ViewModel?.TranslateX(
-                        SettingService.Current.CanvasSettings.TranslateStep
+                        SettingService.Current.Settings.TranslateStep
                     );
                     e.Handled = true;
                     break;
                 case Key.Right:
                     ViewModel?.TranslateX(
-                        -SettingService.Current.CanvasSettings.TranslateStep
+                        -SettingService.Current.Settings.TranslateStep
                     );
                     e.Handled = true;
                     break;
                 case Key.Up:
                     ViewModel?.TranslateY(
-                        SettingService.Current.CanvasSettings.TranslateStep
+                        SettingService.Current.Settings.TranslateStep
                     );
                     e.Handled = true;
                     break;
                 case Key.Down:
                     ViewModel?.TranslateY(
-                        -SettingService.Current.CanvasSettings.TranslateStep
+                        -SettingService.Current.Settings.TranslateStep
                     );
                     e.Handled = true;
                     break;
@@ -136,7 +136,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             if (ViewModel is not null)
             {
                 var prePosition = SharedInfoService.Current.CanvasPointerPosition;
-                ViewModel.Zoom(e.Delta.Y * SettingService.Current.CanvasSettings.ZoomStep);
+                ViewModel.Zoom(e.Delta.Y * SettingService.Current.Settings.ZoomStep);
 
                 if (
                     SharedInfoService.Current.CanvasPointerPosition is Point currentPosition &&

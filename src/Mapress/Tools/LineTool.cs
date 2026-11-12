@@ -122,7 +122,7 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
                 var prevHighlightNode = line.HighlightNode;
                 line.HighlightNode = null;
 
-                var handleSize = SettingService.Current.CanvasSettings.NodeHandleSize;
+                var handleSize = SettingService.Current.Settings.NodeHandleSize;
                 if (_startPoint is Point sp &&
                     new Rect(
                         sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
@@ -193,7 +193,7 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         var pendingStraightLine = _isCtrlPressed && _straightLineStartPoint is not null;
         if (!pendingStraightLine)
         {
-            var handleSize = SettingService.Current.CanvasSettings.NodeHandleSize;
+            var handleSize = SettingService.Current.Settings.NodeHandleSize;
             if (_startPoint is Point sp &&
                 new Rect(
                     sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,

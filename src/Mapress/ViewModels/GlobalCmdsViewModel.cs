@@ -598,7 +598,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         }
 
         var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
-        viewModel?.Zoom(SettingService.Current.CanvasSettings.ZoomStep);
+        viewModel?.Zoom(SettingService.Current.Settings.ZoomStep);
     }
 
     [ReactiveCommand]
@@ -610,7 +610,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         }
 
         var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
-        viewModel?.Zoom(-SettingService.Current.CanvasSettings.ZoomStep);
+        viewModel?.Zoom(-SettingService.Current.Settings.ZoomStep);
     }
 
     [ReactiveCommand]
