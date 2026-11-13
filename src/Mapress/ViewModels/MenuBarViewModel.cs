@@ -111,6 +111,13 @@ public partial class MenuBarViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
+    private void OpenPreferences()
+    {
+        var window = new PreferencesWindow();
+        LifetimeService.Current.OpenSubWindow(window);
+    }
+
+    [ReactiveCommand]
     private void OpenProjectSettings()
     {
         var window = new ProjectSettingsWindow();

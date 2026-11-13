@@ -50,6 +50,11 @@ public sealed class SettingService
 
     public void Save()
     {
+        if (!Settings.HasChanged())
+        {
+            return;
+        }
+
         var serializer = new SerializerBuilder()
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .Build();

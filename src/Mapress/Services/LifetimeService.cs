@@ -6,10 +6,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Mapress.Backend;
 using Mapress.Common;
 using Mapress.Models;
-using Mapress.ViewModels;
+using Mapress.Settings;
 using Mapress.Views;
 
 namespace Mapress.Services;
@@ -68,6 +69,7 @@ public sealed class LifetimeService
 
         // TODO: loading resources from opened file if any
 
+        RequestThemeChange();
         TestStartup();
 
         await TrySwitchWindow<StartupWindow>();
@@ -107,6 +109,21 @@ public sealed class LifetimeService
     public async Task TryShutdown()
     {
         TryCloseMainWindow();
+    }
+
+    public static void RequestThemeChange()
+    {
+        if (Application.Current is not { } app)
+        {
+            return;
+        }
+
+        app.RequestedThemeVariant = SettingService.Current.Settings.ColorSchemeVariant switch
+        {
+            ColorSchemeVariant.Dark => ThemeVariant.Dark,
+            ColorSchemeVariant.Light => ThemeVariant.Light,
+            _ => ThemeVariant.Default
+        };
     }
 
     // TEST this is for test !!!

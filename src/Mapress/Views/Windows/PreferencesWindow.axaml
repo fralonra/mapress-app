@@ -1,0 +1,79 @@
+<Window
+    x:Class="Mapress.Views.PreferencesWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Mapress.ViewModels"
+    Title="Preferences"
+    Width="640"
+    Height="480"
+    x:DataType="vm:PreferencesWindowViewModel"
+    CanResize="False"
+    Icon="/Assets/avalonia-logo.ico"
+    WindowStartupLocation="CenterOwner">
+
+    <TabControl TabStripPlacement="Left">
+        <TabControl.Template>
+            <ControlTemplate>
+                <Border
+                    HorizontalAlignment="{TemplateBinding HorizontalAlignment}"
+                    VerticalAlignment="{TemplateBinding VerticalAlignment}"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+                    <DockPanel>
+                        <ItemsPresenter
+                            Name="PART_ItemsPresenter"
+                            DockPanel.Dock="{TemplateBinding TabStripPlacement}"
+                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                            <ContentPresenter
+                                Name="PART_SelectedContentHost"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding SelectedContent}"
+                                ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+            </ControlTemplate>
+        </TabControl.Template>
+
+        <TabItem Header="Interface">
+            <StackPanel
+                Margin="16"
+                Grid.IsSharedSizeScope="True"
+                Spacing="8">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Label
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Content="Color Scheme"
+                        FontWeight="Bold"
+                        Target="ColorScheme" />
+                    <ComboBox
+                        x:Name="ColorScheme"
+                        Grid.Column="1"
+                        ItemsSource="{Binding ColorSchemes}"
+                        SelectedItem="{Binding ColorScheme}" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                </Grid>
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="Canvas" />
+    </TabControl>
+
+</Window>

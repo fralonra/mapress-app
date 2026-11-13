@@ -99,7 +99,7 @@
                 Header="{Binding Cmds.DeleteMarkCB.Header}"
                 InputGesture="{Binding Cmds.DeleteMarkCB.Hotkey}" />
             <Separator />
-            <ui:PaddedMenuItem Header="_Preferences" />
+            <ui:PaddedMenuItem Command="{Binding OpenPreferencesCommand}" Header="_Preferences" />
         </MenuItem>
 
         <MenuItem Header="_View">
