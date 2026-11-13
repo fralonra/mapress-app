@@ -24,15 +24,22 @@ public sealed class RecentFilesService : NotifyPropChanged
     {
         List = new(_list);
 
-        if (File.Exists(RecentFile))
+        try
         {
-            foreach (string line in File.ReadLines(RecentFile).Reverse())
+            if (File.Exists(RecentFile))
             {
-                if (File.Exists(line))
+                foreach (string line in File.ReadLines(RecentFile).Reverse())
                 {
-                    Open(new Uri(line));
+                    if (File.Exists(line))
+                    {
+                        Open(new Uri(line));
+                    }
                 }
             }
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error($"Failed to load recent files: {ex}");
         }
     }
 
@@ -71,12 +78,19 @@ public sealed class RecentFilesService : NotifyPropChanged
 
         var lines = _list.Select(x => x.Path);
 
-        using var streamWriter = new StreamWriter(RecentFile);
-        foreach (var line in lines)
+        try
         {
-            streamWriter.WriteLine(line);
-        }
+            using var streamWriter = new StreamWriter(RecentFile);
+            foreach (var line in lines)
+            {
+                streamWriter.WriteLine(line);
+            }
 
-        _hasChanged = false;
+            _hasChanged = false;
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error($"Failed to save recent files: {ex}");
+        }
     }
 }

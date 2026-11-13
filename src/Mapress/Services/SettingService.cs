@@ -27,20 +27,26 @@ public sealed class SettingService
 
     private SettingService()
     {
-        if (!File.Exists(SettingsFile))
-        {
-            Settings = new MapressSettings();
-            Settings.Reset();
-        }
-        else
+        if (File.Exists(SettingsFile))
         {
             var deserializer = new DeserializerBuilder()
                 .WithNamingConvention(CamelCaseNamingConvention.Instance)
                 .Build();
 
-            using var reader = new StreamReader(SettingsFile);
-            Settings = deserializer.Deserialize<MapressSettings>(reader);
+            try
+            {
+                using var reader = new StreamReader(SettingsFile);
+                Settings = deserializer.Deserialize<MapressSettings>(reader);
+                return;
+            }
+            catch (Exception ex)
+            {
+                Serilog.Log.Error($"Failed to load settings: {ex}");
+            }
         }
+
+        Settings = new MapressSettings();
+        Settings.Reset();
     }
 
     public void Reset()
@@ -59,7 +65,14 @@ public sealed class SettingService
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .Build();
 
-        using var writer = new StreamWriter(SettingsFile);
-        serializer.Serialize(writer, Settings);
+        try
+        {
+            using var writer = new StreamWriter(SettingsFile);
+            serializer.Serialize(writer, Settings);
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error($"Failed to save settings: {ex}");
+        }
     }
 }

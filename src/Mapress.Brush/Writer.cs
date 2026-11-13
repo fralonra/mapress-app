@@ -12,7 +12,14 @@ public sealed class Writer
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .Build();
 
-        using var writer = new StreamWriter(path);
-        serializer.Serialize(writer, brush);
+        try
+        {
+            using var writer = new StreamWriter(path);
+            serializer.Serialize(writer, brush);
+        }
+        catch (System.Exception ex)
+        {
+            Serilog.Log.Error($"Failed to save brush: {ex}");
+        }
     }
 }
