@@ -26,6 +26,7 @@ public partial class LabelViewModel : ViewModelBase
     public LabelPositionViewModel PositionViewModel { get; }
     public LabelStyleViewModel StyleViewModel { get; }
 
+    [Reactive] private bool _isHorizontal;
     [Reactive] private bool _isLabelMark;
     [Reactive] private bool _styleEnabled;
 
@@ -42,6 +43,7 @@ public partial class LabelViewModel : ViewModelBase
 
         _data = data;
 
+        IsHorizontal = data.IsHorizontal;
         PositionViewModel = new LabelPositionViewModel(documentId, markId, data.Position);
 
         var style = data.Style;
@@ -69,6 +71,24 @@ public partial class LabelViewModel : ViewModelBase
 
         Text = data.Text;
 
+        this.WhenAnyValue(x => x.IsHorizontal)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (!_syncAction)
+                {
+                    return;
+                }
+
+                _syncModel = false;
+
+                SetupAction("Change label's orientation", LabelModificationType.Orientation);
+                _action?.SetOrientation(value, _data);
+                ActionService.Current?.ExecuteCommand(_action!);
+                ChoreographyService.MarkStaleBoundingBoxesCurrent();
+
+                _syncModel = true;
+            });
         this.WhenAnyValue(x => x.StyleEnabled)
             .Skip(1)
             .Subscribe(value =>

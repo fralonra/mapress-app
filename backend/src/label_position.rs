@@ -1,4 +1,7 @@
-use mapress_core::{primitives, styles::label::LabelAlign, vector::mark};
+use mapress_core::{
+    primitives,
+    vector::mark::{self, LabelAlign},
+};
 
 use crate::primitive::Point;
 

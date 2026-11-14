@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use mapress_core::{
     styles::label,
-    vector::mark::{self, LabelConfig},
+    vector::mark::{self, LabelConfig, LabelOrientation},
 };
 use parking_lot::RwLock;
 
@@ -118,6 +118,10 @@ impl Label {
         self.inner.read().text.clone()
     }
 
+    fn is_horizontal(&self) -> bool {
+        self.inner.read().orientation == LabelOrientation::Horizontal
+    }
+
     fn set_decoration_line_through(&self, line_through: bool) {
         let mut label = self.inner.write();
         if label.style.is_none() {
@@ -206,6 +210,14 @@ impl Label {
         }
     }
 
+    fn set_horizontal(&self, horizontal: bool) {
+        self.inner.write().orientation = if horizontal {
+            LabelOrientation::Horizontal
+        } else {
+            LabelOrientation::Vertical
+        };
+    }
+
     fn set_letter_spacing(&self, spacing: f64) {
         let mut label = self.inner.write();
         if label.style.is_none() {
@@ -258,6 +270,7 @@ impl Into<mark::Label> for Label {
         let mark = self.inner.read();
         mark::Label {
             text: mark.text.clone(),
+            orientation: mark.orientation,
             position: mark.position.clone(),
             style: mark.style.clone(),
             config: mark.config.clone(),

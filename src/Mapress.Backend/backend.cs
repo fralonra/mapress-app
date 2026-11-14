@@ -2054,6 +2054,19 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    sbyte uniffi_backend_fn_method_label_is_horizontal(
+        ulong @ptr,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     void uniffi_backend_fn_method_label_set_decoration_line_through(
         ulong @ptr,
         sbyte @lineThrough,
@@ -2155,6 +2168,20 @@ static class _UniFFILib
     void uniffi_backend_fn_method_label_set_font_weight(
         ulong @ptr,
         RustBuffer @weight,
+        ref UniffiRustCallStatus _uniffi_out_err
+    );
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    void uniffi_backend_fn_method_label_set_horizontal(
+        ulong @ptr,
+        sbyte @horizontal,
         ref UniffiRustCallStatus _uniffi_out_err
     );
 
@@ -5218,6 +5245,16 @@ static class _UniFFILib
     [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
     public static extern
 #endif
+    ushort uniffi_backend_checksum_method_label_is_horizontal();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
     ushort uniffi_backend_checksum_method_label_set_decoration_line_through();
 
 #if NET8_0_OR_GREATER
@@ -5289,6 +5326,16 @@ static class _UniFFILib
     public static extern
 #endif
     ushort uniffi_backend_checksum_method_label_set_font_weight();
+
+#if NET8_0_OR_GREATER
+    [LibraryImport("libbackend.so")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    public static partial
+#else
+    [DllImport("libbackend.so", CallingConvention = CallingConvention.Cdecl)]
+    public static extern
+#endif
+    ushort uniffi_backend_checksum_method_label_set_horizontal();
 
 #if NET8_0_OR_GREATER
     [LibraryImport("libbackend.so")]
@@ -7132,6 +7179,15 @@ static class _UniFFILib
             }
         }
         {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_is_horizontal();
+            if (checksum != 62711)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_is_horizontal` checksum `62711`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
             var checksum =
                 _UniFFILib.uniffi_backend_checksum_method_label_set_decoration_line_through();
             if (checksum != 55414)
@@ -7203,6 +7259,15 @@ static class _UniFFILib
             {
                 throw new UniffiContractChecksumException(
                     $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_font_weight` checksum `28919`, library returned `{checksum}`"
+                );
+            }
+        }
+        {
+            var checksum = _UniFFILib.uniffi_backend_checksum_method_label_set_horizontal();
+            if (checksum != 56659)
+            {
+                throw new UniffiContractChecksumException(
+                    $"Mapress.Backend: uniffi bindings expected function `uniffi_backend_checksum_method_label_set_horizontal` checksum `56659`, library returned `{checksum}`"
                 );
             }
         }
@@ -9454,6 +9519,7 @@ public interface ILabel
     LabelPosition GetPosition();
     LabelStyle? GetStyle();
     string GetText();
+    bool IsHorizontal();
     void SetDecorationLineThrough(bool @lineThrough);
     void SetDecorationOverline(bool @overline);
     void SetDecorationUnderline(bool @underline);
@@ -9462,6 +9528,7 @@ public interface ILabel
     void SetFontSize(double @size);
     void SetFontSlant(FontSlant @slant);
     void SetFontWeight(FontWeight @weight);
+    void SetHorizontal(bool @horizontal);
     void SetLetterSpacing(double @spacing);
     void SetOffset(Point? @offset);
     void SetPosition(LabelPosition @position);
@@ -9758,6 +9825,21 @@ public class Label : ILabel, IDisposable
         );
     }
 
+    public bool IsHorizontal()
+    {
+        return CallWithPointer(thisPtr =>
+            FfiConverterBoolean.INSTANCE.Lift(
+                _UniffiHelpers.RustCall(
+                    (ref UniffiRustCallStatus _status) =>
+                        _UniFFILib.uniffi_backend_fn_method_label_is_horizontal(
+                            thisPtr,
+                            ref _status
+                        )
+                )
+            )
+        );
+    }
+
     public void SetDecorationLineThrough(bool @lineThrough)
     {
         CallWithPointer(thisPtr =>
@@ -9864,6 +9946,20 @@ public class Label : ILabel, IDisposable
                     _UniFFILib.uniffi_backend_fn_method_label_set_font_weight(
                         thisPtr,
                         FfiConverterTypeFontWeight.INSTANCE.Lower(@weight),
+                        ref _status
+                    )
+            )
+        );
+    }
+
+    public void SetHorizontal(bool @horizontal)
+    {
+        CallWithPointer(thisPtr =>
+            _UniffiHelpers.RustCall(
+                (ref UniffiRustCallStatus _status) =>
+                    _UniFFILib.uniffi_backend_fn_method_label_set_horizontal(
+                        thisPtr,
+                        FfiConverterBoolean.INSTANCE.Lower(@horizontal),
                         ref _status
                     )
             )

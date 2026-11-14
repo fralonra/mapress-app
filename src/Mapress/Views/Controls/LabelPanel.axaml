@@ -53,6 +53,17 @@
                 ToolTip.Tip="Y Offset"
                 Value="{Binding YOffset}" />
         </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="1">
+            <ToggleButton
+                Content="{materialIcons:MaterialIconExt Kind=FormatTextRotationNone}"
+                IsChecked="{Binding IsHorizontal}"
+                ToolTip.Tip="Horizontal Text" />
+            <ToggleButton
+                Content="{materialIcons:MaterialIconExt Kind=FormatTextRotationVertical}"
+                IsChecked="{Binding !IsHorizontal}"
+                ToolTip.Tip="VerticalText" />
+        </StackPanel>
     </StackPanel>
 
 </UserControl>

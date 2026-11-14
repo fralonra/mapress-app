@@ -103,6 +103,18 @@ public class LabelModel(Label data) : NotifyPropChanged
             }
         }
     }
+    public bool IsHorizontal
+    {
+        get => Data.IsHorizontal();
+        set
+        {
+            if (IsHorizontal != value)
+            {
+                Data.SetHorizontal(value);
+                OnPropChanged();
+            }
+        }
+    }
     public double? LetterSpacing
     {
         get => Data.GetLetterSpacing();

@@ -16,6 +16,7 @@ public enum LabelModificationType
     FontStyle,
     LetterSpacing,
     Offset,
+    Orientation,
     Position,
     Style,
     Text,
@@ -33,6 +34,7 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     private FontWeight? _originalFontWeight;
     private double? _originalLetterSpacing;
     private Point? _originalOffset;
+    private bool? _originalOrientationIsHorizontal;
     private LabelPosition? _originalPosition;
     private LabelStyle? _originalStyle;
     private string? _originalText;
@@ -47,6 +49,7 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
     private FontWeight? _pendingFontWeight;
     private double? _pendingLetterSpacing;
     private Point? _pendingOffset;
+    private bool? _pendingOrientationIsHorizontal;
     private LabelPosition? _pendingPosition;
     private LabelStyle? _pendingStyle;
     private string? _pendingText;
@@ -210,6 +213,22 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                     var label = LabelService.Current.Get(DocumentId, MarkId) ??
                     throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
                     label.Offset = _pendingOffset;
+                }
+                break;
+            case LabelModificationType.Orientation:
+                if (Type != LabelModificationType.Orientation)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_pendingOrientationIsHorizontal is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.IsHorizontal = (bool)_pendingOrientationIsHorizontal;
                 }
                 break;
             case LabelModificationType.Position:
@@ -418,6 +437,22 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
                     label.Offset = _originalOffset;
                 }
                 break;
+            case LabelModificationType.Orientation:
+                if (Type != LabelModificationType.Orientation)
+                {
+                    throw new ApplicationException("Unmatched LabelModificationType");
+                }
+                if (_originalOrientationIsHorizontal is null)
+                {
+                    throw new ApplicationException("ModifyLabelAction data not set");
+                }
+
+                {
+                    var label = LabelService.Current.Get(DocumentId, MarkId) ??
+                    throw new ApplicationException($"Cannot find label. Document id: {DocumentId}. Mark id {MarkId}");
+                    label.IsHorizontal = (bool)_originalOrientationIsHorizontal;
+                }
+                break;
             case LabelModificationType.Position:
                 if (Type != LabelModificationType.Position)
                 {
@@ -577,6 +612,17 @@ public sealed class ModifyLabelAction(string label) : ActionBase(label)
 
         _originalOffset ??= data.Offset ?? new Point(0, 0);
         _pendingOffset = offset;
+    }
+
+    public void SetOrientation(bool isHorizontal, LabelModel data)
+    {
+        if (Type != LabelModificationType.Orientation)
+        {
+            throw new ApplicationException("Unmatched LabelModificationType");
+        }
+
+        _originalOrientationIsHorizontal ??= data.IsHorizontal;
+        _pendingOrientationIsHorizontal = isHorizontal;
     }
 
     public void SetPosition(LabelPosition position, LabelModel data)
