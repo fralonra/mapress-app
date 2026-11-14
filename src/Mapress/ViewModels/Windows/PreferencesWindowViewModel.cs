@@ -1,10 +1,7 @@
 using System;
 using System.Reactive.Linq;
-using Avalonia;
-using Avalonia.Styling;
 using Mapress.Services;
 using Mapress.Settings;
-using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 

@@ -3,8 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Mapress"
-    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
-    RequestedThemeVariant="Default">
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia">
 
     <Application.DataTemplates>
         <local:ViewLocator />
@@ -35,7 +34,7 @@
             <Setter Property="Interval" Value="30" />
         </Style>
         <Style Selector="TabControl /template/ ItemsPresenter#PART_ItemsPresenter &gt; WrapPanel">
-            <Setter Property="Background" Value="{StaticResource TabItemHeaderBackgroundUnselected}" />
+            <Setter Property="Background" Value="{DynamicResource TabItemHeaderBackgroundUnselected}" />
         </Style>
         <Style Selector="TabItem">
             <Setter Property="HorizontalContentAlignment" Value="Center" />
