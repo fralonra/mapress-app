@@ -6,27 +6,27 @@ public sealed class MapressSettings : SettingsBase
 {
     // App Behavior
     [DefaultValue(true)]
-    public bool DisplayStartupWindow;
+    public bool DisplayStartupWindow = true;
 
     // App Appearance
     [DefaultValue(ColorSchemeVariant.System)]
-    public ColorSchemeVariant ColorSchemeVariant;
+    public ColorSchemeVariant ColorSchemeVariant = ColorSchemeVariant.System;
 
     // Document
-    [DefaultValue(400)]
-    public ushort DocumentWidth;
-    [DefaultValue(400)]
-    public ushort DocumentHeight;
+    [DefaultValue((ushort)400)]
+    public ushort DocumentWidth = 400;
+    [DefaultValue((ushort)400)]
+    public ushort DocumentHeight = 400;
 
     // Canvas Appearance
-    [DefaultValue(4)]
-    public double GridSpacing;
-    [DefaultValue(10)]
-    public double NodeHandleSize;
+    [DefaultValue(4d)]
+    public double GridSpacing = 4;
+    [DefaultValue(10d)]
+    public double NodeHandleSize = 10;
 
     // Canvas Interaction
-    [DefaultValue(100)]
-    public double TranslateStep;
-    [DefaultValue(0.1)]
-    public double ZoomStep;
+    [DefaultValue(100d)]
+    public double TranslateStep = 100;
+    [DefaultValue(0.1d)]
+    public double ZoomStep = 0.1;
 }

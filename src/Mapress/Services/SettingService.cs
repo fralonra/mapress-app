@@ -62,6 +62,9 @@ public sealed class SettingService
         }
 
         var serializer = new SerializerBuilder()
+            .ConfigureDefaultValuesHandling(
+                DefaultValuesHandling.OmitDefaults | DefaultValuesHandling.OmitEmptyCollections
+            )
             .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .Build();
 
