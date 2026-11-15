@@ -74,7 +74,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
 
     public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
     {
-        _isCtrlPressed = !(key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl));
+        _isCtrlPressed = false;
     }
 
     public override void OnMotion(PaperPointerEventArgs e, ToolData data)

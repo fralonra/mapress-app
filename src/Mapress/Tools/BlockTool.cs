@@ -124,12 +124,10 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 
     public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
     {
-        _isCtrlPressed = !(key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl));
-        if (!_isCtrlPressed)
-        {
-            _straightBlockStartPoint = null;
-            _auxiliaryPath.Clear();
-        }
+        _isCtrlPressed = false;
+
+        _straightBlockStartPoint = null;
+        _auxiliaryPath.Clear();
     }
 
     public override void OnMotion(PaperPointerEventArgs e, ToolData data)
