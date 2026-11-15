@@ -30,8 +30,6 @@
                     x:Name="LineCap"
                     Width="100"
                     SelectedItem="{Binding LineCap}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="4">
                 <Label
                     VerticalAlignment="Center"
                     Content="Line Join"
@@ -52,6 +50,56 @@
                     IsVisible="{Binding IsLineJoinMiter}"
                     Minimum="0"
                     Value="{Binding MiterLimit}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Label
+                    VerticalAlignment="Center"
+                    Content="Dashes"
+                    Target="Dashes" />
+                <ComboBox
+                    x:Name="Dashes"
+                    ItemsSource="{Binding DashesList}"
+                    SelectedItem="{Binding Dashes}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <ContentControl Content="{Binding}">
+                                <ContentControl.DataTemplates>
+                                    <DataTemplate x:DataType="vm:CustomDashesViewModel">
+                                        <TextBlock Text="Custom" />
+                                    </DataTemplate>
+                                    <DataTemplate x:DataType="vm:DashesViewModel">
+                                        <Image
+                                            Width="40"
+                                            Height="10"
+                                            Source="{Binding Thumbnail}" />
+                                    </DataTemplate>
+                                </ContentControl.DataTemplates>
+                            </ContentControl>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Label
+                    VerticalAlignment="Center"
+                    Content="Offset"
+                    Target="DashesOffset" />
+                <ui:SafeNumericUpDown
+                    x:Name="DashesOffset"
+                    Width="105"
+                    VerticalContentAlignment="Center"
+                    Minimum="0"
+                    Value="{Binding DashesOffset}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4">
+                <Label
+                    VerticalAlignment="Center"
+                    Content="Pattern"
+                    IsVisible="{Binding !IsDefaultDashes}"
+                    Target="DashesPattern" />
+                <TextBox
+                    x:Name="DashesPattern"
+                    IsVisible="{Binding !IsDefaultDashes}"
+                    Text="{Binding DashesPattern}" />
             </StackPanel>
 
             <StackPanel Orientation="Horizontal" Spacing="8">

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Reactive.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Mapress.Backend;
 using Mapress.Controls;
@@ -119,6 +121,21 @@ public partial class BlockElementViewModel : ViewModelBase
 
 public partial class LineElementViewModel : ViewModelBase
 {
+    public static DashesViewModel[] DashesList { get; } = [
+        new DefaultDashesViewModel(),
+        new DashesViewModel([1, 1]),
+        new DashesViewModel([1, 2]),
+        new DashesViewModel([1, 4]),
+        new DashesViewModel([2, 1]),
+        new DashesViewModel([2, 2]),
+        new DashesViewModel([2, 4]),
+        new DashesViewModel([3, 1]),
+        new DashesViewModel([3, 3]),
+        new DashesViewModel([4, 1]),
+        new DashesViewModel([4, 2]),
+        new CustomDashesViewModel([1, 1]),
+    ];
+
     private IDisposable? _fillPipeline;
     private IDisposable? _strokePipeline;
     private IDisposable? _strokeWidthPipeline;
@@ -128,11 +145,15 @@ public partial class LineElementViewModel : ViewModelBase
     public FillViewModel FillViewModel { get; }
     public StrokeViewModel StrokeViewModel { get; }
 
+    [Reactive] private bool _isDefaultDashes;
+
     [Reactive] private bool _fillEnabled;
     [Reactive] private bool _isLineJoinMiter;
     [Reactive] private bool _strokeEnabled;
 
-    [Reactive] private double _dashOffset;
+    [Reactive] private DashesViewModel _dashes;
+    [Reactive] private double _dashesOffset;
+    [Reactive] private string _dashesPattern;
     [Reactive] private LineCap _lineCap;
     [Reactive] private LineJoinSelect.LineJoin _lineJoinType;
     [Reactive] private double _miterLimit = 10;
@@ -140,6 +161,8 @@ public partial class LineElementViewModel : ViewModelBase
 
     public LineElementViewModel(LineElement data)
     {
+        var syncDashes = true;
+        var syncDashesPattern = true;
         var syncMiterLimit = true;
 
         _data = data;
@@ -164,7 +187,26 @@ public partial class LineElementViewModel : ViewModelBase
             StrokeViewModel = new StrokeViewModel(new Stroke.Color(new Color(0, 0, 0, 255)), 1);
         }
 
-        DashOffset = data.GetDashOffset();
+        var dashArray = data.GetDashArray();
+        var isDashesFound = false;
+        DashesPattern = string.Join(" ", dashArray);
+        for (var i = 0; i < DashesList.Length; i++)
+        {
+            var dashes = DashesList[i];
+            if (dashes.Dashes.SequenceEqual(dashArray))
+            {
+                Dashes = dashes;
+                isDashesFound = true;
+                break;
+            }
+        }
+        if (!isDashesFound)
+        {
+            Dashes = DashesList[^1];
+        }
+        IsDefaultDashes = Dashes is DefaultDashesViewModel;
+
+        DashesOffset = data.GetDashOffset();
         LineCap = data.GetLineCap();
         Width = data.GetWidth();
 
@@ -217,7 +259,43 @@ public partial class LineElementViewModel : ViewModelBase
                 }
             });
 
-        this.WhenAnyValue(x => x.DashOffset)
+        this.WhenAnyValue(x => x.Dashes)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (!syncDashes)
+                {
+                    return;
+                }
+
+                IsDefaultDashes = value is DefaultDashesViewModel;
+
+                syncDashesPattern = false;
+                DashesPattern = string.Join(" ", value.Dashes);
+                syncDashesPattern = true;
+
+                _data.SetDashArray(value.Dashes);
+            });
+        this.WhenAnyValue(x => x.DashesPattern)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (!syncDashesPattern)
+                {
+                    return;
+                }
+
+                var dashes = RegexNumber().Matches(value)
+                    .Cast<Match>()
+                    .Select(x => double.Parse(x.Value))
+                    .ToArray();
+                _data.SetDashArray(dashes);
+
+                syncDashes = false;
+                Dashes = DashesList[DashesList.Length - 1];
+                syncDashes = true;
+            });
+        this.WhenAnyValue(x => x.DashesOffset)
             .Skip(1)
             .Subscribe(value => _data.SetDashOffset(value));
         this.WhenAnyValue(x => x.LineCap)
@@ -298,6 +376,9 @@ public partial class LineElementViewModel : ViewModelBase
         _strokePipeline?.Dispose();
         _strokeWidthPipeline?.Dispose();
     }
+
+    [GeneratedRegex(@"\d+(?:\.\d+)?")]
+    private static partial Regex RegexNumber();
 }
 
 public partial class PointElementViewModel : ViewModelBase
