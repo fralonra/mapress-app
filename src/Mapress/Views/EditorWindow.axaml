@@ -56,6 +56,11 @@
                 Header="{Binding Cmds.DuplicateCB.Header}"
                 InputGesture="{Binding Cmds.DuplicateCB.Hotkey}"
                 IsVisible="{Binding CtxMenu.TargetOnMark}" />
+            <Separator />
+            <MenuItem
+                Command="{Binding Cmds.DeselectMarkCB.Action}"
+                Header="{Binding Cmds.DeselectMarkCB.Header}"
+                InputGesture="{Binding Cmds.DeselectMarkCB.Hotkey}" />
             <Separator IsVisible="{Binding CtxMenu.TargetOnMark}" />
             <MenuItem
                 Command="{Binding Cmds.DeleteMarkCB.Action}"

@@ -26,6 +26,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     public CommandBinding CutCB { get; }
     public CommandBinding DeleteLayerCB { get; }
     public CommandBinding DeleteMarkCB { get; }
+    public CommandBinding DeselectMarkCB { get; }
     public CommandBinding DuplicateCB { get; }
     public CommandBinding ExitAppCB { get; }
     public CommandBinding ExportCB { get; }
@@ -90,6 +91,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         CutCB = new("Cu_t", new(Key.X, KeyModifiers.Control), CutCommand);
         DeleteLayerCB = new("_Delete", DeleteLayerCommand);
         DeleteMarkCB = new("_Delete", new(Key.Delete), DeleteMarkCommand);
+        DeselectMarkCB = new("D_eselect", new(Key.Escape), DeselectMarkCommand);
         DuplicateCB = new("_Duplicate", new(Key.D, KeyModifiers.Control), DuplicateCommand);
         ExitAppCB = new("_Quit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control | KeyModifiers.Shift), ExportCommand);
@@ -111,6 +113,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             CopyCB,
             CutCB,
             DeleteMarkCB,
+            DeselectMarkCB,
             DuplicateCB,
             ExitAppCB,
             ExportCB,
@@ -251,6 +254,24 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
+    private void DeselectMark()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
+        if (selectedMarks.Count == 0)
+        {
+            return;
+        }
+
+        DocumentService.Current.DeselectAllMarks(documentId);
+        ChoreographyService.MarkStaleBoundingBoxes(documentId);
+    }
+
+    [ReactiveCommand]
     private void Duplicate()
     {
         if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
@@ -284,7 +305,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         action.SetTargets([.. selectedMarks]);
 
         ActionService.Current?.ExecuteCommand(action);
-        ChoreographyService.MarkStaleBoundingBoxesCurrent();
+        ChoreographyService.MarkStaleBoundingBoxes(documentId);
     }
 
     [ReactiveCommand]
@@ -518,7 +539,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         }
 
         ActionService.Current?.ExecuteCommand(action);
-        ChoreographyService.MarkStaleBoundingBoxesCurrent();
+        ChoreographyService.MarkStaleBoundingBoxes(documentId);
     }
 
     [ReactiveCommand(CanExecute = nameof(_isRasterLayerFlag))]

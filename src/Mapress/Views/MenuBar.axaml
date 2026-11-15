@@ -95,6 +95,11 @@
                 InputGesture="{Binding Cmds.DuplicateCB.Hotkey}" />
             <Separator />
             <ui:PaddedMenuItem
+                Command="{Binding Cmds.DeselectMarkCB.Action}"
+                Header="{Binding Cmds.DeselectMarkCB.Header}"
+                InputGesture="{Binding Cmds.DeselectMarkCB.Hotkey}" />
+            <Separator />
+            <ui:PaddedMenuItem
                 Command="{Binding Cmds.DeleteMarkCB.Action}"
                 Header="{Binding Cmds.DeleteMarkCB.Header}"
                 InputGesture="{Binding Cmds.DeleteMarkCB.Hotkey}" />
