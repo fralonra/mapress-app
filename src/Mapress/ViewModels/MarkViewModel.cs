@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
@@ -6,6 +7,7 @@ using System.Threading.Tasks;
 using Mapress.Actions;
 using Mapress.Algorithm;
 using Mapress.Backend;
+using Mapress.Controls;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -25,7 +27,7 @@ public abstract partial class MarkViewModel : ViewModelBase
     [Reactive] private LabelViewModel? _labelViewModel;
     [Reactive] private string _name = string.Empty;
 
-    public MarkViewModel(MarkModel data)
+    public MarkViewModel(MarkModel data) : base()
     {
         _data = data;
 
@@ -57,15 +59,12 @@ public abstract partial class MarkViewModel : ViewModelBase
                     var model = LabelService.Current.GetOrRegister(documentId, Id)!;
 
                     SymbolModel? symbol = null;
-
-                    var symbol_id = _data.GetSymbolId();
-                    var symbol_set_id = _data.GetSymbolSetId();
-                    if (symbol_id is not null && symbol_set_id is not null)
+                    if (_data is SymbolicMarkModel symbolic)
                     {
-                        if (Guid.TryParse(symbol_set_id, out Guid id))
+                        if (Guid.TryParse(symbolic.SymbolSetId, out Guid symbolSetId))
                         {
-                            var symbol_set = SymbolSetService.Current.Get(id);
-                            var data = symbol_set?.GetSymbol((ulong)symbol_id);
+                            var symbol_set = SymbolSetService.Current.Get(symbolSetId);
+                            var data = symbol_set?.GetSymbol(symbolic.SymbolId);
                             if (data is not null)
                             {
                                 if (data.IsBlock())
@@ -116,7 +115,7 @@ public abstract partial class MarkViewModel : ViewModelBase
     {
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
 
-        var action = new ToggleMarkLabelAction("Toggle Labels")
+        var action = new ToggleMarkLabelAction("Toggle labels")
         {
             DocumentId = documentId,
             MarkIds = [Id]
@@ -126,8 +125,99 @@ public abstract partial class MarkViewModel : ViewModelBase
     }
 }
 
-public sealed partial class BlockMarkViewModel(BlockMarkModel data) : MarkViewModel(data)
+public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel
+    where T : SymbolViewModel
 {
+    private bool _syncSymbol = true;
+
+    protected ulong _symbolId;
+    protected Guid _symbolSetId;
+
+    protected abstract Collection<T> ValidSymbols { get; }
+
+    [Reactive] private T _selectedSymbol;
+
+    public SymbolicMarkViewModel(SymbolicMarkModel data) : base(data)
+    {
+        if (Guid.TryParse(data.SymbolSetId, out Guid symbolSetId))
+        {
+            _symbolId = data.SymbolId;
+            _symbolSetId = symbolSetId;
+        }
+        else
+        {
+            throw new ApplicationException($"Failed to parse symbol set Guid from string: {symbolSetId}");
+        }
+
+        PairSymbol();
+
+        this.WhenAnyValue(x => x.SelectedSymbol)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                if (!_syncSymbol)
+                {
+                    return;
+                }
+
+                var action = new ModifySymbolAction("Change symbol")
+                {
+                    DocumentId = (Guid)WorkspaceService.Current.CurrentDocumentId!,
+                    MarkId = Id,
+                    SymbolId = value.SymbolId,
+                    SymbolSetId = value.SymbolSetId
+                };
+                ActionService.Current?.ExecuteCommand(action);
+            });
+    }
+
+    public override void Resume()
+    {
+        base.Resume();
+
+        var symbolRefPipeline = ((SymbolicMarkModel)_data).WhenAnyValue(
+                x => x.SymbolId,
+                x => x.SymbolSetId
+            )
+            .Subscribe(value =>
+            {
+                if (Guid.TryParse(value.Item2, out Guid symbolSetId))
+                {
+                    _symbolId = value.Item1;
+                    _symbolSetId = symbolSetId;
+
+                    _syncSymbol = false;
+                    PairSymbol();
+                    _syncSymbol = true;
+                }
+                else
+                {
+                    throw new ApplicationException($"Failed to parse symbol set Guid from string: {symbolSetId}");
+                }
+            });
+
+        Disposables.Add(symbolRefPipeline);
+    }
+
+    private void PairSymbol()
+    {
+        var symbols = ValidSymbols;
+        for (var i = 0; i < symbols.Count; i++)
+        {
+            var symbol = symbols[i];
+            if (symbol.SymbolSetId == _symbolSetId && symbol.SymbolId == _symbolId)
+            {
+                SelectedSymbol = symbol;
+                break;
+            }
+        }
+    }
+}
+
+public sealed partial class BlockMarkViewModel(BlockMarkModel data) : SymbolicMarkViewModel<BlockSymbolViewModel>(data)
+{
+    protected override Collection<BlockSymbolViewModel> ValidSymbols => BlockSymbolSelect.Symbols;
+
     [Reactive] private double _simplifyEpsilon = 1;
 
     [ReactiveCommand]
@@ -191,8 +281,10 @@ public sealed partial class LabelMarkViewModel(LabelMarkModel data) : MarkViewMo
 {
 }
 
-public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewModel(data)
+public sealed partial class LineMarkViewModel(LineMarkModel data) : SymbolicMarkViewModel<LineSymbolViewModel>(data)
 {
+    protected override Collection<LineSymbolViewModel> ValidSymbols => LineSymbolSelect.Symbols;
+
     [Reactive] private double _simplifyEpsilon = 1;
 
     [ReactiveCommand]
@@ -226,8 +318,10 @@ public sealed partial class LineMarkViewModel(LineMarkModel data) : MarkViewMode
     }
 }
 
-public sealed partial class PointMarkViewModel : MarkViewModel
+public sealed partial class PointMarkViewModel : SymbolicMarkViewModel<PointSymbolViewModel>
 {
+    protected override Collection<PointSymbolViewModel> ValidSymbols => PointSymbolSelect.Symbols;
+
     private MoveAction? _action;
     private readonly Guid _documentId;
 

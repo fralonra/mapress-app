@@ -2,6 +2,7 @@
     x:Class="Mapress.Views.BlockMarkPanel"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
     xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
     xmlns:ui="using:Mapress.UIKit"
     xmlns:v="using:Mapress.Views"
@@ -9,6 +10,26 @@
     x:DataType="vm:BlockMarkViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">
+        <c:BlockSymbolSelect
+            Width="120"
+            PlaceholderText="Select a symbol"
+            SelectedItem="{Binding SelectedSymbol}">
+            <c:BlockSymbolSelect.ItemTemplate>
+                <DataTemplate x:DataType="vm:SymbolViewModel">
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        ToolTip.Tip="{Binding Desc}">
+                        <Image
+                            Width="24"
+                            Height="24"
+                            Source="{Binding Thumbnail}" />
+                        <TextBlock VerticalAlignment="Center" Text="{Binding Desc}" />
+                    </StackPanel>
+                </DataTemplate>
+            </c:BlockSymbolSelect.ItemTemplate>
+        </c:BlockSymbolSelect>
+
         <SplitButton
             Command="{Binding SimplifyCommand}"
             Content="{materialIcons:MaterialIconExt Kind=VectorBezier}"

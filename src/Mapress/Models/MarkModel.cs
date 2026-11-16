@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Mapress.Backend;
@@ -37,16 +38,6 @@ public abstract class MarkModel : NotifyPropChanged
         return Data.GetLabel();
     }
 
-    public ulong? GetSymbolId()
-    {
-        return Data.GetSymbolId();
-    }
-
-    public string? GetSymbolSetId()
-    {
-        return Data.GetSymbolSetId();
-    }
-
     public void NewLabel()
     {
         Data.NewLabel();
@@ -69,7 +60,54 @@ public abstract class MarkModel : NotifyPropChanged
     }
 }
 
-public sealed class BlockMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
+public abstract class SymbolicMarkModel : MarkModel
+{
+    public ulong SymbolId
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
+    public string SymbolSetId
+    {
+        get;
+        private set
+        {
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
+
+    public SymbolicMarkModel(ulong layerId, Mark data) : base(layerId, data)
+    {
+        if (!data.IsBlock() && !data.IsLine() && !data.IsPoint())
+        {
+            throw new ApplicationException($"Mark {data.GetId()} is not a symbolic mark");
+        }
+
+        SymbolId = (ulong)Data.GetSymbolId()!;
+        SymbolSetId = Data.GetSymbolSetId()!;
+    }
+
+    /// <exception cref="Exception"></exception>
+    public void TrySetSymbolRef(string symbolSetId, ulong symbolId)
+    {
+        Data.SetSymbolRef(symbolSetId, symbolId);
+        SymbolId = symbolId;
+        SymbolSetId = symbolSetId;
+    }
+}
+
+public sealed class BlockMarkModel(ulong layerId, Mark data) : SymbolicMarkModel(layerId, data)
 {
     public ObservableCollection<int> SelectedNodes = [];
     public int? HighlightNode;
@@ -201,11 +239,11 @@ public sealed class ExternalMarkModel(ulong layerId, Mark data) : MarkModel(laye
     }
 }
 
-public sealed class LabelMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
+public sealed class LabelMarkModel(ulong layerId, Mark data) : SymbolicMarkModel(layerId, data)
 {
 }
 
-public sealed class LineMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
+public sealed class LineMarkModel(ulong layerId, Mark data) : SymbolicMarkModel(layerId, data)
 {
     public ObservableCollection<int> SelectedNodes = [];
     public int? HighlightNode;
@@ -235,7 +273,7 @@ public sealed class LineMarkModel(ulong layerId, Mark data) : MarkModel(layerId,
     }
 }
 
-public sealed class PointMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
+public sealed class PointMarkModel(ulong layerId, Mark data) : SymbolicMarkModel(layerId, data)
 {
     public Point Position
     {

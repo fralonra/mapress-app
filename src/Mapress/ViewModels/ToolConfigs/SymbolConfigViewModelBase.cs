@@ -69,7 +69,7 @@ public abstract partial class SymbolConfigViewModelBase<T> : ToolConfigViewModel
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
         var marks = DocumentService.Current.Get(documentId)!.SelectedMarks;
 
-        var action = new ToggleMarkLabelAction("Toggle Labels")
+        var action = new ToggleMarkLabelAction("Toggle labels")
         {
             DocumentId = documentId,
             MarkIds = [.. marks]
