@@ -26,53 +26,58 @@
             SelectedItem="{Binding SelectedLayer}">
             <ui:DraggableList.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Orientation="Horizontal" Spacing="4">
-                        <materialIcons:MaterialIcon IsVisible="{Binding IsVector}" Kind="Layers" />
-                        <materialIcons:MaterialIcon IsVisible="{Binding !IsVector}" Kind="Checkerboard" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+                        <StackPanel
+                            Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                            <materialIcons:MaterialIcon IsVisible="{Binding IsVector}" Kind="Layers" />
+                            <materialIcons:MaterialIcon IsVisible="{Binding !IsVector}" Kind="Checkerboard" />
 
-                        <StackPanel Orientation="Horizontal" Spacing="1">
-                            <Button Command="{Binding ToggleVisibleCommand}" ToolTip.Tip="Toggle Visibility">
-                                <Panel>
-                                    <materialIcons:MaterialIcon IsVisible="{Binding Visible}" Kind="EyeOutline" />
-                                    <materialIcons:MaterialIcon IsVisible="{Binding !Visible}" Kind="EyeOffOutline" />
-                                </Panel>
-                            </Button>
-                            <!-- <Button Command="{Binding ToggleLockedCommand}" ToolTip.Tip="Toggle Lock State">
-                                <Panel>
-                                    <materialIcons:MaterialIcon IsVisible="{Binding Locked}" Kind="LockOutline" />
-                                    <materialIcons:MaterialIcon IsVisible="{Binding !Locked}" Kind="LockOpenVariantOutline" />
-                                </Panel>
-                            </Button>-->
-                            <Button Content="{materialIcons:MaterialIconExt Kind=SquareOpacity}" ToolTip.Tip="Change Opacity">
-                                <Button.Flyout>
-                                    <Flyout Placement="TopEdgeAlignedLeft">
-                                        <StackPanel Spacing="4">
-                                            <Slider
-                                                Height="100"
-                                                LargeChange="0.1"
-                                                Maximum="1"
-                                                Minimum="0"
-                                                Orientation="Vertical"
-                                                SmallChange="0.05"
-                                                Value="{Binding Opacity}" />
-                                            <ui:SafeNumericUpDown
-                                                Width="50"
-                                                MinWidth="50"
-                                                HorizontalAlignment="Center"
-                                                FormatString="F2"
-                                                Increment="0.1"
-                                                Maximum="1"
-                                                Minimum="0"
-                                                ShowButtonSpinner="false"
-                                                Value="{Binding Opacity}" />
-                                        </StackPanel>
-                                    </Flyout>
-                                </Button.Flyout>
-                            </Button>
+                            <StackPanel Orientation="Horizontal" Spacing="1">
+                                <Button Command="{Binding ToggleVisibleCommand}" ToolTip.Tip="Toggle Visibility">
+                                    <Panel>
+                                        <materialIcons:MaterialIcon IsVisible="{Binding Visible}" Kind="EyeOutline" />
+                                        <materialIcons:MaterialIcon IsVisible="{Binding !Visible}" Kind="EyeOffOutline" />
+                                    </Panel>
+                                </Button>
+                                <!-- <Button Command="{Binding ToggleLockedCommand}" ToolTip.Tip="Toggle Lock State">
+                                    <Panel>
+                                        <materialIcons:MaterialIcon IsVisible="{Binding Locked}" Kind="LockOutline" />
+                                        <materialIcons:MaterialIcon IsVisible="{Binding !Locked}" Kind="LockOpenVariantOutline" />
+                                    </Panel>
+                                </Button>-->
+                                <Button Content="{materialIcons:MaterialIconExt Kind=SquareOpacity}" ToolTip.Tip="Change Opacity">
+                                    <Button.Flyout>
+                                        <Flyout Placement="TopEdgeAlignedLeft">
+                                            <StackPanel Spacing="4">
+                                                <Slider
+                                                    Height="100"
+                                                    LargeChange="0.1"
+                                                    Maximum="1"
+                                                    Minimum="0"
+                                                    Orientation="Vertical"
+                                                    SmallChange="0.05"
+                                                    Value="{Binding Opacity}" />
+                                                <ui:SafeNumericUpDown
+                                                    Width="50"
+                                                    MinWidth="50"
+                                                    HorizontalAlignment="Center"
+                                                    FormatString="F2"
+                                                    Increment="0.1"
+                                                    Maximum="1"
+                                                    Minimum="0"
+                                                    ShowButtonSpinner="false"
+                                                    Value="{Binding Opacity}" />
+                                            </StackPanel>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </StackPanel>
                         </StackPanel>
 
-                        <TextBox Text="{Binding Name}" />
-                    </StackPanel>
+                        <TextBox Grid.Column="1" Text="{Binding Name}" />
+                    </Grid>
                 </DataTemplate>
             </ui:DraggableList.ItemTemplate>
         </ui:DraggableList>
