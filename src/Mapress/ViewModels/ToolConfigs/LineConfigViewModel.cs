@@ -11,7 +11,6 @@ namespace Mapress.ViewModels;
 
 public partial class LineConfigViewModel : SymbolConfigViewModelBase<LineTool>
 {
-    [Reactive] private bool _hasMarkSelected;
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
     public LineConfigViewModel() : base(LineTool.ToolKey)

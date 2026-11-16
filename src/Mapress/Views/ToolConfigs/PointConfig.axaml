@@ -12,10 +12,16 @@
             VerticalAlignment="Center"
             Content="Symbol"
             Target="Symbol" />
-        <c:PointSymbolSelect PlaceholderText="Select a symbol" SelectedItem="{Binding SelectedSymbol}">
+        <c:PointSymbolSelect
+            Width="120"
+            PlaceholderText="Select a symbol"
+            SelectedItem="{Binding SelectedSymbol}">
             <c:PointSymbolSelect.ItemTemplate>
                 <DataTemplate x:DataType="vm:SymbolViewModel">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        ToolTip.Tip="{Binding Desc}">
                         <Image
                             Width="24"
                             Height="24"

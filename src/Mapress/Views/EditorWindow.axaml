@@ -97,7 +97,8 @@
                 <Separator
                     Width="1"
                     Height="NaN"
-                    Margin="2,0" />
+                    Margin="2,0"
+                    IsVisible="{Binding HasMarkSelected}" />
                 <v:MarkPanel />
             </StackPanel>
         </Border>

@@ -11,7 +11,6 @@ namespace Mapress.ViewModels;
 
 public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
 {
-    [Reactive] private bool _hasMarkSelected;
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
     [Reactive] private bool _canEditInteriors;

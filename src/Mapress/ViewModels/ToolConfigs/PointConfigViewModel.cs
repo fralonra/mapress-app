@@ -11,7 +11,6 @@ namespace Mapress.ViewModels;
 
 public partial class PointConfigViewModel : SymbolConfigViewModelBase<PointTool>
 {
-    [Reactive] private bool _hasMarkSelected;
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
     public PointConfigViewModel() : base(PointTool.ToolKey)
