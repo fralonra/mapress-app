@@ -52,12 +52,6 @@ public partial class LayersPanel : ReactiveUserControl<LayersViewModel>
 
     private void OnLayerListPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        var listbox = (ListBox)sender!;
-
-        var clickedElement = listbox.InputHitTest(e.GetPosition(listbox));
-        if (clickedElement is null)
-        {
-            listbox.SelectedItem = null;
-        }
+        ((ListBox)sender!).SelectedItem = null;
     }
 }

@@ -33,12 +33,6 @@ public partial class SymbolSetManagerWindow : ReactiveWindow<SymbolSetManagerWin
 
     private void OnSymbolSetListPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        var listbox = (ListBox)sender!;
-
-        var clickedElement = listbox.InputHitTest(e.GetPosition(listbox));
-        if (clickedElement is null)
-        {
-            listbox.SelectedItem = null;
-        }
+        ((ListBox)sender!).SelectedItem = null;
     }
 }
