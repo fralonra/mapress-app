@@ -83,11 +83,11 @@
                                 <Button
                                     Command="{Binding SaveSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
-                                    ToolTip.Tip="Save Selected SymbolSet" />
+                                    ToolTip.Tip="Save Selected Symbol Set" />
                                 <Button
                                     Command="{Binding SaveAsSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
-                                    ToolTip.Tip="Save Selected SymbolSet As" />
+                                    ToolTip.Tip="Save Selected Symbol Set As" />
                                 <Button
                                     Command="{Binding ReloadSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=Reload}"
@@ -117,12 +117,12 @@
                                                     Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).EditSymbolCommand}"
                                                     CommandParameter="{Binding}"
                                                     Content="{materialIcons:MaterialIconExt Kind=Pencil}"
-                                                    ToolTip.Tip="Edit Selected SymbolSet" />
+                                                    ToolTip.Tip="Edit Selected Symbol Set" />
                                                 <Button
                                                     Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).RemoveSymbolCommand}"
                                                     CommandParameter="{Binding}"
                                                     Content="{materialIcons:MaterialIconExt Kind=Delete}"
-                                                    ToolTip.Tip="Remove Selected SymbolSet" />
+                                                    ToolTip.Tip="Remove Selected Symbol Set" />
                                             </StackPanel>
                                         </Grid>
                                     </DataTemplate>

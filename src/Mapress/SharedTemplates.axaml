@@ -89,8 +89,6 @@
                     VerticalContentAlignment="Center"
                     Minimum="0"
                     Value="{Binding DashesOffset}" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="4">
                 <Label
                     VerticalAlignment="Center"
                     Content="Pattern"

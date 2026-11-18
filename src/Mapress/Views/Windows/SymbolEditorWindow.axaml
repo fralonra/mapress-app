@@ -6,7 +6,7 @@
     xmlns:v="using:Mapress.Views"
     xmlns:vm="using:Mapress.ViewModels"
     Title="Symbol Editor"
-    Width="480"
+    Width="540"
     Height="400"
     x:DataType="vm:SymbolEditorWindowViewModel"
     Icon="/Assets/avalonia-logo.ico"
