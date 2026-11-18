@@ -97,6 +97,11 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         _symbolSetPipeline?.Dispose();
     }
 
+    public bool HasUnsavedChanges()
+    {
+        return SymbolSets.Any(x => x.HasUnsavedChanges);
+    }
+
     private void AddSymbolViewModel(Symbol symbol)
     {
         if (SelectedSymbolSet is null)
@@ -129,6 +134,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     {
         var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet!.Id);
         var model = new SymbolSetViewModel(id);
+        model.HasUnsavedChanges = true;
+
         _symbolSets.Add(model);
         SelectedSymbolSet = model;
     }
@@ -186,6 +193,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     {
         var id = SymbolSetService.Current.New();
         var model = new SymbolSetViewModel(id);
+        model.HasUnsavedChanges = true;
+
         _symbolSets.Add(model);
         SelectedSymbolSet = model;
     }
@@ -214,18 +223,18 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     }
 
     [ReactiveCommand(CanExecute = nameof(_canSave))]
-    private void SaveAsSymbolSet()
+    private async Task SaveAsSymbolSetAsync()
     {
         IsSaving = true;
-        SaveSymbolSetImpl(SelectedSymbolSet!.Data, true);
+        await SaveSymbolSetImpl(SelectedSymbolSet!, true);
         IsSaving = false;
     }
 
     [ReactiveCommand(CanExecute = nameof(_canSave))]
-    private void SaveSymbolSet()
+    private async Task SaveSymbolSetAsync()
     {
         IsSaving = true;
-        SaveSymbolSetImpl(SelectedSymbolSet!.Data, false);
+        await SaveSymbolSetImpl(SelectedSymbolSet!, false);
         IsSaving = false;
     }
 
@@ -246,8 +255,9 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         throw new UnreachableException("THIS SHOULD NOT HAPPEN");
     }
 
-    private static async Task SaveSymbolSetImpl(SymbolSetModel symbolSet, bool save_as)
+    private static async Task SaveSymbolSetImpl(SymbolSetViewModel viewModel, bool save_as)
     {
+        var symbolSet = viewModel.Data;
         if (save_as || symbolSet.FileUri is null)
         {
             var storage = LifetimeService.Current.GetStorageProvider();
@@ -281,6 +291,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         {
             symbolSet.TrySave();
             NotificationService.Info($"Saved symbol set to {symbolSet.FileUri!.LocalPath}");
+
+            viewModel.MarkChangesSaved();
         }
         catch (System.Exception ex)
         {

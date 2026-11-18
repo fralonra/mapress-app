@@ -9,13 +9,13 @@ using Mapress.ViewModels;
 
 namespace Mapress.Views;
 
-public partial class EditorWindow : CloseRequestWindow
+public partial class EditorWindow : CloseRequestWindow<EditorWindowViewModel>
 {
     public EditorWindow()
     {
         InitializeComponent();
 
-        DataContext = new EditorWindowViewModel();
+        ViewModel = new EditorWindowViewModel();
 
         foreach (var key in ContextMenuKey.AllKeys)
         {

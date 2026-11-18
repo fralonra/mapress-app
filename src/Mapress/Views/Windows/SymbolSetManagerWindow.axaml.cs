@@ -1,14 +1,15 @@
 using System.Reactive;
 using System.Reactive.Disposables.Fluent;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Mapress.Common;
 using Mapress.ViewModels;
 using ReactiveUI;
-using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
-public partial class SymbolSetManagerWindow : ReactiveWindow<SymbolSetManagerWindowViewModel>
+public partial class SymbolSetManagerWindow : CloseRequestWindow<SymbolSetManagerWindowViewModel>
 {
     public SymbolSetManagerWindow()
     {
@@ -29,6 +30,17 @@ public partial class SymbolSetManagerWindow : ReactiveWindow<SymbolSetManagerWin
                 })
                 .DisposeWith(d);
         });
+    }
+
+    protected async override Task<bool> ShouldClose()
+    {
+        if (ViewModel?.HasUnsavedChanges() ?? false)
+        {
+            var dialog = new ConfirmDialog("There are some unsaved symbol sets.\nIf you quit the application without saving, these changes will be lost\n\nContinues anyway?");
+            return await dialog.ShowDialog<bool?>(this) ?? false;
+        }
+
+        return true;
     }
 
     private void OnSymbolSetListPointerPressed(object? sender, PointerPressedEventArgs e)

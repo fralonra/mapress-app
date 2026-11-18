@@ -329,7 +329,7 @@ public sealed class LifetimeService
     private void TryCloseMainWindow(Action? onClosed)
     {
         var prevWindow = MainWindow;
-        if (prevWindow is CloseRequestWindow window && onClosed is Action)
+        if (prevWindow is IPostClosed window && onClosed is Action)
         {
             window.OnPostClosed((closed) =>
             {
@@ -345,7 +345,7 @@ public sealed class LifetimeService
         }
         prevWindow?.Close();
 
-        if (prevWindow is not CloseRequestWindow && onClosed is Action)
+        if (prevWindow is not IPostClosed && onClosed is Action)
         {
             onClosed.Invoke();
         }

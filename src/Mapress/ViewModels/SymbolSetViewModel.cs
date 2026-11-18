@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Reactive.Linq;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -12,6 +13,7 @@ public partial class SymbolSetViewModel : ViewModelBase
     public SymbolSetModel Data { get; }
     public Guid Id { get; }
 
+    [Reactive] private bool _hasUnsavedChanges = false;
     [Reactive] private string _name = string.Empty;
 
     public SymbolSetViewModel(Guid id)
@@ -23,13 +25,33 @@ public partial class SymbolSetViewModel : ViewModelBase
         Name = Data.Name;
 
         this.WhenAnyValue(x => x.Name)
-            .Subscribe(value => Data.Name = value);
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                Data.Name = value;
+                HasUnsavedChanges = true;
+            });
 
         var namePipeline = Data
             .WhenAnyValue(x => x.Name)
-            .Subscribe(value => Name = value);
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                Name = value;
+                HasUnsavedChanges = true;
+            });
+        var symbolSetPipeline = Data
+            .WhenAnyValue(x => x.SymbolsUpdatedFlag)
+            .Skip(1)
+            .Subscribe(_ => HasUnsavedChanges = true);
 
         Disposables.Add(namePipeline);
+        Disposables.Add(symbolSetPipeline);
+    }
+
+    public void MarkChangesSaved()
+    {
+        HasUnsavedChanges = false;
     }
 
     private void PropChanged(object? sender, PropertyChangedEventArgs e)

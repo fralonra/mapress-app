@@ -1,6 +1,7 @@
 using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using ReactiveUI.Avalonia;
 
 namespace Mapress.Common;
 
@@ -9,7 +10,8 @@ public interface IPostClosed
     void OnPostClosed(Action<bool>? callback);
 }
 
-public abstract class CloseRequestWindow : Window, IPostClosed
+public abstract class CloseRequestWindow<T> : ReactiveWindow<T>, IPostClosed
+    where T : class
 {
     private Action<bool>? _onPostClosed;
 
