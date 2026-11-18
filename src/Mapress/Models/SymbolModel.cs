@@ -212,25 +212,20 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
             {
                 var (fillPen, strokePen) = ResolvePens(element);
 
+                if (strokePen is not null)
+                {
+                    var y = targetSize.Height * 0.5;
+                    context.DrawLine(strokePen, new(0, y), new(targetSize.Width, y));
+
+                    rendered = true;
+                }
+
                 if (fillPen is not null)
                 {
                     var y = targetSize.Height * 0.5;
                     context.DrawLine(fillPen, new(0, y), new(targetSize.Width, y));
 
                     rendered = true;
-                }
-
-                // Stroke
-                if (strokePen is not null)
-                {
-                    var pen = new Pen();
-
-                    var thickness = Math.Min(element.GetWidth(), targetSize.Height);
-                    var y1 = (targetSize.Height - thickness) * 0.5;
-                    context.DrawLine(strokePen, new(0, y1), new(targetSize.Width, y1));
-
-                    var y2 = targetSize.Height - y1;
-                    context.DrawLine(strokePen, new(0, y2), new(targetSize.Width, y2));
                 }
 
                 rendered = true;
@@ -242,11 +237,21 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
 
     public static (Pen?, Pen?) ResolvePens(LineElement element)
     {
+        var width = element.GetWidth();
+        var strokeWidth = element.GetStrokeWidth();
+
+        if (width <= 0 && strokeWidth <= 0)
+        {
+            return (null, null);
+        }
+
+        var baseDashArray = element.GetDashArray();
+        var baseDashOffset = element.GetDashOffset();
+
         Pen? fillPen = null;
         Pen? strokePen = null;
 
-        // FIll
-        var width = element.GetWidth();
+        // Fill
         if (width > 0)
         {
             fillPen = new Pen();
@@ -260,13 +265,17 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
 
             if (fillPen.Brush is not null)
             {
-                fillPen.DashStyle = new DashStyle(element.GetDashArray(), element.GetDashOffset());
+                var dashArray = element.GetDashArray()
+                    .Select(x => x / width)
+                    .ToArray();
+                var dashOffset = element.GetDashOffset() / width;
+
+                fillPen.DashStyle = new DashStyle(dashArray, dashOffset);
                 fillPen.Thickness = width;
             }
         }
 
         // Stroke
-        var strokeWidth = element.GetStrokeWidth();
         if (strokeWidth > 0)
         {
             strokePen = new Pen();
@@ -279,7 +288,14 @@ public sealed class LineSymbolModel(Symbol data) : SymbolModel(data)
 
             if (strokePen.Brush is not null)
             {
-                strokePen.Thickness = strokeWidth;
+                var strokePenWidth = strokeWidth * 2 + width;
+                var dashArray = element.GetDashArray()
+                    .Select(x => x / strokePenWidth)
+                    .ToArray();
+                var dashOffset = element.GetDashOffset() / strokePenWidth;
+
+                strokePen.DashStyle = new DashStyle(dashArray, dashOffset);
+                strokePen.Thickness = strokePenWidth;
             }
         }
 

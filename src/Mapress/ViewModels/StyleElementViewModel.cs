@@ -187,17 +187,39 @@ public partial class LineElementViewModel : ViewModelBase
             StrokeViewModel = new StrokeViewModel(new Stroke.Color(new Color(0, 0, 0, 255)), 1);
         }
 
+        var baseWidth = GetBaseWidth();
+
         var dashArray = data.GetDashArray();
         var isDashesFound = false;
-        DashesPattern = string.Join(" ", dashArray);
-        for (var i = 0; i < DashesList.Length; i++)
+        DashesPattern = string.Join(" ", [.. dashArray.Select(x => x / baseWidth)]);
+        for (var i = 0; i < DashesList.Length - 1; i++)
         {
-            var dashes = DashesList[i];
-            if (dashes.Dashes.SequenceEqual(dashArray))
+            var dashes = DashesList[i].Dashes;
+            if (dashArray.Length != dashes.Length)
             {
-                Dashes = dashes;
+                continue;
+            }
+
+            if (dashArray.Length == 0)
+            {
+                Dashes = DashesList[i];
                 isDashesFound = true;
                 break;
+            }
+
+            for (var j = 0; j < dashes.Length; j++)
+            {
+                if (dashArray[j] / baseWidth != dashes[j])
+                {
+                    break;
+                }
+
+                if (j == dashes.Length - 1)
+                {
+                    Dashes = DashesList[i];
+                    isDashesFound = true;
+                    break;
+                }
             }
         }
         if (!isDashesFound)
@@ -206,7 +228,7 @@ public partial class LineElementViewModel : ViewModelBase
         }
         IsDefaultDashes = Dashes is DefaultDashesViewModel;
 
-        DashesOffset = data.GetDashOffset();
+        DashesOffset = data.GetDashOffset() / baseWidth;
         LineCap = data.GetLineCap();
         Width = data.GetWidth();
 
@@ -257,6 +279,11 @@ public partial class LineElementViewModel : ViewModelBase
                     _data.SetStroke(null);
                     _data.SetStrokeWidth(0);
                 }
+
+                if (Width == 0)
+                {
+                    SetConvertedDashes();
+                }
             });
 
         this.WhenAnyValue(x => x.Dashes)
@@ -274,7 +301,8 @@ public partial class LineElementViewModel : ViewModelBase
                 DashesPattern = string.Join(" ", value.Dashes);
                 syncDashesPattern = true;
 
-                _data.SetDashArray(value.Dashes);
+                var baseWidth = GetBaseWidth();
+                _data.SetDashArray([.. value.Dashes.Select(x => x * baseWidth)]);
             });
         this.WhenAnyValue(x => x.DashesPattern)
             .Skip(1)
@@ -289,15 +317,16 @@ public partial class LineElementViewModel : ViewModelBase
                     .Cast<Match>()
                     .Select(x => double.Parse(x.Value))
                     .ToArray();
-                _data.SetDashArray(dashes);
+                var baseWidth = GetBaseWidth();
+                _data.SetDashArray([.. dashes.Select(x => x * baseWidth)]);
 
                 syncDashes = false;
-                Dashes = DashesList[DashesList.Length - 1];
+                Dashes = DashesList[^1];
                 syncDashes = true;
             });
         this.WhenAnyValue(x => x.DashesOffset)
             .Skip(1)
-            .Subscribe(value => _data.SetDashOffset(value));
+            .Subscribe(value => _data.SetDashOffset(value * GetBaseWidth()));
         this.WhenAnyValue(x => x.LineCap)
             .Skip(1)
             .Subscribe(value => _data.SetLineCap(value));
@@ -329,7 +358,11 @@ public partial class LineElementViewModel : ViewModelBase
             });
         this.WhenAnyValue(x => x.Width)
             .Skip(1)
-            .Subscribe(value => _data.SetWidth(value));
+            .Subscribe(value =>
+            {
+                _data.SetWidth(value);
+                SetConvertedDashes();
+            });
 
         this.WhenAnyValue(x => x.FillViewModel)
             .Subscribe(value =>
@@ -364,7 +397,14 @@ public partial class LineElementViewModel : ViewModelBase
                 _strokeWidthPipeline = value
                    .WhenAnyValue(x => x.Width)
                    .Skip(1)
-                   .Subscribe(value => _data.SetStrokeWidth(value));
+                   .Subscribe(value =>
+                   {
+                       _data.SetStrokeWidth(value);
+                       if (Width == 0)
+                       {
+                           SetConvertedDashes();
+                       }
+                   });
             });
     }
 
@@ -375,6 +415,30 @@ public partial class LineElementViewModel : ViewModelBase
         _fillPipeline?.Dispose();
         _strokePipeline?.Dispose();
         _strokeWidthPipeline?.Dispose();
+    }
+
+    private double GetBaseWidth()
+    {
+        var width = _data.GetWidth();
+        if (width > 0)
+        {
+            return width;
+        }
+
+        var strokeWidth = _data.GetStrokeWidth();
+        if (strokeWidth > 0)
+        {
+            return 2 * strokeWidth;
+        }
+
+        return 0;
+    }
+
+    private void SetConvertedDashes()
+    {
+        var baseWidth = GetBaseWidth();
+        _data.SetDashArray([.. Dashes.Dashes.Select(x => x * baseWidth)]);
+        _data.SetDashOffset(DashesOffset * baseWidth);
     }
 
     [GeneratedRegex(@"\d+(?:\.\d+)?")]
