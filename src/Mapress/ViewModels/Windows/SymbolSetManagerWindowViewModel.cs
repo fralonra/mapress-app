@@ -127,10 +127,10 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
     private async Task DuplicateSymbolSetAsync()
     {
-        // var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet.Id);
-        // var model = new SymbolSetViewModel(id);
-        // _symbolSets.Add(model);
-        // SelectedSymbolSet = model;
+        var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet!.Id);
+        var model = new SymbolSetViewModel(id);
+        _symbolSets.Add(model);
+        SelectedSymbolSet = model;
     }
 
     [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]

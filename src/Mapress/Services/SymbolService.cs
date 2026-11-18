@@ -37,6 +37,19 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         return data.Id;
     }
 
+    public Guid Duplicate(Guid originId)
+    {
+        var origin = Get(originId)!;
+        var symbolSet = BackendMethods.CloneSymbolSet(origin.Data);
+
+        var model = new SymbolSetModel(symbolSet);
+        var id = Register(model);
+
+        model.Name = "SymbolSet " + id.ToString()[..8];
+
+        return id;
+    }
+
     public Guid New()
     {
         var symbolSet = new SymbolSet();

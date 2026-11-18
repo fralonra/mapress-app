@@ -24,23 +24,25 @@
             <StackPanel Orientation="Horizontal" Spacing="4">
                 <Label
                     VerticalAlignment="Center"
-                    Content="Line Cap"
+                    Content="Cap"
                     Target="LineCap" />
                 <c:LineCapSelect
                     x:Name="LineCap"
                     Width="100"
-                    SelectedItem="{Binding LineCap}" />
+                    SelectedItem="{Binding LineCap}"
+                    ToolTip.Tip="Line Cap" />
                 <Label
                     VerticalAlignment="Center"
-                    Content="Line Join"
+                    Content="Join"
                     Target="LineJoin" />
                 <c:LineJoinSelect
                     x:Name="LineJoin"
                     Width="100"
-                    SelectedItem="{Binding LineJoinType}" />
+                    SelectedItem="{Binding LineJoinType}"
+                    ToolTip.Tip="Line Join" />
                 <Label
                     VerticalAlignment="Center"
-                    Content="Miter Limit"
+                    Content="Limit"
                     IsVisible="{Binding IsLineJoinMiter}"
                     Target="MiterLimit" />
                 <ui:SafeNumericUpDown
@@ -49,6 +51,7 @@
                     VerticalContentAlignment="Center"
                     IsVisible="{Binding IsLineJoinMiter}"
                     Minimum="0"
+                    ToolTip.Tip="Miter Limit"
                     Value="{Binding MiterLimit}" />
             </StackPanel>
 

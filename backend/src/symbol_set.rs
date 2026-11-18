@@ -110,6 +110,7 @@ impl SymbolSet {
 
     fn set_symbol(&self, id: SymbolId, symbol: &Symbol) {
         self.inner.write().data.insert(id, symbol.inner.clone());
+        let _ = self.symbol_id_factory.write().take_up(id);
     }
 }
 
@@ -125,6 +126,24 @@ impl From<symbol::SymbolSet> for SymbolSet {
             symbol_id_factory: Arc::new(RwLock::new(symbol_id_factory)),
         }
     }
+}
+
+#[uniffi::export]
+fn clone_symbol_set(src_symbol_set: &SymbolSet) -> SymbolSet {
+    let symbol_set = SymbolSet::new();
+    {
+        let mut inner = symbol_set.inner.write();
+        let mut factory = symbol_set.symbol_id_factory.write();
+
+        for (id, src_symbol) in &src_symbol_set.inner.read().data {
+            let symbol = (src_symbol.read()).clone();
+            inner.data.insert(*id, Arc::new(RwLock::new(symbol)));
+
+            factory.take_up(*id).expect("This should never panic");
+        }
+    }
+
+    symbol_set
 }
 
 #[uniffi::export]
