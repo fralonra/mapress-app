@@ -34,7 +34,7 @@
                     </ContentControl.DataTemplates>
                 </ContentControl>
 
-                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*">
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto">
                     <StackPanel
                         Grid.Column="0"
                         Orientation="Horizontal"
@@ -48,15 +48,36 @@
                             Content="{materialIcons:MaterialIconExt Kind=Sync}"
                             ToolTip.Tip="Update Thumbnail" />
                     </StackPanel>
-                    <Button
+
+                    <StackPanel
                         Grid.Column="2"
-                        HorizontalAlignment="Right"
-                        Command="{Binding AddElementCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <materialIcons:MaterialIcon Width="16" Kind="Plus" />
-                            <TextBlock VerticalAlignment="Center" Text="Add New Element" />
-                        </StackPanel>
-                    </Button>
+                        Orientation="Horizontal"
+                        Spacing="6">
+                        <SplitButton>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <materialIcons:MaterialIcon Kind="FormatText" />
+                                <TextBlock Text="Label Style" />
+                            </StackPanel>
+                            <SplitButton.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedLeft">
+                                    <ContentControl Content="{Binding Data.LabelViewModel}">
+                                        <ContentControl.DataTemplates>
+                                            <DataTemplate DataType="vm:LabelStyleViewModel">
+                                                <v:LabelStylePanel />
+                                            </DataTemplate>
+                                        </ContentControl.DataTemplates>
+                                    </ContentControl>
+                                </Flyout>
+                            </SplitButton.Flyout>
+                        </SplitButton>
+
+                        <Button VerticalAlignment="Stretch" Command="{Binding AddElementCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <materialIcons:MaterialIcon Width="16" Kind="Plus" />
+                                <TextBlock VerticalAlignment="Center" Text="Add New Element" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
                 </Grid>
 
                 <ScrollViewer Grid.Row="2">

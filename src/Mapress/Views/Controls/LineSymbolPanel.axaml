@@ -8,24 +8,6 @@
     x:DataType="vm:LineSymbolViewModel">
 
     <StackPanel Spacing="4">
-        <SplitButton>
-            <StackPanel Orientation="Horizontal">
-                <materialIcons:MaterialIcon Kind="FormatText" />
-                <TextBlock Text="Label Style" />
-            </StackPanel>
-            <SplitButton.Flyout>
-                <Flyout Placement="BottomEdgeAlignedLeft">
-                    <ContentControl Content="{Binding LabelViewModel}">
-                        <ContentControl.DataTemplates>
-                            <DataTemplate DataType="vm:LabelStyleViewModel">
-                                <v:LabelStylePanel />
-                            </DataTemplate>
-                        </ContentControl.DataTemplates>
-                    </ContentControl>
-                </Flyout>
-            </SplitButton.Flyout>
-        </SplitButton>
-
         <ItemsControl ItemTemplate="{StaticResource LineElementEdit}" ItemsSource="{Binding Elements}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
