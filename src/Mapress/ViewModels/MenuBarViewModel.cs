@@ -106,29 +106,37 @@ public partial class MenuBarViewModel : ViewModelBase
     [ReactiveCommand]
     private void OpenPaletteManager()
     {
-        var window = new PaletteManagerWindow();
-        LifetimeService.Current.OpenSubWindow(window);
+        LifetimeService.Current.OpenSubWindow(
+            nameof(PaletteManagerWindow),
+            () => new PaletteManagerWindow()
+        );
     }
 
     [ReactiveCommand]
     private void OpenPreferences()
     {
-        var window = new PreferencesWindow();
-        LifetimeService.Current.OpenSubWindow(window);
+        LifetimeService.Current.OpenSubWindow(
+            nameof(PreferencesWindow),
+            () => new PreferencesWindow()
+        );
     }
 
     [ReactiveCommand]
     private void OpenProjectSettings()
     {
-        var window = new ProjectSettingsWindow();
-        LifetimeService.Current.OpenSubWindow(window);
+        LifetimeService.Current.OpenSubWindow(
+            nameof(ProjectSettingsWindow),
+            () => new ProjectSettingsWindow()
+        );
     }
 
     [ReactiveCommand]
     private void OpenSymbolSetManager()
     {
-        var window = new SymbolSetManagerWindow();
-        LifetimeService.Current.OpenSubWindow(window);
+        LifetimeService.Current.OpenSubWindow(
+            nameof(SymbolSetManagerWindow),
+            () => new SymbolSetManagerWindow()
+        );
     }
 
     [ReactiveCommand]

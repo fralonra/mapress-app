@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia;
@@ -20,6 +21,8 @@ public sealed class LifetimeService
     private readonly IClassicDesktopStyleApplicationLifetime _lifetime;
 
     private bool _preventShutdown;
+
+    private readonly Dictionary<string, Window> _subWindows = [];
 
     public Window? MainWindow => _lifetime.MainWindow;
 
@@ -48,13 +51,29 @@ public sealed class LifetimeService
         return GetTopLevel()?.StorageProvider;
     }
 
-    public void OpenSubWindow(Window window)
+    public void OpenSubWindow(string key, Func<Window> initializer)
     {
         if (MainWindow is null)
         {
             return;
         }
-        window.Show(MainWindow);
+
+        if (!_subWindows.TryGetValue(key, out Window? value))
+        {
+            var window = initializer();
+            window.Closed += (sender, e) =>
+            {
+                _subWindows.Remove(key);
+            };
+            window.Show(MainWindow);
+
+            _subWindows.Add(key, window);
+        }
+        else
+        {
+            value.Activate();
+        }
+
     }
 
     public async Task Startup()
@@ -83,7 +102,7 @@ public sealed class LifetimeService
         await TrySwitchWindow(() => new T());
     }
 
-    public async Task TrySwitchWindow<T>(Func<T> func)
+    public async Task TrySwitchWindow<T>(Func<T> initializer)
     where T : Window, new()
     {
         _preventShutdown = true;
@@ -92,7 +111,7 @@ public sealed class LifetimeService
         {
             _preventShutdown = false;
 
-            var window = func();
+            var window = initializer();
             window.Closed += (sender, e) =>
             {
                 if (!_preventShutdown)
