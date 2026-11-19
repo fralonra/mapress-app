@@ -1,0 +1,91 @@
+id: fb237840-568d-4c3c-a571-c305dc70aaf7
+name: Default
+version: 0.1.0
+data:
+- id: 0
+  desc: Block
+  type: Block
+  elements:
+  - fill:
+      Color:
+      - 255
+      - 255
+      - 0
+      - 255
+  label_style:
+    font: {}
+- id: 1
+  desc: Road
+  type: Line
+  elements:
+  - fill:
+      Color:
+      - 255
+      - 255
+      - 255
+      - 255
+    stroke:
+      Color:
+      - 0
+      - 0
+      - 0
+      - 255
+    stroke_width: 1.0
+    width: 5.0
+  label_style:
+    font: {}
+- id: 2
+  desc: Village
+  type: Point
+  elements:
+  - pattern:
+      Svg:
+        source: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" version=\"1.1\" viewBox=\"0 0 48 48\"><circle cx=\"24\" cy=\"24\" r=\"10\" style=\"fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:2\"/></svg>"
+        pivot:
+          x: 24.0
+          "y": 24.0
+        width: 100.0
+        height: 100.0
+  label_style:
+    font: {}
+- id: 3
+  desc: Railway
+  type: Line
+  elements:
+  - dash_array:
+    - 18.0
+    - 18.0
+    fill:
+      Color:
+      - 0
+      - 0
+      - 0
+      - 255
+    stroke:
+      Color:
+      - 0
+      - 0
+      - 0
+      - 255
+    stroke_width: 1.0
+    width: 6.0
+  - dash_array:
+    - 18.0
+    - 18.0
+    dash_offset: 18.0
+    fill:
+      Color:
+      - 255
+      - 255
+      - 255
+      - 255
+    stroke:
+      Color:
+      - 0
+      - 0
+      - 0
+      - 255
+    stroke_width: 1.0
+    width: 6.0
+  label_style:
+    font: {}

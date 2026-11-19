@@ -378,13 +378,18 @@ public sealed class SymbolSetModel : NotifyPropChanged
     public Uri? FileUri;
 
     public Guid Id { get; }
-    public bool IsBuiltin { get; set; }
+    public bool IsBuiltin { get; init; }
 
     public string Name
     {
         get => Data.GetName();
         set
         {
+            if (IsBuiltin)
+            {
+                throw new ApplicationException("Builtin symbol sets are read-only");
+            }
+
             if (Name != value)
             {
                 Data.SetName(value);
@@ -397,6 +402,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
         get;
         private set
         {
+            if (IsBuiltin)
+            {
+                throw new ApplicationException("Builtin symbol sets are read-only");
+            }
+
             if (field != value)
             {
                 field = value;
@@ -427,6 +437,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
 
     public void SetSymbol(ulong id, Symbol symbol)
     {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin symbol sets are read-only");
+        }
+
         Data.SetSymbol(id, symbol);
         SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
     }
@@ -454,6 +469,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public ulong TryNewBlock()
     {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin symbol sets are read-only");
+        }
+
         var id = Data.NewBlock();
         SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
         return id;
@@ -462,6 +482,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public ulong TryNewLine()
     {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin symbol sets are read-only");
+        }
+
         var id = Data.NewLine();
         SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
         return id;
@@ -470,6 +495,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public ulong TryNewPoint()
     {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin symbol sets are read-only");
+        }
+
         var id = Data.NewPoint();
         SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
         return id;
@@ -478,6 +508,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public void TryRemoveSymbol(ulong id)
     {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin symbol sets are read-only");
+        }
+
         Data.RemoveSymbol(id);
         SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
     }
@@ -486,6 +521,11 @@ public sealed class SymbolSetModel : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public void TrySave()
     {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin symbol sets are read-only");
+        }
+
         if (FileUri is null)
         {
             throw new ApplicationException("'FileUri' property of SymbolSetModel should not be null when invoking TrySave method");

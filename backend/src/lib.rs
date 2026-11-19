@@ -1,4 +1,5 @@
 mod backend;
+mod builtins;
 mod color;
 mod document;
 mod element;

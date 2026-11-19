@@ -46,7 +46,8 @@
                                 <ContentControl.DataTemplates>
                                     <DataTemplate DataType="vm:PaletteViewModel">
                                         <StackPanel Spacing="4">
-                                            <TextBox Text="{Binding Name}" />
+                                            <TextBlock IsVisible="{Binding IsBuiltin}" Text="{Binding Name}" />
+                                            <TextBox IsVisible="{Binding !IsBuiltin}" Text="{Binding Name}" />
                                             <StackPanel
                                                 HorizontalAlignment="Right"
                                                 Orientation="Horizontal"
@@ -62,7 +63,10 @@
                                 </ContentControl.DataTemplates>
                             </ContentControl>
 
-                            <StackPanel Orientation="Horizontal" Spacing="4">
+                            <StackPanel
+                                IsVisible="{Binding !SelectedPalette.IsBuiltin}"
+                                Orientation="Horizontal"
+                                Spacing="4">
                                 <Button
                                     Command="{Binding SavePaletteCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSave}"

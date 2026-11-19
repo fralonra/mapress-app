@@ -1,0 +1,42 @@
+id: 7a7f152e-bada-4a9b-a6ee-a69db54e425f
+name: Default Terrain
+desc: ""
+bands:
+- Color:
+  - 30
+  - 144
+  - 255
+  - 255
+- Color:
+  - 0
+  - 100
+  - 0
+  - 255
+- Color:
+  - 139
+  - 69
+  - 19
+  - 255
+- Color:
+  - 128
+  - 128
+  - 128
+  - 255
+- Color:
+  - 255
+  - 255
+  - 255
+  - 255
+isos:
+- value: 0.0
+  stroke:
+  - 30
+  - 90
+  - 255
+  - 255
+- value: 0.25
+  stroke: null
+- value: 0.5
+  stroke: null
+- value: 1.0
+  stroke: null

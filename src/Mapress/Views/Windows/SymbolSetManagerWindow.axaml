@@ -54,7 +54,8 @@
                                 <ContentControl.DataTemplates>
                                     <DataTemplate DataType="vm:SymbolSetViewModel">
                                         <StackPanel Spacing="4">
-                                            <TextBox Text="{Binding Name}" />
+                                            <TextBlock IsVisible="{Binding IsBuiltin}" Text="{Binding Name}" />
+                                            <TextBox IsVisible="{Binding !IsBuiltin}" Text="{Binding Name}" />
                                             <StackPanel
                                                 HorizontalAlignment="Right"
                                                 Orientation="Horizontal"
@@ -70,7 +71,10 @@
                                 </ContentControl.DataTemplates>
                             </ContentControl>
 
-                            <StackPanel Orientation="Horizontal" Spacing="4">
+                            <StackPanel
+                                IsVisible="{Binding !SelectedSymbolSet.IsBuiltin}"
+                                Orientation="Horizontal"
+                                Spacing="4">
                                 <Button
                                     Command="{Binding NewSymbolPointCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=MapMarker}"
@@ -90,15 +94,19 @@
                                 <Button
                                     Command="{Binding SaveSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
-                                    ToolTip.Tip="Save Selected Symbol Set" />
+                                    ToolTip.Tip="Save Symbol Set" />
                                 <Button
                                     Command="{Binding SaveAsSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
-                                    ToolTip.Tip="Save Selected Symbol Set As" />
-                                <Button
+                                    ToolTip.Tip="Save As" />
+                                <!-- <Button
                                     Command="{Binding ReloadSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=Reload}"
-                                    ToolTip.Tip="Reload From Disk" />
+                                    ToolTip.Tip="Reload From Disk" />-->
+                                <Button
+                                    Command="{Binding RemoveSymbolSetCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                                    ToolTip.Tip="Remove Symbol Set" />
                             </StackPanel>
                         </StackPanel>
 
@@ -112,24 +120,31 @@
                                                 Width="24"
                                                 Height="24"
                                                 Source="{Binding Thumbnail}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                IsVisible="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).SelectedSymbolSet.IsBuiltin}"
+                                                Text="{Binding Desc}" />
                                             <TextBox
                                                 Grid.Column="1"
                                                 VerticalAlignment="Center"
+                                                IsVisible="{Binding !$parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).SelectedSymbolSet.IsBuiltin}"
                                                 Text="{Binding Desc}" />
                                             <StackPanel
                                                 Grid.Column="2"
+                                                IsVisible="{Binding !$parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).SelectedSymbolSet.IsBuiltin}"
                                                 Orientation="Horizontal"
                                                 Spacing="2">
                                                 <Button
                                                     Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).EditSymbolCommand}"
                                                     CommandParameter="{Binding}"
                                                     Content="{materialIcons:MaterialIconExt Kind=Pencil}"
-                                                    ToolTip.Tip="Edit Selected Symbol Set" />
+                                                    ToolTip.Tip="Edit Selected Symbol" />
                                                 <Button
                                                     Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).RemoveSymbolCommand}"
                                                     CommandParameter="{Binding}"
                                                     Content="{materialIcons:MaterialIconExt Kind=Delete}"
-                                                    ToolTip.Tip="Remove Selected Symbol Set" />
+                                                    ToolTip.Tip="Remove Selected Symbol" />
                                             </StackPanel>
                                         </Grid>
                                     </DataTemplate>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Reactive.Linq;
 using Avalonia.Media;
 using Mapress.Backend;
 using Mapress.Common;
@@ -97,8 +98,9 @@ public sealed partial class PaletteIsoLineViewModel : PaletteItemViewModel
 public partial class PaletteViewModel : ViewModelBase
 {
     public PaletteModel Data { get; }
-
     public Guid Id { get; }
+
+    public bool IsBuiltin => Data.IsBuiltin;
 
     private readonly ObservableCollection<PaletteItemViewModel> _items;
     public ReadOnlyObservableCollection<PaletteItemViewModel> Items { get; }
@@ -134,10 +136,12 @@ public partial class PaletteViewModel : ViewModelBase
         Items = new(_items);
 
         this.WhenAnyValue(x => x.Name)
+            .Skip(1)
             .Subscribe(value => Data.Name = value);
 
         var namePipeline = Data
             .WhenAnyValue(x => x.Name)
+            .Skip(1)
             .Subscribe(value => Name = value);
 
         Disposables.Add(namePipeline);

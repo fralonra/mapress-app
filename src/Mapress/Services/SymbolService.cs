@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
@@ -107,5 +108,32 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
 
     public static void LoadBuiltinResources()
     {
+        foreach (var symbolSet in BackendMethods.BuiltinSymbolSets())
+        {
+            var model = new SymbolSetModel(symbolSet)
+            {
+                IsBuiltin = true
+            };
+
+            Current.Register(model);
+        }
+    }
+
+    public static void LoadExternalResources()
+    {
+        foreach (string file in Directory.EnumerateFiles(SettingService.SymbolSetFolder, "*.yaml"))
+        {
+            try
+            {
+                var symbolSet = BackendMethods.LoadSymbolSet(file);
+                var model = new SymbolSetModel(symbolSet)
+                {
+                    FileUri = new Uri(file)
+                };
+
+                Current.Register(model);
+            }
+            catch (System.Exception) { }
+        }
     }
 }
