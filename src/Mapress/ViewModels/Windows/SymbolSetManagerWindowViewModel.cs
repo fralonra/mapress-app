@@ -24,7 +24,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private bool _syncUI = true;
 
     private readonly IObservable<bool> _canSave;
-    private readonly IObservable<bool> _hasItemSelected;
 
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
 
@@ -34,7 +33,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private readonly ObservableCollection<SymbolViewModel> _symbols = [];
     public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
 
-    [Reactive] private SymbolSetViewModel? _selectedSymbolSet;
+    [Reactive] private SymbolSetViewModel _selectedSymbolSet;
 
     [Reactive] private bool _isSaving;
 
@@ -51,23 +50,16 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         Symbols = new(_symbols);
 
         _canSave = this.WhenAnyValue(
-            x => x.SelectedSymbolSet,
             x => x.IsSaving,
-            (symbolSet, isSaving) => symbolSet is not null && !isSaving);
-        _hasItemSelected = this.WhenAnyValue(x => x.SelectedSymbolSet, (SymbolSetViewModel? value) => value is not null);
+            isSaving => !isSaving);
 
         this.WhenAnyValue(x => x.SelectedSymbolSet)
             .Subscribe(value =>
             {
                 _symbolSetPipeline?.Dispose();
                 _symbolSetPipeline = null;
+
                 _symbols.Clear();
-
-                if (value is null)
-                {
-                    return;
-                }
-
                 foreach (var symbol in value.Data.Symbols())
                 {
                     _symbols.Add(ConstructSymbolViewModel(symbol));
@@ -77,7 +69,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                     .WhenAnyValue(x => x.Data.SymbolsUpdatedFlag)
                     .Subscribe(_ =>
                     {
-                        if (!_syncUI || SelectedSymbolSet is null)
+                        if (!_syncUI)
                         {
                             return;
                         }
@@ -105,18 +97,13 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
     private void AddSymbolViewModel(Symbol symbol)
     {
-        if (SelectedSymbolSet is null)
-        {
-            return;
-        }
-
         _symbols.Add(ConstructSymbolViewModel(symbol));
     }
 
     [ReactiveCommand]
     private async Task CloseAsync() => await CloseInteraction.Handle(Unit.Default);
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private async Task CopyIdAsync()
     {
         var clipboard = LifetimeService.Current.GetClipboard();
@@ -125,15 +112,15 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             return;
         }
 
-        await clipboard.SetTextAsync(SelectedSymbolSet!.Id.ToString());
+        await clipboard.SetTextAsync(SelectedSymbolSet.Id.ToString());
 
         // TODO: notification
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private async Task DuplicateSymbolSetAsync()
     {
-        var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet!.Id);
+        var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet.Id);
         var model = new SymbolSetViewModel(id);
         model.HasUnsavedChanges = true;
 
@@ -141,7 +128,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         SelectedSymbolSet = model;
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private void EditSymbol(SymbolViewModel symbol)
     {
         LifetimeService.Current.OpenSubWindow(
@@ -150,12 +137,12 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         );
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private void NewSymbolBlock()
     {
         _syncUI = false;
 
-        var id = SelectedSymbolSet!.Data.TryNewBlock();
+        var id = SelectedSymbolSet.Data.TryNewBlock();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Block {id}");
         AddSymbolViewModel(symbol);
@@ -163,12 +150,12 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         _syncUI = true;
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private void NewSymbolLine()
     {
         _syncUI = false;
 
-        var id = SelectedSymbolSet!.Data.TryNewLine();
+        var id = SelectedSymbolSet.Data.TryNewLine();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Line {id}");
         AddSymbolViewModel(symbol);
@@ -176,12 +163,12 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         _syncUI = true;
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private void NewSymbolPoint()
     {
         _syncUI = false;
 
-        var id = SelectedSymbolSet!.Data.TryNewPoint();
+        var id = SelectedSymbolSet.Data.TryNewPoint();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Point {id}");
         AddSymbolViewModel(symbol);
@@ -193,14 +180,16 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private async Task NewSymbolSetAsync()
     {
         var id = SymbolSetService.Current.New();
-        var model = new SymbolSetViewModel(id);
-        model.HasUnsavedChanges = true;
+        var model = new SymbolSetViewModel(id)
+        {
+            HasUnsavedChanges = true
+        };
 
         _symbolSets.Add(model);
         SelectedSymbolSet = model;
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private async Task RemoveSymbolAsync(SymbolViewModel symbol)
     {
         var window = LifetimeService.Current.MainWindow!;
@@ -211,28 +200,28 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         {
             _syncUI = false;
 
-            SelectedSymbolSet!.Data.TryRemoveSymbol(symbol.SymbolId);
+            SelectedSymbolSet.Data.TryRemoveSymbol(symbol.SymbolId);
             _symbols.Remove(symbol);
 
             _syncUI = true;
         }
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private void ReloadSymbolSet()
     {
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private async Task RemoveSymbolSetAsync()
     {
         var window = LifetimeService.Current.MainWindow!;
-        var dialog = new ConfirmDialog($"Are you sure you want to delete this symbol set from disk: {SelectedSymbolSet!.Name}?");
+        var dialog = new ConfirmDialog($"Are you sure you want to delete this symbol set from disk: {SelectedSymbolSet.Name}?");
 
         var result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            if (SelectedSymbolSet!.Data.FileUri is Uri uri)
+            if (SelectedSymbolSet.Data.FileUri is Uri uri)
             {
                 try
                 {
@@ -243,10 +232,12 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                 }
             }
 
-            SymbolSetService.Current.Remove(SelectedSymbolSet!.Id);
-            _symbolSets.Remove(SelectedSymbolSet);
+            var removedSymbolSet = SelectedSymbolSet;
+            SymbolSetService.Current.Remove(removedSymbolSet.Id);
 
             SelectedSymbolSet = SymbolSets.First();
+            _symbolSets.Remove(removedSymbolSet);
+
         }
     }
 
@@ -254,7 +245,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private async Task SaveAsSymbolSetAsync()
     {
         IsSaving = true;
-        await SaveSymbolSetImpl(SelectedSymbolSet!, true);
+        await SaveSymbolSetImpl(SelectedSymbolSet, true);
         IsSaving = false;
     }
 
@@ -262,7 +253,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private async Task SaveSymbolSetAsync()
     {
         IsSaving = true;
-        await SaveSymbolSetImpl(SelectedSymbolSet!, false);
+        await SaveSymbolSetImpl(SelectedSymbolSet, false);
         IsSaving = false;
     }
 
