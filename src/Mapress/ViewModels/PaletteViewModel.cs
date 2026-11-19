@@ -71,12 +71,20 @@ public sealed partial class PaletteBandViewModel : PaletteItemViewModel
 
 public sealed partial class PaletteIsoLineViewModel : PaletteItemViewModel
 {
+    [Reactive] private bool _strokeEnabled;
+
     [Reactive] private double _value;
     [Reactive] private Avalonia.Media.Color _stroke;
 
     public PaletteIsoLineViewModel(IsoLine data)
     {
         Value = data.Value;
+
+        if (data.Stroke is Backend.Color color)
+        {
+            Stroke = Utils.ToColor(color);
+            StrokeEnabled = true;
+        }
     }
 
     public bool IsEqual(IsoLine other)
@@ -105,6 +113,7 @@ public partial class PaletteViewModel : ViewModelBase
     private readonly ObservableCollection<PaletteItemViewModel> _items;
     public ReadOnlyObservableCollection<PaletteItemViewModel> Items { get; }
 
+    [Reactive] private bool _hasUnsavedChanges = false;
     [Reactive] private string _name = string.Empty;
 
     public PaletteViewModel(Guid id)
@@ -142,14 +151,21 @@ public partial class PaletteViewModel : ViewModelBase
         var namePipeline = Data
             .WhenAnyValue(x => x.Name)
             .Skip(1)
-            .Subscribe(value => Name = value);
+            .Subscribe(value =>
+            {
+                Name = value;
+                HasUnsavedChanges = true;
+            });
+        var updatePipeline = Data
+            .WhenAnyValue(x => x.UpdatedFlag)
+            .Skip(1)
+            .Subscribe(_ => HasUnsavedChanges = true);
 
         Disposables.Add(namePipeline);
+        Disposables.Add(updatePipeline);
     }
 
-    /// <exception cref="ApplicationException"></exception>
-    /// <exception cref="Backend.Exception"></exception>
-    public void TryApplyChanges()
+    public void ApplyChanges()
     {
         if (HasChanged())
         {
@@ -177,6 +193,11 @@ public partial class PaletteViewModel : ViewModelBase
                 }
             }
         }
+    }
+
+    public void MarkChangesSaved()
+    {
+        HasUnsavedChanges = false;
     }
 
     private bool HasChanged()

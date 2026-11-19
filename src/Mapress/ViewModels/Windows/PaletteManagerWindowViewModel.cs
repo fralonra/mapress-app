@@ -7,7 +7,6 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
-using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
@@ -17,7 +16,6 @@ namespace Mapress.ViewModels;
 public partial class PaletteManagerWindowViewModel : ViewModelBase
 {
     private readonly IObservable<bool> _canSave;
-    private readonly IObservable<bool> _hasItemSelected;
 
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
 
@@ -44,10 +42,8 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         Items = new(_items);
 
         _canSave = this.WhenAnyValue(
-            x => x.SelectedPalette,
             x => x.IsSaving,
-            (palette, isSaving) => palette is not null && !isSaving);
-        _hasItemSelected = this.WhenAnyValue(x => x.SelectedPalette, (PaletteViewModel? value) => value is not null);
+            isSaving => !isSaving);
 
         this.WhenAnyValue(x => x.SelectedPalette)
             .Subscribe(value =>
@@ -60,10 +56,15 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
             });
     }
 
+    public bool HasUnsavedChanges()
+    {
+        return Palettes.Any(x => x.HasUnsavedChanges);
+    }
+
     [ReactiveCommand]
     private async Task CloseAsync() => await CloseInteraction.Handle(Unit.Default);
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private async Task CopyIdAsync()
     {
         var clipboard = LifetimeService.Current.GetClipboard();
@@ -77,11 +78,15 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         // TODO: notification
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private async Task DuplicatePaletteAsync()
     {
         var id = PaletteService.Current.Duplicate(SelectedPalette.Id);
-        var model = new PaletteViewModel(id);
+        var model = new PaletteViewModel(id)
+        {
+            HasUnsavedChanges = true
+        };
+
         _palettes.Add(model);
         SelectedPalette = model;
     }
@@ -90,38 +95,43 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     private async Task NewPaletteAsync()
     {
         var id = PaletteService.Current.New();
-        var model = new PaletteViewModel(id);
+        var model = new PaletteViewModel(id)
+        {
+            HasUnsavedChanges = true
+        };
+
         _palettes.Add(model);
         SelectedPalette = model;
     }
 
-    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    [ReactiveCommand]
     private void ReloadPalette()
     {
     }
 
     [ReactiveCommand(CanExecute = nameof(_canSave))]
-    private void SaveAsPalette()
+    private async Task SaveAsPaletteAsync()
     {
-        SelectedPalette!.TryApplyChanges();
+        SelectedPalette.ApplyChanges();
 
         IsSaving = true;
-        SavePaletteImpl(SelectedPalette!.Data, true);
+        await SavePaletteImpl(SelectedPalette, true);
         IsSaving = false;
     }
 
     [ReactiveCommand(CanExecute = nameof(_canSave))]
-    private void SavePalette()
+    private async Task SavePaletteAsync()
     {
-        SelectedPalette!.TryApplyChanges();
+        SelectedPalette.ApplyChanges();
 
         IsSaving = true;
-        SavePaletteImpl(SelectedPalette!.Data, false);
+        await SavePaletteImpl(SelectedPalette, false);
         IsSaving = false;
     }
 
-    private static async Task SavePaletteImpl(PaletteModel palette, bool save_as)
+    private static async Task SavePaletteImpl(PaletteViewModel viewModel, bool save_as)
     {
+        var palette = viewModel.Data;
         if (save_as || palette.FileUri is null)
         {
             var storage = LifetimeService.Current.GetStorageProvider();
@@ -154,11 +164,13 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         try
         {
             palette.TrySave();
-            NotificationService.Info($"Saved symbol set to {palette.FileUri!.LocalPath}");
+            NotificationService.Info($"Saved palette to {palette.FileUri.LocalPath}");
+
+            viewModel.MarkChangesSaved();
         }
         catch (Exception ex)
         {
-            NotificationService.Error($"Failed to save symbol set to {palette.FileUri!.LocalPath}: {ex}");
+            NotificationService.Error($"Failed to save palette to {palette.FileUri.LocalPath}: {ex}");
         }
     }
 }

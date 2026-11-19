@@ -1,8 +1,6 @@
 using System.Reactive;
 using System.Reactive.Disposables.Fluent;
 using System.Threading.Tasks;
-using Avalonia.Controls;
-using Avalonia.Input;
 using Mapress.Common;
 using Mapress.ViewModels;
 using ReactiveUI;
@@ -14,8 +12,6 @@ public partial class SymbolSetManagerWindow : CloseRequestWindow<SymbolSetManage
     public SymbolSetManagerWindow()
     {
         InitializeComponent();
-
-        SymbolSetList.PointerPressed += OnSymbolSetListPointerPressed;
 
         ViewModel = new SymbolSetManagerWindowViewModel();
 
@@ -41,10 +37,5 @@ public partial class SymbolSetManagerWindow : CloseRequestWindow<SymbolSetManage
         }
 
         return true;
-    }
-
-    private void OnSymbolSetListPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        ((ListBox)sender!).SelectedItem = null;
     }
 }

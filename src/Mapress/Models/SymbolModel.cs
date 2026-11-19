@@ -397,7 +397,7 @@ public sealed class SymbolSetModel : NotifyPropChanged
             }
         }
     }
-    public bool SymbolsUpdatedFlag
+    public bool UpdatedFlag
     {
         get;
         private set
@@ -443,7 +443,7 @@ public sealed class SymbolSetModel : NotifyPropChanged
         }
 
         Data.SetSymbol(id, symbol);
-        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
+        UpdatedFlag = !UpdatedFlag;
     }
 
     public Symbol[] Symbols()
@@ -475,7 +475,7 @@ public sealed class SymbolSetModel : NotifyPropChanged
         }
 
         var id = Data.NewBlock();
-        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
+        UpdatedFlag = !UpdatedFlag;
         return id;
     }
 
@@ -488,7 +488,7 @@ public sealed class SymbolSetModel : NotifyPropChanged
         }
 
         var id = Data.NewLine();
-        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
+        UpdatedFlag = !UpdatedFlag;
         return id;
     }
 
@@ -501,7 +501,7 @@ public sealed class SymbolSetModel : NotifyPropChanged
         }
 
         var id = Data.NewPoint();
-        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
+        UpdatedFlag = !UpdatedFlag;
         return id;
     }
 
@@ -514,7 +514,7 @@ public sealed class SymbolSetModel : NotifyPropChanged
         }
 
         Data.RemoveSymbol(id);
-        SymbolsUpdatedFlag = !SymbolsUpdatedFlag;
+        UpdatedFlag = !UpdatedFlag;
     }
 
     /// <exception cref="ApplicationException"></exception>

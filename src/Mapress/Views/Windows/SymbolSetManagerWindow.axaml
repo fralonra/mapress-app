@@ -24,10 +24,7 @@
                     ColumnDefinitions="200,*"
                     ColumnSpacing="8">
                     <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto">
-                        <ListBox
-                            x:Name="SymbolSetList"
-                            ItemsSource="{Binding SymbolSets}"
-                            SelectedItem="{Binding SelectedSymbolSet}">
+                        <ListBox ItemsSource="{Binding SymbolSets}" SelectedItem="{Binding SelectedSymbolSet}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Spacing="4">

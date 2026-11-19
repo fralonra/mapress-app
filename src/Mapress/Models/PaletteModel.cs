@@ -29,6 +29,23 @@ public sealed class PaletteModel : NotifyPropChanged
             }
         }
     }
+    public bool UpdatedFlag
+    {
+        get;
+        private set
+        {
+            if (IsBuiltin)
+            {
+                throw new ApplicationException("Builtin palettes are read-only");
+            }
+
+            if (field != value)
+            {
+                field = value;
+                OnPropChanged();
+            }
+        }
+    }
 
     public PaletteModel(Palette data)
     {
@@ -52,6 +69,7 @@ public sealed class PaletteModel : NotifyPropChanged
             throw new ApplicationException("Builtin palettes are read-only");
         }
 
+        UpdatedFlag = !UpdatedFlag;
         return Data.AddIsoLine(value, stroke);
     }
 
@@ -68,6 +86,7 @@ public sealed class PaletteModel : NotifyPropChanged
         }
 
         Data.Clear();
+        UpdatedFlag = !UpdatedFlag;
     }
 
     public IsoLine[] IsoLines()
@@ -83,6 +102,7 @@ public sealed class PaletteModel : NotifyPropChanged
         }
 
         Data.RemoveIsoLine(value);
+        UpdatedFlag = !UpdatedFlag;
     }
 
     public void SetBandColor(ulong index, Color color)
@@ -93,6 +113,7 @@ public sealed class PaletteModel : NotifyPropChanged
         }
 
         Data.SetBandColor(index, color);
+        UpdatedFlag = !UpdatedFlag;
     }
 
     /// <exception cref="ApplicationException"></exception>

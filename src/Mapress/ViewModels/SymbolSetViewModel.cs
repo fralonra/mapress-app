@@ -42,13 +42,13 @@ public partial class SymbolSetViewModel : ViewModelBase
                 Name = value;
                 HasUnsavedChanges = true;
             });
-        var symbolSetPipeline = Data
-            .WhenAnyValue(x => x.SymbolsUpdatedFlag)
+        var updatePipeline = Data
+            .WhenAnyValue(x => x.UpdatedFlag)
             .Skip(1)
             .Subscribe(_ => HasUnsavedChanges = true);
 
         Disposables.Add(namePipeline);
-        Disposables.Add(symbolSetPipeline);
+        Disposables.Add(updatePipeline);
     }
 
     public void MarkChangesSaved()

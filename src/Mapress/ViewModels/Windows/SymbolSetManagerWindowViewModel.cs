@@ -66,7 +66,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                 }
 
                 _symbolSetPipeline = value
-                    .WhenAnyValue(x => x.Data.SymbolsUpdatedFlag)
+                    .WhenAnyValue(x => x.Data.UpdatedFlag)
                     .Subscribe(_ =>
                     {
                         if (!_syncUI)
@@ -121,8 +121,10 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private async Task DuplicateSymbolSetAsync()
     {
         var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet.Id);
-        var model = new SymbolSetViewModel(id);
-        model.HasUnsavedChanges = true;
+        var model = new SymbolSetViewModel(id)
+        {
+            HasUnsavedChanges = true
+        };
 
         _symbolSets.Add(model);
         SelectedSymbolSet = model;
