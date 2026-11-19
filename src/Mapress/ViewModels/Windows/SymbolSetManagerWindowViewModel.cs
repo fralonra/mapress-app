@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -222,6 +223,33 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     {
     }
 
+    [ReactiveCommand(CanExecute = nameof(_hasItemSelected))]
+    private async Task RemoveSymbolSetAsync()
+    {
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ConfirmDialog($"Are you sure you want to delete this symbol set from disk: {SelectedSymbolSet!.Name}?");
+
+        var result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            if (SelectedSymbolSet!.Data.FileUri is Uri uri)
+            {
+                try
+                {
+                    File.Delete(uri.LocalPath);
+                }
+                catch (System.Exception)
+                {
+                }
+            }
+
+            SymbolSetService.Current.Remove(SelectedSymbolSet!.Id);
+            _symbolSets.Remove(SelectedSymbolSet);
+
+            SelectedSymbolSet = SymbolSets.First();
+        }
+    }
+
     [ReactiveCommand(CanExecute = nameof(_canSave))]
     private async Task SaveAsSymbolSetAsync()
     {
@@ -290,13 +318,13 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         try
         {
             symbolSet.TrySave();
-            NotificationService.Info($"Saved symbol set to {symbolSet.FileUri!.LocalPath}");
+            NotificationService.Info($"Saved symbol set to {symbolSet.FileUri.LocalPath}");
 
             viewModel.MarkChangesSaved();
         }
         catch (System.Exception ex)
         {
-            NotificationService.Error($"Failed to save symbol set to {symbolSet.FileUri!.LocalPath}: {ex}");
+            NotificationService.Error($"Failed to save symbol set to {symbolSet.FileUri.LocalPath}: {ex}");
         }
     }
 }
