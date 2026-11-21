@@ -9,7 +9,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class PointConfigViewModel : SymbolConfigViewModelBase<PointTool>
+public partial class PointConfigViewModel : SymbolConfigViewModelBase<PointTool>, ISymbolSetChangedNotify
 {
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
@@ -20,6 +20,40 @@ public partial class PointConfigViewModel : SymbolConfigViewModelBase<PointTool>
             return;
         }
 
+        SymbolSetService.Current.RegisterWatcher(this);
+
+        ResetSymbols();
+
+        var service = SymbolSetService.Current;
+        this.WhenAnyValue(x => x.SelectedSymbol)
+            .Subscribe(value =>
+            {
+                _tool.SymbolSetId = value?.SymbolSetId;
+                _tool.SymbolId = value?.SymbolId;
+                service.LastPointSymbol = _selectedSymbol?.SymbolId;
+                service.LastPointSymbolSet = _selectedSymbol?.SymbolSetId;
+            });
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        SymbolSetService.Current.UnRegisterWatcher(this);
+    }
+
+    public void OnSymbolSetRegistered(Guid id)
+    {
+        ResetSymbols();
+    }
+
+    public void OnSymbolSetRemoved(Guid id)
+    {
+        ResetSymbols();
+    }
+
+    private void ResetSymbols()
+    {
         var service = SymbolSetService.Current;
         var symbols = PointSymbolSelect.Symbols;
 
@@ -33,14 +67,5 @@ public partial class PointConfigViewModel : SymbolConfigViewModelBase<PointTool>
         {
             _selectedSymbol = symbols.FirstOrDefault();
         }
-
-        this.WhenAnyValue(x => x.SelectedSymbol)
-            .Subscribe(value =>
-            {
-                _tool.SymbolSetId = value?.SymbolSetId;
-                _tool.SymbolId = value?.SymbolId;
-                service.LastPointSymbol = _selectedSymbol?.SymbolId;
-                service.LastPointSymbolSet = _selectedSymbol?.SymbolSetId;
-            });
     }
 }

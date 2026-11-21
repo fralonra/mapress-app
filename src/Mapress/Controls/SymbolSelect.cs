@@ -3,15 +3,31 @@ using System.Collections;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
+using Avalonia.Media;
 using Mapress.Services;
 using Mapress.ViewModels;
+using Material.Icons.Avalonia;
 
 namespace Mapress.Controls;
 
-public abstract class SymbolSelectBase<T> : ComboBox
+public abstract class SymbolSelectBase<T> : ComboBox, ISymbolSetChangedNotify
     where T : SymbolViewModel
 {
+    private readonly IDataTemplate? _invalidSelectionBoxItemTemplate;
+
+    static SymbolSelectBase()
+    {
+        PlaceholderTextProperty.OverrideMetadata<SymbolSelectBase<T>>(
+            new StyledPropertyMetadata<string?>(
+                defaultValue: string.Empty,
+                coerce: (sender, value) => string.Empty
+            )
+        );
+    }
+
     protected override Type StyleKeyOverride => typeof(ComboBox);
 
     public new IEnumerable? ItemsSource
@@ -22,21 +38,95 @@ public abstract class SymbolSelectBase<T> : ComboBox
 
     public SymbolSelectBase()
     {
+        _invalidSelectionBoxItemTemplate = new FuncDataTemplate<T?>((data, namescope) =>
+        {
+            var container = new Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto")
+            };
+
+            var fontLabel = new TextBlock
+            {
+                Text = "[Missing Symbol]",
+                FontStyle = FontStyle.Italic,
+                TextDecorations = TextDecorations.Strikethrough
+            };
+            container.Children.Add(fontLabel);
+            Grid.SetColumn(fontLabel, 0);
+
+            var spacing = new Panel();
+            container.Children.Add(spacing);
+            Grid.SetColumn(spacing, 1);
+
+            var icon = new MaterialIcon()
+            {
+                Kind = Material.Icons.MaterialIconKind.Alert,
+            };
+            ToolTip.SetTip(icon, "Symbol not found. Have you loaded the correct symbol set yet?");
+            container.Children.Add(icon);
+            Grid.SetColumn(icon, 2);
+
+            return container;
+        });
+
+        SymbolSetService.Current.RegisterWatcher(this);
+
+        ResetSymbols();
+    }
+
+    public abstract ObservableCollection<T> GetSymbols();
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+
+        SymbolSetService.Current.UnRegisterWatcher(this);
+    }
+
+    protected override void OnPropertyChanged(
+    AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == SelectedItemProperty ||
+            change.Property == ItemsSourceProperty)
+        {
+            UpdateSelectionTemplate();
+        }
+    }
+
+    public void OnSymbolSetRegistered(Guid id)
+    {
+        ResetSymbols();
+    }
+
+    public void OnSymbolSetRemoved(Guid id)
+    {
+        ResetSymbols();
+    }
+
+    private void ResetSymbols()
+    {
         var symbols = GetSymbols();
         ItemsSource = new ReadOnlyObservableCollection<T>(symbols);
 
         Trace.Assert(symbols.Count > 0, "No usable symbols found");
     }
 
-    public abstract ObservableCollection<T> GetSymbols();
+    private void UpdateSelectionTemplate()
+    {
+        var isValidSymbol = GetSymbols().Contains(SelectedItem);
+
+        SetCurrentValue(
+            SelectionBoxItemTemplateProperty,
+            isValidSymbol ? null : _invalidSelectionBoxItemTemplate
+        );
+    }
 }
 
 public sealed class BlockSymbolSelect : SymbolSelectBase<BlockSymbolViewModel>
 {
-    public static readonly ObservableCollection<BlockSymbolViewModel> Symbols = new(
-        SymbolSetService.Current.SymbolBlocks()
-            .Select(x => new BlockSymbolViewModel(x))
-    );
+    public static ObservableCollection<BlockSymbolViewModel> Symbols => SymbolSetService.Blocks;
 
     public override ObservableCollection<BlockSymbolViewModel> GetSymbols()
     {
@@ -46,10 +136,7 @@ public sealed class BlockSymbolSelect : SymbolSelectBase<BlockSymbolViewModel>
 
 public sealed class LineSymbolSelect : SymbolSelectBase<LineSymbolViewModel>
 {
-    public static readonly ObservableCollection<LineSymbolViewModel> Symbols = new(
-        SymbolSetService.Current.SymbolLines()
-            .Select(x => new LineSymbolViewModel(x))
-    );
+    public static ObservableCollection<LineSymbolViewModel> Symbols => SymbolSetService.Lines;
 
     public override ObservableCollection<LineSymbolViewModel> GetSymbols()
     {
@@ -59,10 +146,7 @@ public sealed class LineSymbolSelect : SymbolSelectBase<LineSymbolViewModel>
 
 public sealed class PointSymbolSelect : SymbolSelectBase<PointSymbolViewModel>
 {
-    public static readonly ObservableCollection<PointSymbolViewModel> Symbols = new(
-        SymbolSetService.Current.SymbolPoints()
-            .Select(x => new PointSymbolViewModel(x))
-    );
+    public static ObservableCollection<PointSymbolViewModel> Symbols => SymbolSetService.Points;
 
     public override ObservableCollection<PointSymbolViewModel> GetSymbols()
     {

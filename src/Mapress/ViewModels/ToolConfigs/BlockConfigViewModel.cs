@@ -9,7 +9,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
+public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>, ISymbolSetChangedNotify
 {
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
@@ -23,20 +23,11 @@ public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
             return;
         }
 
+        SymbolSetService.Current.RegisterWatcher(this);
+
+        ResetSymbols();
+
         var service = SymbolSetService.Current;
-        var symbols = BlockSymbolSelect.Symbols;
-
-        if (service.LastBlockSymbol is ulong symbolId &&
-            service.LastBlockSymbolSet is Guid symbolSetId)
-        {
-            _selectedSymbol = symbols
-                .FirstOrDefault(x => x.SymbolSetId == symbolSetId && x.SymbolId == symbolId);
-        }
-        else
-        {
-            _selectedSymbol = symbols.FirstOrDefault();
-        }
-
         this.WhenAnyValue(x => x.IsInteriorMode)
             .Subscribe(value => _tool.IsInteriorMode = value);
         this.WhenAnyValue(x => x.SelectedSymbol)
@@ -55,5 +46,39 @@ public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
 
         Disposables.Add(markPipeline);
         Disposables.Add(modePipeline);
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        SymbolSetService.Current.UnRegisterWatcher(this);
+    }
+
+    public void OnSymbolSetRegistered(Guid id)
+    {
+        ResetSymbols();
+    }
+
+    public void OnSymbolSetRemoved(Guid id)
+    {
+        ResetSymbols();
+    }
+
+    private void ResetSymbols()
+    {
+        var service = SymbolSetService.Current;
+        var symbols = BlockSymbolSelect.Symbols;
+
+        if (service.LastBlockSymbol is ulong symbolId &&
+            service.LastBlockSymbolSet is Guid symbolSetId)
+        {
+            _selectedSymbol = symbols
+                .FirstOrDefault(x => x.SymbolSetId == symbolSetId && x.SymbolId == symbolId);
+        }
+        else
+        {
+            _selectedSymbol = symbols.FirstOrDefault();
+        }
     }
 }

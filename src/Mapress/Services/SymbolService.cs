@@ -1,14 +1,29 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
+using Mapress.ViewModels;
 
 namespace Mapress.Services;
 
+public interface ISymbolSetChangedNotify
+{
+    void OnSymbolSetRegistered(Guid id);
+    void OnSymbolSetRemoved(Guid id);
+}
+
 public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
 {
+    private readonly List<ISymbolSetChangedNotify> _watchers = [];
+
+    public static ObservableCollection<BlockSymbolViewModel> Blocks { get; private set; } = [];
+    public static ObservableCollection<LineSymbolViewModel> Lines { get; private set; } = [];
+    public static ObservableCollection<PointSymbolViewModel> Points { get; private set; } = [];
+
     public static SymbolSetService Current { get; } = new();
 
     public ulong? LastBlockSymbol;
@@ -35,7 +50,30 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         _store.Add(data.Id, data);
         Serilog.Log.Information($"Register: {typeof(SymbolSetModel)} {data.Id}");
 
+        Blocks = new ObservableCollection<BlockSymbolViewModel>(SymbolBlocks());
+        Lines = new ObservableCollection<LineSymbolViewModel>(SymbolLines());
+        Points = new ObservableCollection<PointSymbolViewModel>(SymbolPoints());
+
+        foreach (var watcher in _watchers)
+        {
+            watcher.OnSymbolSetRegistered(data.Id);
+        }
+
         return data.Id;
+    }
+
+    public override void Remove(Guid id)
+    {
+        base.Remove(id);
+
+        Blocks = new ObservableCollection<BlockSymbolViewModel>(SymbolBlocks());
+        Lines = new ObservableCollection<LineSymbolViewModel>(SymbolLines());
+        Points = new ObservableCollection<PointSymbolViewModel>(SymbolPoints());
+
+        foreach (var watcher in _watchers)
+        {
+            watcher.OnSymbolSetRemoved(id);
+        }
     }
 
     public Guid Duplicate(Guid originId)
@@ -63,6 +101,11 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         return id;
     }
 
+    public void RegisterWatcher(ISymbolSetChangedNotify watcher)
+    {
+        _watchers.Add(watcher);
+    }
+
     public SymbolModel[] Symbols()
     {
         return [.. List()
@@ -82,27 +125,38 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
             .SelectMany(symbols => symbols)];
     }
 
-    public BlockSymbolModel[] SymbolBlocks()
+    public void UnRegisterWatcher(ISymbolSetChangedNotify watcher)
+    {
+        _watchers.Remove(watcher);
+    }
+
+    private BlockSymbolViewModel[] SymbolBlocks()
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.SymbolBlocks().Select(symbol => new BlockSymbolModel(symbol)))
+            .Select(symbolSet => symbolSet.SymbolBlocks()
+                .Select(symbol => new BlockSymbolViewModel(new BlockSymbolModel(symbol)))
+            )
             .SelectMany(symbols => symbols)];
     }
 
-    public LineSymbolModel[] SymbolLines()
+    private LineSymbolViewModel[] SymbolLines()
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.SymbolLines().Select(symbol => new LineSymbolModel(symbol)))
+            .Select(symbolSet => symbolSet.SymbolLines().Select(
+                symbol => new LineSymbolViewModel(new LineSymbolModel(symbol)))
+            )
             .SelectMany(symbols => symbols)];
     }
 
-    public PointSymbolModel[] SymbolPoints()
+    private PointSymbolViewModel[] SymbolPoints()
     {
         return [.. List()
             .Select(pair => pair.Value)
-            .Select(symbolSet => symbolSet.SymbolPoints().Select(symbol => new PointSymbolModel(symbol)))
+            .Select(symbolSet => symbolSet.SymbolPoints().Select(
+                symbol => new PointSymbolViewModel(new PointSymbolModel(symbol)))
+            )
             .SelectMany(symbols => symbols)];
     }
 

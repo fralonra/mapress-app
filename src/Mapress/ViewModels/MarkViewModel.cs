@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
+using Avalonia.Threading;
 using Mapress.Actions;
 using Mapress.Algorithm;
 using Mapress.Backend;
@@ -125,7 +126,7 @@ public abstract partial class MarkViewModel : ViewModelBase
     }
 }
 
-public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel
+public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolSetChangedNotify
     where T : SymbolViewModel
 {
     private bool _syncSymbol = true;
@@ -139,6 +140,8 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel
 
     public SymbolicMarkViewModel(SymbolicMarkModel data) : base(data)
     {
+        SymbolSetService.Current.RegisterWatcher(this);
+
         if (Guid.TryParse(data.SymbolSetId, out Guid symbolSetId))
         {
             _symbolId = data.SymbolId;
@@ -171,6 +174,13 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel
             });
     }
 
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        SymbolSetService.Current.UnRegisterWatcher(this);
+    }
+
     public override void Resume()
     {
         base.Resume();
@@ -197,6 +207,26 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel
             });
 
         Disposables.Add(symbolRefPipeline);
+    }
+
+    public void OnSymbolSetRegistered(Guid id)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            _syncSymbol = false;
+            PairSymbol();
+            _syncSymbol = true;
+        }, DispatcherPriority.Normal);
+    }
+
+    public void OnSymbolSetRemoved(Guid id)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            _syncSymbol = false;
+            PairSymbol();
+            _syncSymbol = true;
+        }, DispatcherPriority.Normal);
     }
 
     private void PairSymbol()

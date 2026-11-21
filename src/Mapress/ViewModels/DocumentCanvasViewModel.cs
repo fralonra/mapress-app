@@ -14,7 +14,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class DocumentCanvasViewModel : ViewModelBase
+public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedNotify
 {
     private readonly BackendService _backend;
     private readonly CanvasModel _canvas = new();
@@ -64,6 +64,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
 
     public DocumentCanvasViewModel(Guid id)
     {
+        SymbolSetService.Current.RegisterWatcher(this);
+
         Id = id;
 
         _data = DocumentService.Current.Get(id)!;
@@ -76,7 +78,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         {
             _backend.AddPalette(palette);
         }
-        // TODO: dynamically add/remove symbol set
         foreach (var (_, symbolSet) in SymbolSetService.Current.List())
         {
             _backend.AddSymbolSet(symbolSet);
@@ -211,6 +212,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase
         base.Dispose();
 
         _brushPipeline?.Dispose();
+
+        SymbolSetService.Current.UnRegisterWatcher(this);
     }
 
     public void ExportrDocument(string path)
@@ -455,6 +458,15 @@ public partial class DocumentCanvasViewModel : ViewModelBase
     public void MarkStaleLineSegments()
     {
         _needUpdateLineSegments = true;
+    }
+
+    public void OnSymbolSetRegistered(Guid id)
+    {
+        _backend.AddSymbolSet(SymbolSetService.Current.Get(id)!);
+    }
+
+    public void OnSymbolSetRemoved(Guid id)
+    {
     }
 
     public async Task<Backend.VecRaw?> RenderDocument()

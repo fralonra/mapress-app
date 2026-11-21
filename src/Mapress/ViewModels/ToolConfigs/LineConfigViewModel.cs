@@ -9,7 +9,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class LineConfigViewModel : SymbolConfigViewModelBase<LineTool>
+public partial class LineConfigViewModel : SymbolConfigViewModelBase<LineTool>, ISymbolSetChangedNotify
 {
     [Reactive] private SymbolViewModel? _selectedSymbol;
 
@@ -20,27 +20,52 @@ public partial class LineConfigViewModel : SymbolConfigViewModelBase<LineTool>
             return;
         }
 
+        SymbolSetService.Current.RegisterWatcher(this);
+
+        ResetSymbols();
+
+        var service = SymbolSetService.Current;
+        this.WhenAnyValue(x => x.SelectedSymbol)
+            .Subscribe(value =>
+            {
+                _tool.SymbolSetId = value?.SymbolSetId;
+                _tool.SymbolId = value?.SymbolId;
+                service.LastLineSymbol = SelectedSymbol?.SymbolId;
+                service.LastLineSymbolSet = SelectedSymbol?.SymbolSetId;
+            });
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+
+        SymbolSetService.Current.UnRegisterWatcher(this);
+    }
+
+    public void OnSymbolSetRegistered(Guid id)
+    {
+        ResetSymbols();
+    }
+
+    public void OnSymbolSetRemoved(Guid id)
+    {
+        ResetSymbols();
+    }
+
+    private void ResetSymbols()
+    {
         var service = SymbolSetService.Current;
         var symbols = LineSymbolSelect.Symbols;
 
         if (service.LastLineSymbol is ulong symbolId &&
             service.LastLineSymbolSet is Guid symbolSetId)
         {
-            _selectedSymbol = symbols
+            SelectedSymbol = symbols
                 .FirstOrDefault(x => x.SymbolSetId == symbolSetId && x.SymbolId == symbolId);
         }
         else
         {
-            _selectedSymbol = symbols.FirstOrDefault();
+            SelectedSymbol = symbols.FirstOrDefault();
         }
-
-        this.WhenAnyValue(x => x.SelectedSymbol)
-            .Subscribe(value =>
-            {
-                _tool.SymbolSetId = value?.SymbolSetId;
-                _tool.SymbolId = value?.SymbolId;
-                service.LastLineSymbol = _selectedSymbol?.SymbolId;
-                service.LastLineSymbolSet = _selectedSymbol?.SymbolSetId;
-            });
     }
 }
