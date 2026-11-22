@@ -51,7 +51,13 @@
                                 <ContentControl.DataTemplates>
                                     <DataTemplate DataType="vm:SymbolSetViewModel">
                                         <StackPanel Spacing="4">
-                                            <TextBlock IsVisible="{Binding IsBuiltin}" Text="{Binding Name}" />
+                                            <StackPanel
+                                                IsVisible="{Binding IsBuiltin}"
+                                                Orientation="Horizontal"
+                                                Spacing="4">
+                                                <TextBlock FontWeight="Bold" Text="{Binding Name}" />
+                                                <TextBlock FontWeight="Bold" Text="[Readonly]" />
+                                            </StackPanel>
                                             <TextBox IsVisible="{Binding !IsBuiltin}" Text="{Binding Name}" />
                                             <StackPanel
                                                 HorizontalAlignment="Right"
