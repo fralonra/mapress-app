@@ -64,7 +64,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
 
     public DocumentCanvasViewModel(Guid id)
     {
-        SymbolSetService.Current.RegisterWatcher(this);
+        SymbolSetService.Current.RegisterSymbolSetWatcher(this);
 
         Id = id;
 
@@ -213,7 +213,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
 
         _brushPipeline?.Dispose();
 
-        SymbolSetService.Current.UnRegisterWatcher(this);
+        SymbolSetService.Current.UnRegisterSymbolSetWatcher(this);
     }
 
     public void ExportrDocument(string path)

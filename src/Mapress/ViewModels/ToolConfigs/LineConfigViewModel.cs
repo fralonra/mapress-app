@@ -20,7 +20,7 @@ public partial class LineConfigViewModel : SymbolConfigViewModelBase<LineTool>, 
             return;
         }
 
-        SymbolSetService.Current.RegisterWatcher(this);
+        SymbolSetService.Current.RegisterSymbolSetWatcher(this);
 
         ResetSymbols();
 
@@ -39,7 +39,7 @@ public partial class LineConfigViewModel : SymbolConfigViewModelBase<LineTool>, 
     {
         base.Dispose();
 
-        SymbolSetService.Current.UnRegisterWatcher(this);
+        SymbolSetService.Current.UnRegisterSymbolSetWatcher(this);
     }
 
     public void OnSymbolSetRegistered(Guid id)

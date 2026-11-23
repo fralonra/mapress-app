@@ -69,7 +69,7 @@ public abstract class SymbolSelectBase<T> : ComboBox, ISymbolSetChangedNotify
             return container;
         });
 
-        SymbolSetService.Current.RegisterWatcher(this);
+        SymbolSetService.Current.RegisterSymbolSetWatcher(this);
 
         ResetSymbols();
     }
@@ -80,7 +80,7 @@ public abstract class SymbolSelectBase<T> : ComboBox, ISymbolSetChangedNotify
     {
         base.OnDetachedFromVisualTree(e);
 
-        SymbolSetService.Current.UnRegisterWatcher(this);
+        SymbolSetService.Current.UnRegisterSymbolSetWatcher(this);
     }
 
     protected override void OnPropertyChanged(

@@ -10,6 +10,11 @@ using Mapress.ViewModels;
 
 namespace Mapress.Services;
 
+public interface ISymbolChangedNotify
+{
+    void OnSymbolChanged(Guid symbolSetId, ulong symbolId);
+}
+
 public interface ISymbolSetChangedNotify
 {
     void OnSymbolSetRegistered(Guid id);
@@ -18,7 +23,8 @@ public interface ISymbolSetChangedNotify
 
 public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
 {
-    private readonly List<ISymbolSetChangedNotify> _watchers = [];
+    private readonly List<ISymbolChangedNotify> _symbolWatchers = [];
+    private readonly List<ISymbolSetChangedNotify> _symbolSetWatchers = [];
 
     public static ObservableCollection<BlockSymbolViewModel> Blocks { get; private set; } = [];
     public static ObservableCollection<LineSymbolViewModel> Lines { get; private set; } = [];
@@ -54,7 +60,7 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         Lines = new ObservableCollection<LineSymbolViewModel>(SymbolLines());
         Points = new ObservableCollection<PointSymbolViewModel>(SymbolPoints());
 
-        foreach (var watcher in _watchers)
+        foreach (var watcher in _symbolSetWatchers)
         {
             watcher.OnSymbolSetRegistered(data.Id);
         }
@@ -70,7 +76,7 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         Lines = new ObservableCollection<LineSymbolViewModel>(SymbolLines());
         Points = new ObservableCollection<PointSymbolViewModel>(SymbolPoints());
 
-        foreach (var watcher in _watchers)
+        foreach (var watcher in _symbolSetWatchers)
         {
             watcher.OnSymbolSetRemoved(id);
         }
@@ -89,6 +95,14 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         return id;
     }
 
+    public void MarkSymbolChanged(Guid symbolSetId, ulong symbolId)
+    {
+        foreach (var watcher in _symbolWatchers)
+        {
+            watcher.OnSymbolChanged(symbolSetId, symbolId);
+        }
+    }
+
     public Guid New()
     {
         var symbolSet = new SymbolSet();
@@ -101,9 +115,14 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
         return id;
     }
 
-    public void RegisterWatcher(ISymbolSetChangedNotify watcher)
+    public void RegisterSymbolWatcher(ISymbolChangedNotify watcher)
     {
-        _watchers.Add(watcher);
+        _symbolWatchers.Add(watcher);
+    }
+
+    public void RegisterSymbolSetWatcher(ISymbolSetChangedNotify watcher)
+    {
+        _symbolSetWatchers.Add(watcher);
     }
 
     public SymbolModel[] Symbols()
@@ -125,9 +144,14 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
             .SelectMany(symbols => symbols)];
     }
 
-    public void UnRegisterWatcher(ISymbolSetChangedNotify watcher)
+    public void UnRegisterSymbolWatcher(ISymbolChangedNotify watcher)
     {
-        _watchers.Remove(watcher);
+        _symbolWatchers.Remove(watcher);
+    }
+
+    public void UnRegisterSymbolSetWatcher(ISymbolSetChangedNotify watcher)
+    {
+        _symbolSetWatchers.Remove(watcher);
     }
 
     private BlockSymbolViewModel[] SymbolBlocks()

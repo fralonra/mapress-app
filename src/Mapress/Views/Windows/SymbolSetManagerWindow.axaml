@@ -56,7 +56,7 @@
                                                 Orientation="Horizontal"
                                                 Spacing="4">
                                                 <TextBlock FontWeight="Bold" Text="{Binding Name}" />
-                                                <TextBlock FontWeight="Bold" Text="[Readonly]" />
+                                                <TextBlock Text="[Readonly]" />
                                             </StackPanel>
                                             <TextBox IsVisible="{Binding !IsBuiltin}" Text="{Binding Name}" />
                                             <StackPanel

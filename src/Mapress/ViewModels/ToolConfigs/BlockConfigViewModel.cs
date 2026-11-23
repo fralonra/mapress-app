@@ -23,7 +23,7 @@ public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
             return;
         }
 
-        SymbolSetService.Current.RegisterWatcher(this);
+        SymbolSetService.Current.RegisterSymbolSetWatcher(this);
 
         ResetSymbols();
 
@@ -52,7 +52,7 @@ public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
     {
         base.Dispose();
 
-        SymbolSetService.Current.UnRegisterWatcher(this);
+        SymbolSetService.Current.UnRegisterSymbolSetWatcher(this);
     }
 
     public void OnSymbolSetRegistered(Guid id)

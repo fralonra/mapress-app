@@ -87,6 +87,8 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
         {
             var symbolSet = SymbolSetService.Current.Get(Data.SymbolSetId)!;
             symbolSet.SetSymbol(Data.SymbolId, symbol.Data);
+
+            SymbolSetService.Current.MarkSymbolChanged(Data.SymbolSetId, Data.SymbolId);
         }
 
         await CloseInteraction.Handle(Unit.Default);

@@ -140,7 +140,7 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
 
     public SymbolicMarkViewModel(SymbolicMarkModel data) : base(data)
     {
-        SymbolSetService.Current.RegisterWatcher(this);
+        SymbolSetService.Current.RegisterSymbolSetWatcher(this);
 
         if (Guid.TryParse(data.SymbolSetId, out Guid symbolSetId))
         {
@@ -158,7 +158,12 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
             .Skip(1)
             .Subscribe(value =>
             {
-                if (!_syncSymbol)
+                // value may be set to null due to internal logic of
+                // ComboBox, when SelectedItem is not inside ItemsSource,
+                // thus would make the whole pipeline broken. So we skip
+                // the subscribtion when value is null intentionally,
+                // even if it's typed as non-nullable.
+                if (!_syncSymbol || value is null)
                 {
                     return;
                 }
@@ -178,7 +183,7 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
     {
         base.Dispose();
 
-        SymbolSetService.Current.UnRegisterWatcher(this);
+        SymbolSetService.Current.UnRegisterSymbolSetWatcher(this);
     }
 
     public override void Resume()
@@ -196,9 +201,7 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
                     _symbolId = value.Item1;
                     _symbolSetId = symbolSetId;
 
-                    _syncSymbol = false;
                     PairSymbol();
-                    _syncSymbol = true;
                 }
                 else
                 {
@@ -211,26 +214,26 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
 
     public void OnSymbolSetRegistered(Guid id)
     {
+        // Wait for whole list updated
         Dispatcher.UIThread.Post(() =>
         {
-            _syncSymbol = false;
             PairSymbol();
-            _syncSymbol = true;
         }, DispatcherPriority.Normal);
     }
 
     public void OnSymbolSetRemoved(Guid id)
     {
+        // Wait for whole list updated
         Dispatcher.UIThread.Post(() =>
         {
-            _syncSymbol = false;
             PairSymbol();
-            _syncSymbol = true;
         }, DispatcherPriority.Normal);
     }
 
     private void PairSymbol()
     {
+        _syncSymbol = false;
+
         var symbols = ValidSymbols;
         for (var i = 0; i < symbols.Count; i++)
         {
@@ -241,6 +244,8 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
                 break;
             }
         }
+
+        _syncSymbol = true;
     }
 }
 
