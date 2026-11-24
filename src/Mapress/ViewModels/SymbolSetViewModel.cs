@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Reactive.Linq;
 using Mapress.Models;
 using Mapress.Services;
@@ -54,15 +53,5 @@ public partial class SymbolSetViewModel : ViewModelBase
     public void MarkChangesSaved()
     {
         HasUnsavedChanges = false;
-    }
-
-    private void PropChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        switch (e.PropertyName)
-        {
-            case nameof(SymbolSetModel.Name):
-                Name = Data.Name;
-                break;
-        }
     }
 }

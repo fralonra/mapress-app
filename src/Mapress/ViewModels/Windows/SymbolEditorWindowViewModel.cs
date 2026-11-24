@@ -85,10 +85,10 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
         var notEqual = !BackendMethods.IsSymbolsEqual(_originalData, Data.Data.Data);
         if (notEqual)
         {
-            var symbolSet = SymbolSetService.Current.Get(Data.SymbolSetId)!;
-            symbolSet.SetSymbol(Data.SymbolId, symbol.Data);
+            SymbolSetService.Current.UpdateSymbol(Data.SymbolSetId, Data.SymbolId, symbol.Data);
 
-            SymbolSetService.Current.MarkSymbolChanged(Data.SymbolSetId, Data.SymbolId);
+            // TODO: redraw only when needed
+            ChoreographyService.RequestRedrawCurrent();
         }
 
         await CloseInteraction.Handle(Unit.Default);

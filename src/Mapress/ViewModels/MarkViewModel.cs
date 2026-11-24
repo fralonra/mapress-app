@@ -4,7 +4,6 @@ using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
-using Avalonia.Threading;
 using Mapress.Actions;
 using Mapress.Algorithm;
 using Mapress.Backend;
@@ -126,7 +125,7 @@ public abstract partial class MarkViewModel : ViewModelBase
     }
 }
 
-public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolSetChangedNotify
+public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolChangedNotify, ISymbolSetChangedNotify
     where T : SymbolViewModel
 {
     private bool _syncSymbol = true;
@@ -140,6 +139,7 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
 
     public SymbolicMarkViewModel(SymbolicMarkModel data) : base(data)
     {
+        SymbolSetService.Current.RegisterSymbolWatcher(this);
         SymbolSetService.Current.RegisterSymbolSetWatcher(this);
 
         if (Guid.TryParse(data.SymbolSetId, out Guid symbolSetId))
@@ -183,6 +183,7 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
     {
         base.Dispose();
 
+        SymbolSetService.Current.UnRegisterSymbolWatcher(this);
         SymbolSetService.Current.UnRegisterSymbolSetWatcher(this);
     }
 
@@ -212,22 +213,28 @@ public abstract partial class SymbolicMarkViewModel<T> : MarkViewModel, ISymbolS
         Disposables.Add(symbolRefPipeline);
     }
 
+    public void OnSymbolChanged(SymbolViewModel symbol)
+    {
+        if (symbol.SymbolSetId != _symbolSetId ||
+            symbol.SymbolId != _symbolId ||
+            symbol is not T viewModel)
+        {
+            return;
+        }
+
+        _syncSymbol = false;
+        SelectedSymbol = viewModel;
+        _syncSymbol = true;
+    }
+
     public void OnSymbolSetRegistered(Guid id)
     {
-        // Wait for whole list updated
-        Dispatcher.UIThread.Post(() =>
-        {
-            PairSymbol();
-        }, DispatcherPriority.Normal);
+        PairSymbol();
     }
 
     public void OnSymbolSetRemoved(Guid id)
     {
-        // Wait for whole list updated
-        Dispatcher.UIThread.Post(() =>
-        {
-            PairSymbol();
-        }, DispatcherPriority.Normal);
+        PairSymbol();
     }
 
     private void PairSymbol()

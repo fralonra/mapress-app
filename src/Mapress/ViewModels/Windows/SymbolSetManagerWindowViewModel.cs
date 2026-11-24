@@ -8,7 +8,8 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
-using Mapress.Backend;
+using DynamicData;
+using DynamicData.Binding;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Views;
@@ -30,10 +31,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private readonly ObservableCollection<SymbolSetViewModel> _symbolSets;
     public ReadOnlyObservableCollection<SymbolSetViewModel> SymbolSets { get; }
 
-    private readonly ObservableCollection<SymbolViewModel> _symbols = [];
-    public ReadOnlyObservableCollection<SymbolViewModel> Symbols { get; }
-
     [Reactive] private SymbolSetViewModel _selectedSymbolSet;
+    [Reactive] private ReadOnlyObservableCollection<SymbolViewModel> _symbols;
 
     [Reactive] private bool _isSaving;
 
@@ -47,7 +46,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         Trace.Assert(SymbolSets.Count > 0, "No usable symbol sets found");
 
         SelectedSymbolSet = SymbolSets.First();
-        Symbols = new(_symbols);
 
         _canSave = this.WhenAnyValue(
             x => x.IsSaving,
@@ -59,27 +57,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                 _symbolSetPipeline?.Dispose();
                 _symbolSetPipeline = null;
 
-                _symbols.Clear();
-                foreach (var symbol in value.Data.Symbols())
-                {
-                    _symbols.Add(ConstructSymbolViewModel(symbol));
-                }
-
-                _symbolSetPipeline = value
-                    .WhenAnyValue(x => x.Data.UpdatedFlag)
-                    .Subscribe(_ =>
-                    {
-                        if (!_syncUI)
-                        {
-                            return;
-                        }
-
-                        _symbols.Clear();
-                        foreach (var symbol in SelectedSymbolSet.Data.Symbols())
-                        {
-                            _symbols.Add(ConstructSymbolViewModel(symbol));
-                        }
-                    });
+                var symbols = SymbolSetService.Current.GetSymbols(value.Id);
+                Symbols = new ReadOnlyObservableCollection<SymbolViewModel>(symbols);
             });
     }
 
@@ -93,11 +72,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     public bool HasUnsavedChanges()
     {
         return SymbolSets.Any(x => x.HasUnsavedChanges);
-    }
-
-    private void AddSymbolViewModel(Symbol symbol)
-    {
-        _symbols.Add(ConstructSymbolViewModel(symbol));
     }
 
     [ReactiveCommand]
@@ -147,7 +121,11 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var id = SelectedSymbolSet.Data.TryNewBlock();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Block {id}");
-        AddSymbolViewModel(symbol);
+
+        SymbolSetService.Current.AddViewModel(
+            SelectedSymbolSet.Id,
+            new BlockSymbolViewModel(new BlockSymbolModel(symbol))
+        );
 
         _syncUI = true;
     }
@@ -160,7 +138,11 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var id = SelectedSymbolSet.Data.TryNewLine();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Line {id}");
-        AddSymbolViewModel(symbol);
+
+        SymbolSetService.Current.AddViewModel(
+            SelectedSymbolSet.Id,
+            new LineSymbolViewModel(new LineSymbolModel(symbol))
+        );
 
         _syncUI = true;
     }
@@ -173,7 +155,11 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var id = SelectedSymbolSet.Data.TryNewPoint();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Point {id}");
-        AddSymbolViewModel(symbol);
+
+        SymbolSetService.Current.AddViewModel(
+            SelectedSymbolSet.Id,
+            new PointSymbolViewModel(new PointSymbolModel(symbol))
+        );
 
         _syncUI = true;
     }
@@ -203,7 +189,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             _syncUI = false;
 
             SelectedSymbolSet.Data.TryRemoveSymbol(symbol.SymbolId);
-            _symbols.Remove(symbol);
+
+            SymbolSetService.Current.RemoveViewModel(SelectedSymbolSet.Id, symbol);
 
             _syncUI = true;
         }
@@ -257,23 +244,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         IsSaving = true;
         await SaveSymbolSetImpl(SelectedSymbolSet, false);
         IsSaving = false;
-    }
-
-    private static SymbolViewModel ConstructSymbolViewModel(Symbol symbol)
-    {
-        if (symbol.IsBlock())
-        {
-            return new BlockSymbolViewModel(new BlockSymbolModel(symbol));
-        }
-        if (symbol.IsLine())
-        {
-            return new LineSymbolViewModel(new LineSymbolModel(symbol));
-        }
-        if (symbol.IsPoint())
-        {
-            return new PointSymbolViewModel(new PointSymbolModel(symbol));
-        }
-        throw new UnreachableException("THIS SHOULD NOT HAPPEN");
     }
 
     private static async Task SaveSymbolSetImpl(SymbolSetViewModel viewModel, bool save_as)

@@ -11,7 +11,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public abstract partial class SymbolViewModel : ViewModelBase, ISymbolChangedNotify
+public abstract partial class SymbolViewModel : ViewModelBase
 {
     public readonly SymbolModel Data;
 
@@ -25,8 +25,6 @@ public abstract partial class SymbolViewModel : ViewModelBase, ISymbolChangedNot
 
     public SymbolViewModel(SymbolModel data)
     {
-        SymbolSetService.Current.RegisterSymbolWatcher(this);
-
         Data = data;
 
         SymbolId = data.SymbolId;
@@ -39,13 +37,6 @@ public abstract partial class SymbolViewModel : ViewModelBase, ISymbolChangedNot
 
         this.WhenAnyValue(x => x.Desc)
             .Subscribe(value => Data.Desc = value);
-    }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-
-        SymbolSetService.Current.UnRegisterSymbolWatcher(this);
     }
 
     public abstract ulong AddElement();
@@ -65,16 +56,6 @@ public abstract partial class SymbolViewModel : ViewModelBase, ISymbolChangedNot
                 list.RemoveAt(index);
             }
         }
-    }
-
-    public void OnSymbolChanged(Guid symbolSetId, ulong symbolId)
-    {
-        if (symbolSetId != SymbolSetId || symbolId != SymbolId)
-        {
-            return;
-        }
-
-        UpdateThumbnail();
     }
 
     public void UpdateThumbnail()
