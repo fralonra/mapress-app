@@ -88,7 +88,7 @@ public partial class SymbolEditorWindowViewModel : ViewModelBase
             SymbolSetService.Current.UpdateSymbol(Data.SymbolSetId, Data.SymbolId, symbol.Data);
 
             // TODO: redraw only when needed
-            ChoreographyService.RequestRedrawCurrent();
+            ChoreographyService.MarkDirtyCurrent();
         }
 
         await CloseInteraction.Handle(Unit.Default);
