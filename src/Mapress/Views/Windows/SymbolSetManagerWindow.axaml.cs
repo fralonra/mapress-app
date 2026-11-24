@@ -32,8 +32,7 @@ public partial class SymbolSetManagerWindow : CloseRequestWindow<SymbolSetManage
     {
         if (ViewModel?.HasUnsavedChanges() ?? false)
         {
-            var dialog = new ConfirmDialog("There are some unsaved symbol sets.\nIf you quit the application without saving, these changes will be lost\n\nContinues anyway?");
-            return await dialog.ShowDialog<bool?>(this) ?? false;
+            ViewModel?.SaveSymbolSetsToResources();
         }
 
         return true;

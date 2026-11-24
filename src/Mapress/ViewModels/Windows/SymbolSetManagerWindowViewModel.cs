@@ -8,8 +8,6 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
-using DynamicData;
-using DynamicData.Binding;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Views;
@@ -21,9 +19,6 @@ namespace Mapress.ViewModels;
 public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 {
     private IDisposable? _symbolSetPipeline;
-
-    private bool _syncUI = true;
-
     private readonly IObservable<bool> _canSave;
 
     public Interaction<Unit, Unit> CloseInteraction { get; } = new();
@@ -74,6 +69,34 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         return SymbolSets.Any(x => x.HasUnsavedChanges);
     }
 
+    public void SaveSymbolSetsToResources()
+    {
+        foreach (var symbolSet in SymbolSets)
+        {
+            if (!symbolSet.HasUnsavedChanges)
+            {
+                continue;
+            }
+
+            if (symbolSet.Data.FileUri is null)
+            {
+                var path = Path.Join(SettingService.SymbolSetFolder, $"{symbolSet.Id}.yaml");
+                symbolSet.Data.FileUri = new Uri(path);
+            }
+
+            try
+            {
+                symbolSet.Data.TrySave();
+
+                symbolSet.MarkChangesSaved();
+            }
+            catch (System.Exception ex)
+            {
+                NotificationService.Error($"Failed to save symbol set to {symbolSet.Data.FileUri.LocalPath}: {ex}");
+            }
+        }
+    }
+
     [ReactiveCommand]
     private async Task CloseAsync() => await CloseInteraction.Handle(Unit.Default);
 
@@ -116,8 +139,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     [ReactiveCommand]
     private void NewSymbolBlock()
     {
-        _syncUI = false;
-
         var id = SelectedSymbolSet.Data.TryNewBlock();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Block {id}");
@@ -126,15 +147,11 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             SelectedSymbolSet.Id,
             new BlockSymbolViewModel(new BlockSymbolModel(symbol))
         );
-
-        _syncUI = true;
     }
 
     [ReactiveCommand]
     private void NewSymbolLine()
     {
-        _syncUI = false;
-
         var id = SelectedSymbolSet.Data.TryNewLine();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Line {id}");
@@ -143,15 +160,11 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             SelectedSymbolSet.Id,
             new LineSymbolViewModel(new LineSymbolModel(symbol))
         );
-
-        _syncUI = true;
     }
 
     [ReactiveCommand]
     private void NewSymbolPoint()
     {
-        _syncUI = false;
-
         var id = SelectedSymbolSet.Data.TryNewPoint();
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Point {id}");
@@ -160,8 +173,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             SelectedSymbolSet.Id,
             new PointSymbolViewModel(new PointSymbolModel(symbol))
         );
-
-        _syncUI = true;
     }
 
     [ReactiveCommand]
@@ -186,13 +197,9 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var result = await dialog.ShowDialog<bool?>(window);
         if (result == true)
         {
-            _syncUI = false;
-
             SelectedSymbolSet.Data.TryRemoveSymbol(symbol.SymbolId);
 
             SymbolSetService.Current.RemoveViewModel(SelectedSymbolSet.Id, symbol);
-
-            _syncUI = true;
         }
     }
 
@@ -235,14 +242,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     {
         IsSaving = true;
         await SaveSymbolSetImpl(SelectedSymbolSet, true);
-        IsSaving = false;
-    }
-
-    [ReactiveCommand(CanExecute = nameof(_canSave))]
-    private async Task SaveSymbolSetAsync()
-    {
-        IsSaving = true;
-        await SaveSymbolSetImpl(SelectedSymbolSet, false);
         IsSaving = false;
     }
 

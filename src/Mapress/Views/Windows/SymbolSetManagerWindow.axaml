@@ -28,13 +28,7 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Spacing="4">
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <TextBlock
-                                                FontSize="12"
-                                                IsVisible="{Binding HasUnsavedChanges}"
-                                                Text="[Unsaved]" />
-                                            <TextBlock FontWeight="Bold" Text="{Binding Name}" />
-                                        </StackPanel>
+                                        <TextBlock FontWeight="Bold" Text="{Binding Name}" />
                                         <TextBlock FontSize="12" Text="{Binding Id}" />
                                     </StackPanel>
                                 </DataTemplate>
@@ -95,13 +89,9 @@
                                     Height="NaN"
                                     Margin="4,0" />
                                 <Button
-                                    Command="{Binding SaveSymbolSetCommand}"
-                                    Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
-                                    ToolTip.Tip="Save Symbol Set" />
-                                <Button
                                     Command="{Binding SaveAsSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
-                                    ToolTip.Tip="Save As" />
+                                    ToolTip.Tip="Save Symbol Set To Custom Location" />
                                 <!-- <Button
                                     Command="{Binding ReloadSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=Reload}"
