@@ -75,6 +75,10 @@
                                     Command="{Binding ReloadPaletteCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=Reload}"
                                     ToolTip.Tip="Reload From Disk" />-->
+                                <Button
+                                    Command="{Binding RemovePaletteCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=Delete}"
+                                    ToolTip.Tip="Remove Palette" />
                             </StackPanel>
                         </StackPanel>
 

@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using Mapress.Services;
+using Mapress.Views;
 using ReactiveUI;
 using ReactiveUI.SourceGenerators;
 
@@ -145,8 +146,32 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void ReloadPalette()
+    private async Task RemovePaletteAsync()
     {
+        var window = LifetimeService.Current.MainWindow!;
+        var dialog = new ConfirmDialog($"Are you sure you want to delete this palette from disk: {SelectedPalette.Name}?");
+
+        var result = await dialog.ShowDialog<bool?>(window);
+        if (result == true)
+        {
+            if (SelectedPalette.Data.FileUri is Uri uri)
+            {
+                try
+                {
+                    File.Delete(uri.LocalPath);
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            var removedPalette = SelectedPalette;
+            PaletteService.Current.Remove(removedPalette.Id);
+
+            SelectedPalette = Palettes.First();
+            _palettes.Remove(removedPalette);
+
+        }
     }
 
     [ReactiveCommand(CanExecute = nameof(_canSave))]

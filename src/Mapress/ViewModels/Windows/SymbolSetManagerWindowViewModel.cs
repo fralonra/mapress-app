@@ -204,11 +204,6 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private void ReloadSymbolSet()
-    {
-    }
-
-    [ReactiveCommand]
     private async Task RemoveSymbolSetAsync()
     {
         var window = LifetimeService.Current.MainWindow!;
