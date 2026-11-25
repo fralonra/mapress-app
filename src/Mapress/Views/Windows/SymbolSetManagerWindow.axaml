@@ -91,7 +91,7 @@
                                 <Button
                                     Command="{Binding SaveAsSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
-                                    ToolTip.Tip="Save Symbol Set To Custom Location" />
+                                    ToolTip.Tip="Save Symbol Set to Custom Location" />
                                 <!-- <Button
                                     Command="{Binding ReloadSymbolSetCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=Reload}"

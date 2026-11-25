@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -58,7 +59,44 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
 
     public bool HasUnsavedChanges()
     {
+        foreach (var palette in Palettes)
+        {
+            palette.CheckDataChanges();
+        }
         return Palettes.Any(x => x.HasUnsavedChanges);
+    }
+
+    public void SavePaletteToResources()
+    {
+        foreach (var palette in Palettes)
+        {
+            if (!palette.HasUnsavedChanges)
+            {
+                continue;
+            }
+
+            if (palette.HasUnsavedDataChanges)
+            {
+                palette.ApplyChanges();
+            }
+
+            if (palette.Data.FileUri is null)
+            {
+                var path = Path.Join(SettingService.PaletteFolder, $"{palette.Id}.yaml");
+                palette.Data.FileUri = new Uri(path);
+            }
+
+            try
+            {
+                palette.Data.TrySave();
+
+                palette.MarkChangesSaved();
+            }
+            catch (Exception ex)
+            {
+                NotificationService.Error($"Failed to save palette to {palette.Data.FileUri.LocalPath}: {ex}");
+            }
+        }
     }
 
     [ReactiveCommand]
@@ -84,7 +122,8 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         var id = PaletteService.Current.Duplicate(SelectedPalette.Id);
         var model = new PaletteViewModel(id)
         {
-            HasUnsavedChanges = true
+            HasUnsavedDataChanges = true,
+            HasUnsavedMetaChanges = true
         };
 
         _palettes.Add(model);
@@ -97,7 +136,8 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         var id = PaletteService.Current.New();
         var model = new PaletteViewModel(id)
         {
-            HasUnsavedChanges = true
+            HasUnsavedDataChanges = true,
+            HasUnsavedMetaChanges = true
         };
 
         _palettes.Add(model);
@@ -112,20 +152,8 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     [ReactiveCommand(CanExecute = nameof(_canSave))]
     private async Task SaveAsPaletteAsync()
     {
-        SelectedPalette.ApplyChanges();
-
         IsSaving = true;
         await SavePaletteImpl(SelectedPalette, true);
-        IsSaving = false;
-    }
-
-    [ReactiveCommand(CanExecute = nameof(_canSave))]
-    private async Task SavePaletteAsync()
-    {
-        SelectedPalette.ApplyChanges();
-
-        IsSaving = true;
-        await SavePaletteImpl(SelectedPalette, false);
         IsSaving = false;
     }
 

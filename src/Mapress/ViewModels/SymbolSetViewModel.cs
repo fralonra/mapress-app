@@ -13,8 +13,8 @@ public partial class SymbolSetViewModel : ViewModelBase
     public Guid Id { get; }
 
     public bool IsBuiltin => Data.IsBuiltin;
+    public bool HasUnsavedChanges;
 
-    [Reactive] private bool _hasUnsavedChanges = false;
     [Reactive] private string _name = string.Empty;
 
     public SymbolSetViewModel(Guid id)

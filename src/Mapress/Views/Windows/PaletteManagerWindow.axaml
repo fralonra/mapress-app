@@ -29,13 +29,7 @@
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <StackPanel Spacing="4">
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <TextBlock
-                                                FontSize="12"
-                                                IsVisible="{Binding HasUnsavedChanges}"
-                                                Text="[Unsaved]" />
-                                            <TextBlock FontWeight="Bold" Text="{Binding Name}" />
-                                        </StackPanel>
+                                        <TextBlock FontWeight="Bold" Text="{Binding Name}" />
                                         <TextBlock FontSize="12" Text="{Binding Id}" />
                                     </StackPanel>
                                 </DataTemplate>
@@ -74,17 +68,13 @@
                                 Orientation="Horizontal"
                                 Spacing="4">
                                 <Button
-                                    Command="{Binding SavePaletteCommand}"
-                                    Content="{materialIcons:MaterialIconExt Kind=ContentSave}"
-                                    ToolTip.Tip="Save Selected Palette" />
-                                <Button
                                     Command="{Binding SaveAsPaletteCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=ContentSaveEdit}"
-                                    ToolTip.Tip="Save Selected Palette As" />
-                                <Button
+                                    ToolTip.Tip="Save Palette to Custom Location" />
+                                <!-- <Button
                                     Command="{Binding ReloadPaletteCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=Reload}"
-                                    ToolTip.Tip="Reload From Disk" />
+                                    ToolTip.Tip="Reload From Disk" />-->
                             </StackPanel>
                         </StackPanel>
 

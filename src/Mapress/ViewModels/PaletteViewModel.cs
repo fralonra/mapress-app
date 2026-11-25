@@ -25,10 +25,7 @@ public abstract class PaletteItemViewModel : ViewModelBase
 public sealed partial class PaletteBandViewModel : PaletteItemViewModel
 {
     private static readonly BandType[] _types = [BandType.Color];
-    public static BandType[] Types
-    {
-        get => _types;
-    }
+    public static BandType[] Types => _types;
 
     [Reactive] private BandType _type = BandType.Color;
     [Reactive] private bool _isColor;
@@ -110,10 +107,13 @@ public partial class PaletteViewModel : ViewModelBase
 
     public bool IsBuiltin => Data.IsBuiltin;
 
+    public bool HasUnsavedChanges => HasUnsavedDataChanges || HasUnsavedMetaChanges;
+    public bool HasUnsavedDataChanges;
+    public bool HasUnsavedMetaChanges;
+
     private readonly ObservableCollection<PaletteItemViewModel> _items;
     public ReadOnlyObservableCollection<PaletteItemViewModel> Items { get; }
 
-    [Reactive] private bool _hasUnsavedChanges = false;
     [Reactive] private string _name = string.Empty;
 
     public PaletteViewModel(Guid id)
@@ -154,12 +154,12 @@ public partial class PaletteViewModel : ViewModelBase
             .Subscribe(value =>
             {
                 Name = value;
-                HasUnsavedChanges = true;
+                HasUnsavedMetaChanges = true;
             });
         var updatePipeline = Data
             .WhenAnyValue(x => x.UpdatedFlag)
             .Skip(1)
-            .Subscribe(_ => HasUnsavedChanges = true);
+            .Subscribe(_ => HasUnsavedMetaChanges = true);
 
         Disposables.Add(namePipeline);
         Disposables.Add(updatePipeline);
@@ -167,46 +167,45 @@ public partial class PaletteViewModel : ViewModelBase
 
     public void ApplyChanges()
     {
-        if (HasChanged())
+        // MUST invoke CheckDataChanges before calling this
+        if (!HasUnsavedDataChanges)
         {
-            Data.Clear();
-            for (var i = 0; i < Items.Count; i++)
+            return;
+        }
+
+        Data.Clear();
+        for (var i = 0; i < Items.Count; i++)
+        {
+            var item = Items[i];
+            if (item is PaletteIsoLineViewModel iso)
             {
-                var item = Items[i];
-                if (item is PaletteIsoLineViewModel iso)
+                Data.AddIsoLine(
+                    iso.Value,
+                    iso.Stroke is Avalonia.Media.Color color ? Utils.ToBackendColor(color) : null
+                );
+            }
+            else if (item is PaletteBandViewModel band)
+            {
+                switch (band.Type)
                 {
-                    Data.AddIsoLine(
-                        iso.Value,
-                        iso.Stroke is Avalonia.Media.Color color ? Utils.ToBackendColor(color) : null
-                    );
-                }
-                else if (item is PaletteBandViewModel band)
-                {
-                    switch (band.Type)
-                    {
-                        case BandType.Color:
-                            Data.SetBandColor((ulong)i / 2, Utils.ToBackendColor(band.Color));
-                            break;
-                        default:
-                            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
-                    }
+                    case BandType.Color:
+                        Data.SetBandColor((ulong)i / 2, Utils.ToBackendColor(band.Color));
+                        break;
+                    default:
+                        throw new UnreachableException("THIS SHOULD NOT HAPPEN");
                 }
             }
         }
     }
 
-    public void MarkChangesSaved()
-    {
-        HasUnsavedChanges = false;
-    }
-
-    private bool HasChanged()
+    public void CheckDataChanges()
     {
         var originalBands = Data.Bands();
         var originalIsos = Data.IsoLines();
         if (originalBands.Length + originalIsos.Length != Items.Count)
         {
-            return true;
+            HasUnsavedDataChanges = true;
+            return;
         }
 
         for (var i = 0; i < Items.Count; i++)
@@ -217,7 +216,8 @@ public partial class PaletteViewModel : ViewModelBase
                 {
                     if (!band.IsEqual(originalBands[i / 2]))
                     {
-                        return true;
+                        HasUnsavedDataChanges = true;
+                        return;
                     }
                 }
             }
@@ -227,12 +227,19 @@ public partial class PaletteViewModel : ViewModelBase
                 {
                     if (!iso.IsEqual(originalIsos[(i - 1) / 2]))
                     {
-                        return true;
+                        HasUnsavedDataChanges = true;
+                        return;
                     }
                 }
             }
         }
 
-        return false;
+        return;
+    }
+
+    public void MarkChangesSaved()
+    {
+        HasUnsavedDataChanges = false;
+        HasUnsavedMetaChanges = false;
     }
 }

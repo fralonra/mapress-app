@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Mapress.Common;
 using Mapress.ViewModels;
 using ReactiveUI;
-using ReactiveUI.Avalonia;
 
 namespace Mapress.Views;
 
@@ -33,8 +32,7 @@ public partial class PaletteManagerWindow : CloseRequestWindow<PaletteManagerWin
     {
         if (ViewModel?.HasUnsavedChanges() ?? false)
         {
-            var dialog = new ConfirmDialog("There are some unsaved palettes.\nIf you quit the application without saving, these changes will be lost\n\nContinues anyway?");
-            return await dialog.ShowDialog<bool?>(this) ?? false;
+            ViewModel?.SavePaletteToResources();
         }
 
         return true;
