@@ -243,7 +243,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private static async Task SaveSymbolSetImpl(SymbolSetViewModel viewModel, bool save_as)
     {
         var symbolSet = viewModel.Data;
-        if (save_as || symbolSet.FileUri is null)
+        if (save_as || symbolSet.ExternalFileUri is null)
         {
             var storage = LifetimeService.Current.GetStorageProvider();
             if (storage is null)
@@ -264,24 +264,24 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             {
                 return;
             }
-            symbolSet.FileUri = file.Path;
+            symbolSet.ExternalFileUri = file.Path;
         }
 
-        if (symbolSet.FileUri is null)
+        if (symbolSet.ExternalFileUri is null)
         {
             return;
         }
 
         try
         {
-            symbolSet.TrySave();
-            NotificationService.Info($"Saved symbol set to {symbolSet.FileUri.LocalPath}");
+            symbolSet.TrySaveAs();
+            NotificationService.Info($"Saved symbol set to {symbolSet.ExternalFileUri.LocalPath}");
 
             viewModel.MarkChangesSaved();
         }
         catch (Exception ex)
         {
-            NotificationService.Error($"Failed to save symbol set to {symbolSet.FileUri.LocalPath}: {ex}");
+            NotificationService.Error($"Failed to save symbol set to {symbolSet.ExternalFileUri.LocalPath}: {ex}");
         }
     }
 }

@@ -32,7 +32,7 @@ public partial class PaletteManagerWindow : CloseRequestWindow<PaletteManagerWin
     {
         if (ViewModel?.HasUnsavedChanges() ?? false)
         {
-            ViewModel?.SavePaletteToResources();
+            ViewModel?.SavePalettesToResources();
         }
 
         return true;

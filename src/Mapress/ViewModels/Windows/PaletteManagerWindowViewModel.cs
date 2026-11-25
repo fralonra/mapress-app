@@ -67,7 +67,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         return Palettes.Any(x => x.HasUnsavedChanges);
     }
 
-    public void SavePaletteToResources()
+    public void SavePalettesToResources()
     {
         foreach (var palette in Palettes)
         {
@@ -185,7 +185,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     private static async Task SavePaletteImpl(PaletteViewModel viewModel, bool save_as)
     {
         var palette = viewModel.Data;
-        if (save_as || palette.FileUri is null)
+        if (save_as || palette.ExternalFileUri is null)
         {
             var storage = LifetimeService.Current.GetStorageProvider();
             if (storage is null)
@@ -206,24 +206,24 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
             {
                 return;
             }
-            palette.FileUri = file.Path;
+            palette.ExternalFileUri = file.Path;
         }
 
-        if (palette.FileUri is null)
+        if (palette.ExternalFileUri is null)
         {
             return;
         }
 
         try
         {
-            palette.TrySave();
-            NotificationService.Info($"Saved palette to {palette.FileUri.LocalPath}");
+            palette.TrySaveAs();
+            NotificationService.Info($"Saved palette to {palette.ExternalFileUri.LocalPath}");
 
             viewModel.MarkChangesSaved();
         }
         catch (Exception ex)
         {
-            NotificationService.Error($"Failed to save palette to {palette.FileUri.LocalPath}: {ex}");
+            NotificationService.Error($"Failed to save palette to {palette.ExternalFileUri.LocalPath}: {ex}");
         }
     }
 }

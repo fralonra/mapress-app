@@ -379,7 +379,9 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
 public sealed class SymbolSetModel : NotifyPropChanged
 {
     public SymbolSet Data { get; }
+
     public Uri? FileUri;
+    public Uri? ExternalFileUri;
 
     public Guid Id { get; }
     public bool IsBuiltin { get; init; }
@@ -525,16 +527,33 @@ public sealed class SymbolSetModel : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public void TrySave()
     {
-        if (IsBuiltin)
-        {
-            throw new ApplicationException("Builtin symbol sets are read-only");
-        }
-
         if (FileUri is null)
         {
             throw new ApplicationException("'FileUri' property of SymbolSetModel should not be null when invoking TrySave method");
         }
 
-        Data.Save(FileUri.LocalPath);
+        SaveImpl(FileUri);
+    }
+
+    /// <exception cref="ApplicationException"></exception>
+    /// <exception cref="Backend.Exception"></exception>
+    public void TrySaveAs()
+    {
+        if (ExternalFileUri is null)
+        {
+            throw new ApplicationException("'ExternalFileUri' property of SymbolSetModel should not be null when invoking TrySaveAs method");
+        }
+
+        SaveImpl(ExternalFileUri);
+    }
+
+    private void SaveImpl(Uri uri)
+    {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin symbol sets are read-only");
+        }
+
+        Data.Save(uri.LocalPath);
     }
 }

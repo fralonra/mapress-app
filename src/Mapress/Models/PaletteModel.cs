@@ -7,7 +7,9 @@ namespace Mapress.Models;
 public sealed class PaletteModel : NotifyPropChanged
 {
     public Palette Data { get; }
+
     public Uri? FileUri;
+    public Uri? ExternalFileUri;
 
     public Guid Id { get; }
     public bool IsBuiltin { get; init; }
@@ -120,16 +122,33 @@ public sealed class PaletteModel : NotifyPropChanged
     /// <exception cref="Backend.Exception"></exception>
     public void TrySave()
     {
-        if (IsBuiltin)
-        {
-            throw new ApplicationException("Builtin palettes are read-only");
-        }
-
         if (FileUri is null)
         {
             throw new ApplicationException("'FileUri' property of PaletteModel should not be null when invoking TrySave method");
         }
 
-        Data.Save(FileUri.LocalPath);
+        SaveImpl(FileUri);
+    }
+
+    /// <exception cref="ApplicationException"></exception>
+    /// <exception cref="Backend.Exception"></exception>
+    public void TrySaveAs()
+    {
+        if (ExternalFileUri is null)
+        {
+            throw new ApplicationException("'ExternalFileUri' property of PaletteModel should not be null when invoking TrySaveAs method");
+        }
+
+        SaveImpl(ExternalFileUri);
+    }
+
+    private void SaveImpl(Uri uri)
+    {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin palettes are read-only");
+        }
+
+        Data.Save(uri.LocalPath);
     }
 }
