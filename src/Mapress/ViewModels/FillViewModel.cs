@@ -58,7 +58,7 @@ public partial class FillViewModel : ViewModelBase
                 if (IsPattern)
                 {
                     PatternViewModel = new PatternViewModel(new Pattern.Svg(
-                        """<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" version="1.1" viewBox="0 0 48 48"><circle cx="24" cy="24" r="10" style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:2"/></svg>"""
+                        """<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="12" height="12" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:4"/></svg>"""
                     , 24, 24, 48, 48));
                 }
             });

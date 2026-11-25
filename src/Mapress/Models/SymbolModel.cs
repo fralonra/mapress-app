@@ -336,7 +336,6 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
 
         using (var context = bitmap.CreateDrawingContext())
         {
-            var rect = new Avalonia.Rect(0, 0, targetSize.Width, targetSize.Height);
             foreach (var element in TryGetElements())
             {
                 var pattern = element.GetPattern();
@@ -355,6 +354,11 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
                             Source = source
                         };
 
+                        var width = Math.Min(image.Size.Width, targetSize.Width);
+                        var height = Math.Min(image.Size.Height, targetSize.Height);
+                        var top = (targetSize.Height - height) * 0.5;
+                        var left = (targetSize.Width - width) * 0.5;
+                        var rect = new Avalonia.Rect(top, left, width, height);
                         context.DrawImage(image, rect);
                         rendered = true;
                     }
