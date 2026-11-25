@@ -90,7 +90,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
                 symbolSet.MarkChangesSaved();
             }
-            catch (System.Exception ex)
+            catch (Exception ex)
             {
                 NotificationService.Error($"Failed to save symbol set to {symbolSet.Data.FileUri.LocalPath}: {ex}");
             }
@@ -223,7 +223,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                 {
                     File.Delete(uri.LocalPath);
                 }
-                catch (System.Exception)
+                catch (Exception)
                 {
                 }
             }
@@ -284,7 +284,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
             viewModel.MarkChangesSaved();
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
             NotificationService.Error($"Failed to save symbol set to {symbolSet.FileUri.LocalPath}: {ex}");
         }

@@ -13,6 +13,12 @@ using Material.Icons.Avalonia;
 
 namespace Mapress.Controls;
 
+public interface ILastSelectedSymbolStorage
+{
+    static abstract ulong? LastSymbol { get; set; }
+    static abstract Guid? LastSymbolSet { get; set; }
+}
+
 public abstract class SymbolSelectBase<T> : ComboBox, ISymbolSetChangedNotify
     where T : SymbolViewModel
 {
@@ -124,9 +130,12 @@ public abstract class SymbolSelectBase<T> : ComboBox, ISymbolSetChangedNotify
     }
 }
 
-public sealed class BlockSymbolSelect : SymbolSelectBase<BlockSymbolViewModel>
+public sealed class BlockSymbolSelect : SymbolSelectBase<BlockSymbolViewModel>, ILastSelectedSymbolStorage
 {
     public static ObservableCollection<BlockSymbolViewModel> Symbols => SymbolSetService.Blocks;
+
+    public static ulong? LastSymbol { get; set; }
+    public static Guid? LastSymbolSet { get; set; }
 
     public override ObservableCollection<BlockSymbolViewModel> GetSymbols()
     {
@@ -134,9 +143,12 @@ public sealed class BlockSymbolSelect : SymbolSelectBase<BlockSymbolViewModel>
     }
 }
 
-public sealed class LineSymbolSelect : SymbolSelectBase<LineSymbolViewModel>
+public sealed class LineSymbolSelect : SymbolSelectBase<LineSymbolViewModel>, ILastSelectedSymbolStorage
 {
     public static ObservableCollection<LineSymbolViewModel> Symbols => SymbolSetService.Lines;
+
+    public static ulong? LastSymbol { get; set; }
+    public static Guid? LastSymbolSet { get; set; }
 
     public override ObservableCollection<LineSymbolViewModel> GetSymbols()
     {
@@ -144,9 +156,12 @@ public sealed class LineSymbolSelect : SymbolSelectBase<LineSymbolViewModel>
     }
 }
 
-public sealed class PointSymbolSelect : SymbolSelectBase<PointSymbolViewModel>
+public sealed class PointSymbolSelect : SymbolSelectBase<PointSymbolViewModel>, ILastSelectedSymbolStorage
 {
     public static ObservableCollection<PointSymbolViewModel> Symbols => SymbolSetService.Points;
+
+    public static ulong? LastSymbol { get; set; }
+    public static Guid? LastSymbolSet { get; set; }
 
     public override ObservableCollection<PointSymbolViewModel> GetSymbols()
     {

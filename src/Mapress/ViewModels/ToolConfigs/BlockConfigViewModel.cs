@@ -1,5 +1,5 @@
 using System;
-using System.Linq;
+using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using Mapress.Controls;
 using Mapress.Services;
@@ -9,9 +9,10 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>, ISymbolSetChangedNotify
+public partial class BlockConfigViewModel :
+    SymbolConfigViewModelBase<BlockSymbolSelect, BlockTool, BlockSymbolViewModel>
 {
-    [Reactive] private SymbolViewModel? _selectedSymbol;
+    protected override Collection<BlockSymbolViewModel> ValidSymbols => BlockSymbolSelect.Symbols;
 
     [Reactive] private bool _canEditInteriors;
     [Reactive] private bool _isInteriorMode;
@@ -23,21 +24,9 @@ public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
             return;
         }
 
-        SymbolSetService.Current.RegisterSymbolSetWatcher(this);
-
-        ResetSymbols();
-
         var service = SymbolSetService.Current;
         this.WhenAnyValue(x => x.IsInteriorMode)
             .Subscribe(value => _tool.IsInteriorMode = value);
-        this.WhenAnyValue(x => x.SelectedSymbol)
-            .Subscribe(value =>
-            {
-                _tool.SymbolSetId = value?.SymbolSetId;
-                _tool.SymbolId = value?.SymbolId;
-                service.LastBlockSymbol = _selectedSymbol?.SymbolId;
-                service.LastBlockSymbolSet = _selectedSymbol?.SymbolSetId;
-            });
 
         var markPipeline = _tool.WhenAnyValue(x => x.MarkId)
             .Subscribe(value => CanEditInteriors = value is not null);
@@ -46,39 +35,5 @@ public partial class BlockConfigViewModel : SymbolConfigViewModelBase<BlockTool>
 
         Disposables.Add(markPipeline);
         Disposables.Add(modePipeline);
-    }
-
-    public override void Dispose()
-    {
-        base.Dispose();
-
-        SymbolSetService.Current.UnRegisterSymbolSetWatcher(this);
-    }
-
-    public void OnSymbolSetRegistered(Guid id)
-    {
-        ResetSymbols();
-    }
-
-    public void OnSymbolSetRemoved(Guid id)
-    {
-        ResetSymbols();
-    }
-
-    private void ResetSymbols()
-    {
-        var service = SymbolSetService.Current;
-        var symbols = BlockSymbolSelect.Symbols;
-
-        if (service.LastBlockSymbol is ulong symbolId &&
-            service.LastBlockSymbolSet is Guid symbolSetId)
-        {
-            _selectedSymbol = symbols
-                .FirstOrDefault(x => x.SymbolSetId == symbolSetId && x.SymbolId == symbolId);
-        }
-        else
-        {
-            _selectedSymbol = symbols.FirstOrDefault();
-        }
     }
 }

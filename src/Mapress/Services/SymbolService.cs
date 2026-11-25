@@ -34,15 +34,6 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
 
     public static SymbolSetService Current { get; } = new();
 
-    public ulong? LastBlockSymbol;
-    public Guid? LastBlockSymbolSet;
-
-    public ulong? LastLineSymbol;
-    public Guid? LastLineSymbolSet;
-
-    public ulong? LastPointSymbol;
-    public Guid? LastPointSymbolSet;
-
     private SymbolSetService()
     {
     }
