@@ -7,7 +7,7 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:LineSymbolViewModel">
 
-    <StackPanel Spacing="4">
+    <ScrollViewer>
         <ItemsControl ItemTemplate="{StaticResource LineElementEdit}" ItemsSource="{Binding Elements}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -41,6 +41,6 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-    </StackPanel>
+    </ScrollViewer>
 
 </UserControl>

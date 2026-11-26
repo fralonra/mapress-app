@@ -80,23 +80,21 @@
                     </StackPanel>
                 </Grid>
 
-                <ScrollViewer Grid.Row="2">
-                    <ContentControl Content="{Binding Data}">
-                        <ContentControl.DataTemplates>
-                            <DataTemplate DataType="vm:BlockSymbolViewModel">
-                                <v:BlockSymbolPanel />
-                            </DataTemplate>
+                <ContentControl Grid.Row="2" Content="{Binding Data}">
+                    <ContentControl.DataTemplates>
+                        <DataTemplate DataType="vm:BlockSymbolViewModel">
+                            <v:BlockSymbolPanel />
+                        </DataTemplate>
 
-                            <DataTemplate DataType="vm:LineSymbolViewModel">
-                                <v:LineSymbolPanel />
-                            </DataTemplate>
+                        <DataTemplate DataType="vm:LineSymbolViewModel">
+                            <v:LineSymbolPanel />
+                        </DataTemplate>
 
-                            <DataTemplate DataType="vm:PointSymbolViewModel">
-                                <v:PointSymbolPanel />
-                            </DataTemplate>
-                        </ContentControl.DataTemplates>
-                    </ContentControl>
-                </ScrollViewer>
+                        <DataTemplate DataType="vm:PointSymbolViewModel">
+                            <v:PointSymbolPanel />
+                        </DataTemplate>
+                    </ContentControl.DataTemplates>
+                </ContentControl>
             </Grid>
 
             <StackPanel

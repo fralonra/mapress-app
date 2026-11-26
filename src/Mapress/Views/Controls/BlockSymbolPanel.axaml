@@ -7,7 +7,7 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BlockSymbolViewModel">
 
-    <StackPanel Spacing="4">
+    <ScrollViewer>
         <ItemsControl ItemsSource="{Binding Elements}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -102,6 +102,6 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-    </StackPanel>
+    </ScrollViewer>
 
 </UserControl>

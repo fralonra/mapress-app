@@ -170,7 +170,6 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
 
             SelectedPalette = Palettes.First();
             _palettes.Remove(removedPalette);
-
         }
     }
 
