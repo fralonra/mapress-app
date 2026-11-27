@@ -239,7 +239,7 @@ public sealed class ExternalMarkModel(ulong layerId, Mark data) : MarkModel(laye
     }
 }
 
-public sealed class LabelMarkModel(ulong layerId, Mark data) : SymbolicMarkModel(layerId, data)
+public sealed class LabelMarkModel(ulong layerId, Mark data) : MarkModel(layerId, data)
 {
 }
 
