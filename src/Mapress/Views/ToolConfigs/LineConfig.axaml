@@ -13,21 +13,22 @@
             Content="Symbol"
             Target="Symbol" />
         <c:LineSymbolSelect
-            Width="120"
+            Width="80"
             PlaceholderText="Select a symbol"
             SelectedItem="{Binding SelectedSymbol}">
+            <c:LineSymbolSelect.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel MaxWidth="240" />
+                </ItemsPanelTemplate>
+            </c:LineSymbolSelect.ItemsPanel>
+
             <c:LineSymbolSelect.ItemTemplate>
                 <DataTemplate x:DataType="vm:SymbolViewModel">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="8"
-                        ToolTip.Tip="{Binding Desc}">
-                        <Image
-                            Width="24"
-                            Height="24"
-                            Source="{Binding Thumbnail}" />
-                        <TextBlock VerticalAlignment="Center" Text="{Binding Desc}" />
-                    </StackPanel>
+                    <Image
+                        Width="24"
+                        Height="24"
+                        Source="{Binding Thumbnail}"
+                        ToolTip.Tip="{Binding Desc}" />
                 </DataTemplate>
             </c:LineSymbolSelect.ItemTemplate>
         </c:LineSymbolSelect>

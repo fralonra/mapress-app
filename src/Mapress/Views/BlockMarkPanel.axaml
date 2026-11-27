@@ -11,21 +11,22 @@
 
     <StackPanel Orientation="Horizontal" Spacing="8">
         <c:BlockSymbolSelect
-            Width="120"
+            Width="80"
             PlaceholderText="Select a symbol"
             SelectedItem="{Binding SelectedSymbol}">
+            <c:BlockSymbolSelect.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel MaxWidth="240" />
+                </ItemsPanelTemplate>
+            </c:BlockSymbolSelect.ItemsPanel>
+
             <c:BlockSymbolSelect.ItemTemplate>
                 <DataTemplate x:DataType="vm:SymbolViewModel">
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="8"
-                        ToolTip.Tip="{Binding Desc}">
-                        <Image
-                            Width="24"
-                            Height="24"
-                            Source="{Binding Thumbnail}" />
-                        <TextBlock VerticalAlignment="Center" Text="{Binding Desc}" />
-                    </StackPanel>
+                    <Image
+                        Width="24"
+                        Height="24"
+                        Source="{Binding Thumbnail}"
+                        ToolTip.Tip="{Binding Desc}" />
                 </DataTemplate>
             </c:BlockSymbolSelect.ItemTemplate>
         </c:BlockSymbolSelect>
