@@ -26,6 +26,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     private readonly ObservableCollection<SymbolSetViewModel> _symbolSets;
     public ReadOnlyObservableCollection<SymbolSetViewModel> SymbolSets { get; }
 
+    [Reactive] private SymbolViewModel? _selectedSymbol;
     [Reactive] private SymbolSetViewModel _selectedSymbolSet;
     [Reactive] private ReadOnlyObservableCollection<SymbolViewModel> _symbols;
 
@@ -54,6 +55,8 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
                 var symbols = SymbolSetService.Current.GetSymbols(value.Id);
                 Symbols = new ReadOnlyObservableCollection<SymbolViewModel>(symbols);
+
+                SelectedSymbol = null;
             });
     }
 
@@ -143,10 +146,10 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Block {id}");
 
-        SymbolSetService.Current.AddViewModel(
-            SelectedSymbolSet.Id,
-            new BlockSymbolViewModel(new BlockSymbolModel(symbol))
-        );
+        var viewModel = new BlockSymbolViewModel(new BlockSymbolModel(symbol));
+        SymbolSetService.Current.AddViewModel(SelectedSymbolSet.Id, viewModel);
+
+        SelectedSymbol = viewModel;
     }
 
     [ReactiveCommand]
@@ -156,10 +159,10 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Line {id}");
 
-        SymbolSetService.Current.AddViewModel(
-            SelectedSymbolSet.Id,
-            new LineSymbolViewModel(new LineSymbolModel(symbol))
-        );
+        var viewModel = new LineSymbolViewModel(new LineSymbolModel(symbol));
+        SymbolSetService.Current.AddViewModel(SelectedSymbolSet.Id, viewModel);
+
+        SelectedSymbol = viewModel;
     }
 
     [ReactiveCommand]
@@ -169,10 +172,10 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         var symbol = SelectedSymbolSet.Data.GetSymbol(id)!;
         symbol.SetDesc($"Point {id}");
 
-        SymbolSetService.Current.AddViewModel(
-            SelectedSymbolSet.Id,
-            new PointSymbolViewModel(new PointSymbolModel(symbol))
-        );
+        var viewModel = new PointSymbolViewModel(new PointSymbolModel(symbol));
+        SymbolSetService.Current.AddViewModel(SelectedSymbolSet.Id, viewModel);
+
+        SelectedSymbol = viewModel;
     }
 
     [ReactiveCommand]
@@ -200,6 +203,11 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             SelectedSymbolSet.Data.TryRemoveSymbol(symbol.SymbolId);
 
             SymbolSetService.Current.RemoveViewModel(SelectedSymbolSet.Id, symbol);
+
+            if (SelectedSymbol == symbol)
+            {
+                SelectedSymbol = null;
+            }
         }
     }
 

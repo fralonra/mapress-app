@@ -104,7 +104,10 @@
                         </StackPanel>
 
                         <ScrollViewer Grid.Row="1">
-                            <ListBox ItemsSource="{Binding Symbols}">
+                            <ListBox
+                                AutoScrollToSelectedItem="True"
+                                ItemsSource="{Binding Symbols}"
+                                SelectedItem="{Binding SelectedSymbol}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
