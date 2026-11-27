@@ -90,13 +90,6 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                     break;
             }
         }
-
-        if (e.Handled)
-        {
-            return;
-        }
-
-        ViewModel?.HandleKeyDown(e.Key, e.KeyModifiers);
     }
 
     private void OnDrawingAreaKeyUp(object? sender, KeyEventArgs e)

@@ -44,6 +44,19 @@ public partial class EditorWindow : CloseRequestWindow<EditorWindowViewModel>
         }
     }
 
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
+        viewModel?.HandleKeyDown(e.Key, e.KeyModifiers);
+    }
+
     protected async override Task<bool> ShouldClose()
     {
         if (ActionService.Current?.HasUnsavedChanges ?? false)
