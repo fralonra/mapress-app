@@ -28,6 +28,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
             return Name + "HitTest";
         }
     }
+    public override string DetailedTip => $"{ToolTip}. Press (Ctrl) to select multiple objects.";
 
     private MoveAction? _action;
 

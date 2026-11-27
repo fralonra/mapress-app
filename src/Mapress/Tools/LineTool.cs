@@ -18,6 +18,8 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Line";
 
+    public override string DetailedTip => $"{ToolTip}. Press (Ctrl) to draw straight lines.";
+
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;
 

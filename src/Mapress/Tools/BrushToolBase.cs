@@ -27,8 +27,6 @@ public abstract partial class BrushToolBaseWithoutGeneric(
     toolTip
 )
 {
-    [Reactive] protected double _size = 10;
-
     public override string CursorKey
     {
         get
@@ -41,6 +39,8 @@ public abstract partial class BrushToolBaseWithoutGeneric(
         }
     }
 
+    [Reactive] protected double _size = 10;
+
     public void SetReticle(bool needReticle)
     {
         CursorNeedReticle = needReticle;
@@ -50,6 +50,8 @@ public abstract partial class BrushToolBaseWithoutGeneric(
 public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
     where T : BrushActionBase
 {
+    public override string DetailedTip => $"{ToolTip}. Press (Shift+)[/] to decrease/increase brush size.";
+
     private Backend.VecRaw? _raw;
 
     private readonly DispatcherTimer _pileUpTimer;
@@ -68,8 +70,6 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
     protected bool _preCompute = false;
 
     public Brush.Brush Brush = new();
-
-    public override string DetailedTip => $"{ToolTip}. Press (Shift+)[/] to decrease/increase brush size.";
 
     [Reactive] private bool _incremental = true;
 

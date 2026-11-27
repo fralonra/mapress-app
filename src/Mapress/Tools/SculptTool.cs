@@ -17,6 +17,8 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
 {
     public const string ToolKey = "Sculpt";
 
+    public override string DetailedTip => $"{ToolTip}. Right click to change direction.";
+
     [Reactive] private SculptMode _mode = SculptMode.Elevate;
 
     [Reactive] private double _offset = 0.1;
