@@ -5,7 +5,7 @@ use mapress_core::{
     document,
     layer::{self, LayerData, LayerId},
     primitives,
-    vector::mark::{self, ExternalId, Label, MarkId},
+    vector::mark::{self, ExternalId, ExternalType, Label, LabelPosition, MarkData, MarkId},
 };
 use parking_lot::RwLock;
 
@@ -411,34 +411,92 @@ impl Document {
         let offset_y = offset_y.clamp(-(height as i32), height as i32);
 
         for layer in document.layers.values() {
-            let LayerData::Raster(raster) = &mut layer.write().data else {
-                continue;
-            };
+            match &mut layer.write().data {
+                LayerData::Raster(raster) => {
+                    let mut data = vec![0.0; width * height];
+                    for y in 0..height {
+                        let src_y = -offset_y + y as i32;
+                        if src_y < 0 || src_y >= original_height as i32 {
+                            continue;
+                        }
 
-            let mut data = vec![0.0; width * height];
-            for y in 0..height {
-                let src_y = -offset_y + y as i32;
-                if src_y < 0 || src_y >= original_height as i32 {
-                    continue;
+                        let src_y = src_y as usize;
+
+                        let x_start = offset_x.max(0) as usize;
+                        let x_end = (offset_x + width as i32).min(original_width as i32) as usize;
+
+                        let src_x_start = (-offset_x).max(0) as usize;
+                        let src_x_end =
+                            (-offset_x + width as i32).min(original_width as i32) as usize;
+
+                        let x_range = (x_end - x_start).min(src_x_end - src_x_start);
+
+                        let x_start = y * width + x_start;
+                        let src_x_start = src_y * original_width + src_x_start;
+                        data[x_start..x_start + x_range]
+                            .clone_from_slice(&raster.data[src_x_start..src_x_start + x_range]);
+                    }
+
+                    raster.data = data;
                 }
+                LayerData::Vector(vector) => {
+                    for mark in vector.marks.values_mut() {
+                        let mut mark = mark.write();
 
-                let src_y = src_y as usize;
+                        match &mut mark.data {
+                            MarkData::Block { geo, .. } => {
+                                geo.exterior_mut(|path| {
+                                    path.coords_mut().for_each(|coord| {
+                                        coord.x += offset_x as f64;
+                                        coord.y += offset_y as f64;
+                                    });
+                                });
+                                geo.interiors_mut(|paths| {
+                                    paths.iter_mut().for_each(|path| {
+                                        path.coords_mut().for_each(|coord| {
+                                            coord.x += offset_x as f64;
+                                            coord.y += offset_y as f64;
+                                        });
+                                    });
+                                });
+                            }
+                            MarkData::External(external) => match external.ty {
+                                ExternalType::Image(mut point) => {
+                                    point.set_x(point.x() + offset_x as f64);
+                                    point.set_y(point.y() + offset_y as f64);
+                                }
+                            },
+                            MarkData::Label(label) => {
+                                let mut label = label.write();
 
-                let x_start = offset_x.max(0) as usize;
-                let x_end = (offset_x + width as i32).min(original_width as i32) as usize;
-
-                let src_x_start = (-offset_x).max(0) as usize;
-                let src_x_end = (-offset_x + width as i32).min(original_width as i32) as usize;
-
-                let x_range = (x_end - x_start).min(src_x_end - src_x_start);
-
-                let x_start = y * width + x_start;
-                let src_x_start = src_y * original_width + src_x_start;
-                data[x_start..x_start + x_range]
-                    .clone_from_slice(&raster.data[src_x_start..src_x_start + x_range]);
+                                match &mut label.position {
+                                    LabelPosition::Follow((path, _)) => {
+                                        path.coords_mut().for_each(|coord| {
+                                            coord.x += offset_x as f64;
+                                            coord.y += offset_y as f64;
+                                        });
+                                    }
+                                    LabelPosition::Static(point) => {
+                                        point.set_x(point.x() + offset_x as f64);
+                                        point.set_y(point.y() + offset_y as f64);
+                                    }
+                                    _ => {}
+                                }
+                            }
+                            MarkData::Line { geo, .. } => {
+                                geo.coords_mut().for_each(|coord| {
+                                    coord.x += offset_x as f64;
+                                    coord.y += offset_y as f64;
+                                });
+                            }
+                            MarkData::Point { geo, .. } => {
+                                geo.set_x(geo.x() + offset_x as f64);
+                                geo.set_y(geo.y() + offset_y as f64);
+                            }
+                        }
+                    }
+                }
             }
-
-            raster.data = data;
         }
     }
 
