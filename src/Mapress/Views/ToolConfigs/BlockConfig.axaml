@@ -41,7 +41,9 @@
         <ToggleSwitch
             x:Name="Mode"
             IsChecked="{Binding IsInteriorMode}"
-            IsVisible="{Binding CanEditInteriors}" />
+            IsVisible="{Binding CanEditInteriors}"
+            OffContent=""
+            OnContent="" />
 
         <Button
             Command="{Binding ToggleLabelCommand}"
