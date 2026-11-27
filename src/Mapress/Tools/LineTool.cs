@@ -1,4 +1,6 @@
 using System;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Linq;
 using Avalonia;
 using Avalonia.Input;
@@ -18,23 +20,24 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Line";
 
-    public override string DetailedTip => $"{ToolTip}. Hold (Ctrl) to draw straight lines.";
+    public override string DetailedTip => $"{ToolTip}. Press (Enter) to confirm. Press (Esc) to cancel.";
 
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;
 
     private LineAction? _action;
 
-    private bool _isCtrlPressed;
-    private bool _isPointerPressed;
+    private bool _isPointerPressing;
 
+    private bool _isEditMode;
     private bool _isPrependMode;
 
     private Point? _endPoint;
     private Point? _startPoint;
-    private Point? _straightLineStartPoint;
 
-    public ulong? MarkId;
+    private readonly ObservableCollection<Point> _draftPath = [];
+
+    public ulong? MarkId { get; private set; }
 
     public LineTool() : base(
         ToolKey,
@@ -45,6 +48,22 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
     )
     {
         DisplayLineSegments = true;
+
+        _draftPath
+            .ToObservableChangeSet()
+            .ToCollection()
+            .Subscribe(value =>
+            {
+                if (value.Count < 1)
+                {
+                    CanvasService.Current.SetToolAuxiliaries(null);
+                }
+                else
+                {
+                    var line = new AuxiliaryLine([.. value]);
+                    CanvasService.Current.SetToolAuxiliaries([line]);
+                }
+            });
     }
 
     public override void OnActivated()
@@ -85,29 +104,29 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 
         _action = null;
 
-        _isCtrlPressed = false;
-        _isPointerPressed = false;
+        _isPointerPressing = false;
 
+        _isEditMode = false;
         _isPrependMode = false;
 
         _endPoint = null;
         _startPoint = null;
-        _straightLineStartPoint = null;
+
+        _draftPath.Clear();
 
         MarkId = null;
     }
 
-    public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
-    {
-        _isCtrlPressed = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);
-    }
-
     public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
     {
-        _isCtrlPressed = false;
-
-        _straightLineStartPoint = null;
-        CanvasService.Current.SetToolAuxiliaries(null);
+        if (key.Equals(Key.Enter))
+        {
+            Apply();
+        }
+        else if (key.Equals(Key.Escape))
+        {
+            Discard();
+        }
     }
 
     public override void OnMotion(PaperPointerEventArgs e, ToolData data)
@@ -147,23 +166,24 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
             }
         }
 
-        if (!_isPointerPressed)
+        if (_action is null)
         {
-            if (_isCtrlPressed && _straightLineStartPoint is Point point)
-            {
-                var line = new AuxiliaryLine([point, position]);
-                CanvasService.Current.SetToolAuxiliaries([line]);
-            }
+            return;
         }
-        else if (!_isCtrlPressed)
+
+        if (_isPointerPressing)
         {
-            Apply(position);
+            Draft(position);
+        }
+        else
+        {
+            _draftPath[^1] = position;
         }
     }
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
-        _isPointerPressed = true;
+        _isPointerPressing = true;
 
         if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
         {
@@ -190,80 +210,64 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
             return;
         }
 
-        var pendingStraightLine = _isCtrlPressed && _straightLineStartPoint is not null;
-        if (!pendingStraightLine)
+        if (_action is not null)
         {
-            var handleSize = SettingService.Current.Settings.NodeHandleSize;
-            if (_startPoint is Point sp &&
-                new Rect(
-                    sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
-                    handleSize, handleSize
-                ).Contains(position))
+            Draft(position);
+            return;
+        }
+
+        var handleSize = SettingService.Current.Settings.NodeHandleSize;
+        if (_startPoint is Point sp &&
+            new Rect(
+                sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
+                handleSize, handleSize
+            ).Contains(position))
+        {
+            _isEditMode = true;
+            _isPrependMode = true;
+        }
+        else if (_endPoint is Point ep &&
+            new Rect(
+                ep.X - handleSize * 0.5, ep.Y - handleSize * 0.5,
+                handleSize, handleSize
+            ).Contains(position))
+        {
+            _isEditMode = true;
+            _isPrependMode = false;
+        }
+        else
+        {
+            _isEditMode = false;
+            _isPrependMode = false;
+            MarkId = null;
+        }
+
+        if (_isEditMode)
+        {
+            _action = new LineAction("Edit line")
             {
-                _isPrependMode = true;
-
-                if (_isCtrlPressed)
-                {
-                    _straightLineStartPoint = _startPoint;
-                }
-            }
-            else if (_endPoint is Point ep &&
-                new Rect(
-                    ep.X - handleSize * 0.5, ep.Y - handleSize * 0.5,
-                    handleSize, handleSize
-                ).Contains(position))
-            {
-                _isPrependMode = false;
-
-                if (_isCtrlPressed)
-                {
-                    _straightLineStartPoint = _endPoint;
-                }
-            }
-            else
-            {
-                _action = new LineAction("Add line")
-                {
-                    DocumentId = (Guid)documentId,
-                    LayerId = data.Vector.Id,
-                    SymbolId = SymbolId,
-                    SymbolSetId = SymbolSetId,
-                };
-
-                _isPrependMode = false;
-                MarkId = null;
-
-                if (_isCtrlPressed)
-                {
-                    _straightLineStartPoint = position;
-                }
-
-                if (_isPrependMode)
-                {
-                    _action?.PrependPoint(position);
-                }
-                else
-                {
-                    _action?.AppendPoint(position);
-                }
-            }
-
-            _action ??= new LineAction("Edit line")
-            {
-                DocumentId = (Guid)documentId,
+                DocumentId = documentId,
                 MarkId = MarkId,
             };
         }
-
-        if (pendingStraightLine)
+        else
         {
-            Apply(position);
+            _action = new LineAction("Add line")
+            {
+                DocumentId = documentId,
+                LayerId = data.Vector.Id,
+                SymbolId = SymbolId,
+                SymbolSetId = SymbolSetId,
+            };
         }
+
+        Draft(position);
+        _draftPath.Add(position);
     }
 
     public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
-        _isPointerPressed = false;
+        _isPointerPressing = false;
     }
 
     public void SetMarks(Guid documentId, ulong[]? marks)
@@ -299,10 +303,6 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
                     _endPoint = new Point(endPoint.X, endPoint.Y);
                 }
 
-                if (_action?.MarkId != id)
-                {
-                    _action = null;
-                }
                 MarkId = id;
 
                 return;
@@ -312,12 +312,45 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         MarkId = null;
     }
 
-    private void Apply(Point position)
+    private void Apply()
     {
         if (_action is null)
         {
+            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+        }
+
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
             return;
         }
+
+        ActionService.Current?.ExecuteCommand(_action);
+        ChoreographyService.MarkStaleBoundingBoxesCurrent();
+        ChoreographyService.MarkStaleLineSegmentsCurrent();
+        ChoreographyService.MarkStaleHighlightNodesCurrent();
+
+        MarkId = null;
+        SetMarks(documentId, [(ulong)_action.MarkId!]);
+
+        Discard();
+    }
+
+    private void Discard()
+    {
+        _action = null;
+        _isEditMode = false;
+        _isPrependMode = false;
+        _draftPath.Clear();
+    }
+
+    private void Draft(Point position)
+    {
+        if (_action is null)
+        {
+            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+        }
+
+        _draftPath.Add(position);
 
         if (_isPrependMode)
         {
@@ -326,34 +359,6 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         else
         {
             _action.AppendPoint(position);
-        }
-
-        ActionService.Current?.ExecuteCommand(_action);
-        ChoreographyService.MarkStaleBoundingBoxesCurrent();
-        ChoreographyService.MarkStaleLineSegmentsCurrent();
-        ChoreographyService.MarkStaleHighlightNodesCurrent();
-
-        MarkId ??= _action.MarkId;
-
-        if (_isCtrlPressed)
-        {
-            _straightLineStartPoint = position;
-        }
-        else
-        {
-            _straightLineStartPoint = null;
-        }
-
-
-        if (_isPrependMode)
-        {
-            _startPoint = position;
-            _endPoint ??= position;
-        }
-        else
-        {
-            _startPoint ??= position;
-            _endPoint = position;
         }
     }
 }
