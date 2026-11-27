@@ -201,7 +201,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
             _redrawPipeline = ViewModel.WhenAnyValue(x => x.RedrawFlag)
                 .Throttle(TimeSpan.Zero)
                 .ObserveOn(RxApp.MainThreadScheduler)
-                .Subscribe(_ => Redraw());
+                .Subscribe(async _ => await Redraw());
 
             SetViewport();
         }

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Linq;
 using Avalonia;
 using Avalonia.Input;
 using DynamicData;
@@ -21,22 +20,19 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Block";
 
-    public override string DetailedTip => $"{ToolTip}. Hold (Ctrl) to draw straight lines.";
+    public override string DetailedTip => $"{ToolTip}. Press (Enter) to confirm. Press (Esc) to cancel.";
 
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;
 
     private BlockAction? _action;
 
-    private bool _isCtrlPressed;
-    private bool _isPointerPressed;
-
-    private Point? _startPoint;
-    private Point? _straightBlockStartPoint;
+    private bool _isPointerPressing;
 
     private ulong? _interiorIndex;
+    private Point? _startPoint;
 
-    private readonly ObservableCollection<Point> _auxiliaryPath = [];
+    private readonly ObservableCollection<Point> _draftPath = [];
 
     [Reactive] private bool _isInteriorMode;
     [Reactive] private ulong? _markId;
@@ -51,23 +47,19 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
     {
         DisplayLineSegments = true;
 
-        this.WhenAnyValue(x => x.MarkId)
-            .Subscribe(value => IsInteriorMode = false);
-
-        _auxiliaryPath
+        _draftPath
             .ToObservableChangeSet()
             .ToCollection()
             .Subscribe(value =>
             {
-                var canvas = CanvasService.Current;
-                if (value.Count < 2)
+                if (value.Count < 1)
                 {
-                    canvas.SetToolAuxiliaries(null);
+                    CanvasService.Current.SetToolAuxiliaries(null);
                 }
                 else
                 {
                     var line = new AuxiliaryLine([.. value]);
-                    canvas.SetToolAuxiliaries([line]);
+                    CanvasService.Current.SetToolAuxiliaries([line]);
                 }
             });
     }
@@ -110,26 +102,24 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 
         _action = null;
 
-        _isCtrlPressed = false;
-        _isPointerPressed = false;
+        _isPointerPressing = false;
 
+        _interiorIndex = null;
         _startPoint = null;
-        _straightBlockStartPoint = null;
-
         MarkId = null;
     }
 
-    public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
-    {
-        _isCtrlPressed = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);
-    }
 
     public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
     {
-        _isCtrlPressed = false;
-
-        _straightBlockStartPoint = null;
-        _auxiliaryPath.Clear();
+        if (key.Equals(Key.Enter))
+        {
+            Apply();
+        }
+        else if (key.Equals(Key.Escape))
+        {
+            Discard();
+        }
     }
 
     public override void OnMotion(PaperPointerEventArgs e, ToolData data)
@@ -140,7 +130,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         }
 
         var position = e.Position;
-        if (_startPoint is Point sp && _auxiliaryPath.Count > 2)
+        if (_startPoint is Point sp && _draftPath.Count > 2)
         {
             var highlightNodes = CanvasService.Current.HighlightNodes;
             var alreadyContained = highlightNodes.Contains(sp);
@@ -167,25 +157,19 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             }
         }
 
-        if (!_isCtrlPressed && _isPointerPressed)
+        if (_isPointerPressing)
         {
             Draft(position);
         }
-
-        if (_isCtrlPressed && _straightBlockStartPoint is Point point)
+        else
         {
-            if (_auxiliaryPath.Count > 0 && _auxiliaryPath.LastOrDefault() != point)
-            {
-                _auxiliaryPath.RemoveAt(_auxiliaryPath.Count - 1);
-            }
-            _auxiliaryPath.Add(position);
-            ChoreographyService.RequestRedrawCurrent();
+            _draftPath[^1] = position;
         }
     }
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
     {
-        _isPointerPressed = true;
+        _isPointerPressing = true;
 
         if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
         {
@@ -212,87 +196,61 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             return;
         }
 
-        var pendingStraightBlock = _isCtrlPressed && _straightBlockStartPoint is not null;
-        if (!pendingStraightBlock)
+        if (_action is not null)
         {
-            if (!IsInteriorMode)
-            {
-                _action = new BlockAction("Add block")
-                {
-                    DocumentId = (Guid)documentId,
-                    LayerId = data.Vector.Id,
-                    SymbolId = SymbolId,
-                    SymbolSetId = SymbolSetId,
-                };
+            Draft(position);
+            return;
+        }
 
-                MarkId = null;
-            }
-            else
+        if (IsInteriorMode)
+        {
+            _action = new BlockAction("Edit block")
             {
-                _action = new BlockAction("Edit block")
-                {
-                    DocumentId = (Guid)documentId,
-                    MarkId = MarkId,
-                };
+                DocumentId = documentId,
+                MarkId = MarkId,
+            };
+
+            var mark = MarkService.Current.Get(documentId, (ulong)MarkId!);
+            if (mark is not BlockMarkModel model)
+            {
+                throw new UnreachableException("THIS SHOULD NOT HAPPEN");
             }
 
-            _startPoint = position;
-
-            if (_isCtrlPressed)
-            {
-                _straightBlockStartPoint = position;
-            }
-
-            if (IsInteriorMode)
-            {
-                var mark = MarkService.Current.Get((Guid)documentId, (ulong)MarkId!);
-                if (mark is not BlockMarkModel model)
-                {
-                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
-                }
-
-                _interiorIndex = model.Data.GetBlockInteriorCount();
-                _action.AppendInteriorPoint((ulong)_interiorIndex, position);
-            }
-            else
-            {
-                _action.AppendPoint(position);
-            }
+            _interiorIndex = model.Data.GetBlockInteriorCount();
         }
         else
         {
-            var handleSize = SettingService.Current.Settings.NodeHandleSize;
-            if (_startPoint is Point sp &&
-                new Rect(
-                    sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
-                    handleSize, handleSize
-                ).Contains(position))
+            _action = new BlockAction("Add block")
             {
-                Apply();
-            }
+                DocumentId = documentId,
+                LayerId = data.Vector.Id,
+                SymbolId = SymbolId,
+                SymbolSetId = SymbolSetId,
+            };
+
+            MarkId = null;
         }
 
-        if (pendingStraightBlock)
-        {
-            Draft(position);
-        }
+        _startPoint = position;
+
+        Draft(position);
+        _draftPath.Add(position);
     }
 
     public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
     {
-        _isPointerPressed = false;
+        _isPointerPressing = false;
 
-        if (_action is null)
-        {
-            return;
-        }
-
-        if (!_isCtrlPressed && _auxiliaryPath.Count > 2)
+        var handleSize = SettingService.Current.Settings.NodeHandleSize;
+        if (_startPoint is Point sp &&
+            _draftPath.Count > 2 &&
+            new Rect(
+                sp.X - handleSize * 0.5, sp.Y - handleSize * 0.5,
+                handleSize, handleSize
+            ).Contains(e.Position))
         {
             Apply();
         }
-
-        Draft(e.Position);
     }
 
     public void SetMarks(Guid documentId, ulong[]? marks)
@@ -314,7 +272,6 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             var mark = MarkService.Current.Get(documentId, id);
             if (mark is BlockMarkModel)
             {
-                _action = null;
                 MarkId = id;
 
                 return;
@@ -328,36 +285,43 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
     {
         if (_action is null)
         {
+            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+        }
+
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
             return;
         }
 
         ActionService.Current?.ExecuteCommand(_action);
 
-        _action = null;
-        _startPoint = null;
-
-        _interiorIndex = null;
-
-        if (_auxiliaryPath.Count > 0)
-        {
-            _auxiliaryPath.Clear();
-        }
-        if (CanvasService.Current.HighlightNodes.Count > 0)
-        {
-            CanvasService.Current.HighlightNodes.Clear();
-        }
-
+        CanvasService.Current.HighlightNodes.Clear();
         ChoreographyService.MarkStaleBoundingBoxesCurrent();
         ChoreographyService.MarkStaleLineSegmentsCurrent();
         ChoreographyService.MarkStaleHighlightNodesCurrent();
+
+        MarkId = null;
+        SetMarks(documentId, [(ulong)_action.MarkId!]);
+
+        Discard();
+    }
+
+    private void Discard()
+    {
+        _action = null;
+        _interiorIndex = null;
+        _startPoint = null;
+        _draftPath.Clear();
     }
 
     private void Draft(Point position)
     {
         if (_action is null)
         {
-            return;
+            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
         }
+
+        _draftPath.Add(position);
 
         if (IsInteriorMode)
         {
@@ -367,18 +331,5 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         {
             _action.AppendPoint(position);
         }
-
-        if (_isCtrlPressed)
-        {
-            _straightBlockStartPoint = position;
-        }
-        else
-        {
-            _straightBlockStartPoint = null;
-        }
-
-        _auxiliaryPath.Add(position);
-
-        ChoreographyService.MarkDirtyCurrent();
     }
 }
