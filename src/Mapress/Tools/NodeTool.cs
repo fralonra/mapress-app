@@ -31,7 +31,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             return Name + "HitTest";
         }
     }
-    public override string DetailedTip => $"{ToolTip}. Press (Ctrl) to select multiple nodes.";
+    public override string DetailedTip => $"{ToolTip}. Hold (Ctrl) to select multiple nodes.";
 
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;

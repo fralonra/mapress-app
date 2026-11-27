@@ -21,7 +21,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Block";
 
-    public override string DetailedTip => $"{ToolTip}. Press (Ctrl) to draw straight lines.";
+    public override string DetailedTip => $"{ToolTip}. Hold (Ctrl) to draw straight lines.";
 
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;

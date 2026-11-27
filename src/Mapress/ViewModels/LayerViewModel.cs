@@ -217,7 +217,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
             })
             .Filter(optional => optional.HasValue)
             .Transform(optional => optional.Value)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ToCollection()
             .Subscribe(value =>
             {
                 if (!_syncViewModel)
@@ -227,7 +227,16 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
 
                 _syncService = false;
 
-                SelectedMarks.Clone(value);
+                SelectedMarks.Clear();
+                foreach (var mark in value)
+                {
+                    if (!Marks.Contains(mark) || SelectedMarks.Contains(mark))
+                    {
+                        continue;
+                    }
+
+                    SelectedMarks.Add(mark);
+                }
 
                 _syncService = true;
             });
