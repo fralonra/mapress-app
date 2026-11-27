@@ -20,7 +20,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Block";
 
-    public override string DetailedTip => $"{ToolTip}. Press (Enter) to confirm. Press (Esc) to cancel. Press (Ctrl) to switch interior mode.";
+    public override string DetailedTip => $"{ToolTip}. Press (ENTER) to confirm. Press (ESC) to cancel. Press (CTRL) to switch interior mode.";
 
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;

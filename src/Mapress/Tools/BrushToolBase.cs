@@ -50,7 +50,7 @@ public abstract partial class BrushToolBaseWithoutGeneric(
 public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
     where T : BrushActionBase
 {
-    public override string DetailedTip => $"{ToolTip}. Press (Shift+)[/] to decrease/increase brush size.";
+    public override string DetailedTip => $"{ToolTip}. Press ((SHIFT) + [) or ((SHIFT) + ]) to decrease/increase brush size.";
 
     private Backend.VecRaw? _raw;
 

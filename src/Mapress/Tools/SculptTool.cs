@@ -17,7 +17,7 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
 {
     public const string ToolKey = "Sculpt";
 
-    public override string DetailedTip => $"{ToolTip}. Right click to change direction.";
+    public override string DetailedTip => $"{ToolTip}. Press ((SHIFT) + [) or ((SHIFT) + ]) to decrease/increase brush size. Press (CTRL) or right click to change direction.";
 
     [Reactive] private SculptMode _mode = SculptMode.Elevate;
 
@@ -40,14 +40,6 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
     {
         base.OnKeyDown(key, modifiers, data);
 
-        if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
-        {
-            SwitchMode();
-        }
-    }
-
-    public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
-    {
         if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
         {
             SwitchMode();

@@ -11,6 +11,8 @@ public sealed partial class BulldozerTool : BrushToolBase<BulldozerAction>
 {
     public const string ToolKey = "Bulldozer";
 
+    public override string DetailedTip => $"{ToolTip}. Press ((SHIFT) + [) or ((SHIFT) + ]) to decrease/increase brush size.";
+
     private double _sum = 0;
     private double _computePixelCount = 0;
 

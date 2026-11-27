@@ -8,7 +8,7 @@
     <StackPanel Orientation="Horizontal" Spacing="8">
         <Label
             VerticalAlignment="Center"
-            Content="Direction (CTRL)"
+            Content="Direction"
             Target="Mode" />
         <ToggleSwitch
             x:Name="Mode"

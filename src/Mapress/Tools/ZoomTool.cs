@@ -34,7 +34,7 @@ public sealed partial class ZoomTool : ToolWithChangingCursorBase
         ToolKind.All,
         RequestedData.Canvas,
         MaterialIconKind.MagnifyPlusOutline,
-        "Zoom in and out"
+        "Zoom in and out. Press (CTRL) or right click to change the zoom direction."
     )
     {
         CursorNeedReticle = false;
@@ -55,14 +55,6 @@ public sealed partial class ZoomTool : ToolWithChangingCursorBase
     }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
-    {
-        if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
-        {
-            SwitchMode();
-        }
-    }
-
-    public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
     {
         if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
         {
