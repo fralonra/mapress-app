@@ -108,6 +108,10 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         ZoomToOriginalCB = new("Zoom 1:1", new(Key.D1), ZoomToOriginalCommand);
         ZoomOutCB = new("Zoom Out", new(Key.Subtract), ZoomOutCommand);
 
+        // Extra keys handle
+        CommandBinding zoomInCB = new("Zoom In", new(Key.OemPlus), ZoomInCommand);
+        CommandBinding zoomOutCB = new("Zoom Out", new(Key.OemMinus), ZoomOutCommand);
+
         CommandBinding[] cbs = [
             CloseEditorCB,
             CopyCB,
@@ -126,7 +130,9 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             UndoCB,
             ZoomInCB,
             ZoomToOriginalCB,
-            ZoomOutCB
+            ZoomOutCB,
+            zoomInCB,
+            zoomOutCB
         ];
         var bindings = cbs
             .Where(x => x.Hotkey is not null)
