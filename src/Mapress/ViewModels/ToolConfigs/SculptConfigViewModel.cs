@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reactive.Linq;
+using Mapress.Controls;
 using Mapress.Services;
 using Mapress.Tools;
 using ReactiveUI;
@@ -12,11 +13,7 @@ public partial class SculptConfigViewModel : ToolConfigViewModelBase<SculptTool>
 {
     [Reactive] private BrushViewModel _brush;
 
-    // [Reactive] private bool _decayEnabled;
-
-    // [Reactive] private double _decay;
     [Reactive] private bool _depress;
-    // [Reactive] private bool _incremental;
     [Reactive] private double _max = 1000;
     [Reactive] private double _min = -1000;
     [Reactive] private double _offset;
@@ -33,16 +30,14 @@ public partial class SculptConfigViewModel : ToolConfigViewModelBase<SculptTool>
             return;
         }
 
-        Brush = BrushService.Current.List.First();
+        Brush = BrushSelect.LastBrush ?? BrushService.Current.List.First();
 
         this.WhenAnyValue(x => x.Brush)
-            .Subscribe(value => _tool.Brush = value.Data);
-        // this.WhenAnyValue(x => x.Decay)
-        //     .Skip(1)
-        //     .Subscribe(value => _tool.Decay = value);
-        // this.WhenAnyValue(x => x.DecayEnabled)
-        //     .Skip(1)
-        //     .Subscribe(value => _tool.Decay = value ? 0.5 : 0);
+            .Subscribe(value =>
+            {
+                _tool.Brush = value.Data;
+                BrushSelect.LastBrush = value;
+            });
         this.WhenAnyValue(x => x.Depress)
             .Skip(1)
             .Subscribe(value =>
@@ -56,9 +51,6 @@ public partial class SculptConfigViewModel : ToolConfigViewModelBase<SculptTool>
                     _tool.Mode = SculptMode.Elevate;
                 }
             });
-        // this.WhenAnyValue(x => x.Incremental)
-        //     .Skip(1)
-        //     .Subscribe(value => _tool.Incremental = value);
         this.WhenAnyValue(x => x.Max)
             .Skip(1)
             .Subscribe(value => _tool.Max = value);
@@ -96,14 +88,6 @@ public partial class SculptConfigViewModel : ToolConfigViewModelBase<SculptTool>
             .Skip(1)
             .Subscribe(value => _tool.Size = value);
 
-        // var decayPipeline = _tool.WhenAnyValue(x => x.Decay)
-        //     .Subscribe(value =>
-        //     {
-        //         Decay = value;
-        //         DecayEnabled = value > 0;
-        //     });
-        // var incrementPipeline = _tool.WhenAnyValue(x => x.Incremental)
-        //     .Subscribe(value => Incremental = value);
         var maxPipeline = _tool.WhenAnyValue(x => x.Max)
             .Subscribe(value =>
             {
@@ -138,8 +122,6 @@ public partial class SculptConfigViewModel : ToolConfigViewModelBase<SculptTool>
         var sizePipeline = _tool.WhenAnyValue(x => x.Size)
             .Subscribe(value => Size = value);
 
-        // Disposables.Add(decayPipeline);
-        // Disposables.Add(incrementPipeline);
         Disposables.Add(maxPipeline);
         Disposables.Add(minPipeline);
         Disposables.Add(modePipeline);

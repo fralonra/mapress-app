@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reactive.Linq;
+using Mapress.Controls;
 using Mapress.Services;
 using Mapress.Tools;
 using ReactiveUI;
@@ -24,10 +25,14 @@ public partial class BrushConfigViewModel : ToolConfigViewModelBase<BrushTool>
             return;
         }
 
-        Brush = BrushService.Current.List.First();
+        Brush = BrushSelect.LastBrush ?? BrushService.Current.List.First();
 
         this.WhenAnyValue(x => x.Brush)
-            .Subscribe(value => _tool.Brush = value.Data);
+            .Subscribe(value =>
+            {
+                _tool.Brush = value.Data;
+                BrushSelect.LastBrush = value;
+            });
         this.WhenAnyValue(x => x.Size)
             .Skip(1)
             .Subscribe(value => _tool.Size = value);

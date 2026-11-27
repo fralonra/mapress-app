@@ -63,28 +63,6 @@
             FormatString="F2"
             Value="{Binding Offset}" />
 
-        <!-- <Label
-            VerticalAlignment="Center"
-            Content="Incremental"
-            Target="Increment" />
-        <CheckBox x:Name="Increment" IsChecked="{Binding Incremental}" />
-
-        <SplitButton>
-            <CheckBox IsChecked="{Binding DecayEnabled}">Decay</CheckBox>
-            <SplitButton.Flyout>
-                <Flyout Placement="BottomEdgeAlignedLeft">
-                    <ui:SafeNumericUpDown
-                        Width="120"
-                        VerticalContentAlignment="Center"
-                        FormatString="F2"
-                        Increment="0.1"
-                        Maximum="1"
-                        Minimum="0"
-                        Value="{Binding Decay}" />
-                </Flyout>
-            </SplitButton.Flyout>
-        </SplitButton>-->
-
         <SplitButton>
             <CheckBox IsChecked="{Binding RestrictUpper}">Upper Limit</CheckBox>
             <SplitButton.Flyout>

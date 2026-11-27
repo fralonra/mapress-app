@@ -3,11 +3,14 @@ using System.Collections;
 using System.Diagnostics;
 using Avalonia.Controls;
 using Mapress.Services;
+using Mapress.ViewModels;
 
 namespace Mapress.Controls;
 
 public sealed class BrushSelect : ComboBox
 {
+    public static BrushViewModel? LastBrush { get; set; }
+
     protected override Type StyleKeyOverride => typeof(ComboBox);
 
     public new IEnumerable? ItemsSource
