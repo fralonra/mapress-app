@@ -23,7 +23,7 @@
         </c:BrushSelect>
         <Label
             VerticalAlignment="Center"
-            Content="Direction (CTRL)"
+            Content="Direction"
             Target="Depress" />
         <ToggleSwitch
             x:Name="Depress"

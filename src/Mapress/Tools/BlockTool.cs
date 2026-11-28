@@ -20,7 +20,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Block";
 
-    public override string DetailedTip => $"{ToolTip}. Press (ENTER) to confirm. Press (ESC) to cancel. Press (CTRL) to switch interior mode.";
+    public override string DetailedTip => $"{ToolTip}. Press (ENTER) to confirm. Press (ESC) to cancel. Press (SPACE) to switch interior mode.";
 
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;
@@ -111,7 +111,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
-        if (key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl))
+        if (key.Equals(Key.Space))
         {
             IsInteriorMode = !IsInteriorMode;
         }
