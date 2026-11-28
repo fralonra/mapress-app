@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Numerics;
 using System.Timers;
 using Avalonia;
@@ -63,7 +64,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
     private bool _isPilingUp;
 
     private Point? _lastMousePosition;
-    private readonly Dictionary<Point, long> _visitedPoints = [];
+    private readonly Dictionary<Point, (long, double)?> _visitedPoints = [];
 
     protected T? _action;
     protected bool _isPrimary;
@@ -198,7 +199,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
             return;
         }
 
-        long startTime = System.Diagnostics.Stopwatch.GetTimestamp();
+        long startTime = Stopwatch.GetTimestamp();
 
         var modified = false;
 
@@ -225,29 +226,21 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
             }
         }
 
-        HashSet<Point> appliedPoints = [];
         for (var x = minX; x <= maxX; x++)
         {
             for (var y = minY; y <= maxY; y++)
             {
-                var point = new Point(x, y);
-
-                if (!_isPilingUp)
+                if (!_isPilingUp && !Incremental)
                 {
-                    if (_visitedPoints.TryGetValue(point, out var start))
-                    {
-                        if (!Incremental)
-                        {
-                            continue;
-                        }
-
-                        var delay = System.Diagnostics.Stopwatch.GetElapsedTime(start);
-                        if (delay.TotalMilliseconds < 100)
-                        {
-                            continue;
-                        }
-                    }
+                    continue;
                 }
+
+                var point = new Point(x, y);
+                var hasVisited = _visitedPoints.GetValueOrDefault(point);
+
+                var now = Stopwatch.GetTimestamp();
+                var lastVisitTime = hasVisited?.Item1 ?? now;
+                var appliedForce = hasVisited?.Item2 ?? 0;
 
                 var closestPoint = GeoUtils.GetClosestPointOnSegment(new(x, y), segmentA, segmentB);
 
@@ -261,9 +254,21 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
                 var relativePosition = new Vector2((float)(dx / Size), (float)(dy / Size)
                 );
                 var force = Brush.Force(relativePosition);
-                var index = y * _width + x;
 
-                var diff = Plot(buffer, index, force);
+                var calculatedForce = force;
+                if (!_isPilingUp &&
+                    Stopwatch.GetElapsedTime(lastVisitTime).TotalMilliseconds < 800)
+                {
+                    calculatedForce = force - appliedForce;
+                }
+
+                if (calculatedForce < 0)
+                {
+                    continue;
+                }
+
+                var index = y * _width + x;
+                var diff = Plot(buffer, index, calculatedForce);
                 if (diff == 0)
                 {
                     continue;
@@ -272,8 +277,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
                 modified = true;
                 _action.SetDiff(index, diff);
 
-                appliedPoints.Add(point);
-                _visitedPoints[point] = System.Diagnostics.Stopwatch.GetTimestamp();
+                _visitedPoints[point] = (now, force);
             }
         }
 
@@ -282,7 +286,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
             ActionService.Current?.ExecuteCommand(_action);
         }
 
-        TimeSpan elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
+        TimeSpan elapsed = Stopwatch.GetElapsedTime(startTime);
         Serilog.Log.Debug($"exec: {elapsed.TotalMilliseconds} ms");
     }
 

@@ -1,5 +1,4 @@
 using System;
-using Avalonia;
 using Mapress.Actions;
 using Mapress.Common;
 using Material.Icons;
