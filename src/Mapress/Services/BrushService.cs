@@ -26,13 +26,8 @@ public sealed class BrushService
     {
         Current.Register(new Brush.Brush()
         {
-            Name = "border_radius0",
-            BorderRadius = 0,
-        });
-        Current.Register(new Brush.Brush()
-        {
-            Name = "border_radius025",
-            BorderRadius = 0.25,
+            Name = "hardness005",
+            Hardness = 0.05,
         });
         Current.Register(new Brush.Brush()
         {
@@ -52,6 +47,16 @@ public sealed class BrushService
         Current.Register(new Brush.Brush()
         {
             Name = "hardness100",
+        });
+        Current.Register(new Brush.Brush()
+        {
+            Name = "border_radius0",
+            BorderRadius = 0,
+        });
+        Current.Register(new Brush.Brush()
+        {
+            Name = "border_radius025",
+            BorderRadius = 0.25,
         });
     }
 
