@@ -174,6 +174,12 @@ public sealed class BlockAction(string label) : ActionBase(label)
         _pendingInterirors[interiorIndex].Insert(index, point);
     }
 
+    public bool IsValid()
+    {
+        return _pendingExterior?.Count > 2 ||
+            _pendingInterirors.Values.All(x => x.Count > 2);
+    }
+
     public bool RemovePoint(int index)
     {
         SetOriginalExteriorIfNeeded();

@@ -95,6 +95,11 @@ public sealed class LineAction(string label) : ActionBase(label)
         _path.Insert(index, point);
     }
 
+    public bool IsValid()
+    {
+        return _path.Count > 1;
+    }
+
     public void PrependPoint(Avalonia.Point position)
     {
         InsertPoint(0, position);

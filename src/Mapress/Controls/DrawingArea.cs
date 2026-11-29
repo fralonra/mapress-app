@@ -566,13 +566,17 @@ public sealed class DrawingArea : Control
         }
         _cursorPositionInPaper = ViewportToPaper(_cursorPosition);
 
-        var properties = pointerEvent?.Properties;
-
-        RaiseEvent(new PaperPointerEventArgs(routedEvent)
+        var ev = new PaperPointerEventArgs(routedEvent)
         {
             Position = _cursorPositionInPaper,
-            Properties = properties
-        });
+            Properties = pointerEvent?.Properties
+        };
+        if (pointerEvent is PointerPressedEventArgs pressedEvent)
+        {
+            ev.ClickCount = pressedEvent.ClickCount;
+        }
+
+        RaiseEvent(ev);
     }
 
     private Point ViewportToPaper(Point origin)

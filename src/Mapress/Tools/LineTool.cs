@@ -20,7 +20,7 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Line";
 
-    public override string DetailedTip => $"{ToolTip}. Press (Enter) to confirm. Press (Esc) to cancel.";
+    public override string DetailedTip => $"{ToolTip}. Press (ENTER) or double click to confirm. Press (ESC) or right click to cancel.";
 
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;
@@ -193,26 +193,24 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         var position = e.Position;
         if (!e.IsPrimary)
         {
-            var hoveredMarkId = ContextMenuService.Current.OpenWithMarkCheck(ContextMenuKey.OnCanvas, position);
-            if (hoveredMarkId is ulong hitTestedId)
-            {
-                DocumentService.Current.DeselectAllMarks(documentId);
-                DocumentService.Current.SelectMark(documentId, hitTestedId);
-                ChoreographyService.MarkStaleBoundingBoxesCurrent();
-                ChoreographyService.MarkStaleHighlightNodesCurrent();
-                ChoreographyService.MarkStaleLineSegmentsCurrent();
-            }
-            return;
-        }
-
-        if (data.Vector is null)
-        {
+            Discard();
             return;
         }
 
         if (_action is not null)
         {
+            if (e.ClickCount == 2)
+            {
+                Apply();
+                return;
+            }
+
             Draft(position);
+            return;
+        }
+
+        if (data.Vector is null)
+        {
             return;
         }
 
@@ -317,6 +315,12 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         if (_action is null)
         {
             throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+        }
+
+        if (!_action.IsValid())
+        {
+            Discard();
+            return;
         }
 
         if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)

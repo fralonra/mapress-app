@@ -20,7 +20,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Block";
 
-    public override string DetailedTip => $"{ToolTip}. Press (ENTER) to confirm. Press (ESC) to cancel. Press (SPACE) to switch interior mode.";
+    public override string DetailedTip => $"{ToolTip}. Press (ENTER) or double click to confirm. Press (ESC) or right click to cancel. Press (SPACE) to switch interior mode.";
 
     private IDisposable? _documentPipeline;
     private IDisposable? _selectedMarksPipeline;
@@ -46,6 +46,15 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
     )
     {
         DisplayLineSegments = true;
+
+        this.WhenAnyValue(x => x.MarkId)
+            .Subscribe(value =>
+            {
+                if (value is null)
+                {
+                    IsInteriorMode = false;
+                }
+            });
 
         _draftPath
             .ToObservableChangeSet()
@@ -111,7 +120,7 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
-        if (key.Equals(Key.Space))
+        if (key.Equals(Key.Space) && MarkId is not null)
         {
             IsInteriorMode = !IsInteriorMode;
         }
@@ -186,26 +195,24 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         var position = e.Position;
         if (!e.IsPrimary)
         {
-            var hoveredMarkId = ContextMenuService.Current.OpenWithMarkCheck(ContextMenuKey.OnCanvas, position);
-            if (hoveredMarkId is ulong hitTestedId)
-            {
-                DocumentService.Current.DeselectAllMarks(documentId);
-                DocumentService.Current.SelectMark(documentId, hitTestedId);
-                ChoreographyService.MarkStaleBoundingBoxesCurrent();
-                ChoreographyService.MarkStaleHighlightNodesCurrent();
-                ChoreographyService.MarkStaleLineSegmentsCurrent();
-            }
-            return;
-        }
-
-        if (data.Vector is null)
-        {
+            Discard();
             return;
         }
 
         if (_action is not null)
         {
+            if (e.ClickCount == 2)
+            {
+                Apply();
+                return;
+            }
+
             Draft(position);
+            return;
+        }
+
+        if (data.Vector is null)
+        {
             return;
         }
 
@@ -295,6 +302,12 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
             throw new UnreachableException("THIS SHOULD NOT HAPPEN");
         }
 
+        if (!_action.IsValid())
+        {
+            Discard();
+            return;
+        }
+
         if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
         {
             return;
@@ -307,7 +320,6 @@ public sealed partial class BlockTool : SymbolToolBase, IToolWithMarkNotify
         ChoreographyService.MarkStaleLineSegmentsCurrent();
         ChoreographyService.MarkStaleHighlightNodesCurrent();
 
-        MarkId = null;
         SetMarks(documentId, [(ulong)_action.MarkId!]);
 
         Discard();

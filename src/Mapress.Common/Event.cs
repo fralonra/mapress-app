@@ -7,6 +7,8 @@ namespace Mapress.Common;
 public class PaperPointerEventArgs(RoutedEvent routedEvent) : RoutedEventArgs(routedEvent)
 {
     public required Point Position;
+
+    public int ClickCount;
     public PointerPointProperties? Properties;
 
     public bool IsPrimary => Properties is not null &&
