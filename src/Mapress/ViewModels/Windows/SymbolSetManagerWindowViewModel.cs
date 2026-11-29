@@ -95,7 +95,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                NotificationService.Error($"Failed to save symbol set to {symbolSet.Data.FileUri.LocalPath}: {ex}");
+                NotificationService.Current.Error($"Failed to save symbol set to {symbolSet.Data.FileUri.LocalPath}: {ex}");
             }
         }
     }
@@ -283,13 +283,13 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         try
         {
             symbolSet.TrySaveAs();
-            NotificationService.Info($"Saved symbol set to {symbolSet.ExternalFileUri.LocalPath}");
+            NotificationService.Current.Info($"Saved symbol set to {symbolSet.ExternalFileUri.LocalPath}");
 
             viewModel.MarkChangesSaved();
         }
         catch (Exception ex)
         {
-            NotificationService.Error($"Failed to save symbol set to {symbolSet.ExternalFileUri.LocalPath}: {ex}");
+            NotificationService.Current.Error($"Failed to save symbol set to {symbolSet.ExternalFileUri.LocalPath}: {ex}");
         }
     }
 }

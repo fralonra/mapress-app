@@ -95,7 +95,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                NotificationService.Error($"Failed to save palette to {palette.Data.FileUri.LocalPath}: {ex}");
+                NotificationService.Current.Error($"Failed to save palette to {palette.Data.FileUri.LocalPath}: {ex}");
             }
         }
     }
@@ -216,13 +216,13 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         try
         {
             palette.TrySaveAs();
-            NotificationService.Info($"Saved palette to {palette.ExternalFileUri.LocalPath}");
+            NotificationService.Current.Info($"Saved palette to {palette.ExternalFileUri.LocalPath}");
 
             viewModel.MarkChangesSaved();
         }
         catch (Exception ex)
         {
-            NotificationService.Error($"Failed to save palette to {palette.ExternalFileUri.LocalPath}: {ex}");
+            NotificationService.Current.Error($"Failed to save palette to {palette.ExternalFileUri.LocalPath}: {ex}");
         }
     }
 }

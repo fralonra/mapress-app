@@ -1,30 +1,41 @@
-using System;
+using Avalonia.Controls;
+using Avalonia.Controls.Notifications;
 
 namespace Mapress.Services;
 
 public sealed class NotificationService
 {
-    public static void Debug(string msg)
+    private WindowNotificationManager? _notifier;
+
+    public static NotificationService Current { get; } = new();
+
+    private NotificationService() { }
+
+    public void Attach(TopLevel host)
+    {
+        _notifier = new WindowNotificationManager(host);
+    }
+
+    public void Debug(string msg)
     {
         Serilog.Log.Debug(msg);
-        SharedInfoService.Current.SetTip(msg, TimeSpan.FromSeconds(3), true);
     }
 
-    public static void Error(string msg)
+    public void Error(string msg)
     {
         Serilog.Log.Error(msg);
-        SharedInfoService.Current.SetTip(msg, TimeSpan.FromSeconds(3), true);
+        _notifier?.Show(new Notification("Error", msg, NotificationType.Error));
     }
 
-    public static void Info(string msg)
+    public void Info(string msg)
     {
         Serilog.Log.Information(msg);
-        SharedInfoService.Current.SetTip(msg, TimeSpan.FromSeconds(3), true);
+        _notifier?.Show(new Notification("Info", msg, NotificationType.Information));
     }
 
-    public static void Warn(string msg)
+    public void Warn(string msg)
     {
         Serilog.Log.Warning(msg);
-        SharedInfoService.Current.SetTip(msg, TimeSpan.FromSeconds(3), true);
+        _notifier?.Show(new Notification("Warning", msg, NotificationType.Warning));
     }
 }

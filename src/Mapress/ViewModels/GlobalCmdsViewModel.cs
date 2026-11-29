@@ -359,11 +359,11 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
                 var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
                 viewModel!.ExportrDocument(path);
 
-                NotificationService.Info($"Export document to {path}");
+                NotificationService.Current.Info($"Export document to {path}");
             }
             catch (System.Exception ex)
             {
-                NotificationService.Error($"Failed to export document to {path}: {ex}");
+                NotificationService.Current.Error($"Failed to export document to {path}: {ex}");
             }
         }
     }
@@ -489,11 +489,12 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             await Task.Yield();
 
             RecentFilesService.Current.Open(uri);
-            NotificationService.Info($"Loaded project from {path}");
+            NotificationService.Current.Info($"Loaded project from {path}");
         }
         catch (System.Exception ex)
         {
-            NotificationService.Error($"Failed to load project from {path}: {ex}");
+            NotificationService.Current.Error($"Failed to load project from {path}: {ex}");
+            return false;
         }
 
         return true;
@@ -695,7 +696,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         try
         {
             project.TrySave();
-            NotificationService.Info($"Saved project to {project.FileUri!.LocalPath}");
+            NotificationService.Current.Info($"Saved project to {project.FileUri!.LocalPath}");
 
             ActionService.Current?.MarkChangesSaved();
 
@@ -706,7 +707,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         }
         catch (System.Exception ex)
         {
-            NotificationService.Error($"Failed to save project to {project.FileUri!.LocalPath}: {ex}");
+            NotificationService.Current.Error($"Failed to save project to {project.FileUri!.LocalPath}: {ex}");
+            return false;
         }
 
         return true;

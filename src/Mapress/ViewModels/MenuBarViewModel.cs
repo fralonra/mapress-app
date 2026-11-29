@@ -97,7 +97,7 @@ public partial class MenuBarViewModel : ViewModelBase
                 }
                 catch (Exception ex)
                 {
-                    NotificationService.Error($"Failed to load external image from {path}: {ex}");
+                    NotificationService.Current.Error($"Failed to load external image from {path}: {ex}");
                 }
             }
         }

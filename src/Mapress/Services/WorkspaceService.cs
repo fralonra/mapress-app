@@ -295,7 +295,7 @@ public sealed class WorkspaceService : NotifyPropChanged
             }
             catch (System.Exception ex)
             {
-                NotificationService.Error($"Failed to create new document: {ex}");
+                NotificationService.Current.Error($"Failed to create new document: {ex}");
             }
         }
 

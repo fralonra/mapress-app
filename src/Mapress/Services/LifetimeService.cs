@@ -8,9 +8,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
-using Mapress.Backend;
 using Mapress.Common;
-using Mapress.Models;
 using Mapress.Settings;
 using Mapress.Views;
 
@@ -119,6 +117,7 @@ public sealed class LifetimeService
                     _lifetime.Shutdown();
                 }
             };
+            NotificationService.Current.Attach(window);
 
             _lifetime.MainWindow = window;
             MainWindow?.Show();
