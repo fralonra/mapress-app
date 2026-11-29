@@ -33,6 +33,16 @@ public sealed class DraggableList : ListBox
     private ListBoxItem? _hoveredItem;
     private PointerPressedEventArgs? _pressedEvent;
 
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
+    {
+        return new SpaceIgnoreListBoxItem();
+    }
+
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey)
+    {
+        return NeedsContainer<SpaceIgnoreListBoxItem>(item, out recycleKey);
+    }
+
     public DraggableList()
     {
         DragDrop.SetAllowDrop(this, true);
