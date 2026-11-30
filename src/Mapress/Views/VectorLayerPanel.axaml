@@ -25,6 +25,12 @@
             ItemsSource="{Binding Marks}"
             SelectedItems="{Binding SelectedMarks}"
             SelectionMode="Multiple">
+            <ui:DraggableList.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ReversibleStackPanel ReverseOrder="True" />
+                </ItemsPanelTemplate>
+            </ui:DraggableList.ItemsPanel>
+
             <ui:DraggableList.ItemTemplate>
                 <DataTemplate>
                     <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">

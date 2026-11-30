@@ -24,6 +24,12 @@
             Grid.Row="0"
             ItemsSource="{Binding Layers}"
             SelectedItem="{Binding SelectedLayer}">
+            <ui:DraggableList.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ReversibleStackPanel ReverseOrder="True" />
+                </ItemsPanelTemplate>
+            </ui:DraggableList.ItemsPanel>
+
             <ui:DraggableList.ItemTemplate>
                 <DataTemplate>
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
