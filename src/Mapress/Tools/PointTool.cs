@@ -47,7 +47,7 @@ public sealed class PointTool : SymbolToolBase
 
         var action = new PointAction("Add point")
         {
-            DocumentId = (Guid)documentId,
+            DocumentId = documentId,
             LayerId = data.Vector.Id,
             Position = position,
             SymbolId = SymbolId,

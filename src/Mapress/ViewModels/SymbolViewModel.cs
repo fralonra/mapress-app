@@ -145,7 +145,7 @@ public sealed partial class PointSymbolViewModel : SymbolViewModel
 
         var element = ((PointSymbolModel)Data).TryGetElement(index)!;
         element.SetPattern(new Pattern.Svg(
-            """<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="12" height="12" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" style="fill:#ffffff;fill-opacity:1;stroke:#000000;stroke-width:4"/></svg>"""
+            """<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="12" height="12" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" style="fill:#ffffff;stroke:#000000;stroke-width:4"/></svg>"""
         , 24, 24, 48, 48));
 
         _elements.Add(new PointElementViewModel(element));

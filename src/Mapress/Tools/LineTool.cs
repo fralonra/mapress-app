@@ -119,7 +119,7 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 
     public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
     {
-        if (key.Equals(Key.Enter))
+        if (key.Equals(Key.Enter) && _action is not null)
         {
             Apply();
         }
@@ -273,6 +273,8 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
         if (marks is null || marks.Length == 0)
         {
             MarkId = null;
+            _startPoint = null;
+            _endPoint = null;
             return;
         }
 
