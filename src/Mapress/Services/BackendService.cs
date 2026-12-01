@@ -40,9 +40,9 @@ public sealed class BackendService(ushort width, ushort height)
         return _backend.GetBoundingBox(markId);
     }
 
-    public HitTestResult? HitTest(double x, double y)
+    public HitTestResult? HitTest(double x, double y, double tolerance)
     {
-        return _backend.HitTest(x, y);
+        return _backend.HitTest(x, y, tolerance);
     }
 
     public HitTestResult[] HitTestMany(double x1, double y1, double x2, double y2)

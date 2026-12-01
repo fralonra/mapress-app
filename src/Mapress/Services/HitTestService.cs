@@ -9,7 +9,8 @@ public sealed class HitTestService
 {
     public static ulong? HitTestMark(Guid documentId, Point position)
     {
-        return WorkspaceService.Current.GetDocumentViewModel(documentId)?.HitTest(position);
+        return WorkspaceService.Current.GetDocumentViewModel(documentId)?
+            .HitTest(position, SettingService.Current.Settings.HitTestTolerance);
     }
 
     public static ulong[]? HitTestMarks(Guid documentId, Rect rect)

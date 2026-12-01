@@ -425,9 +425,9 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
         }
     }
 
-    public ulong? HitTest(Point position)
+    public ulong? HitTest(Point position, double tolerance)
     {
-        return _backend.HitTest(position.X, position.Y)?.Mark;
+        return _backend.HitTest(position.X, position.Y, tolerance)?.Mark;
     }
 
     public ulong[] HitTestMany(Rect rect)

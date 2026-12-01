@@ -25,6 +25,8 @@ public sealed class MapressSettings : SettingsBase
     public double NodeHandleSize = 10;
 
     // Canvas Interaction
+    [DefaultValue(5d)]
+    public double HitTestTolerance = 5;
     [DefaultValue(100d)]
     public double TranslateStep = 100;
     [DefaultValue(0.1d)]

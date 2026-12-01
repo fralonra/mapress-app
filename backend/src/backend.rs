@@ -76,10 +76,10 @@ impl RustBackend {
         Rect::from(self.inner.read().bounding_box(mark_ids))
     }
 
-    fn hit_test(&self, x: f64, y: f64) -> Option<HitTestResult> {
+    fn hit_test(&self, x: f64, y: f64, tolerance: f64) -> Option<HitTestResult> {
         self.inner
             .read()
-            .hit_test(primitives::Point::new(x, y))
+            .hit_test(primitives::Point::new(x, y), tolerance)
             .map(|result| HitTestResult::from(result))
     }
 
