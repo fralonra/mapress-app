@@ -32,7 +32,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
 
     private MoveAction? _action;
 
-    private bool _isCtrlPressed;
+    private bool _isCtrlPressing;
     private bool _isDragging;
 
     private Point? _draggingStartPosition;
@@ -68,14 +68,29 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
             });
     }
 
+    public override void OnDeactivated()
+    {
+        base.OnDeactivated();
+
+        _action = null;
+
+        _isCtrlPressing = false;
+        _isDragging = false;
+
+        _draggingStartPosition = null;
+        _lastMousePosition = null;
+
+        CanvasService.Current.SetToolAuxiliaries(null);
+    }
+
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
-        _isCtrlPressed = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);
+        _isCtrlPressing = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);
     }
 
     public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
     {
-        _isCtrlPressed = false;
+        _isCtrlPressing = false;
     }
 
     public override void OnMotion(PaperPointerEventArgs e, ToolData data)
@@ -169,7 +184,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         var id = HitTestService.HitTestMark(documentId, position);
         if (id is ulong markId)
         {
-            if (_isCtrlPressed)
+            if (_isCtrlPressing)
             {
                 var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
                 if (!selectedMarks.Remove(markId))
@@ -185,7 +200,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
                 ChoreographyService.MarkStaleBoundingBoxesCurrent();
             }
         }
-        else if (!_isCtrlPressed)
+        else if (!_isCtrlPressing)
         {
             DocumentService.Current.DeselectAllMarks(documentId);
             ChoreographyService.MarkStaleBoundingBoxesCurrent();
@@ -201,7 +216,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
             return;
         }
 
-        if (!_isCtrlPressed && _action is null && _draggingStartPosition is Point startPosition)
+        if (!_isCtrlPressing && _action is null && _draggingStartPosition is Point startPosition)
         {
             var position = e.Position;
             if (Math.Abs(startPosition.X - position.X) > 1 &&
@@ -227,8 +242,6 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
                     }
                 }
                 ChoreographyService.MarkStaleBoundingBoxesCurrent();
-
-                CanvasService.Current.SetToolAuxiliaries(null);
             }
         }
 
@@ -240,6 +253,8 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         HoveredId = null;
 
         _action = null;
+
+        CanvasService.Current.SetToolAuxiliaries(null);
     }
 
     public void SetMarks(Guid Document, ulong[]? marks)

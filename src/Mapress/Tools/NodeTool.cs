@@ -24,7 +24,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     {
         get
         {
-            if (HitTestedId is not null && HoveredNodeIndex is not null)
+            if (MarkId is not null && HoveredNodeIndex is not null)
             {
                 return Name + "Move";
             }
@@ -37,9 +37,9 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     private IDisposable? _selectedMarksPipeline;
     private IDisposable? _selectedNodesPipeline;
 
-    private MoveNodeAction? _moveAction;
+    private MoveNodeAction? _action;
 
-    private bool _isCtrlPressed;
+    private bool _isCtrlPressing;
     private bool _isDragging;
 
     private Point? _draggingStartPosition;
@@ -49,8 +49,8 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     private readonly ObservableCollectionExtended<int> _nodeIndexes = [];
     public ReadOnlyObservableCollection<int> NodeIndexes { get; }
 
-    [Reactive] private ulong? _hitTestedId;
     [Reactive] private int? _hoveredNodeIndex;
+    [Reactive] private ulong? _markId;
 
     public NodeTool() : base(
         ToolKey,
@@ -64,13 +64,15 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
         NodeIndexes = new(_nodeIndexes);
 
-        this.WhenAnyValue(x => x.HitTestedId)
+        this.WhenAnyValue(x => x.MarkId)
             .Subscribe(value =>
             {
                 _selectedNodesPipeline?.Dispose();
                 _selectedNodesPipeline = null;
 
                 _internalNodeIndexes?.Clear();
+
+                HoveredNodeIndex = null;
 
                 if (value is null)
                 {
@@ -111,13 +113,13 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         this.WhenAnyValue(x => x.HoveredNodeIndex)
             .Subscribe(value =>
             {
-                if (HitTestedId is null)
+                if (MarkId is null)
                 {
                     return;
                 }
 
                 var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-                var mark = MarkService.Current.Get(documentId, (ulong)HitTestedId)!;
+                var mark = MarkService.Current.Get(documentId, (ulong)MarkId)!;
                 if (mark is BlockMarkModel block)
                 {
                     block.HighlightNode = value;
@@ -130,14 +132,14 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                 }
             });
         this.WhenAnyValue(
-                x => x.HitTestedId,
+                x => x.MarkId,
                 x => x.HoveredNodeIndex
             )
             .Throttle(TimeSpan.Zero)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ =>
             {
-                if (HitTestedId is not null && HoveredNodeIndex is not null)
+                if (MarkId is not null && HoveredNodeIndex is not null)
                 {
                     Cursor = MaterialIconKind.CursorMove;
                 }
@@ -161,7 +163,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
 
                 if (value is not Guid documentId)
                 {
-                    HitTestedId = null;
+                    MarkId = null;
                     return;
                 }
 
@@ -183,29 +185,41 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     {
         base.OnDeactivated();
 
-        _internalNodeIndexes?.Clear();
-
         _documentPipeline?.Dispose();
         _selectedMarksPipeline?.Dispose();
         _selectedNodesPipeline?.Dispose();
         _documentPipeline = null;
         _selectedMarksPipeline = null;
         _selectedNodesPipeline = null;
+
+        _action = null;
+
+        _isCtrlPressing = false;
+        _isDragging = false;
+
+        _draggingStartPosition = null;
+        _lastMousePosition = null;
+
+        _internalNodeIndexes?.Clear();
+
+        MarkId = null;
+
+        CanvasService.Current.SetToolAuxiliaries(null);
     }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
     {
-        _isCtrlPressed = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);
+        _isCtrlPressing = key.Equals(Key.LeftCtrl) || key.Equals(Key.RightCtrl);
     }
 
     public override void OnKeyUp(Key key, KeyModifiers modifiers, ToolData data)
     {
-        _isCtrlPressed = false;
+        _isCtrlPressing = false;
     }
 
     public override void OnMotion(PaperPointerEventArgs e, ToolData data)
     {
-        if (HitTestedId is null)
+        if (MarkId is null)
         {
             return;
         }
@@ -221,13 +235,13 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         {
             if (NodeIndexes.Count > 0 && _lastMousePosition is not null)
             {
-                if (_moveAction is null)
+                if (_action is null)
                 {
                     var label = _internalNodeIndexes!.Count == 1 ? "Move node" : "Move nodes";
-                    _moveAction = new MoveNodeAction(label)
+                    _action = new MoveNodeAction(label)
                     {
                         DocumentId = (Guid)documentId,
-                        MarkId = (ulong)HitTestedId,
+                        MarkId = (ulong)MarkId,
                         NodeIndexes = [.. _internalNodeIndexes!]
                     };
                 }
@@ -235,12 +249,12 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                 var lastPosition = _lastMousePosition.Value;
                 if (!lastPosition.Equals(position))
                 {
-                    _moveAction.Translate(
+                    _action.Translate(
                         position.X - lastPosition.X,
                         position.Y - lastPosition.Y
                     );
 
-                    ActionService.Current?.ExecuteCommand(_moveAction);
+                    ActionService.Current?.ExecuteCommand(_action);
                     ChoreographyService.MarkStaleBoundingBoxesCurrent();
                     ChoreographyService.MarkStaleLineSegmentsCurrent();
                     ChoreographyService.MarkStaleHighlightNodesCurrent();
@@ -263,7 +277,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         else
         {
             var result = HitTestService.HitTestNode(
-               (Guid)documentId, (ulong)HitTestedId, position,
+               (Guid)documentId, (ulong)MarkId, position,
                SettingService.Current.Settings.NodeHandleSize * 0.5
            );
             HoveredNodeIndex = result?.Item1;
@@ -297,7 +311,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         _draggingStartPosition = position;
         _lastMousePosition = position;
 
-        if (HitTestedId is ulong markId)
+        if (MarkId is ulong markId)
         {
             var result = HitTestService.HitTestNode(
                 documentId, markId, position,
@@ -307,7 +321,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
             var newIndex = result?.Item1;
             if (newIndex is int index)
             {
-                if (_isCtrlPressed)
+                if (_isCtrlPressing)
                 {
                     if (_nodeIndexes.Contains(index))
                     {
@@ -324,7 +338,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                     _internalNodeIndexes!.Add(index);
                 }
             }
-            else if (!_isCtrlPressed)
+            else if (!_isCtrlPressing)
             {
                 _internalNodeIndexes?.Clear();
             }
@@ -335,7 +349,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
     {
         var position = e.Position;
 
-        if (HitTestedId is ulong markId && NodeIndexes.Count == 0 && !_isCtrlPressed &&
+        if (MarkId is ulong markId && NodeIndexes.Count == 0 && !_isCtrlPressing &&
             _draggingStartPosition is Point startPosition)
         {
             if (Math.Abs(startPosition.X - position.X) > 1 &&
@@ -361,8 +375,6 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                         _internalNodeIndexes!.Add(item.Item1);
                     }
                 }
-
-                CanvasService.Current.SetToolAuxiliaries(null);
             }
         }
 
@@ -370,7 +382,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         {
             var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
             var id = HitTestService.HitTestMark(documentId, position);
-            if (id != HitTestedId)
+            if (id != MarkId)
             {
                 DocumentService.Current.DeselectAllMarks(documentId);
                 if (id is ulong hitTestedId)
@@ -382,8 +394,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                 ChoreographyService.MarkStaleLineSegmentsCurrent();
             }
 
-            HitTestedId = id;
-            HoveredNodeIndex = null;
+            MarkId = id;
         }
 
         _isDragging = false;
@@ -391,25 +402,30 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
         _draggingStartPosition = null;
         _lastMousePosition = null;
 
-        _moveAction = null;
+        _action = null;
+
+        CanvasService.Current.SetToolAuxiliaries(null);
     }
 
     public void SetMarks(Guid documentId, ulong[]? marks)
     {
         if (marks is null || marks.Length != 1)
         {
-            HitTestedId = null;
+            MarkId = null;
             return;
         }
 
         if (marks[0] is ulong id)
         {
-            if (HitTestedId == id)
+            if (MarkId == id)
             {
                 return;
             }
 
-            HitTestedId = id;
+            MarkId = id;
+            return;
         }
+
+        MarkId = null;
     }
 }

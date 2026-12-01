@@ -304,7 +304,6 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
                 }
 
                 MarkId = id;
-
                 return;
             }
         }

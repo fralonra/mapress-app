@@ -47,6 +47,11 @@ public sealed class CanvasService : NotifyPropChanged
 
     public void SetToolAuxiliaries(AuxiliaryPrimitive[]? auxiliaries)
     {
+        if (ToolAuxiliaries == auxiliaries)
+        {
+            return;
+        }
+
         ToolAuxiliaries = auxiliaries;
         ChoreographyService.RequestRedrawCurrent();
     }

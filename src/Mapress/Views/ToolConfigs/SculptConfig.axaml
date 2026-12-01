@@ -63,7 +63,7 @@
             FormatString="F2"
             Value="{Binding Offset}" />
 
-        <SplitButton>
+        <!-- <SplitButton>
             <CheckBox IsChecked="{Binding RestrictUpper}">Upper Limit</CheckBox>
             <SplitButton.Flyout>
                 <Flyout Placement="BottomEdgeAlignedLeft">
@@ -87,7 +87,7 @@
                         Value="{Binding Min}" />
                 </Flyout>
             </SplitButton.Flyout>
-        </SplitButton>
+        </SplitButton>-->
     </StackPanel>
 
 </UserControl>

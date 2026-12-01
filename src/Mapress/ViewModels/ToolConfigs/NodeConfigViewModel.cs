@@ -52,7 +52,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             {
                 if (!_syncTool ||
                     !IsSingleNode ||
-                    _tool.HitTestedId is null ||
+                    _tool.MarkId is null ||
                     (_lastX == X && _lastY == Y)
                 )
                 {
@@ -60,7 +60,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 }
 
                 var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-                var markId = (ulong)_tool.HitTestedId;
+                var markId = (ulong)_tool.MarkId;
 
                 if (_action is not MoveNodeAction)
                 {
@@ -91,7 +91,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 _nodePositionPipeline?.Dispose();
                 _nodePositionPipeline = null;
 
-                if (value is int index && _tool.HitTestedId is ulong markId && IsSingleNode)
+                if (value is int index && _tool.MarkId is ulong markId && IsSingleNode)
                 {
                     var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
                     var mark = MarkService.Current.Get(documentId, markId)!;
@@ -145,7 +145,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 IsSingleNode = value.Count == 1;
                 SelectedSingleNodeIndex = null;
 
-                if (_tool.HitTestedId is ulong markId)
+                if (_tool.MarkId is ulong markId)
                 {
                     var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
                     var mark = MarkService.Current.Get(documentId, markId)!;
@@ -221,7 +221,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
         }
 
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-        var markId = (ulong)_tool!.HitTestedId!;
+        var markId = (ulong)_tool!.MarkId!;
         var selectedIndex = _tool.NodeIndexes.First();
         ulong? interiorIndex = null;
 
@@ -324,7 +324,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
     private void RemoveInterior()
     {
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-        var markId = (ulong)_tool!.HitTestedId!;
+        var markId = (ulong)_tool!.MarkId!;
         _action = new RemoveBlockInteriorAction("Remove interior ring")
         {
             DocumentId = documentId,
@@ -346,7 +346,7 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
         }
 
         var documentId = (Guid)WorkspaceService.Current.CurrentDocumentId!;
-        var markId = (ulong)_tool!.HitTestedId!;
+        var markId = (ulong)_tool!.MarkId!;
 
         var mark = MarkService.Current.Get(documentId, markId)!;
         if (mark is BlockMarkModel || mark is LineMarkModel)
