@@ -62,7 +62,7 @@
             <ToggleButton
                 Content="{materialIcons:MaterialIconExt Kind=FormatTextRotationVertical}"
                 IsChecked="{Binding !IsHorizontal}"
-                ToolTip.Tip="VerticalText" />
+                ToolTip.Tip="Vertical Text" />
         </StackPanel>
     </StackPanel>
 

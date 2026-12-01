@@ -27,6 +27,8 @@ public partial class BlockConfigViewModel :
         var service = SymbolSetService.Current;
         this.WhenAnyValue(x => x.IsInteriorMode)
             .Subscribe(value => _tool.IsInteriorMode = value);
+        this.WhenAnyValue(x => x.ShouldAddLabel)
+            .Subscribe(value => BlockTool.AddLabelToNewMark = value);
 
         var markPipeline = _tool.WhenAnyValue(x => x.MarkId)
             .Subscribe(value => CanEditInteriors = value is not null);

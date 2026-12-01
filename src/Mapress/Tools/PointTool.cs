@@ -10,6 +10,8 @@ public sealed class PointTool : SymbolToolBase
 {
     public const string ToolKey = "Point";
 
+    public static bool AddLabelToNewMark { get; set; }
+
     public PointTool() : base(
         ToolKey,
         ToolKind.Vector,

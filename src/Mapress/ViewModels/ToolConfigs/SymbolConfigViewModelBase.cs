@@ -29,6 +29,8 @@ public abstract partial class SymbolConfigViewModelBase<S, T, V> :
     protected abstract Collection<V> ValidSymbols { get; }
 
     [Reactive] private bool _hasMarkSelected;
+    [Reactive] private bool _shouldAddLabel;
+
     [Reactive] private V? _selectedSymbol;
 
     public SymbolConfigViewModelBase(string key) : base(key)

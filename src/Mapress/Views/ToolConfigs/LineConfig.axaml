@@ -33,10 +33,12 @@
             </c:LineSymbolSelect.ItemTemplate>
         </c:LineSymbolSelect>
 
-        <Button
+        <CheckBox IsChecked="{Binding ShouldAddLabel}">Add Label</CheckBox>
+        <!-- <Button
             Command="{Binding ToggleLabelCommand}"
             Content="{materialIcons:MaterialIconExt Kind=Label}"
-            ToolTip.Tip="Toggle Labels" />
+            IsVisible="{Binding HasMarkSelected}"
+            ToolTip.Tip="Toggle Labels" />-->
     </StackPanel>
 
 </UserControl>

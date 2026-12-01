@@ -33,22 +33,18 @@
             </c:BlockSymbolSelect.ItemTemplate>
         </c:BlockSymbolSelect>
 
-        <Label
-            VerticalAlignment="Center"
-            Content="Interiors"
-            IsVisible="{Binding CanEditInteriors}"
-            Target="Mode" />
-        <ToggleSwitch
-            x:Name="Mode"
-            IsChecked="{Binding IsInteriorMode}"
-            IsVisible="{Binding CanEditInteriors}"
-            OffContent=""
-            OnContent="" />
-
-        <Button
+        <CheckBox IsChecked="{Binding ShouldAddLabel}">Add Label</CheckBox>
+        <!-- <Button
             Command="{Binding ToggleLabelCommand}"
             Content="{materialIcons:MaterialIconExt Kind=Label}"
-            ToolTip.Tip="Toggle Labels" />
+            IsVisible="{Binding HasMarkSelected}"
+            ToolTip.Tip="Toggle Labels" />-->
+
+        <ToggleSwitch
+            IsChecked="{Binding IsInteriorMode}"
+            IsVisible="{Binding CanEditInteriors}"
+            OffContent="Interiors"
+            OnContent="Interiors" />
     </StackPanel>
 
 </UserControl>

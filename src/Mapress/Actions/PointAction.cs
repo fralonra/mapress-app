@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Mapress.Services;
+using Mapress.Tools;
 
 namespace Mapress.Actions;
 
@@ -25,8 +26,12 @@ public sealed class PointAction(string label) : ActionBase(label)
         {
             mark.SetSymbolRef(symbolSet.ToString(), symbol);
         }
-        mark.NewLabel();
-        mark.GetLabel()?.SetText($"Mark {_markId}");
+
+        if (PointTool.AddLabelToNewMark)
+        {
+            mark.NewLabel();
+            mark.GetLabel()?.SetText($"Mark {(ulong)_markId}");
+        }
 
         LayerService.Current.RegisterMark(DocumentId, LayerId, mark);
         DocumentService.Current.DeselectAllMarks(DocumentId);

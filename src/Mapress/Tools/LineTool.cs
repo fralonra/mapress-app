@@ -20,6 +20,8 @@ public sealed class LineTool : SymbolToolBase, IToolWithMarkNotify
 {
     public const string ToolKey = "Line";
 
+    public static bool AddLabelToNewMark { get; set; }
+
     public override string DetailedTip => $"{ToolTip}. Press (ENTER) or double click to confirm. Press (ESC) or right click to cancel.";
 
     private IDisposable? _documentPipeline;

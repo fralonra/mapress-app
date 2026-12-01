@@ -5,6 +5,7 @@ using System.Linq;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
+using Mapress.Tools;
 
 namespace Mapress.Actions;
 
@@ -39,8 +40,12 @@ public sealed class LineAction(string label) : ActionBase(label)
             {
                 _mark?.SetSymbolRef(symbolSet.ToString(), symbol);
             }
-            _mark?.NewLabel();
-            _mark?.GetLabel()?.SetText($"Mark {MarkId}");
+
+            if (LineTool.AddLabelToNewMark)
+            {
+                _mark?.NewLabel();
+                _mark?.GetLabel()?.SetText($"Mark {MarkId}");
+            }
 
             LayerService.Current.RegisterMark(DocumentId, layerId, _mark!);
             DocumentService.Current.DeselectAllMarks(DocumentId);
