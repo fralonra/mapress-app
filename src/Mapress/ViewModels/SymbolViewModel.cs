@@ -82,7 +82,11 @@ public sealed partial class BlockSymbolViewModel : SymbolViewModel
     public override ulong AddElement()
     {
         var index = Data.TryAddElement();
-        _elements.Add(new BlockElementViewModel(((BlockSymbolModel)Data).TryGetElement(index)));
+
+        var element = ((BlockSymbolModel)Data).TryGetElement(index);
+        element.SetFill(new Fill.Color(new Backend.Color(0, 0, 0, 255)));
+
+        _elements.Add(new BlockElementViewModel(element));
         return index;
     }
 
@@ -111,8 +115,10 @@ public sealed partial class LineSymbolViewModel : SymbolViewModel
     public override ulong AddElement()
     {
         var index = Data.TryAddElement();
+
         var element = ((LineSymbolModel)Data).TryGetElement(index);
         element.SetFill(new Fill.Color(new Backend.Color(0, 0, 0, 255)));
+
         _elements.Add(new LineElementViewModel(element));
         return index;
     }

@@ -7,13 +7,13 @@
     x:DataType="vm:PatternViewModel">
 
     <StackPanel Orientation="Horizontal" Spacing="8">
-        <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}">
+        <!-- <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding Type}">
             <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:PatternType">
                     <TextBlock Text="{Binding}" />
                 </DataTemplate>
             </ComboBox.ItemTemplate>
-        </ComboBox>
+        </ComboBox>-->
 
         <StackPanel
             IsVisible="{Binding IsSvg}"

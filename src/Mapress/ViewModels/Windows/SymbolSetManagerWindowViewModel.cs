@@ -147,6 +147,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         symbol.SetDesc($"Block {id}");
 
         var viewModel = new BlockSymbolViewModel(new BlockSymbolModel(symbol));
+        viewModel.AddElement();
         SymbolSetService.Current.AddViewModel(SelectedSymbolSet.Id, viewModel);
 
         SelectedSymbol = viewModel;
@@ -160,6 +161,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         symbol.SetDesc($"Line {id}");
 
         var viewModel = new LineSymbolViewModel(new LineSymbolModel(symbol));
+        viewModel.AddElement();
         SymbolSetService.Current.AddViewModel(SelectedSymbolSet.Id, viewModel);
 
         SelectedSymbol = viewModel;
@@ -173,6 +175,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
         symbol.SetDesc($"Point {id}");
 
         var viewModel = new PointSymbolViewModel(new PointSymbolModel(symbol));
+        viewModel.AddElement();
         SymbolSetService.Current.AddViewModel(SelectedSymbolSet.Id, viewModel);
 
         SelectedSymbol = viewModel;
