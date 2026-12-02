@@ -354,8 +354,8 @@ public sealed class PointSymbolModel(Symbol data) : SymbolModel(data)
                             Source = source
                         };
 
-                        var width = Math.Min(image.Size.Width, targetSize.Width);
-                        var height = Math.Min(image.Size.Height, targetSize.Height);
+                        var width = Math.Min(svg.Width, targetSize.Width);
+                        var height = Math.Min(svg.Height, targetSize.Height);
                         var top = (targetSize.Height - height) * 0.5;
                         var left = (targetSize.Width - width) * 0.5;
                         var rect = new Avalonia.Rect(top, left, width, height);

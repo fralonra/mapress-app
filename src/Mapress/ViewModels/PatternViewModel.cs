@@ -33,8 +33,10 @@ public partial class PatternViewModel : ViewModelBase
     [Reactive] private bool _isSvg;
 
     [Reactive] private string _svg;
-    [Reactive] private double _x = 0;
-    [Reactive] private double _y = 0;
+    [Reactive] private double _x;
+    [Reactive] private double _y;
+    [Reactive] private double _width;
+    [Reactive] private double _height;
 
     public PatternViewModel(Pattern data)
     {
@@ -48,6 +50,8 @@ public partial class PatternViewModel : ViewModelBase
             Svg = svg.Source;
             X = svg.X;
             Y = svg.Y;
+            Width = svg.Width;
+            Height = svg.Height;
         }
 
         Data = data;
@@ -61,7 +65,9 @@ public partial class PatternViewModel : ViewModelBase
         this.WhenAnyValue(
                 x => x.Svg,
                 x => x.X,
-                x => x.Y
+                x => x.Y,
+                x => x.Width,
+                x => x.Height
             )
             .Skip(1)
             .Subscribe(_ => UpdateData());
@@ -74,7 +80,7 @@ public partial class PatternViewModel : ViewModelBase
             case PatternType.Circle:
                 break;
             case PatternType.Svg:
-                Data = new Pattern.Svg(Svg, X, Y, 100, 100);
+                Data = new Pattern.Svg(Svg, X, Y, Width, Height);
                 break;
         }
     }
