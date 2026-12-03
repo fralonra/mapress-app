@@ -9,7 +9,12 @@ public sealed class BackendService(ushort width, ushort height)
     private RustBackend _backend = new(width, height);
     private readonly Resources _resources = new();
 
+    private double _width = width;
+    private double _height = height;
+
     private double _scale = 1;
+private double _pivotX = 0;
+    private double _pivotY = 0;
     private double _translateX = 0;
     private double _translateY = 0;
 
@@ -67,24 +72,46 @@ public sealed class BackendService(ushort width, ushort height)
 
     public void Resize(ushort width, ushort height)
     {
-        _backend = new(width, height);
-        _backend.Scale(_scale);
-        _backend.Translate(_translateX, _translateY);
+if (width == _width && height == _height)
+        {
+            return;
+        }
+
+        _backend.Resize(width, height);
+        _width = width;
+        _height = height;
     }
 
     public void Scale(double scale)
     {
+if (scale == _scale)
+        {
+            return;
+        }
+
         _backend.Scale(scale);
         _scale = scale;
     }
 
     public void SetPivot(double x, double y)
     {
+if (x == _pivotX && y == _pivotY)
+        {
+            return;
+        }
+
         _backend.SetPivot(x, y);
+_pivotX = x;
+        _pivotY = y;
     }
 
     public void Translate(double x, double y)
     {
+if (x == _translateX && y == _translateY)
+        {
+            return;
+        }
+
         _backend.Translate(x, y);
         _translateX = x;
         _translateY = y;

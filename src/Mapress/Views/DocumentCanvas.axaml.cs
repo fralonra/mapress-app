@@ -165,7 +165,7 @@ public partial class DocumentCanvas : ReactiveUserControl<DocumentCanvasViewMode
                 var data = await ViewModel.RenderDocument();
                 if (data is Backend.VecRaw raw)
                 {
-                    DrawingArea.UpdateDocument(raw, viewport);
+                    DrawingArea.UpdateDocument(raw, ViewModel.RenderBounds);
                 }
             }
 

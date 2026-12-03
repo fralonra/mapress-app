@@ -17,6 +17,7 @@ use crate::{
 #[derive(uniffi::Object)]
 struct RustBackend {
     inner: Arc<RwLock<Cartographer<SkiaBackend>>>,
+    // TODO: Pin memory?
     buffer_cache: Arc<RwLock<Option<Vec<u8>>>>,
 }
 
@@ -105,6 +106,10 @@ impl RustBackend {
 
     fn render(&self) {
         self.inner.write().render();
+    }
+
+    fn resize(&self, width: i32, height: i32) {
+        self.inner.write().resize(width, height);
     }
 
     fn scale(&self, scale: f64) {

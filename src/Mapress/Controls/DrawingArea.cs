@@ -306,6 +306,12 @@ public sealed class DrawingArea : Control
         var width = (int)Math.Round(bounds.Width);
         var height = (int)Math.Round(bounds.Height);
 
+        var buffer = Utils.GenerateSpan<byte>(raw);
+        if (buffer.Length != height * width * 4)
+        {
+            return;
+        }
+
         if (_bitmap is null || _bitmap.PixelSize.Width != width || _bitmap.PixelSize.Height != height)
         {
             _bitmap = new WriteableBitmap(
@@ -317,8 +323,6 @@ public sealed class DrawingArea : Control
         }
 
         using var lockedBitmap = _bitmap.Lock();
-
-        var buffer = Utils.GenerateSpan<byte>(raw);
         unsafe
         {
             buffer.CopyTo(new Span<byte>(

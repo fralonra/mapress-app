@@ -26,7 +26,6 @@
                     Grid.Column="1"
                     Width="130"
                     VerticalContentAlignment="Center"
-                    FormatString="F0"
                     Maximum="255"
                     Minimum="1"
                     Value="{Binding Width}" />
@@ -39,7 +38,6 @@
                     Grid.Column="3"
                     Width="130"
                     VerticalContentAlignment="Center"
-                    FormatString="F0"
                     Maximum="255"
                     Minimum="1"
                     Value="{Binding Height}" />
@@ -54,9 +52,6 @@
                     Grid.Column="1"
                     Width="130"
                     VerticalContentAlignment="Center"
-                    FormatString="F0"
-                    Maximum="255"
-                    Minimum="1"
                     Value="{Binding X}" />
                 <TextBlock
                     Grid.Column="2"
@@ -67,9 +62,6 @@
                     Grid.Column="3"
                     Width="130"
                     VerticalContentAlignment="Center"
-                    FormatString="F0"
-                    Maximum="255"
-                    Minimum="1"
                     Value="{Binding Y}" />
             </Grid>
 

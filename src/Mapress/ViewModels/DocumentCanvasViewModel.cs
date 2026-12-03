@@ -38,6 +38,8 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
 
     public Guid Id { get; }
 
+    public Rect RenderBounds { get; private set; }
+
     [Reactive] private bool _redrawFlag;
 
     [Reactive] private Size _canvasSize;
@@ -71,7 +73,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
         _data = DocumentService.Current.Get(id)!;
         SetPaper(_data.Width, _data.Height);
 
-        _backend = new BackendService(_data.Width, _data.Height);
+        _backend = new BackendService(0, 0);
 
         // TODO: dynamically add/remove palette
         foreach (var (_, palette) in PaletteService.Current.List())
@@ -180,8 +182,6 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
             {
                 _backend.Resize((ushort)value.Width, (ushort)value.Height);
                 Viewport = value;
-
-                _needRedraw = true;
             });
 
         var cursorPipeline = CanvasService.Current
@@ -502,6 +502,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
                 Viewport.Width,
                 Viewport.Height
             );
+            RenderBounds = Viewport;
 
             return _backend.Data(viewport);
         });
