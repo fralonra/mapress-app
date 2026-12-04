@@ -109,13 +109,13 @@ public abstract partial class LayerViewModel : ViewModelBase
     [ReactiveCommand]
     private void ToggleLocked()
     {
-        _data.Locked = !_data.Locked;
+        Locked = !Locked;
     }
 
     [ReactiveCommand]
     private void ToggleVisible()
     {
-        _data.Visible = !_data.Visible;
+        Visible = !Visible;
     }
 }
 
