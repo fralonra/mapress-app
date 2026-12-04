@@ -52,6 +52,25 @@
             VerticalContentAlignment="Center"
             FormatString="F2"
             Value="{Binding Value}" />
+
+        <c:PaletteBandSelect SelectedPalette="{Binding Palette}" Value="{Binding Value, Mode=TwoWay}">
+            <c:PaletteBandSelect.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="2" />
+                </ItemsPanelTemplate>
+            </c:PaletteBandSelect.ItemsPanel>
+
+            <c:PaletteBandSelect.ItemTemplate>
+                <DataTemplate x:DataType="vm:RationalizeItemViewModel">
+                    <Rectangle
+                        Width="16"
+                        Height="16"
+                        Fill="{Binding Color}"
+                        Stroke="Black"
+                        StrokeThickness="1" />
+                </DataTemplate>
+            </c:PaletteBandSelect.ItemTemplate>
+        </c:PaletteBandSelect>
     </StackPanel>
 
 </UserControl>

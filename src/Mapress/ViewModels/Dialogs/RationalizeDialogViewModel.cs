@@ -33,28 +33,11 @@ public partial class RationalizeItemViewModel : ViewModelBase
         Value = value;
         Color = new SolidColorBrush(color);
     }
-}
 
-public partial class RationalizeDialogViewModel : DialogViewModelBase
-{
-    public override string Title { get; } = "Rationalize Raster Layer";
-
-    private readonly LayerModel _data;
-
-    public List<RationalizeItemViewModel> Items { get; } = [];
-
-    [Reactive] private PaletteModel _selectedPalette;
-
-    public RationalizeDialogViewModel(Guid documentId, ulong layerId)
+    public static List<RationalizeItemViewModel> BuildListFromPalette(PaletteModel palette)
     {
-        _data = LayerService.Current.Get(documentId, layerId)!;
+        List<RationalizeItemViewModel> list = [];
 
-        if (_data is not RasterLayerModel model)
-        {
-            throw new ApplicationException($"Only raster layer can be rationalized. Document id: {documentId}. Layer id: {layerId}");
-        }
-
-        var palette = PaletteService.Current.Get(model.PaletteId)!;
         var bands = palette.Bands();
         var isos = palette.IsoLines();
         for (var i = 0; i < bands.Length; i++)
@@ -62,8 +45,7 @@ public partial class RationalizeDialogViewModel : DialogViewModelBase
             var band = bands[i];
             if (band is not Band.Color color)
             {
-                Serilog.Log.Error("Only color bands are supoorted");
-                return;
+                throw new ApplicationException("Only color bands are supoorted");
             }
 
             double? max = i == bands.Length - 1 ? null : isos[i].Value;
@@ -77,8 +59,34 @@ public partial class RationalizeDialogViewModel : DialogViewModelBase
             };
 
             var item = new RationalizeItemViewModel(max, min, value, Utils.ToColor(color.V1));
-            Items.Add(item);
+            list.Add(item);
         }
+
+        return list;
+    }
+}
+
+public partial class RationalizeDialogViewModel : DialogViewModelBase
+{
+    public override string Title { get; } = "Rationalize Raster Layer";
+
+    private readonly LayerModel _data;
+
+    public List<RationalizeItemViewModel> Items { get; private set; }
+
+    [Reactive] private PaletteModel _selectedPalette;
+
+    public RationalizeDialogViewModel(Guid documentId, ulong layerId)
+    {
+        _data = LayerService.Current.Get(documentId, layerId)!;
+
+        if (_data is not RasterLayerModel model)
+        {
+            throw new ApplicationException($"Only raster layer can be rationalized. Document id: {documentId}. Layer id: {layerId}");
+        }
+
+        var palette = PaletteService.Current.Get(model.PaletteId)!;
+        Items = RationalizeItemViewModel.BuildListFromPalette(palette);
     }
 
     public RationalizeParameter[] GetParameters()

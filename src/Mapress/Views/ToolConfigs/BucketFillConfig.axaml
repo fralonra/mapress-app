@@ -2,6 +2,7 @@
     x:Class="Mapress.Views.BucketFillConfig"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:Mapress.Controls"
     xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:BucketFillConfigViewModel">
@@ -17,6 +18,25 @@
             VerticalContentAlignment="Center"
             FormatString="F2"
             Value="{Binding Value}" />
+
+        <c:PaletteBandSelect SelectedPalette="{Binding Palette}" Value="{Binding Value, Mode=TwoWay}">
+            <c:PaletteBandSelect.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="2" />
+                </ItemsPanelTemplate>
+            </c:PaletteBandSelect.ItemsPanel>
+
+            <c:PaletteBandSelect.ItemTemplate>
+                <DataTemplate x:DataType="vm:RationalizeItemViewModel">
+                    <Rectangle
+                        Width="16"
+                        Height="16"
+                        Fill="{Binding Color}"
+                        Stroke="Black"
+                        StrokeThickness="1" />
+                </DataTemplate>
+            </c:PaletteBandSelect.ItemTemplate>
+        </c:PaletteBandSelect>
 
         <Label
             VerticalAlignment="Center"
