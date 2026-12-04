@@ -383,7 +383,7 @@ public sealed class DrawingArea : Control
 
     private void RenderBackground(DrawingContext context)
     {
-        context.FillRectangle(Brushes.Gray, new Rect(Bounds.Size));
+        context.FillRectangle(Brushes.LightGray, new Rect(Bounds.Size));
     }
 
     private void RenderBoundingBoxes(DrawingContext context)
