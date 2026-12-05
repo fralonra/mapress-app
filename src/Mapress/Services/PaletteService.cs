@@ -1,12 +1,31 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.IO;
 using Mapress.Backend;
 using Mapress.Models;
+using Mapress.ViewModels;
 
 namespace Mapress.Services;
 
+public interface IPaletteItemChangedNotify
+{
+    void OnPaletteItemChanged(PaletteItemViewModel symbol);
+}
+
+public interface IPaletteChangedNotify
+{
+    void OnPaletteRegistered(Guid id);
+    void OnPaletteRemoved(Guid id);
+}
+
 public sealed class PaletteService : StoreServiceBase<PaletteModel>
 {
+    private readonly List<IPaletteItemChangedNotify> _paletteItemWatchers = [];
+    private readonly List<IPaletteChangedNotify> _paletteWatchers = [];
+
+    public ObservableCollection<PaletteViewModel> PaletteViewModels { get; } = [];
+
     public static PaletteService Current { get; } = new();
 
     private PaletteService()
@@ -24,7 +43,34 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
         _store.Add(data.Id, data);
         Serilog.Log.Information($"Register: {typeof(PaletteModel)} {data.Id}");
 
+        PaletteViewModels.Add(new PaletteViewModel(data.Id));
+
+        foreach (var watcher in _paletteWatchers)
+        {
+            watcher.OnPaletteRegistered(data.Id);
+        }
+
         return data.Id;
+    }
+
+    public override void Remove(Guid id)
+    {
+        base.Remove(id);
+
+        for (var i = 0; i < PaletteViewModels.Count; i++)
+        {
+            var item = PaletteViewModels[i];
+            if (item.Id == id)
+            {
+                PaletteViewModels.Remove(item);
+                break;
+            }
+        }
+
+        foreach (var watcher in _paletteWatchers)
+        {
+            watcher.OnPaletteRemoved(id);
+        }
     }
 
     public Guid Duplicate(Guid otherId)
@@ -64,6 +110,26 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
         model.Name = "Palette " + id.ToString()[..8];
 
         return id;
+    }
+
+    public void RegisterPaletteItemWatcher(IPaletteItemChangedNotify watcher)
+    {
+        _paletteItemWatchers.Add(watcher);
+    }
+
+    public void RegisterPaletteWatcher(IPaletteChangedNotify watcher)
+    {
+        _paletteWatchers.Add(watcher);
+    }
+
+    public void UnRegisterPaletteItemWatcher(IPaletteItemChangedNotify watcher)
+    {
+        _paletteItemWatchers.Remove(watcher);
+    }
+
+    public void UnRegisterPaletteWatcher(IPaletteChangedNotify watcher)
+    {
+        _paletteWatchers.Remove(watcher);
     }
 
     public static void LoadBuiltinResources()

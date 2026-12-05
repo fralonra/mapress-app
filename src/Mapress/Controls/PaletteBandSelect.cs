@@ -1,9 +1,10 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data;
 using Mapress.ViewModels;
 
 namespace Mapress.Controls;
@@ -19,11 +20,12 @@ public sealed class PaletteBandSelect : ComboBox
         AvaloniaProperty.RegisterDirect<PaletteBandSelect, double>(
             nameof(Value),
             o => o.Value,
-            (o, v) => o.Value = v);
+            (o, v) => o.Value = v,
+            defaultBindingMode: BindingMode.TwoWay);
 
     protected override Type StyleKeyOverride => typeof(ComboBox);
 
-    private List<RationalizeItemViewModel> _list;
+    private RationalizeItemViewModel[] _list;
 
     public PaletteViewModel SelectedPalette
     {
@@ -61,13 +63,11 @@ public sealed class PaletteBandSelect : ComboBox
                 }
                 else
                 {
-                    Value = change.OldValue is null ?
-                        _list.First().Value :
-                        (double)change.OldValue;
+                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
                 }
                 return;
             case nameof(SelectedPalette):
-                _list = RationalizeItemViewModel.BuildListFromPalette(SelectedPalette.Data);
+                _list = [.. RationalizeItemViewModel.BuildListFromPalette(SelectedPalette.Data)];
 
                 ItemsSource = _list;
                 SelectedItem = _list.First();
@@ -80,23 +80,20 @@ public sealed class PaletteBandSelect : ComboBox
 
     private void MatchValue()
     {
-        if (_list is List<RationalizeItemViewModel> list)
+        for (var i = 0; i < _list.Length; i++)
         {
-            for (var i = 0; i < list.Count; i++)
+            var item = _list[i];
+            bool matched = (item.Min, item.Max) switch
             {
-                var item = list[i];
-                bool matched = (item.Min, item.Max) switch
-                {
-                    (null, null) => false,
-                    (null, double n) => Value < n,
-                    (double m, null) => Value >= m,
-                    (double m, double n) => Value >= m && Value < n
-                };
-                if (matched)
-                {
-                    SelectedItem = item;
-                    break;
-                }
+                (null, null) => false,
+                (null, double n) => Value < n,
+                (double m, null) => Value >= m,
+                (double m, double n) => Value >= m && Value < n
+            };
+            if (matched)
+            {
+                SelectedItem = item;
+                break;
             }
         }
     }

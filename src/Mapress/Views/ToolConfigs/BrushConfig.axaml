@@ -53,7 +53,7 @@
             FormatString="F2"
             Value="{Binding Value}" />
 
-        <c:PaletteBandSelect SelectedPalette="{Binding Palette}" Value="{Binding Value, Mode=TwoWay}">
+        <c:PaletteBandSelect SelectedPalette="{Binding Palette}" Value="{Binding Value}">
             <c:PaletteBandSelect.ItemsPanel>
                 <ItemsPanelTemplate>
                     <StackPanel Spacing="2" />

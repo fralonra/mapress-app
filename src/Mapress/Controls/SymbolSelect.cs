@@ -121,18 +121,18 @@ public abstract class SymbolSelectBase<T> : ComboBox, ISymbolSetChangedNotify
 
     private void UpdateSelectionTemplate()
     {
-        var isValidSymbol = GetSymbols().Contains(SelectedItem);
+        var isValid = GetSymbols().Contains(SelectedItem);
 
         SetCurrentValue(
             SelectionBoxItemTemplateProperty,
-            isValidSymbol ? null : _invalidSelectionBoxItemTemplate
+            isValid ? null : _invalidSelectionBoxItemTemplate
         );
     }
 }
 
 public sealed class BlockSymbolSelect : SymbolSelectBase<BlockSymbolViewModel>, ILastSelectedSymbolStorage
 {
-    public static ObservableCollection<BlockSymbolViewModel> Symbols => SymbolSetService.Blocks;
+    public static ObservableCollection<BlockSymbolViewModel> Symbols => SymbolSetService.Current.Blocks;
 
     public static ulong? LastSymbol { get; set; }
     public static Guid? LastSymbolSet { get; set; }
@@ -145,7 +145,7 @@ public sealed class BlockSymbolSelect : SymbolSelectBase<BlockSymbolViewModel>, 
 
 public sealed class LineSymbolSelect : SymbolSelectBase<LineSymbolViewModel>, ILastSelectedSymbolStorage
 {
-    public static ObservableCollection<LineSymbolViewModel> Symbols => SymbolSetService.Lines;
+    public static ObservableCollection<LineSymbolViewModel> Symbols => SymbolSetService.Current.Lines;
 
     public static ulong? LastSymbol { get; set; }
     public static Guid? LastSymbolSet { get; set; }
@@ -158,7 +158,7 @@ public sealed class LineSymbolSelect : SymbolSelectBase<LineSymbolViewModel>, IL
 
 public sealed class PointSymbolSelect : SymbolSelectBase<PointSymbolViewModel>, ILastSelectedSymbolStorage
 {
-    public static ObservableCollection<PointSymbolViewModel> Symbols => SymbolSetService.Points;
+    public static ObservableCollection<PointSymbolViewModel> Symbols => SymbolSetService.Current.Points;
 
     public static ulong? LastSymbol { get; set; }
     public static Guid? LastSymbolSet { get; set; }

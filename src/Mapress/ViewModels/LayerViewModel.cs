@@ -121,28 +121,29 @@ public abstract partial class LayerViewModel : ViewModelBase
 
 public sealed partial class RasterLayerViewModel : LayerViewModel
 {
-    private readonly ObservableCollection<PaletteViewModel> _palettes;
-    public ReadOnlyObservableCollection<PaletteViewModel> Palettes { get; }
-
     public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
 
-    [Reactive] private PaletteViewModel? _selectedPalette;
+    [Reactive] private PaletteViewModel _selectedPalette;
 
     public RasterLayerViewModel(Guid documentId, ulong id) : base(documentId, id)
     {
-        _palettes = new ObservableCollection<PaletteViewModel>(
-            PaletteService.Current.List().Select(x => new PaletteViewModel(x.Key))
-        );
-        Palettes = new(_palettes);
-
-        Trace.Assert(Palettes.Count > 0, "No usable palettes found");
-
         if (_data is RasterLayerModel data)
         {
             var palettePipeline = data.WhenAnyValue(x => x.PaletteId)
                 .Subscribe(value =>
                 {
-                    SelectedPalette = Palettes.FirstOrDefault(x => x.Id == value);
+                    var palettes = PaletteService.Current.PaletteViewModels;
+                    for (var i = 0; i < palettes.Count; i++)
+                    {
+                        var item = palettes[i];
+                        if (item.Id == value)
+                        {
+                            SelectedPalette = item;
+                            return;
+                        }
+                    }
+
+                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
                 });
 
             Disposables.Add(palettePipeline);
@@ -151,7 +152,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
         this.WhenAnyValue(x => x.SelectedPalette)
             .Subscribe(value =>
             {
-                if (_data is RasterLayerModel data && value is not null)
+                if (_data is RasterLayerModel data)
                 {
                     data.PaletteId = value.Id;
                     ChoreographyService.MarkDirty(DocumentId);

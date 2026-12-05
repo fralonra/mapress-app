@@ -28,9 +28,9 @@ public sealed class SymbolSetService : StoreServiceBase<SymbolSetModel>
     private readonly List<ISymbolChangedNotify> _symbolWatchers = [];
     private readonly List<ISymbolSetChangedNotify> _symbolSetWatchers = [];
 
-    public static ObservableCollection<BlockSymbolViewModel> Blocks { get; } = [];
-    public static ObservableCollection<LineSymbolViewModel> Lines { get; } = [];
-    public static ObservableCollection<PointSymbolViewModel> Points { get; } = [];
+    public ObservableCollection<BlockSymbolViewModel> Blocks { get; } = [];
+    public ObservableCollection<LineSymbolViewModel> Lines { get; } = [];
+    public ObservableCollection<PointSymbolViewModel> Points { get; } = [];
 
     public static SymbolSetService Current { get; } = new();
 
