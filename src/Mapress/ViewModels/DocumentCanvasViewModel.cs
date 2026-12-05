@@ -14,7 +14,7 @@ using ReactiveUI.SourceGenerators;
 
 namespace Mapress.ViewModels;
 
-public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedNotify
+public partial class DocumentCanvasViewModel : ViewModelBase, IPaletteChangedNotify, ISymbolSetChangedNotify
 {
     private readonly BackendService _backend;
     private readonly CanvasModel _canvas = new();
@@ -66,6 +66,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
 
     public DocumentCanvasViewModel(Guid id)
     {
+        PaletteService.Current.RegisterPaletteWatcher(this);
         SymbolSetService.Current.RegisterSymbolSetWatcher(this);
 
         Id = id;
@@ -213,6 +214,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
 
         _brushPipeline?.Dispose();
 
+        PaletteService.Current.UnRegisterPaletteWatcher(this);
         SymbolSetService.Current.UnRegisterSymbolSetWatcher(this);
     }
 
@@ -458,6 +460,15 @@ public partial class DocumentCanvasViewModel : ViewModelBase, ISymbolSetChangedN
     public void MarkStaleLineSegments()
     {
         _needUpdateLineSegments = true;
+    }
+
+    public void OnPaletteRegistered(Guid id)
+    {
+        _backend.AddPalette(PaletteService.Current.Get(id)!);
+    }
+
+    public void OnPaletteRemoved(Guid id)
+    {
     }
 
     public void OnSymbolSetRegistered(Guid id)

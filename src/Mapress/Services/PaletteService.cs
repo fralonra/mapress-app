@@ -10,7 +10,7 @@ namespace Mapress.Services;
 
 public interface IPaletteItemChangedNotify
 {
-    void OnPaletteItemChanged(PaletteItemViewModel symbol);
+    void OnPaletteItemChanged(Guid id);
 }
 
 public interface IPaletteChangedNotify
@@ -98,6 +98,14 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
         model.Name = "Palette " + id.ToString()[..8];
 
         return id;
+    }
+
+    public void MarkPaletteUpdated(Guid id)
+    {
+        foreach (var watcher in _paletteItemWatchers)
+        {
+            watcher.OnPaletteItemChanged(id);
+        }
     }
 
     public Guid New()

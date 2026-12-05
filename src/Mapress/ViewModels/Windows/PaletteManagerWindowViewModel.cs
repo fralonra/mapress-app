@@ -69,6 +69,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
 
     public void SavePalettesToResources()
     {
+        var updated = false;
         foreach (var palette in Palettes)
         {
             if (!palette.HasUnsavedChanges)
@@ -79,6 +80,9 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
             if (palette.HasUnsavedDataChanges)
             {
                 palette.ApplyChanges();
+
+                PaletteService.Current.MarkPaletteUpdated(palette.Id);
+                updated = true;
             }
 
             if (palette.Data.FileUri is null)
@@ -97,6 +101,12 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
             {
                 NotificationService.Current.Error($"Failed to save palette to {palette.Data.FileUri.LocalPath}: {ex}");
             }
+        }
+
+        if (updated)
+        {
+            // TODO: redraw only when needed
+            ChoreographyService.MarkDirtyCurrent();
         }
     }
 

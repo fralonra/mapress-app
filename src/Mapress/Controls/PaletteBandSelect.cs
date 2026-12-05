@@ -1,15 +1,15 @@
 using System;
 using System.Collections;
-using System.Diagnostics;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
+using Mapress.Services;
 using Mapress.ViewModels;
 
 namespace Mapress.Controls;
 
-public sealed class PaletteBandSelect : ComboBox
+public sealed class PaletteBandSelect : ComboBox, IPaletteItemChangedNotify
 {
     public static readonly DirectProperty<PaletteBandSelect, PaletteViewModel> SelectedPaletteProperty =
         AvaloniaProperty.RegisterDirect<PaletteBandSelect, PaletteViewModel>(
@@ -50,6 +50,18 @@ public sealed class PaletteBandSelect : ComboBox
         private set => base.ItemsSource = value;
     }
 
+    public PaletteBandSelect()
+    {
+        PaletteService.Current.RegisterPaletteItemWatcher(this);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+
+        PaletteService.Current.UnRegisterPaletteItemWatcher(this);
+    }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
@@ -71,6 +83,17 @@ public sealed class PaletteBandSelect : ComboBox
             case nameof(Value):
                 MatchValue();
                 return;
+        }
+    }
+
+    public void OnPaletteItemChanged(Guid id)
+    {
+        if (id == SelectedPalette.Id)
+        {
+            _list = [.. RationalizeItemViewModel.BuildListFromPalette(SelectedPalette.Data)];
+
+            ItemsSource = _list;
+            MatchValue();
         }
     }
 

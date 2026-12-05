@@ -80,8 +80,7 @@ public sealed class PaletteSelect : ComboBox, IPaletteChangedNotify
         PaletteService.Current.UnRegisterPaletteWatcher(this);
     }
 
-    protected override void OnPropertyChanged(
-AvaloniaPropertyChangedEventArgs change)
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
