@@ -1,8 +1,7 @@
 using System;
-using System.Collections.ObjectModel;
+using System.Reactive;
 using System.Reactive.Linq;
-using DynamicData;
-using DynamicData.Binding;
+using System.Threading.Tasks;
 using Mapress.Models;
 using Mapress.Services;
 using ReactiveUI;
@@ -14,10 +13,9 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
 {
     private readonly ProjectModel _data;
 
-    public Guid Id { get; }
+    public Interaction<Unit, Unit> CloseInteraction { get; } = new();
 
-    // private readonly ReadOnlyObservableCollection<DocumentViewModel> _documents;
-    // public ReadOnlyObservableCollection<DocumentViewModel> Documents => _documents;
+    public Guid Id { get; }
 
     [Reactive] private string? _author;
     [Reactive] private string _name;
@@ -39,41 +37,14 @@ public partial class ProjectSettingsWindowViewModel : ViewModelBase
         var authorPipeline = _data
             .WhenAnyValue(x => x.Author)
             .Subscribe(value => Author = value);
-        // var documentsPipeline = ProjectService.Current.Get(id)!.Documents
-        //     .ToObservableChangeSet()
-        //     .Transform(id => new DocumentViewModel(id)!)
-        //     .ObserveOn(RxApp.MainThreadScheduler)
-        //     .Bind(out _documents)
-        //     .Subscribe();
         var namePipeline = _data
             .WhenAnyValue(x => x.Name)
             .Subscribe(value => Name = value);
 
         Disposables.Add(authorPipeline);
-        // Disposables.Add(documentsPipeline);
         Disposables.Add(namePipeline);
     }
 
     [ReactiveCommand]
-    private void Confirm()
-    {
-    }
-
-    // [ReactiveCommand]
-    // private void EditDocument(DocumentViewModel document)
-    // {
-    //     WorkspaceService.Current.OpenDocument(document.Id);
-    // }
-
-    // [ReactiveCommand]
-    // private void NewDocument()
-    // {
-    //     ProjectService.Current.NewDocument(Id);
-    // }
-
-    // [ReactiveCommand]
-    // private void RemoveDocument(DocumentViewModel document)
-    // {
-    //     ProjectService.Current.RemoveDocument(Id, document.Id);
-    // }
+    private async Task CloseAsync() => await CloseInteraction.Handle(Unit.Default);
 }

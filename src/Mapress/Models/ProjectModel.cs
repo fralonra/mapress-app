@@ -10,6 +10,8 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
     public Project Data { get; } = data;
     public Uri? FileUri;
 
+    public bool HasUnsavedMetaChanges { get; private set; }
+
     public ObservableCollection<Guid> Documents = [];
 
     public Guid? Document
@@ -32,6 +34,8 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
             if (Author != value)
             {
                 Data.SetAuthor(value);
+
+                HasUnsavedMetaChanges = true;
                 OnPropChanged();
             }
         }
@@ -44,6 +48,8 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
             if (Name != value)
             {
                 Data.SetName(value);
+
+                HasUnsavedMetaChanges = true;
                 OnPropChanged();
             }
         }
@@ -57,6 +63,11 @@ public sealed class ProjectModel(Project data) : NotifyPropChanged
     public Document[] GetDocuments()
     {
         return Data.GetDocuments();
+    }
+
+    public void MarkChangesSaved()
+    {
+        HasUnsavedMetaChanges = false;
     }
 
     /// <exception cref="Backend.Exception"></exception>

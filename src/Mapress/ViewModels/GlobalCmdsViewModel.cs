@@ -696,6 +696,7 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         try
         {
             project.TrySave();
+            project.MarkChangesSaved();
             NotificationService.Current.Info($"Saved project to {project.FileUri!.LocalPath}");
 
             ActionService.Current?.MarkChangesSaved();

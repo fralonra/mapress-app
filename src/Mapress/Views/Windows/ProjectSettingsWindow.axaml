@@ -4,10 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:Mapress.ViewModels"
     Title="Project Settings"
-    Width="480"
-    Height="400"
+    Width="320"
     x:DataType="vm:ProjectSettingsWindowViewModel"
     Icon="/Assets/avalonia-logo.ico"
+    SizeToContent="Height"
     WindowStartupLocation="CenterOwner">
 
     <StackPanel Margin="12" Spacing="8">
@@ -26,45 +26,11 @@
                 Text="{Binding Author}" />
         </StackPanel>
 
-        <!-- <Button Command="{Binding NewDocumentCommand}" Content="New Document" />
-
-        <ItemsControl ItemsSource="{Binding Documents}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <WrapPanel />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border
-                        Padding="12"
-                        BorderBrush="Black"
-                        BorderThickness="1"
-                        CornerRadius="4">
-                        <StackPanel Spacing="4">
-                            <TextBox PlaceholderText="Document Title" Text="{Binding Name}" />
-                            <StackPanel Spacing="2">
-                                <Button
-                                    Command="{Binding $parent[ItemsControl].((vm:ProjectSettingsWindowViewModel)DataContext).EditDocumentCommand}"
-                                    CommandParameter="{Binding}"
-                                    Content="Edit" />
-                                <Button
-                                    Command="{Binding $parent[ItemsControl].((vm:ProjectSettingsWindowViewModel)DataContext).RemoveDocumentCommand}"
-                                    CommandParameter="{Binding}"
-                                    Content="Remove" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>-->
-
         <StackPanel
             HorizontalAlignment="Right"
             Orientation="Horizontal"
             Spacing="8">
-            <Button Command="{Binding ConfirmCommand}" Content="OK" />
+            <Button Command="{Binding CloseCommand}" Content="OK" />
         </StackPanel>
     </StackPanel>
 

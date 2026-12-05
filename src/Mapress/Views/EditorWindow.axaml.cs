@@ -59,7 +59,14 @@ public partial class EditorWindow : CloseRequestWindow<EditorWindowViewModel>
 
     protected async override Task<bool> ShouldClose()
     {
-        if (ActionService.Current?.HasUnsavedChanges ?? false)
+        if (WorkspaceService.Current.CurrentProjectId is not Guid projectId)
+        {
+            return true;
+        }
+
+        var project = ProjectService.Current.Get(projectId);
+        if ((project?.HasUnsavedMetaChanges ?? false) ||
+            (ActionService.Current?.HasUnsavedChanges ?? false))
         {
             var dialog = new QuitConfirmDialog();
             return await dialog.ShowDialog<bool?>(this) ?? false;
