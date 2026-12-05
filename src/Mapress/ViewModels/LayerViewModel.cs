@@ -152,7 +152,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
         this.WhenAnyValue(x => x.SelectedPalette)
             .Subscribe(value =>
             {
-                if (_data is RasterLayerModel data)
+                if (_data is RasterLayerModel data && value is not null)
                 {
                     data.PaletteId = value.Id;
                     ChoreographyService.MarkDirty(DocumentId);

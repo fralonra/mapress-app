@@ -73,16 +73,16 @@ public sealed class PaletteService : StoreServiceBase<PaletteModel>
         }
     }
 
-    public Guid Duplicate(Guid otherId)
+    public Guid Duplicate(Guid originId)
     {
-        var other = Get(otherId)!;
+        var origin = Get(originId)!;
 
         var palette = new Palette();
-        foreach (var iso in other.IsoLines())
+        foreach (var iso in origin.IsoLines())
         {
             palette.AddIsoLine(iso.Value, iso.Stroke);
         }
-        var bands = other.Bands();
+        var bands = origin.Bands();
         for (var i = 0; i < bands.Length; i++)
         {
             var band = bands[i];

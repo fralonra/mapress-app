@@ -61,10 +61,6 @@ public sealed class PaletteBandSelect : ComboBox
                 {
                     Value = item.Value;
                 }
-                else
-                {
-                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
-                }
                 return;
             case nameof(SelectedPalette):
                 _list = [.. RationalizeItemViewModel.BuildListFromPalette(SelectedPalette.Data)];

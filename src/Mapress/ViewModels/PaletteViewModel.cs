@@ -71,7 +71,7 @@ public sealed partial class PaletteIsoLineViewModel : PaletteItemViewModel
     [Reactive] private bool _strokeEnabled;
 
     [Reactive] private double _value;
-    [Reactive] private Avalonia.Media.Color _stroke;
+    [Reactive] private Avalonia.Media.Color? _stroke;
 
     public PaletteIsoLineViewModel(IsoLine data)
     {
@@ -82,6 +82,19 @@ public sealed partial class PaletteIsoLineViewModel : PaletteItemViewModel
             Stroke = Utils.ToColor(color);
             StrokeEnabled = true;
         }
+
+        this.WhenAnyValue(x => x.StrokeEnabled)
+            .Subscribe(value =>
+            {
+                if (value)
+                {
+                    Stroke ??= new Avalonia.Media.Color(255, 0, 0, 0);
+                }
+                else
+                {
+                    Stroke = null;
+                }
+            });
     }
 
     public bool IsEqual(IsoLine other)
@@ -91,7 +104,14 @@ public sealed partial class PaletteIsoLineViewModel : PaletteItemViewModel
             return false;
         }
 
-        if (other.Stroke is Backend.Color stroke && Utils.ToColor(stroke) != Stroke)
+        bool colorMatched = (other.Stroke, Stroke) switch
+        {
+            (null, null) => true,
+            (null, Avalonia.Media.Color n) => false,
+            (Backend.Color m, null) => false,
+            (Backend.Color m, Avalonia.Media.Color n) => m.R == n.R && m.G == n.G && m.B == n.B && m.A == n.A
+        };
+        if (!colorMatched)
         {
             return false;
         }
