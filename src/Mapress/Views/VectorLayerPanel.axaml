@@ -22,6 +22,7 @@
         <ui:DraggableList
             x:Name="MarkList"
             Grid.Row="1"
+            IsReversed="True"
             ItemsSource="{Binding Marks}"
             SelectedItems="{Binding SelectedMarks}"
             SelectionMode="Multiple">

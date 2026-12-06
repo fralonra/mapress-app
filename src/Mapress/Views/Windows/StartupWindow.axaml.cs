@@ -1,4 +1,6 @@
+using System;
 using Avalonia.Input;
+using Mapress.Services;
 using Mapress.ViewModels;
 using ReactiveUI.Avalonia;
 
@@ -13,6 +15,13 @@ public partial class StartupWindow : ReactiveWindow<StartupWindowViewModel>
         ViewModel = new StartupWindowViewModel();
 
         RecentFileList.DoubleTapped += OnRecentFileListDoubleTapped;
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+
+        RecentFilesService.Current.SaveToDisk();
     }
 
     private void OnRecentFileListDoubleTapped(object? sender, TappedEventArgs e)

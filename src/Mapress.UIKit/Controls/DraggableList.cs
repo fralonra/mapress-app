@@ -17,8 +17,14 @@ public sealed class DraggableList : ListBox
 {
     private static readonly double _minDragDistance = 4;
 
+    public static readonly DirectProperty<DraggableList, bool> IsReversedProperty =
+        AvaloniaProperty.RegisterDirect<DraggableList, bool>(
+            nameof(IsReversed),
+            o => o.IsReversed,
+            (o, v) => o.IsReversed = v);
+
     public static readonly RoutedEvent<ItemMovedEventArgs> ItemMovedEvent =
-    RoutedEvent.Register<DraggableList, ItemMovedEventArgs>(nameof(ItemMoved), RoutingStrategies.Bubble);
+        RoutedEvent.Register<DraggableList, ItemMovedEventArgs>(nameof(ItemMoved), RoutingStrategies.Bubble);
     public event EventHandler<ItemMovedEventArgs> ItemMoved
     {
         add => AddHandler(ItemMovedEvent, value);
@@ -32,6 +38,15 @@ public sealed class DraggableList : ListBox
 
     private ListBoxItem? _hoveredItem;
     private PointerPressedEventArgs? _pressedEvent;
+
+    public bool IsReversed
+    {
+        get;
+        set
+        {
+            SetAndRaise(IsReversedProperty, ref field, value);
+        }
+    }
 
     protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey)
     {
@@ -78,22 +93,30 @@ public sealed class DraggableList : ListBox
         {
             if (_from < index)
             {
-                _to = index - 1;
+                _to = IsReversed ? index : index - 1;
+            }
+            else if (_from > index)
+            {
+                _to = IsReversed ? index + 1 : index;
             }
             else
             {
-                _to = index;
+                _to = _from;
             }
         }
         else
         {
             if (_from > index)
             {
-                _to = index + 1;
+                _to = IsReversed ? index : index + 1;
+            }
+            else if (_from < index)
+            {
+                _to = IsReversed ? index - 1 : index;
             }
             else
             {
-                _to = index;
+                _to = _from;
             }
         }
 

@@ -22,6 +22,7 @@
         <ui:DraggableList
             x:Name="LayerList"
             Grid.Row="0"
+            IsReversed="True"
             ItemsSource="{Binding Layers}"
             SelectedItem="{Binding SelectedLayer}">
             <ui:DraggableList.ItemsPanel>

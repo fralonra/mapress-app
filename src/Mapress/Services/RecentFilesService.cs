@@ -77,6 +77,8 @@ public sealed class RecentFilesService : NotifyPropChanged
             if (item.Path == uri.LocalPath)
             {
                 _list.Remove(item);
+
+                _hasChanged = true;
                 return;
             }
         }
