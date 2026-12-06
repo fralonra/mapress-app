@@ -1,8 +1,10 @@
 using System;
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 namespace Mapress.UIKit.Controls;
@@ -15,7 +17,9 @@ public class ItemMovedEventArgs(RoutedEvent routedEvent, int from, int to) : Rou
 
 public sealed class DraggableList : ListBox
 {
-    private static readonly double _minDragDistance = 4;
+    private const double EdgeThreshold = 48;
+    private const double MaxViewportsPerSecond = 1.2;
+    private const double MinDragDistance = 4;
 
     public static readonly DirectProperty<DraggableList, bool> IsReversedProperty =
         AvaloniaProperty.RegisterDirect<DraggableList, bool>(
@@ -35,6 +39,10 @@ public sealed class DraggableList : ListBox
 
     private int? _from;
     private int? _to;
+
+    private readonly DispatcherTimer _autoScrollTimer;
+    private double _autoScrollVelocity;
+    private long _lastTick;
 
     private ListBoxItem? _hoveredItem;
     private PointerPressedEventArgs? _pressedEvent;
@@ -60,12 +68,38 @@ public sealed class DraggableList : ListBox
 
     public DraggableList()
     {
+        _autoScrollTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(16)
+        };
+        _autoScrollTimer.Tick += OnAutoScrollTick;
+
         DragDrop.SetAllowDrop(this, true);
+        DragDrop.AddDragLeaveHandler(this, DragLeave);
         DragDrop.AddDragOverHandler(this, DragOver);
+        DragDrop.AddDropHandler(this, Drop);
 
         AddHandler(PointerPressedEvent, OnPointerPressedHandler, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, OnPointerReleasedHandler, RoutingStrategies.Tunnel);
+
         PointerMoved += OnPointerMovedHandlerAsync;
+        Unloaded += (_, _) => StopAutoScroll();
+    }
+
+    private void ClearIndicator()
+    {
+        _hoveredItem?.Classes.Remove("insert-above");
+        _hoveredItem?.Classes.Remove("insert-below");
+    }
+
+    private void DragLeave(object? sender, DragEventArgs e)
+    {
+        if (!_isDragging || _pressedEvent is null)
+        {
+            return;
+        }
+
+        StopAutoScroll();
     }
 
     private void DragOver(object? sender, DragEventArgs e)
@@ -126,6 +160,48 @@ public sealed class DraggableList : ListBox
         }
         _hoveredItem.Classes.Set("insert-above", isTopHalf);
         _hoveredItem.Classes.Set("insert-below", !isTopHalf);
+
+        UpdateAutoScroll(e.GetPosition(this).Y);
+    }
+
+    private void Drop(object? sender, DragEventArgs e)
+    {
+        if (!_isDragging || _pressedEvent is null)
+        {
+            return;
+        }
+
+        StopAutoScroll();
+    }
+
+    private void OnAutoScrollTick(object? sender, EventArgs e)
+    {
+        if (Scroll is null)
+        {
+            StopAutoScroll();
+            return;
+        }
+
+        var now = Stopwatch.GetTimestamp();
+        var elapsed = Math.Min((now - _lastTick) / (double)Stopwatch.Frequency, 0.05);
+
+        _lastTick = now;
+
+        var maxY = Math.Max(0, Scroll.Extent.Height - Scroll.Viewport.Height);
+        var oldY = Scroll.Offset.Y;
+        var newY = Math.Clamp(
+            oldY + _autoScrollVelocity * elapsed,
+            0,
+            maxY
+        );
+
+        if (Math.Abs(newY - oldY) < 0.01)
+        {
+            StopAutoScroll();
+            return;
+        }
+
+        Scroll.Offset = new Vector(Scroll.Offset.X, newY);
     }
 
     private async void OnPointerMovedHandlerAsync(object? sender, PointerEventArgs e)
@@ -137,8 +213,8 @@ public sealed class DraggableList : ListBox
 
         var pressedPosition = _pressedEvent.GetPosition(this);
         var currentPosition = e.GetPosition(this);
-        if (Math.Abs(currentPosition.X - pressedPosition.X) <= _minDragDistance ||
-            Math.Abs(currentPosition.Y - pressedPosition.Y) <= _minDragDistance)
+        if (Math.Abs(currentPosition.X - pressedPosition.X) <= MinDragDistance ||
+            Math.Abs(currentPosition.Y - pressedPosition.Y) <= MinDragDistance)
         {
             return;
         }
@@ -193,9 +269,50 @@ public sealed class DraggableList : ListBox
         _pressedEvent = null;
     }
 
-    private void ClearIndicator()
+    private void StopAutoScroll()
     {
-        _hoveredItem?.Classes.Remove("insert-above");
-        _hoveredItem?.Classes.Remove("insert-below");
+        _autoScrollVelocity = 0;
+        _autoScrollTimer.Stop();
+    }
+
+    private void UpdateAutoScroll(double pointerY)
+    {
+        if (Scroll is null ||
+            Scroll.Viewport.Height <= 0 ||
+            Bounds.Height <= 0)
+        {
+            StopAutoScroll();
+            return;
+        }
+
+        var edge = Math.Min(EdgeThreshold, Bounds.Height / 2);
+        var maxSpeed = Scroll.Viewport.Height * MaxViewportsPerSecond;
+
+        if (pointerY < edge)
+        {
+            var intensity = Math.Clamp((edge - pointerY) / edge, 0, 1);
+            _autoScrollVelocity = -maxSpeed * intensity;
+        }
+        else if (pointerY > Bounds.Height - edge)
+        {
+            var intensity = Math.Clamp((pointerY - (Bounds.Height - edge)) / edge, 0, 1);
+            _autoScrollVelocity = maxSpeed * intensity;
+        }
+        else
+        {
+            _autoScrollVelocity = 0;
+        }
+
+        if (Math.Abs(_autoScrollVelocity) < 0.01)
+        {
+            StopAutoScroll();
+            return;
+        }
+
+        if (!_autoScrollTimer.IsEnabled)
+        {
+            _lastTick = Stopwatch.GetTimestamp();
+            _autoScrollTimer.Start();
+        }
     }
 }
