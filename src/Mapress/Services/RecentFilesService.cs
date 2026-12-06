@@ -69,6 +69,19 @@ public sealed class RecentFilesService : NotifyPropChanged
         _hasChanged = true;
     }
 
+    public void Remove(Uri uri)
+    {
+        for (var i = 0; i < _list.Count; i++)
+        {
+            var item = _list[i];
+            if (item.Path == uri.LocalPath)
+            {
+                _list.Remove(item);
+                return;
+            }
+        }
+    }
+
     public void SaveToDisk()
     {
         if (!_hasChanged)

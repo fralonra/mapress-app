@@ -494,6 +494,8 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         catch (System.Exception ex)
         {
             NotificationService.Current.Error($"Failed to load project from {path}: {ex}");
+
+            RecentFilesService.Current.Remove(uri);
             return false;
         }
 
