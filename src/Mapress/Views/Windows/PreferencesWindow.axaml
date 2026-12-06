@@ -2,10 +2,11 @@
     x:Class="Mapress.Views.PreferencesWindow"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="using:Mapress.UIKit"
     xmlns:vm="using:Mapress.ViewModels"
     Title="Preferences"
-    Width="640"
-    Height="480"
+    Width="480"
+    Height="340"
     x:DataType="vm:PreferencesWindowViewModel"
     CanResize="False"
     Icon="/Assets/avalonia-logo.ico"
@@ -45,7 +46,7 @@
                 Margin="16"
                 Grid.IsSharedSizeScope="True"
                 Spacing="8">
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
                         <ColumnDefinition Width="*" />
@@ -69,11 +70,105 @@
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
+
+                    <Label
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Content="Translate Speed"
+                        FontWeight="Bold"
+                        Target="TranslateStep" />
+                    <ComboBox
+                        x:Name="TranslateStep"
+                        Grid.Column="1"
+                        ItemsSource="{Binding TranslateStepItems}"
+                        SelectedItem="{Binding TranslateStep}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StepItem">
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Label
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Content="Zoom Speed"
+                        FontWeight="Bold"
+                        Target="ZoomStep" />
+                    <ComboBox
+                        x:Name="ZoomStep"
+                        Grid.Column="1"
+                        ItemsSource="{Binding ZoomStepItems}"
+                        SelectedItem="{Binding ZoomStep}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:StepItem">
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </Grid>
             </StackPanel>
         </TabItem>
 
-        <TabItem Header="Canvas" />
+        <TabItem Header="Canvas">
+            <StackPanel
+                Margin="16"
+                Grid.IsSharedSizeScope="True"
+                Spacing="8">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Label
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Content="Grid Spacing"
+                        FontWeight="Bold"
+                        Target="GridSpacing" />
+                    <ui:SafeNumericUpDown
+                        x:Name="GridSpacing"
+                        Grid.Column="1"
+                        Width="105"
+                        VerticalContentAlignment="Center"
+                        FormatString="F0"
+                        Maximum="100"
+                        Minimum="1"
+                        Value="{Binding GridSpacing}" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Label
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Content="Node Handle Size"
+                        FontWeight="Bold"
+                        Target="NodeHandleSize" />
+                    <ui:SafeNumericUpDown
+                        x:Name="NodeHandleSize"
+                        Grid.Column="1"
+                        Width="105"
+                        VerticalContentAlignment="Center"
+                        FormatString="F0"
+                        Maximum="20"
+                        Minimum="4"
+                        Value="{Binding NodeHandleSize}" />
+                </Grid>
+            </StackPanel>
+        </TabItem>
     </TabControl>
 
 </Window>

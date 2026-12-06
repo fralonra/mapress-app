@@ -173,7 +173,7 @@ public partial class MenuBarViewModel : ViewModelBase
             return;
         }
 
-        var viewModel = WorkspaceService.Current.GetDocumentViewModel((Guid)documentId!);
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel((Guid)documentId);
         viewModel?.ToggleBrushVisibility();
         IsBrushVisible = viewModel?.BrushVisible ?? false;
     }
@@ -187,7 +187,7 @@ public partial class MenuBarViewModel : ViewModelBase
             return;
         }
 
-        var viewModel = WorkspaceService.Current.GetDocumentViewModel((Guid)documentId!);
+        var viewModel = WorkspaceService.Current.GetDocumentViewModel((Guid)documentId);
         viewModel?.ToggleGridVisibility();
         IsGridVisible = viewModel?.GridVisible ?? false;
     }
