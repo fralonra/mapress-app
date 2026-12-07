@@ -1,0 +1,81 @@
+<Window
+    x:Class="Mapress.Views.AboutWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+    xmlns:vm="using:Mapress.ViewModels"
+    Title="{StaticResource AppName}"
+    Width="480"
+    Height="380"
+    x:DataType="vm:AboutWindowViewModel"
+    CanResize="False"
+    Icon="/Assets/avalonia-logo.ico"
+    WindowStartupLocation="CenterOwner">
+
+    <TabControl TabStripPlacement="Left">
+        <TabItem Header="About">
+            <StackPanel
+                Margin="16"
+                Grid.IsSharedSizeScope="True"
+                Spacing="8">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Text="Version" />
+                    <TextBlock
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Text="{Binding FullVersion}"
+                        ToolTip.Tip="{Binding FullVersion}" />
+                    <Button
+                        Grid.Column="2"
+                        Command="{Binding CopyVersionCommand}"
+                        Content="{materialIcons:MaterialIconExt Kind=ContentCopy}"
+                        ToolTip.Tip="Copy Version" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Text="Source Code" />
+                    <HyperlinkButton
+                        Grid.Column="1"
+                        Content="Github"
+                        NavigateUri="https://github.com/fralonra/mapress-app" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Text="Discord" />
+                    <HyperlinkButton
+                        Grid.Column="1"
+                        Content="Join"
+                        NavigateUri="https://discord.gg/YVthmfGYBz" />
+                </Grid>
+            </StackPanel>
+        </TabItem>
+
+        <TabItem Header="Release Notes" />
+    </TabControl>
+
+</Window>

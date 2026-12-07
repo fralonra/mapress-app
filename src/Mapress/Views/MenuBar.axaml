@@ -161,7 +161,7 @@
         </MenuItem>
 
         <MenuItem Header="_Help">
-            <ui:PaddedMenuItem Header="_About" />
+            <ui:PaddedMenuItem Command="{Binding OpenAboutCommand}" Header="_About" />
         </MenuItem>
     </Menu>
 

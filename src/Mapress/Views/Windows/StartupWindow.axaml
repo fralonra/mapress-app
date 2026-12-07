@@ -52,10 +52,6 @@
                     Content="Create New Project" />
             </Grid>
         </TabItem>
-
-        <TabItem Header="About Mapress" />
-
-        <TabItem Header="Release Notes" />
     </TabControl>
 
 </Window>

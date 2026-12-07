@@ -104,6 +104,15 @@ public partial class MenuBarViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
+    private void OpenAbout()
+    {
+        LifetimeService.Current.OpenSubWindow(
+            nameof(AboutWindow),
+            () => new AboutWindow()
+        );
+    }
+
+    [ReactiveCommand]
     private void OpenPaletteManager()
     {
         LifetimeService.Current.OpenSubWindow(
