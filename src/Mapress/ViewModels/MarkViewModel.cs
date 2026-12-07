@@ -122,6 +122,7 @@ public abstract partial class MarkViewModel : ViewModelBase
         };
 
         ActionService.Current?.ExecuteCommand(action);
+        ChoreographyService.MarkStaleBoundingBoxes(documentId);
     }
 }
 

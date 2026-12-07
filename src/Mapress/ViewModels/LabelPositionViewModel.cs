@@ -121,7 +121,7 @@ public partial class LabelPositionViewModel : ViewModelBase
         {
             return;
         }
-        Data = new LabelPosition.AlignBottom(4);
+        Data = new LabelPosition.AlignBottom(0);
     }
 
     [ReactiveCommand]
@@ -141,7 +141,7 @@ public partial class LabelPositionViewModel : ViewModelBase
         {
             return;
         }
-        Data = new LabelPosition.AlignLeft(4);
+        Data = new LabelPosition.AlignLeft(0);
     }
 
     [ReactiveCommand]
@@ -151,7 +151,7 @@ public partial class LabelPositionViewModel : ViewModelBase
         {
             return;
         }
-        Data = new LabelPosition.AlignRight(4);
+        Data = new LabelPosition.AlignRight(0);
     }
 
     [ReactiveCommand]
@@ -161,6 +161,6 @@ public partial class LabelPositionViewModel : ViewModelBase
         {
             return;
         }
-        Data = new LabelPosition.AlignTop(4);
+        Data = new LabelPosition.AlignTop(0);
     }
 }

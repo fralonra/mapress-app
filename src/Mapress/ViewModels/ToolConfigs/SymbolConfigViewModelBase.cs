@@ -151,5 +151,6 @@ public abstract partial class SymbolConfigViewModelBase<S, T, V> :
         };
 
         ActionService.Current?.ExecuteCommand(action);
+        ChoreographyService.MarkStaleBoundingBoxes(documentId);
     }
 }
