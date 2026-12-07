@@ -77,6 +77,7 @@ public sealed partial class NodeTool : ToolWithChangingCursorBase, IToolWithMark
                 if (value is null)
                 {
                     _internalNodeIndexes = null;
+                    _nodeIndexes.Clear();
                 }
                 else
                 {

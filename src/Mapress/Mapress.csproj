@@ -32,6 +32,7 @@
     </PackageReference>
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Sinks.Console" />
+    <PackageReference Include="Serilog.Sinks.File" Condition="'$(Configuration)' != 'Debug'" />
     <PackageReference Include="Svg.Controls.Avalonia" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
