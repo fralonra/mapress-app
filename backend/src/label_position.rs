@@ -50,9 +50,9 @@ impl From<&mark::LabelPosition> for LabelPosition {
     }
 }
 
-impl Into<mark::LabelPosition> for LabelPosition {
-    fn into(self) -> mark::LabelPosition {
-        match self {
+impl From<LabelPosition> for mark::LabelPosition {
+    fn from(value: LabelPosition) -> mark::LabelPosition {
+        match value {
             LabelPosition::AlignCenter => mark::LabelPosition::Align(LabelAlign::Center),
             LabelPosition::AlignLeft(margin) => {
                 mark::LabelPosition::Align(LabelAlign::Left(margin))

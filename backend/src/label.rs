@@ -98,8 +98,7 @@ impl Label {
             .read()
             .config
             .as_ref()
-            .map(|config| config.offset.map(|offset| Point::from(offset)))
-            .flatten()
+            .and_then(|config| config.offset.map(Point::from))
     }
 
     fn get_position(&self) -> LabelPosition {
@@ -107,11 +106,7 @@ impl Label {
     }
 
     fn get_style(&self) -> Option<LabelStyle> {
-        self.inner
-            .read()
-            .style
-            .as_ref()
-            .map(|style| LabelStyle::from(style))
+        self.inner.read().style.as_ref().map(LabelStyle::from)
     }
 
     fn get_text(&self) -> String {
@@ -265,9 +260,9 @@ impl From<Arc<RwLock<mark::Label>>> for Label {
     }
 }
 
-impl Into<mark::Label> for Label {
-    fn into(self) -> mark::Label {
-        let mark = self.inner.read();
+impl From<Label> for mark::Label {
+    fn from(value: Label) -> mark::Label {
+        let mark = value.inner.read();
         mark::Label {
             text: mark.text.clone(),
             orientation: mark.orientation,

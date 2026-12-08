@@ -49,14 +49,14 @@ impl RustBackend {
         self.render();
 
         let Some(buffer) = self.inner.read().backend().snapshot(Some(viewport.into())) else {
-            return Err(Error::Image(format!("No underlying pixels read")));
+            return Err(Error::Image("No underlying pixels read".to_string()));
         };
 
         let document = doc.inner.read();
         let Some::<ImageBuffer<Rgba<u8>, Vec<u8>>>(buffer) =
             ImageBuffer::from_vec(document.size.0 as u32, document.size.1 as u32, buffer)
         else {
-            return Err(Error::Image(format!("Image buffer is not big enough")));
+            return Err(Error::Image("Image buffer is not big enough".to_string()));
         };
 
         let file = File::create(path)?;
@@ -81,7 +81,7 @@ impl RustBackend {
         self.inner
             .read()
             .hit_test(primitives::Point::new(x, y), tolerance)
-            .map(|result| HitTestResult::from(result))
+            .map(HitTestResult::from)
     }
 
     fn hit_test_many(&self, x1: f64, y1: f64, x2: f64, y2: f64) -> Vec<HitTestResult> {
@@ -92,7 +92,7 @@ impl RustBackend {
                 primitives::Point::new(x2, y2),
             ))
             .into_iter()
-            .map(|result| HitTestResult::from(result))
+            .map(HitTestResult::from)
             .collect::<Vec<HitTestResult>>()
     }
 

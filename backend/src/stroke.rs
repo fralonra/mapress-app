@@ -15,9 +15,9 @@ impl From<&stroke::Stroke> for Stroke {
     }
 }
 
-impl Into<stroke::Stroke> for Stroke {
-    fn into(self) -> stroke::Stroke {
-        match self {
+impl From<Stroke> for stroke::Stroke {
+    fn from(value: Stroke) -> stroke::Stroke {
+        match value {
             Stroke::Color(color) => stroke::Stroke::Color(color.into()),
         }
     }

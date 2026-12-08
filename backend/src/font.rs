@@ -17,9 +17,9 @@ impl From<font::FontSlant> for FontSlant {
     }
 }
 
-impl Into<font::FontSlant> for FontSlant {
-    fn into(self) -> font::FontSlant {
-        match self {
+impl From<FontSlant> for font::FontSlant {
+    fn from(value: FontSlant) -> font::FontSlant {
+        match value {
             FontSlant::Italic => font::FontSlant::Italic,
             FontSlant::Normal => font::FontSlant::Normal,
             FontSlant::Oblique => font::FontSlant::Oblique,
@@ -44,9 +44,9 @@ impl From<font::FontWeight> for FontWeight {
     }
 }
 
-impl Into<font::FontWeight> for FontWeight {
-    fn into(self) -> font::FontWeight {
-        match self {
+impl From<FontWeight> for font::FontWeight {
+    fn from(value: FontWeight) -> font::FontWeight {
+        match value {
             FontWeight::Bold => font::FontWeight::Bold,
             FontWeight::Normal => font::FontWeight::Normal,
             FontWeight::Thin => font::FontWeight::Thin,

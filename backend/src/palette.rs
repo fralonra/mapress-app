@@ -32,7 +32,7 @@ impl From<&palette::IsoLine> for IsoLine {
     fn from(value: &palette::IsoLine) -> Self {
         IsoLine {
             value: value.value,
-            stroke: value.stroke.map(|stroke| Color::from(stroke)),
+            stroke: value.stroke.map(Color::from),
         }
     }
 }
@@ -63,7 +63,7 @@ impl Palette {
         self.inner
             .read()
             .get_bands()
-            .map(|band| Band::from(band))
+            .map(Band::from)
             .collect::<Vec<Band>>()
     }
 
@@ -75,7 +75,7 @@ impl Palette {
         self.inner
             .read()
             .get_isos()
-            .map(|iso| IsoLine::from(iso))
+            .map(IsoLine::from)
             .collect::<Vec<IsoLine>>()
     }
 
@@ -88,7 +88,7 @@ impl Palette {
     }
 
     fn save(&self, path: String) -> Result<(), Error> {
-        write_to_yaml(&*self.inner.read(), &path).map_err(|err| Error::from(err))
+        write_to_yaml(&*self.inner.read(), &path)
     }
 
     fn set_name(&self, name: String) {
@@ -118,6 +118,6 @@ impl From<Arc<RwLock<palette::Palette>>> for Palette {
 fn load_palette(path: String) -> Result<Palette, Error> {
     match read_from_yaml::<_, palette::Palette>(&path) {
         Ok(data) => Ok(Palette::from(data)),
-        Err(err) => Err(Error::from(err)),
+        Err(err) => Err(err),
     }
 }

@@ -189,11 +189,7 @@ impl Mark {
             return Err(Error::UnmatchedMarkType);
         };
 
-        let mut interiors = geo
-            .interiors()
-            .iter()
-            .cloned()
-            .collect::<Vec<primitives::Line>>();
+        let mut interiors = geo.interiors().to_vec();
         interiors.insert(
             index as usize,
             primitives::Line::from(
@@ -246,11 +242,7 @@ impl Mark {
             return Err(Error::UnmatchedMarkType);
         };
 
-        let mut interiors = geo
-            .interiors()
-            .iter()
-            .cloned()
-            .collect::<Vec<primitives::Line>>();
+        let mut interiors = geo.interiors().to_vec();
         interiors.remove(index as usize);
 
         *geo = primitives::Polygon::new(geo.exterior().clone(), interiors);

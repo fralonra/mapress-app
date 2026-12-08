@@ -15,9 +15,9 @@ impl From<mark::ExternalType> for ExternalType {
     }
 }
 
-impl Into<mark::ExternalType> for ExternalType {
-    fn into(self) -> mark::ExternalType {
-        match self {
+impl From<ExternalType> for mark::ExternalType {
+    fn from(value: ExternalType) -> mark::ExternalType {
+        match value {
             ExternalType::Image(point) => mark::ExternalType::Image(point.into()),
         }
     }

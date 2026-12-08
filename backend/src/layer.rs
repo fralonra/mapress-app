@@ -139,7 +139,7 @@ impl Layer {
             ));
         }
 
-        data.data = raster.to_owned();
+        data.data = raster.to_vec();
         Ok(())
     }
 

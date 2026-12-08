@@ -515,7 +515,7 @@ impl From<Arc<RwLock<document::Document>>> for Document {
     fn from(value: Arc<RwLock<document::Document>>) -> Self {
         let mut layer_id_factory = FactoryBuilder::new().rewind(true).build();
         layer_id_factory
-            .consume(value.read().layers.keys().map(|id| *id))
+            .consume(value.read().layers.keys().copied())
             .expect("This should never panic");
 
         let mark_layer_ids = value
@@ -523,7 +523,7 @@ impl From<Arc<RwLock<document::Document>>> for Document {
             .layers
             .iter()
             .filter(|(_, layer)| layer.read().is_vector())
-            .map(|(layer_id, layer)| match &layer.read().data {
+            .flat_map(|(layer_id, layer)| match &layer.read().data {
                 LayerData::Vector(data) => data
                     .marks
                     .keys()
@@ -531,7 +531,6 @@ impl From<Arc<RwLock<document::Document>>> for Document {
                     .collect::<Vec<(MarkId, LayerId)>>(),
                 LayerData::Raster(_) => unreachable!(),
             })
-            .flatten()
             .collect::<Vec<(MarkId, LayerId)>>();
         let mut mark_id_factory = FactoryBuilder::new().rewind(true).build();
         mark_id_factory

@@ -41,30 +41,30 @@ impl From<&label::LabelStyle> for LabelStyle {
             slant: FontSlant::from(value.font.slant),
             weight: FontWeight::from(value.font.weight),
             letter_spacing: value.letter_spacing,
-            stroke: value.stroke.map(|stroke| Color::from(stroke)),
+            stroke: value.stroke.map(Color::from),
             stroke_width: value.stroke_width,
         }
     }
 }
 
-impl Into<label::LabelStyle> for LabelStyle {
-    fn into(self) -> label::LabelStyle {
+impl From<LabelStyle> for label::LabelStyle {
+    fn from(value: LabelStyle) -> label::LabelStyle {
         label::LabelStyle {
             decoration: text::TextDecoration {
-                line_through: self.line_through,
-                overline: self.overline,
-                underline: self.underline,
+                line_through: value.line_through,
+                overline: value.overline,
+                underline: value.underline,
             },
-            fill: self.fill.into(),
+            fill: value.fill.into(),
             font: font::FontStyle {
-                family: self.family.clone(),
-                size: self.size,
-                slant: self.slant.into(),
-                weight: self.weight.into(),
+                family: value.family.clone(),
+                size: value.size,
+                slant: value.slant.into(),
+                weight: value.weight.into(),
             },
-            letter_spacing: self.letter_spacing,
-            stroke: self.stroke.map(|stroke| stroke.into()),
-            stroke_width: self.stroke_width,
+            letter_spacing: value.letter_spacing,
+            stroke: value.stroke.map(|stroke| stroke.into()),
+            stroke_width: value.stroke_width,
         }
     }
 }

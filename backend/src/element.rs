@@ -23,7 +23,7 @@ impl BlockElement {
     }
 
     fn get_fill(&self) -> Option<Fill> {
-        self.inner.read().fill.as_ref().map(|fill| Fill::from(fill))
+        self.inner.read().fill.as_ref().map(Fill::from)
     }
 
     fn get_stroke(&self) -> Vec<Arc<LineElement>> {
@@ -123,7 +123,7 @@ impl LineElement {
     }
 
     fn get_fill(&self) -> Option<Fill> {
-        self.inner.read().fill.as_ref().map(|fill| Fill::from(fill))
+        self.inner.read().fill.as_ref().map(Fill::from)
     }
 
     fn get_line_cap(&self) -> LineCap {
@@ -135,11 +135,7 @@ impl LineElement {
     }
 
     fn get_stroke(&self) -> Option<Stroke> {
-        self.inner
-            .read()
-            .stroke
-            .as_ref()
-            .map(|stroke| Stroke::from(stroke))
+        self.inner.read().stroke.as_ref().map(Stroke::from)
     }
 
     fn get_stroke_width(&self) -> f64 {

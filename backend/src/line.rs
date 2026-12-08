@@ -17,9 +17,9 @@ impl From<line::LineCap> for LineCap {
     }
 }
 
-impl Into<line::LineCap> for LineCap {
-    fn into(self) -> line::LineCap {
-        match self {
+impl From<LineCap> for line::LineCap {
+    fn from(value: LineCap) -> line::LineCap {
+        match value {
             LineCap::Butt => line::LineCap::Butt,
             LineCap::Round => line::LineCap::Round,
             LineCap::Square => line::LineCap::Square,
@@ -44,9 +44,9 @@ impl From<line::LineJoin> for LineJoin {
     }
 }
 
-impl Into<line::LineJoin> for LineJoin {
-    fn into(self) -> line::LineJoin {
-        match self {
+impl From<LineJoin> for line::LineJoin {
+    fn from(value: LineJoin) -> line::LineJoin {
+        match value {
             LineJoin::Bevel => line::LineJoin::Bevel,
             LineJoin::Miter(limit) => line::LineJoin::Miter(limit),
             LineJoin::Round => line::LineJoin::Round,

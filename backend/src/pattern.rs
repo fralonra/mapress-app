@@ -36,6 +36,7 @@ impl From<pattern::Pattern> for Pattern {
                 width,
                 height,
             },
+            _ => unimplemented!(),
         }
     }
 }
@@ -59,13 +60,14 @@ impl From<&pattern::Pattern> for Pattern {
                 width: *width,
                 height: *height,
             },
+            _ => unimplemented!(),
         }
     }
 }
 
-impl Into<pattern::Pattern> for Pattern {
-    fn into(self) -> pattern::Pattern {
-        match self {
+impl From<Pattern> for pattern::Pattern {
+    fn from(value: Pattern) -> pattern::Pattern {
+        match value {
             Pattern::Circle { radius, color } => pattern::Pattern::Circle {
                 radius,
                 color: color.into(),
@@ -101,9 +103,9 @@ impl From<pattern::PatternExtendRule> for PatternExtendRule {
     }
 }
 
-impl Into<pattern::PatternExtendRule> for PatternExtendRule {
-    fn into(self) -> pattern::PatternExtendRule {
-        match self {
+impl From<PatternExtendRule> for pattern::PatternExtendRule {
+    fn from(value: PatternExtendRule) -> pattern::PatternExtendRule {
+        match value {
             PatternExtendRule::Repeat => pattern::PatternExtendRule::Repeat,
             PatternExtendRule::Static => pattern::PatternExtendRule::Static,
         }

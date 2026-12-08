@@ -17,9 +17,9 @@ impl From<&fill::Fill> for Fill {
     }
 }
 
-impl Into<fill::Fill> for Fill {
-    fn into(self) -> fill::Fill {
-        match self {
+impl From<Fill> for fill::Fill {
+    fn from(value: Fill) -> fill::Fill {
+        match value {
             Fill::Color(color) => fill::Fill::Color(color.into()),
             Fill::Pattern(pattern) => fill::Fill::Pattern(pattern.into()),
         }

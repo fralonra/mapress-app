@@ -7,7 +7,7 @@ use mapress_core::{
 
 #[derive(Debug, uniffi::Error)]
 pub enum Error {
-    ErrorIdGeneration(String),
+    IdGeneration(String),
     Image(String),
     Io(String),
     Mpp(String),
@@ -45,7 +45,7 @@ impl From<io::Error> for Error {
 
 impl From<aict::Error<u64>> for Error {
     fn from(value: aict::Error<u64>) -> Self {
-        Error::ErrorIdGeneration(value.to_string())
+        Error::IdGeneration(value.to_string())
     }
 }
 
@@ -60,13 +60,13 @@ impl From<mapress_mpp::Error> for Error {
             mapress_mpp::Error::Io(error) => Error::Io(error.to_string()),
             mapress_mpp::Error::Pco(pco_error) => Error::Mpp(format!("{pco_error}")),
             mapress_mpp::Error::MaxDocumentLimitReached => {
-                Error::Mpp(format!("Max document limit reached"))
+                Error::Mpp("Max document limit reached".to_string())
             }
             mapress_mpp::Error::MaxLayerLimitReached => {
-                Error::Mpp(format!("Max layer limit reached"))
+                Error::Mpp("Max layer limit reached".to_string())
             }
             mapress_mpp::Error::MaxMarkLimitReached => {
-                Error::Mpp(format!("Max mark limit reached"))
+                Error::Mpp("Max mark limit reached".to_string())
             }
         }
     }
@@ -87,7 +87,7 @@ impl From<serde_saphyr::ser::Error> for Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::ErrorIdGeneration(err) => write!(f, "Aict error: {err}"),
+            Error::IdGeneration(err) => write!(f, "Aict error: {err}"),
             Error::Image(err) => write!(f, "Image error: {err}"),
             Error::Io(err) => write!(f, "IO error: {err}"),
             Error::Mpp(err) => write!(f, "Mpp error: {err}"),

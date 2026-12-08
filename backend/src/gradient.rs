@@ -8,9 +8,9 @@ pub enum GradientFormula {
     Linear,
 }
 
-impl Into<gradient::GradientFormula> for GradientFormula {
-    fn into(self) -> gradient::GradientFormula {
-        match self {
+impl From<GradientFormula> for gradient::GradientFormula {
+    fn from(value: GradientFormula) -> gradient::GradientFormula {
+        match value {
             GradientFormula::Linear => gradient::GradientFormula::Linear,
         }
     }
@@ -18,5 +18,5 @@ impl Into<gradient::GradientFormula> for GradientFormula {
 
 #[derive(uniffi::Object)]
 struct Gradient {
-    inner: Arc<RwLock<gradient::Gradient>>,
+    _inner: Arc<RwLock<gradient::Gradient>>,
 }

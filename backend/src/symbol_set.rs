@@ -101,7 +101,6 @@ impl SymbolSet {
 
     fn save(&self, path: String) -> Result<(), Error> {
         write_to_yaml::<_, symbol::SymbolSet>(&self.inner.read(), &path)
-            .map_err(|err| Error::from(err))
     }
 
     fn set_name(&self, name: String) {
@@ -118,7 +117,7 @@ impl From<symbol::SymbolSet> for SymbolSet {
     fn from(value: symbol::SymbolSet) -> Self {
         let mut symbol_id_factory = FactoryBuilder::new().rewind(true).build();
         symbol_id_factory
-            .consume(value.data.keys().map(|id| *id))
+            .consume(value.data.keys().copied())
             .expect("This should never panic");
 
         SymbolSet {
@@ -150,6 +149,6 @@ fn clone_symbol_set(src_symbol_set: &SymbolSet) -> SymbolSet {
 fn load_symbol_set(path: String) -> Result<SymbolSet, Error> {
     match read_from_yaml::<_, symbol::SymbolSet>(&path) {
         Ok(data) => Ok(SymbolSet::from(data)),
-        Err(err) => Err(Error::from(err)),
+        Err(err) => Err(err),
     }
 }

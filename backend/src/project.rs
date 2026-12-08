@@ -39,8 +39,7 @@ impl Project {
         }
 
         documents
-            .iter()
-            .nth(index as usize)
+            .get(index as usize)
             .map(|document| Document::from(document.clone()))
             .ok_or(Error::InvalidIndex(index, documents.len() as u64))
     }
@@ -72,7 +71,7 @@ impl Project {
         let image = resource_manager::ImageResource {
             width,
             height,
-            buffer: Box::new(img.to_vec()),
+            buffer: Arc::new(img.to_vec()),
         };
         self.resource.write().load_external_image(id, image);
 
@@ -133,5 +132,5 @@ fn save_project(project: &Project, path: String) -> Result<(), Error> {
     MppPacker::from_project(&project.inner.read())
         .with_resource(&project.resource.read())
         .write_to_file(&path)
-        .map_err(|err| Error::from(err))
+        .map_err(Error::from)
 }

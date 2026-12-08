@@ -21,9 +21,9 @@ impl From<&primitives::Point> for Point {
     }
 }
 
-impl Into<primitives::Point> for Point {
-    fn into(self) -> primitives::Point {
-        primitives::Point::new(self.x, self.y)
+impl From<Point> for primitives::Point {
+    fn from(value: Point) -> primitives::Point {
+        primitives::Point::new(value.x, value.y)
     }
 }
 
@@ -52,11 +52,11 @@ impl From<&primitives::Rect> for Rect {
     }
 }
 
-impl Into<primitives::Rect> for Rect {
-    fn into(self) -> primitives::Rect {
+impl From<Rect> for primitives::Rect {
+    fn from(value: Rect) -> primitives::Rect {
         primitives::Rect::new(
-            primitives::Point::new(self.x, self.y),
-            primitives::Point::new(self.x + self.width, self.y + self.height),
+            primitives::Point::new(value.x, value.y),
+            primitives::Point::new(value.x + value.width, value.y + value.height),
         )
     }
 }
