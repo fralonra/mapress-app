@@ -1,13 +1,39 @@
-lib_ext  := if os_family() == "windows" { "dll" } else { "so" }
-lib_name := "libbackend"
+set shell := ["sh", "-c"]
+
+lib_ext  := if os_family() == "windows" { "dll" } else if os() == "macos" { "dylib" } else { "so" }
+lib_base := "backend"
+lib_file := if os_family() == "windows" { lib_base + "." + lib_ext } else { "lib" + lib_base + "." + lib_ext }
 out_dir  := "../src/Mapress.Backend"
 
-build:
-    cargo build --release
-    uniffi-bindgen-cs --library target/release/{{ lib_name }}.{{ lib_ext }} -o {{ out_dir }}
-    cp target/release/{{ lib_name }}.{{ lib_ext }} {{ out_dir }}
+default: build
 
-build-debug:
-    cargo build --debug
-    uniffi-bindgen-cs --library target/debug/{{ lib_name }}.{{ lib_ext }} -o {{ out_dir }}
-    cp target/debug/{{ lib_name }}.{{ lib_ext }} {{ out_dir }}
+build target="" out=out_dir:
+    #!/usr/bin/env sh
+    set -eu
+    if [ -n "{{ target }}" ]; then
+        cargo build --release --target "{{ target }}"
+        cargo_dir="target/{{ target }}/release"
+    else
+        cargo build --release
+        cargo_dir="target/release"
+    fi
+    mkdir -p "{{ out }}"
+    uniffi-bindgen-cs --library "${cargo_dir}/{{ lib_file }}" -o "{{ out }}"
+    cp "${cargo_dir}/{{ lib_file }}" "{{ out }}/"
+
+build-debug target="" out=out_dir:
+    #!/usr/bin/env sh
+    set -eu
+    if [ -n "{{ target }}" ]; then
+        cargo build --debug --target "{{ target }}"
+        cargo_dir="target/{{ target }}/debug"
+    else
+        cargo build --debug
+        cargo_dir="target/debug"
+    fi
+    mkdir -p "{{ out }}"
+    uniffi-bindgen-cs --library "${cargo_dir}/{{ lib_file }}" -o "{{ out }}"
+    cp "${cargo_dir}/{{ lib_file }}" "{{ out }}/"
+
+clean out=out_dir:
+    rm "{{ out }}/{{ lib_file }}"

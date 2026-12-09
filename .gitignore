@@ -482,4 +482,6 @@ $RECYCLE.BIN/
 *.swp
 
 backend.cs
+backend.dll
 libbackend.so
+libbackend.dylib

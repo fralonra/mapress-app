@@ -1,11 +1,26 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
-        <Nullable>enable</Nullable>
-        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    </PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
 
-    <ItemGroup>
-        <None Update="libbackend.so" CopyToOutputDirectory="PreserveNewest" />
-    </ItemGroup>
+  <PropertyGroup>
+    <_TargetRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_TargetRid>
+    <_TargetRid Condition="'$(_TargetRid)' == ''">$(NETCoreSdkRuntimeIdentifier)</_TargetRid>
+
+    <_BackendFileName Condition="$([System.String]::Copy('$(_TargetRid)').StartsWith('win-'))">backend.dll</_BackendFileName>
+    <_BackendFileName Condition="$([System.String]::Copy('$(_TargetRid)').StartsWith('linux-'))">libbackend.so</_BackendFileName>
+    <_BackendFileName Condition="$([System.String]::Copy('$(_TargetRid)').StartsWith('osx-'))">libbackend.dylib</_BackendFileName>
+
+    <_BackendFilePath Condition="'$(BackendDist)' != '' and Exists('$(BackendDist)/$(_BackendFileName)')">$(BackendDist)/$(_BackendFileName)</_BackendFilePath>
+    <_BackendFilePath Condition="'$(_BackendFilePath)' == ''">$(_BackendFileName)</_BackendFilePath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="$(_BackendFilePath)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
 </Project>
