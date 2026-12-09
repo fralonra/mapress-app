@@ -1,0 +1,107 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  APP_NAME: 'Mapress'
+  CSPROJ_PATH: 'src/Mapress/Mapress.csproj'
+  BACKEND_DIR: 'backend'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  get-version:
+    runs-on: ubuntu-latest
+    outputs:
+      app_version: ${{ steps.version.outputs.app_version }}
+    steps:
+      - id: version
+        run: echo "app_version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+    
+  build:
+    needs: get-version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: linux-x64
+            runner: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-gnu
+            dotnet_rid: linux-x64
+          - arch: linux-arm64
+            runner: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+            dotnet_rid: linux-arm64
+          - arch: osx-x64
+            runner: macos-15-intel
+            rust_target: x86_64-apple-darwin
+            dotnet_rid: osx-x64
+          - arch: osx-arm64
+            runner: macos-latest
+            rust_target: aarch64-apple-darwin
+            dotnet_rid: osx-arm64
+          - arch: win-x64
+            runner: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            dotnet_rid: win-x64
+          - arch: win-arm64
+            runner: windows-11-arm
+            rust_target: aarch64-pc-windows-msvc
+            dotnet_rid: win-arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      APP_VERSION: ${{ needs.get-version.outputs.app_version }}
+      DIST_DIR: dist
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Rust target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
+
+      - name: Caching
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+          cache-on-failure: true
+      
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfreetype6-dev libfontconfig1-dev libgl1-mesa-dev
+
+      - name: Install dependencies
+        run: |
+          cargo install just
+          cargo install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.1+v0.32.2
+
+      - name: Build backend
+        run: |
+          just --justfile "$BACKEND_DIR/justfile" \
+               --working-directory "$BACKEND_DIR" \
+               build "${{ matrix.rust_target }}"
+
+      - name: Publish
+        run: |
+          dotnet publish "$CSPROJ_PATH" \
+            -c Release \
+            -r "${{ matrix.dotnet_rid }}" \
+            --self-contained true \
+            -p:PublishSingleFile=false \
+            -p:Version="$APP_VERSION" \
+            -o "$DIST_DIR"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.arch }}
+          path: ${{ env.DIST_DIR }}/*
