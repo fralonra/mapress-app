@@ -9,7 +9,7 @@
     Width="540"
     Height="400"
     x:DataType="vm:SymbolEditorWindowViewModel"
-    Icon="/Assets/avalonia-logo.ico"
+    Icon="/Assets/mapress.ico"
     WindowStartupLocation="CenterOwner">
 
     <Border Padding="16">

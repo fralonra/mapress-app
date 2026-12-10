@@ -9,7 +9,7 @@
     Height="340"
     x:DataType="vm:PreferencesWindowViewModel"
     CanResize="False"
-    Icon="/Assets/avalonia-logo.ico"
+    Icon="/Assets/mapress.ico"
     WindowStartupLocation="CenterOwner">
 
     <TabControl TabStripPlacement="Left">

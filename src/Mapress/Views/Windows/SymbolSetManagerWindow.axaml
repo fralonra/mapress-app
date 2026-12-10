@@ -10,7 +10,7 @@
     MinWidth="600"
     MinHeight="400"
     x:DataType="vm:SymbolSetManagerWindowViewModel"
-    Icon="/Assets/avalonia-logo.ico"
+    Icon="/Assets/mapress.ico"
     WindowStartupLocation="CenterOwner">
 
     <Border Padding="16">

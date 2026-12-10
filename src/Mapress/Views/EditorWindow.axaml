@@ -10,7 +10,7 @@
     MinWidth="640"
     MinHeight="480"
     x:DataType="vm:EditorWindowViewModel"
-    Icon="/Assets/avalonia-logo.ico"
+    Icon="/Assets/mapress.ico"
     WindowStartupLocation="CenterOwner">
 
     <Window.Resources>

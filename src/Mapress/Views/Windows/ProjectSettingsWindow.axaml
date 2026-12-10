@@ -6,7 +6,7 @@
     Title="Project Settings"
     Width="320"
     x:DataType="vm:ProjectSettingsWindowViewModel"
-    Icon="/Assets/avalonia-logo.ico"
+    Icon="/Assets/mapress.ico"
     SizeToContent="Height"
     WindowStartupLocation="CenterOwner">
 
