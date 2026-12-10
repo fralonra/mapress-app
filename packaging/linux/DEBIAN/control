@@ -1,0 +1,8 @@
+Package: mapress
+Version: __VERSION__
+Section: graphics
+Priority: optional
+Architecture: __ARCH__
+Maintainer: fralonra <zoronlivingston@gmail.com>
+Description: Mapress
+ Simple map editor.

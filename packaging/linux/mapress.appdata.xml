@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+	<id>io.github.fralonra.mapress</id>
+	<metadata_license>CC0-1.0</metadata_license>
+	<project_license>MIT</project_license>
+	<name>Mapress</name>
+	<summary>Simple map editor</summary>
+	<description>
+		<p>Mapress is an easy-to-use 2D map editor for cartographers. Its main features include:</p>
+		<ul>
+			<li>No GIS knowledge or datasets required.</li>
+			<li>Add points, lines, and blocks as map marks.</li>
+			<li>Edit topographic data.</li>
+			<li>Customize symbol sets and palettes.</li>
+			<li>Add labels.</li>
+			<li>Export to image files.</li>
+		</ul>
+	</description>
+	<content_rating type="oars-1.1" />
+	
+	<developer id="io.github.fralonra">
+		<name>Fralonra</name>
+	</developer>
+	<url type="homepage">https://github.com/fralonra/mapress-app</url>
+
+	<launchable type="desktop-id">io.github.fralonra.mapress.desktop</launchable>
+	<provides>
+		<id>io.github.fralonra.mapress.desktop</id>
+	</provides>
+</component>

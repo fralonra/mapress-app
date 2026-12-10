@@ -7,9 +7,8 @@ on:
 env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
-  APP_NAME: 'Mapress'
-  CSPROJ_PATH: 'src/Mapress/Mapress.csproj'
-  BACKEND_DIR: 'backend'
+  APP_NAME: 'mapress'
+  APP_ID: io.github.fralonra.mapress
 
 defaults:
   run:
@@ -22,7 +21,7 @@ jobs:
       app_version: ${{ steps.version.outputs.app_version }}
     steps:
       - id: version
-        run: echo "app_version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+        run: echo "app_version=${GITHUB_REF_NAME#v}" >> "${GITHUB_OUTPUT}"
     
   build:
     needs: get-version
@@ -38,22 +37,22 @@ jobs:
             runner: ubuntu-24.04-arm
             rust_target: aarch64-unknown-linux-gnu
             dotnet_rid: linux-arm64
-          - arch: osx-x64
-            runner: macos-15-intel
-            rust_target: x86_64-apple-darwin
-            dotnet_rid: osx-x64
-          - arch: osx-arm64
-            runner: macos-latest
-            rust_target: aarch64-apple-darwin
-            dotnet_rid: osx-arm64
-          - arch: win-x64
-            runner: windows-latest
-            rust_target: x86_64-pc-windows-msvc
-            dotnet_rid: win-x64
-          - arch: win-arm64
-            runner: windows-11-arm
-            rust_target: aarch64-pc-windows-msvc
-            dotnet_rid: win-arm64
+          # - arch: osx-x64
+          #   runner: macos-15-intel
+          #   rust_target: x86_64-apple-darwin
+          #   dotnet_rid: osx-x64
+          # - arch: osx-arm64
+          #   runner: macos-latest
+          #   rust_target: aarch64-apple-darwin
+          #   dotnet_rid: osx-arm64
+          # - arch: win-x64
+          #   runner: windows-latest
+          #   rust_target: x86_64-pc-windows-msvc
+          #   dotnet_rid: win-x64
+          # - arch: win-arm64
+          #   runner: windows-11-arm
+          #   rust_target: aarch64-pc-windows-msvc
+          #   dotnet_rid: win-arm64
     runs-on: ${{ matrix.runner }}
     env:
       APP_VERSION: ${{ needs.get-version.outputs.app_version }}
@@ -86,22 +85,132 @@ jobs:
 
       - name: Build backend
         run: |
-          just --justfile "$BACKEND_DIR/justfile" \
-               --working-directory "$BACKEND_DIR" \
+          just --justfile "backend/justfile" \
+               --working-directory backend \
                build "${{ matrix.rust_target }}"
 
       - name: Publish
         run: |
-          dotnet publish "$CSPROJ_PATH" \
+          dotnet publish src/Mapress/Mapress.csproj \
             -c Release \
             -r "${{ matrix.dotnet_rid }}" \
             --self-contained true \
             -p:PublishSingleFile=false \
-            -p:Version="$APP_VERSION" \
-            -o "$DIST_DIR"
+            -p:Version="${APP_VERSION}" \
+            -o "${DIST_DIR}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.arch }}
+          name: builds-${{ matrix.arch }}
+          path: ${{ env.DIST_DIR }}/*
+
+  package-linux:
+    needs: [get-version, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: linux-x64
+            runner: ubuntu-24.04
+            deb_arch: amd64
+            appimage_arch: x86_64
+          - arch: linux-arm64
+            runner: ubuntu-24.04-arm
+            deb_arch: arm64
+            appimage_arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    env:
+      APP_VERSION: ${{ needs.get-version.outputs.app_version }}
+      BUILD_DIR: build
+      DIST_DIR: dist
+      DESKTOP_PATH: packaging/linux/mapress.desktop
+      SVG_ICON_PATH: packaging/mapress.svg
+      PNG_ICON_PATH: packaging/mapress.png
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: builds-${{ matrix.arch }}
+          path: ${{ env.BUILD_DIR }}
+
+      - name: Build tar.gz
+        run: |
+          mkdir -p "${DIST_DIR}"
+
+          tar -czf "${DIST_DIR}/${APP_NAME}-${APP_VERSION}-${{ matrix.arch }}.tar.gz" \
+            -C "${BUILD_DIR}" .
+
+      - name: Build .deb
+        run: |
+          PKG_ROOT="deb"
+          mkdir -p "${PKG_ROOT}/DEBIAN" \
+                   "${PKG_ROOT}/opt/${APP_NAME}" \
+                   "${PKG_ROOT}/usr/bin"
+
+          cp -a "${BUILD_DIR}/"* "${PKG_ROOT}/opt/${APP_NAME}/"
+          ln -s "/opt/${APP_NAME}/${APP_NAME}" "${PKG_ROOT}/usr/bin/${APP_NAME}"
+
+          chmod 0755 "${PKG_ROOT}/opt/${APP_NAME}/${APP_NAME}"
+
+          install -Dm644 ${DESKTOP_PATH} \
+            "${PKG_ROOT}/usr/share/applications/${APP_ID}.desktop"
+          install -Dm644 ${SVG_ICON_PATH} \
+            "${PKG_ROOT}/usr/share/icons/hicolor/scalable/apps/${APP_ID}.svg"
+
+          sed -e "s/__VERSION__/${APP_VERSION}/g" \
+              -e "s/__ARCH__/${{ matrix.deb_arch }}/g" \
+              packaging/linux/DEBIAN/control \
+              > "${PKG_ROOT}/DEBIAN/control"
+
+          dpkg-deb --build --root-owner-group "${PKG_ROOT}" \
+            "${DIST_DIR}/${APP_NAME}-2${APP_VERSION}_${{ matrix.deb_arch }}.deb"
+
+      - name: Build .AppImage
+        run: |
+          APP_ROOT="AppDir"
+          mkdir -p "${APP_ROOT}/usr/bin"
+
+          cp -a "${BUILD_DIR}/"* "${APP_ROOT}/usr/bin/"
+
+          install -Dm644 ${DESKTOP_PATH} \
+            "${APP_ROOT}/${APP_ID}.desktop"
+          install -Dm644 ${DESKTOP_PATH} \
+            "${APP_ROOT}/usr/share/applications/${APP_ID}.desktop"
+          install -Dm644 ${PNG_ICON_PATH} \
+            "${APP_ROOT}/${APP_ID}.png"
+          install -Dm644 ${SVG_ICON_PATH} \
+            "${APP_ROOT}/usr/share/icons/hicolor/scalable/apps/${APP_ID}.svg"
+          install -Dm644 packaging/linux/mapress.appdata.xml \
+            "${APP_ROOT}/usr/share/metainfo/${APP_ID}.appdata.xml"
+
+          ln -s "${APP_ID}.png" "${APP_ROOT}/.DirIcon"
+
+          cat > "${APP_ROOT}/AppRun" <<'EOF'
+          #!/bin/sh
+          APPDIR="$(dirname "$(readlink -f "$0")")"
+          exec "$APPDIR/usr/bin/mapress" "$@"
+          EOF
+
+          chmod 0755 "${APP_ROOT}/AppRun"
+          chmod 0755 "${APP_ROOT}/usr/bin/${APP_NAME}"
+
+          curl -fsSL \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.appimage_arch }}.AppImage" \
+            -o appimagetool
+
+          chmod 0755 appimagetool
+
+          APPIMAGE_EXTRACT_AND_RUN=1 \
+            ARCH="${{ matrix.appimage_arch }}" VERSION="${APP_VERSION}" \
+            ./appimagetool "${APP_ROOT}" \
+            "${DIST_DIR}/${APP_NAME}-${APP_VERSION}-${{ matrix.appimage_arch }}.AppImage"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.arch }}
           path: ${{ env.DIST_DIR }}/*

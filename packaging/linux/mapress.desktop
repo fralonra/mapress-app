@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mapress
+Comment=Simple map editor
+Icon=io.github.fralonra.mapress
+Exec=mapress
+Terminal=false
+Categories=Graphics;2DGraphics;
