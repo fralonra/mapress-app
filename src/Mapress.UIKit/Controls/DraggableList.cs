@@ -174,6 +174,29 @@ public sealed class DraggableList : ListBox
         StopAutoScroll();
     }
 
+    private bool IsInputControlFocused(PointerPressedEventArgs e)
+    {
+        if (e.Source is Visual sourceVisual)
+        {
+            if (sourceVisual is TextBox ||
+                sourceVisual.FindAncestorOfType<TextBox>() is not null ||
+                sourceVisual.FindAncestorOfType<NumericUpDown>() is not null ||
+                sourceVisual.FindAncestorOfType<ComboBox>() is not null ||
+                sourceVisual.FindAncestorOfType<Slider>() is not null)
+            {
+                return true;
+            }
+        }
+
+        var focusedElement = TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement();
+        if (focusedElement is TextBox focusedTextBox && this.IsVisualAncestorOf(focusedTextBox))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     private void OnAutoScrollTick(object? sender, EventArgs e)
     {
         if (Scroll is null)
@@ -256,6 +279,14 @@ public sealed class DraggableList : ListBox
     {
         if (!e.Pointer.IsPrimary)
         {
+            return;
+        }
+
+        if (IsInputControlFocused(e))
+        {
+            _isDragging = false;
+            _hoveredItem = null;
+            _pressedEvent = null;
             return;
         }
 
