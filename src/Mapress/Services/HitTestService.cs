@@ -32,13 +32,15 @@ public sealed class HitTestService
             return null;
         }
 
+        var calcThreshold = threshold / viewModel.Scale;
+
         if (mark is BlockMarkModel block)
         {
             int i = 0;
             var path = block.Exterior;
             for (; i < path.Length; i++)
             {
-                if (HitTest(position, path[i], threshold))
+                if (HitTest(position, path[i], calcThreshold))
                 {
                     return (i, path[i]);
                 }
@@ -48,7 +50,7 @@ public sealed class HitTestService
             {
                 for (var j = 0; j < interior.Length; j++)
                 {
-                    if (HitTest(position, interior[j], threshold))
+                    if (HitTest(position, interior[j], calcThreshold))
                     {
                         return (i, interior[j]);
                     }
@@ -62,7 +64,7 @@ public sealed class HitTestService
             var path = line.Path;
             for (var i = 0; i < path.Length; i++)
             {
-                if (HitTest(position, path[i], threshold))
+                if (HitTest(position, path[i], calcThreshold))
                 {
                     return (i, path[i]);
                 }
