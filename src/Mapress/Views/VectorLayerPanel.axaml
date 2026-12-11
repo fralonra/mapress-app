@@ -12,6 +12,49 @@
         RowDefinitions="Auto,*"
         RowSpacing="8">
 
+        <Grid.ContextMenu>
+            <ContextMenu Placement="Pointer">
+                <MenuItem
+                    Command="{Binding Cmds.CutCB.Action}"
+                    Header="{Binding Cmds.CutCB.Header}"
+                    InputGesture="{Binding Cmds.CutCB.Hotkey}"
+                    IsVisible="{Binding HasSelectedMarks}" />
+                <MenuItem
+                    Command="{Binding Cmds.CopyCB.Action}"
+                    Header="{Binding Cmds.CopyCB.Header}"
+                    InputGesture="{Binding Cmds.CopyCB.Hotkey}"
+                    IsVisible="{Binding HasSelectedMarks}" />
+                <MenuItem
+                    Command="{Binding Cmds.PasteCB.Action}"
+                    Header="{Binding Cmds.PasteCB.Header}"
+                    InputGesture="{Binding Cmds.PasteCB.Hotkey}"
+                    IsVisible="{Binding CanPaste}" />
+                <Separator IsVisible="{Binding HasSelectedMarks}" />
+                <MenuItem
+                    Command="{Binding Cmds.DuplicateCB.Action}"
+                    Header="{Binding Cmds.DuplicateCB.Header}"
+                    InputGesture="{Binding Cmds.DuplicateCB.Hotkey}"
+                    IsVisible="{Binding HasSelectedMarks}" />
+                <Separator IsVisible="{Binding HasSingleSelectedMark}" />
+                <MenuItem
+                    Command="{Binding MoveToTopCommand}"
+                    Header="Move to Top"
+                    IsVisible="{Binding HasSingleSelectedMark}" />
+                <MenuItem
+                    Command="{Binding MoveUpCommand}"
+                    Header="Move Up"
+                    IsVisible="{Binding HasSingleSelectedMark}" />
+                <MenuItem
+                    Command="{Binding MoveDownCommand}"
+                    Header="Move Down"
+                    IsVisible="{Binding HasSingleSelectedMark}" />
+                <MenuItem
+                    Command="{Binding MoveToBottomCommand}"
+                    Header="Move to Bottom"
+                    IsVisible="{Binding HasSingleSelectedMark}" />
+            </ContextMenu>
+        </Grid.ContextMenu>
+
         <StackPanel
             Grid.Row="0"
             Orientation="Horizontal"
