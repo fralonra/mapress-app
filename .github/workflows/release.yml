@@ -45,14 +45,14 @@ jobs:
           #   runner: macos-latest
           #   rust_target: aarch64-apple-darwin
           #   dotnet_rid: osx-arm64
-          # - arch: win-x64
-          #   runner: windows-latest
-          #   rust_target: x86_64-pc-windows-msvc
-          #   dotnet_rid: win-x64
-          # - arch: win-arm64
-          #   runner: windows-11-arm
-          #   rust_target: aarch64-pc-windows-msvc
-          #   dotnet_rid: win-arm64
+          - arch: win-x64
+            runner: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+            dotnet_rid: win-x64
+          - arch: win-arm64
+            runner: windows-11-arm
+            rust_target: aarch64-pc-windows-msvc
+            dotnet_rid: win-arm64
     runs-on: ${{ matrix.runner }}
     env:
       APP_VERSION: ${{ needs.get-version.outputs.app_version }}
@@ -137,11 +137,13 @@ jobs:
           name: builds-${{ matrix.arch }}
           path: ${{ env.BUILD_DIR }}
 
-      - name: Build tar.gz
+      - name: Build .tar.gz
         run: |
+          TAR_ROOT="${APP_NAME}-${APP_VERSION}-${{ matrix.arch }}"
           mkdir -p "${DIST_DIR}"
 
-          tar -czf "${DIST_DIR}/${APP_NAME}-${APP_VERSION}-${{ matrix.arch }}.tar.gz" \
+          tar -czf "${DIST_DIR}/${TAR_ROOT}.tar.gz" \
+            --transform "s,^\.,${TAR_ROOT}," \
             -C "${BUILD_DIR}" .
 
       - name: Build .deb
@@ -208,6 +210,51 @@ jobs:
             ARCH="${{ matrix.appimage_arch }}" VERSION="${APP_VERSION}" \
             ./appimagetool "${APP_ROOT}" \
             "${DIST_DIR}/${APP_NAME}-${APP_VERSION}-${{ matrix.appimage_arch }}.AppImage"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.arch }}
+          path: ${{ env.DIST_DIR }}/*
+
+  package-windows:
+    needs: [get-version, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: win-x64
+            runner: windows-latest
+            wix_arch: x64
+          - arch: win-arm64
+            runner: windows-11-arm
+            wix_arch: arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      APP_VERSION: ${{ needs.get-version.outputs.app_version }}
+      BUILD_DIR: build
+      DIST_DIR: dist
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: builds-${{ matrix.arch }}
+          path: ${{ env.BUILD_DIR }}
+
+      - name: Build .zip
+        shell: pwsh
+        run: |
+          $ZIP_ROOT="${env:APP_NAME}-${env:APP_VERSION}-${{ matrix.arch }}"
+
+          Copy-Item -Path ${env:BUILD_DIR} -Destination ${ZIP_ROOT} -Recurse
+
+          New-Item -ItemType Directory -Path "${env:DIST_DIR}" -Force
+
+          Compress-Archive -Path "${ZIP_ROOT}" `
+            -DestinationPath "${env:DIST_DIR}/${ZIP_ROOT}.zip" -Force
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
