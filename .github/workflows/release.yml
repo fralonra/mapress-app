@@ -37,14 +37,14 @@ jobs:
             runner: ubuntu-24.04-arm
             rust_target: aarch64-unknown-linux-gnu
             dotnet_rid: linux-arm64
-          # - arch: osx-x64
-          #   runner: macos-15-intel
-          #   rust_target: x86_64-apple-darwin
-          #   dotnet_rid: osx-x64
-          # - arch: osx-arm64
-          #   runner: macos-latest
-          #   rust_target: aarch64-apple-darwin
-          #   dotnet_rid: osx-arm64
+          - arch: osx-x64
+            runner: macos-15-intel
+            rust_target: x86_64-apple-darwin
+            dotnet_rid: osx-x64
+          - arch: osx-arm64
+            runner: macos-latest
+            rust_target: aarch64-apple-darwin
+            dotnet_rid: osx-arm64
           - arch: win-x64
             runner: windows-latest
             rust_target: x86_64-pc-windows-msvc
@@ -169,7 +169,7 @@ jobs:
               > "${PKG_ROOT}/DEBIAN/control"
 
           dpkg-deb --build --root-owner-group "${PKG_ROOT}" \
-            "${DIST_DIR}/${APP_NAME}-2${APP_VERSION}_${{ matrix.deb_arch }}.deb"
+            "${DIST_DIR}/${APP_NAME}-${APP_VERSION}-${{ matrix.deb_arch }}.deb"
 
       - name: Build .AppImage
         run: |
@@ -210,6 +210,57 @@ jobs:
             ARCH="${{ matrix.appimage_arch }}" VERSION="${APP_VERSION}" \
             ./appimagetool "${APP_ROOT}" \
             "${DIST_DIR}/${APP_NAME}-${APP_VERSION}-${{ matrix.appimage_arch }}.AppImage"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.arch }}
+          path: ${{ env.DIST_DIR }}/*
+
+  package-macos:
+    needs: [get-version, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: osx-x64
+            runner: macos-15-intel
+          - arch: osx-arm64
+            runner: macos-latest
+    runs-on: ${{ matrix.runner }}
+    env:
+      APP_VERSION: ${{ needs.get-version.outputs.app_version }}
+      BUILD_DIR: build
+      DIST_DIR: dist
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: builds-${{ matrix.arch }}
+          path: ${{ env.BUILD_DIR }}
+
+      - name: Build .app
+        run: |
+          APP_ROOT="Mapress.app"
+
+          mkdir -p "${APP_ROOT}/Contents/MacOS" \
+                   "${APP_ROOT}/Contents/Resources"
+
+          cp -R "${BUILD_DIR}/". "${APP_ROOT}/Contents/MacOS/"
+          cp packaging/mapress.icns "${APP_ROOT}/Contents/Resources/"
+
+          chmod 0755 "${APP_ROOT}/Contents/MacOS/${APP_NAME}"
+
+          sed -e "s/__VERSION__/${APP_VERSION}/g" \
+              packaging/macos/Info.plist \
+              > "${APP_ROOT}/Contents/Info.plist"
+
+          ditto -c -k --keepParent \
+            "${APP_ROOT}" \
+            "${DIST_DIR}/${APP_NAME}-${APP_VERSION}-${{ matrix.arch }}.zip"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
@@ -261,3 +312,21 @@ jobs:
         with:
           name: packages-${{ matrix.arch }}
           path: ${{ env.DIST_DIR }}/*
+
+  release:
+    needs: [package-linux, package-macos, package-windows]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: packages-*
+          path: release
+          merge-multiple: true
+
+      - name: Release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: release/*
