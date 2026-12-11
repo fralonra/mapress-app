@@ -171,6 +171,12 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
 
     public ObservableCollectionExtended<MarkViewModel> SelectedMarks { get; } = [];
 
+    public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
+
+    [Reactive] private bool _canPaste;
+    [Reactive] private bool _hasSelectedMarks;
+    [Reactive] private bool _hasSingleSelectedMark;
+
     public VectorLayerViewModel(Guid documentId, ulong id) : base(documentId, id)
     {
         if (_data is VectorLayerModel data)
@@ -192,6 +198,10 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                     {
                         DocumentService.Current.SelectMark(documentId, mark.Id);
                     }
+
+                    HasSelectedMarks = SelectedMarks.Count > 0;
+                    HasSingleSelectedMark = SelectedMarks.Count == 1;
+
                     ChoreographyService.MarkStaleBoundingBoxes(documentId);
 
                     _syncViewModel = true;
@@ -203,6 +213,9 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
     {
         base.Resume();
 
+        var canPastePipeline = ClipboardService.Current
+            .WhenAnyValue(x => x.HasItems)
+            .Subscribe(value => CanPaste = value);
         var marksPipeline = ((VectorLayerModel)_data).Marks
             .ToObservableChangeSet()
             .Transform(markId => MarkService.Current.GetOrRegisterViewModel(DocumentId, markId))
@@ -242,6 +255,7 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                 _syncService = true;
             });
 
+        Disposables.Add(canPastePipeline);
         Disposables.Add(marksPipeline);
         Disposables.Add(selectedMarksPipeline);
     }
@@ -256,5 +270,65 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
             To = to
         };
         ActionService.Current?.ExecuteCommand(action);
+    }
+
+    [ReactiveCommand]
+    private void MoveDown()
+    {
+        if (!HasSingleSelectedMark)
+        {
+            return;
+        }
+
+        var from = Marks.IndexOf(SelectedMarks.First());
+        if (from > 0)
+        {
+            MoveMark(from, from - 1);
+        }
+    }
+
+    [ReactiveCommand]
+    private void MoveToBottom()
+    {
+        if (!HasSingleSelectedMark)
+        {
+            return;
+        }
+
+        var from = Marks.IndexOf(SelectedMarks.First());
+        if (from > 0)
+        {
+            MoveMark(from, 0);
+        }
+    }
+
+    [ReactiveCommand]
+    private void MoveToTop()
+    {
+        if (!HasSingleSelectedMark)
+        {
+            return;
+        }
+
+        var from = Marks.IndexOf(SelectedMarks.First());
+        if (from < Marks.Count - 1)
+        {
+            MoveMark(from, Marks.Count - 1);
+        }
+    }
+
+    [ReactiveCommand]
+    private void MoveUp()
+    {
+        if (!HasSingleSelectedMark)
+        {
+            return;
+        }
+
+        var from = Marks.IndexOf(SelectedMarks.First());
+        if (from < Marks.Count - 1)
+        {
+            MoveMark(from, from + 1);
+        }
     }
 }
