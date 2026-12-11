@@ -1,4 +1,3 @@
 [bindings.csharp]
-cdylib_name = "libbackend.so"
 namespace = "Mapress.Backend"
 access_modifier = "public"
