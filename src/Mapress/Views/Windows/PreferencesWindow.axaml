@@ -131,6 +131,24 @@
                     <Label
                         Grid.Column="0"
                         VerticalAlignment="Center"
+                        Content="Auto Simplify Paths"
+                        FontWeight="Bold"
+                        Target="AutoSimplifyPaths" />
+                    <CheckBox
+                        x:Name="AutoSimplifyPaths"
+                        Grid.Column="1"
+                        IsChecked="{Binding AutoSimplifyPaths}" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Label
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
                         Content="Grid Spacing"
                         FontWeight="Bold"
                         Target="GridSpacing" />
