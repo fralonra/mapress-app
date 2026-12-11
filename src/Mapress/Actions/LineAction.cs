@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using Mapress.Algorithm;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
@@ -53,6 +54,20 @@ public sealed class LineAction(string label) : ActionBase(label)
         }
         else _mark ??= MarkService.Current.Get(DocumentId, (ulong)MarkId)?.Data ??
                 throw new ApplicationException($"Cannot find line mark {MarkId}");
+
+        if (SettingService.Current.Settings.AutoSimplifyPaths)
+        {
+            (double, double)[] path = [.. _path.Select(point => (point.X, point.Y))];
+            var simplified = RamerDouglasPeucker.Simplify(
+                new ReadOnlySpan<(double, double)>(path),
+                SettingService.Current.Settings.AutoSimplifyEpsilon
+            );
+
+            if (simplified is not null)
+            {
+                _path = [.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))];
+            }
+        }
 
         _mark?.SetLineGeo([.. _path]);
     }

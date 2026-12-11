@@ -24,6 +24,12 @@ public sealed class MapressSettings : SettingsBase
     [DefaultValue(10d)]
     public double NodeHandleSize = 10;
 
+    // Canvas Editing
+    [DefaultValue(1d)]
+    public double AutoSimplifyEpsilon = 1;
+    [DefaultValue(true)]
+    public bool AutoSimplifyPaths = true;
+
     // Canvas Interaction
     [DefaultValue(5d)]
     public double HitTestTolerance = 5;

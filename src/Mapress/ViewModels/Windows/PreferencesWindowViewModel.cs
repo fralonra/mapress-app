@@ -36,6 +36,9 @@ public partial class PreferencesWindowViewModel : ViewModelBase
     [Reactive] private double _gridSpacing;
     [Reactive] private double _nodeHandleSize;
 
+    [Reactive] private double _autoSimplifyEpsilon;
+    [Reactive] private bool _autoSimplifyPaths;
+
     [Reactive] private StepItem _translateStep;
     [Reactive] private StepItem _zoomStep;
 
@@ -47,6 +50,9 @@ public partial class PreferencesWindowViewModel : ViewModelBase
 
         GridSpacing = settings.GridSpacing;
         NodeHandleSize = settings.NodeHandleSize;
+
+        AutoSimplifyPaths = settings.AutoSimplifyPaths;
+        AutoSimplifyEpsilon = settings.AutoSimplifyEpsilon;
 
         for (var i = 0; i < TranslateStepItems.Length; i++)
         {
@@ -111,6 +117,19 @@ public partial class PreferencesWindowViewModel : ViewModelBase
                 var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
                 viewModel?.NodeHandleSize = value;
                 // No auto-render
+            });
+
+        this.WhenAnyValue(x => x.AutoSimplifyEpsilon)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                settings.AutoSimplifyEpsilon = value;
+            });
+        this.WhenAnyValue(x => x.AutoSimplifyPaths)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                settings.AutoSimplifyPaths = value;
             });
 
         this.WhenAnyValue(x => x.TranslateStep)

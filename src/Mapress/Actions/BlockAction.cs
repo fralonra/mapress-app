@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Mapress.Algorithm;
 using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
@@ -71,6 +72,20 @@ public sealed class BlockAction(string label) : ActionBase(label)
                 }
             }
 
+            if (SettingService.Current.Settings.AutoSimplifyPaths)
+            {
+                (double, double)[] path = [.. _pendingExterior.Select(point => (point.X, point.Y))];
+                var simplified = RamerDouglasPeucker.Simplify(
+                    new ReadOnlySpan<(double, double)>(path),
+                    SettingService.Current.Settings.AutoSimplifyEpsilon
+                );
+
+                if (simplified is not null)
+                {
+                    _pendingExterior = [.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))];
+                }
+            }
+
             _mark?.SetBlockExterior([.. _pendingExterior]);
         }
 
@@ -89,13 +104,29 @@ public sealed class BlockAction(string label) : ActionBase(label)
                 }
             }
 
+            var interiorPath = interior.Value;
+            if (SettingService.Current.Settings.AutoSimplifyPaths)
+            {
+                (double, double)[] path = [.. interior.Value.Select(point => (point.X, point.Y))];
+                var simplified = RamerDouglasPeucker.Simplify(
+                    new ReadOnlySpan<(double, double)>(path),
+                    SettingService.Current.Settings.AutoSimplifyEpsilon
+                );
+
+                if (simplified is not null)
+                {
+                    interiorPath = [.. simplified.Select(coord => new Point(coord.Item1, coord.Item2))];
+                    _pendingInterirors[interior.Key] = interiorPath;
+                }
+            }
+
             if (_originalInterirors.ContainsKey(interior.Key))
             {
-                _mark?.SetBlockInterior(interior.Key, [.. interior.Value]);
+                _mark?.SetBlockInterior(interior.Key, [.. interiorPath]);
             }
             else
             {
-                _mark?.AddBlockInterior([.. interior.Value]);
+                _mark?.AddBlockInterior([.. interiorPath]);
             }
         }
     }

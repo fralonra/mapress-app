@@ -279,7 +279,10 @@ public sealed partial class BlockMarkViewModel(BlockMarkModel data) : SymbolicMa
 
             {
                 (double, double)[] path = [.. model.Exterior.Select(point => (point.X, point.Y))];
-                var simplified = RamerDouglasPeucker.Simplify(new ReadOnlySpan<(double, double)>(path), SimplifyEpsilon);
+                var simplified = RamerDouglasPeucker.Simplify(
+                    new ReadOnlySpan<(double, double)>(path),
+                    SimplifyEpsilon
+                );
 
                 if (simplified is not null)
                 {
@@ -292,7 +295,10 @@ public sealed partial class BlockMarkViewModel(BlockMarkModel data) : SymbolicMa
             {
                 var interior = model.Interiors[i];
                 (double, double)[] path = [.. interior.Select(point => (point.X, point.Y))];
-                var simplified = RamerDouglasPeucker.Simplify(new ReadOnlySpan<(double, double)>(path), SimplifyEpsilon);
+                var simplified = RamerDouglasPeucker.Simplify(
+                    new ReadOnlySpan<(double, double)>(path),
+                    SimplifyEpsilon
+                );
 
                 if (simplified is not null)
                 {
@@ -336,7 +342,10 @@ public sealed partial class LineMarkViewModel(LineMarkModel data) : SymbolicMark
         if (_data is LineMarkModel model)
         {
             (double, double)[] path = [.. model.Path.Select(point => (point.X, point.Y))];
-            var simplified = RamerDouglasPeucker.Simplify(new ReadOnlySpan<(double, double)>(path), SimplifyEpsilon);
+            var simplified = RamerDouglasPeucker.Simplify(
+                new ReadOnlySpan<(double, double)>(path),
+                SimplifyEpsilon
+            );
 
             if (simplified is null)
             {
