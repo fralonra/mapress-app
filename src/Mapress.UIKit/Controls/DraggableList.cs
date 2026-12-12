@@ -86,6 +86,21 @@ public sealed class DraggableList : ListBox
         Unloaded += (_, _) => StopAutoScroll();
     }
 
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key.Equals(Key.Up) ||
+            e.Key.Equals(Key.Down) ||
+            e.Key.Equals(Key.Home) ||
+            e.Key.Equals(Key.End))
+        {
+            return;
+        }
+
+        // TODO: support key up/down in reversed mode
+
+        base.OnKeyDown(e);
+    }
+
     private void ClearIndicator()
     {
         _hoveredItem?.Classes.Remove("insert-above");
