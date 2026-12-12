@@ -396,9 +396,9 @@ public sealed partial class PointMarkViewModel : SymbolicMarkViewModel<PointSymb
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ =>
             {
-                var position = new Point(X, Y);
+                var position = new Avalonia.Point(X, Y);
                 var lastPosition = data.Position;
-                if (!lastPosition.Equals(position))
+                if (!new Avalonia.Point(lastPosition.X, lastPosition.Y).NearlyEquals(position))
                 {
                     _action ??= new MoveAction("Move mark")
                     {

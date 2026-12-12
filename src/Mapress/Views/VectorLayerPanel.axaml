@@ -37,21 +37,22 @@
                     IsVisible="{Binding HasSelectedMarks}" />
                 <Separator IsVisible="{Binding HasSingleSelectedMark}" />
                 <MenuItem
-                    Command="{Binding MoveToTopCommand}"
-                    Header="Move to Top"
+                    Command="{Binding Cmds.MoveMarkToTopCB.Action}"
+                    Header="{Binding Cmds.MoveMarkToTopCB.Header}"
+                    InputGesture="{Binding Cmds.MoveMarkToTopCB.Hotkey}"
                     IsVisible="{Binding HasSingleSelectedMark}" />
                 <MenuItem
-                    Command="{Binding MoveUpCommand}"
-                    Header="Move Up"
-                    IsVisible="{Binding HasSingleSelectedMark}" />
+                    Command="{Binding Cmds.MoveMarkUpCB.Action}"
+                    Header="{Binding Cmds.MoveMarkUpCB.Header}"
+                    InputGesture="{Binding Cmds.MoveMarkUpCB.Hotkey}" />
                 <MenuItem
-                    Command="{Binding MoveDownCommand}"
-                    Header="Move Down"
-                    IsVisible="{Binding HasSingleSelectedMark}" />
+                    Command="{Binding Cmds.MoveMarkDownCB.Action}"
+                    Header="{Binding Cmds.MoveMarkDownCB.Header}"
+                    InputGesture="{Binding Cmds.MoveMarkDownCB.Hotkey}" />
                 <MenuItem
-                    Command="{Binding MoveToBottomCommand}"
-                    Header="Move to Bottom"
-                    IsVisible="{Binding HasSingleSelectedMark}" />
+                    Command="{Binding Cmds.MoveMarkToBottomCB.Action}"
+                    Header="{Binding Cmds.MoveMarkToBottomCB.Header}"
+                    InputGesture="{Binding Cmds.MoveMarkToBottomCB.Hotkey}" />
             </ContextMenu>
         </Grid.ContextMenu>
 

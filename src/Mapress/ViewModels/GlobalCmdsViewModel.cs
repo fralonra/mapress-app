@@ -30,6 +30,10 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
     public CommandBinding DuplicateCB { get; }
     public CommandBinding ExitAppCB { get; }
     public CommandBinding ExportCB { get; }
+    public CommandBinding MoveMarkDownCB { get; }
+    public CommandBinding MoveMarkToBottomCB { get; }
+    public CommandBinding MoveMarkToTopCB { get; }
+    public CommandBinding MoveMarkUpCB { get; }
     public CommandBinding NewLayerRasterCB { get; }
     public CommandBinding NewLayerVectorCB { get; }
     public CommandBinding NewProjectCB { get; }
@@ -95,6 +99,10 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         DuplicateCB = new("_Duplicate", new(Key.D, KeyModifiers.Control), DuplicateCommand);
         ExitAppCB = new("_Quit", new(Key.Q, KeyModifiers.Control), ExitAppCommand);
         ExportCB = new("Ex_port", new(Key.X, KeyModifiers.Control | KeyModifiers.Shift), ExportCommand);
+        MoveMarkDownCB = new("Move D_own", new(Key.PageDown), MoveMarkDownCommand);
+        MoveMarkToBottomCB = new("Move to _Bottom", new(Key.End), MoveMarkToBottomCommand);
+        MoveMarkToTopCB = new("Move to To_p", new(Key.Home), MoveMarkToTopCommand);
+        MoveMarkUpCB = new("Move _Up", new(Key.PageUp), MoveMarkUpCommand);
         NewLayerRasterCB = new("New _Raster Layer", NewLayerRasterCommand);
         NewLayerVectorCB = new("New _Vector Layer", NewLayerVectorCommand);
         NewProjectCB = new("_New", new(Key.N, KeyModifiers.Control), NewProjectCommand);
@@ -121,6 +129,10 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             DuplicateCB,
             ExitAppCB,
             ExportCB,
+            MoveMarkDownCB,
+            MoveMarkToBottomCB,
+            MoveMarkToTopCB,
+            MoveMarkUpCB,
             NewProjectCB,
             OpenCB,
             PasteCB,
@@ -365,6 +377,110 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
             {
                 NotificationService.Current.Error($"Failed to export document to {path}: {ex}");
             }
+        }
+    }
+
+    [ReactiveCommand]
+    private void MoveMarkDown()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        if (WorkspaceService.Current.CurrentLayer is not VectorLayerModel layer)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
+        if (selectedMarks.Count != 1)
+        {
+            return;
+        }
+
+        var from = layer.Marks.IndexOf(selectedMarks.First());
+        if (from > 0)
+        {
+            MoveMark(documentId, layer.Id, from, from - 1);
+        }
+    }
+
+    [ReactiveCommand]
+    private void MoveMarkToBottom()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        if (WorkspaceService.Current.CurrentLayer is not VectorLayerModel layer)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
+        if (selectedMarks.Count != 1)
+        {
+            return;
+        }
+
+        var from = layer.Marks.IndexOf(selectedMarks.First());
+        if (from > 0)
+        {
+            MoveMark(documentId, layer.Id, from, 0);
+        }
+    }
+
+    [ReactiveCommand]
+    private void MoveMarkToTop()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        if (WorkspaceService.Current.CurrentLayer is not VectorLayerModel layer)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
+        if (selectedMarks.Count != 1)
+        {
+            return;
+        }
+
+        var from = layer.Marks.IndexOf(selectedMarks.First());
+        if (from < layer.Marks.Count - 1)
+        {
+            MoveMark(documentId, layer.Id, from, layer.Marks.Count - 1);
+        }
+    }
+
+    [ReactiveCommand]
+    private void MoveMarkUp()
+    {
+        if (WorkspaceService.Current.CurrentDocumentId is not Guid documentId)
+        {
+            return;
+        }
+
+        if (WorkspaceService.Current.CurrentLayer is not VectorLayerModel layer)
+        {
+            return;
+        }
+
+        var selectedMarks = DocumentService.Current.Get(documentId)!.SelectedMarks;
+        if (selectedMarks.Count != 1)
+        {
+            return;
+        }
+
+        var from = layer.Marks.IndexOf(selectedMarks.First());
+        if (from < layer.Marks.Count - 1)
+        {
+            MoveMark(documentId, layer.Id, from, from + 1);
         }
     }
 
@@ -654,6 +770,18 @@ public sealed partial class GlobalCmdsViewModel : ViewModelBase
         var viewModel = WorkspaceService.Current.GetDocumentViewModel(documentId);
         viewModel?.ZoomTo(1);
         viewModel?.TranslateToCenter();
+    }
+
+    private static void MoveMark(Guid documentId, ulong layerId, int from, int to)
+    {
+        var action = new MoveMarkAction("Move mark")
+        {
+            DocumentId = documentId,
+            LayerId = layerId,
+            From = from,
+            To = to
+        };
+        ActionService.Current?.ExecuteCommand(action);
     }
 
     private static async Task<bool> SaveProjectImpl(bool save_as)

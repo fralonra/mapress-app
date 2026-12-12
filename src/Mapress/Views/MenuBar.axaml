@@ -104,6 +104,23 @@
                 Header="{Binding Cmds.DeleteMarkCB.Header}"
                 InputGesture="{Binding Cmds.DeleteMarkCB.Hotkey}" />
             <Separator />
+            <ui:PaddedMenuItem
+                Command="{Binding Cmds.MoveMarkToTopCB.Action}"
+                Header="{Binding Cmds.MoveMarkToTopCB.Header}"
+                InputGesture="{Binding Cmds.MoveMarkToTopCB.Hotkey}" />
+            <ui:PaddedMenuItem
+                Command="{Binding Cmds.MoveMarkUpCB.Action}"
+                Header="{Binding Cmds.MoveMarkUpCB.Header}"
+                InputGesture="{Binding Cmds.MoveMarkUpCB.Hotkey}" />
+            <ui:PaddedMenuItem
+                Command="{Binding Cmds.MoveMarkDownCB.Action}"
+                Header="{Binding Cmds.MoveMarkDownCB.Header}"
+                InputGesture="{Binding Cmds.MoveMarkDownCB.Hotkey}" />
+            <ui:PaddedMenuItem
+                Command="{Binding Cmds.MoveMarkToBottomCB.Action}"
+                Header="{Binding Cmds.MoveMarkToBottomCB.Header}"
+                InputGesture="{Binding Cmds.MoveMarkToBottomCB.Hotkey}" />
+            <Separator />
             <ui:PaddedMenuItem Command="{Binding OpenPreferencesCommand}" Header="_Preferences" />
         </MenuItem>
 
