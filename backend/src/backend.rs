@@ -1,4 +1,4 @@
-use std::{fs::File, sync::Arc};
+use std::{fs::File, pin::Pin, sync::Arc};
 
 use image::{
     ImageBuffer, Rgba,
@@ -14,11 +14,12 @@ use crate::{
     project::Project, resources::Resources,
 };
 
+type PinedU8Slice = Pin<Box<[u8]>>;
+
 #[derive(uniffi::Object)]
 struct RustBackend {
     inner: Arc<RwLock<Cartographer<SkiaBackend>>>,
-    // TODO: Pin memory?
-    buffer_cache: Arc<RwLock<Option<Vec<u8>>>>,
+    buffer_cache: Arc<RwLock<Option<PinedU8Slice>>>,
 }
 
 #[uniffi::export]
@@ -122,6 +123,7 @@ impl RustBackend {
 
     fn snapshot(&self, viewport: Rect) -> Option<VecRaw> {
         let buffer = self.inner.read().backend().snapshot(Some(viewport.into()));
+        let buffer = buffer.map(|buffer| Box::into_pin(buffer.into_boxed_slice()));
 
         *self.buffer_cache.write() = buffer;
 
