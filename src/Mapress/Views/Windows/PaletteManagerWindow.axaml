@@ -103,8 +103,7 @@
                                             Orientation="Horizontal"
                                             Spacing="4">
                                             <ui:SafeNumericUpDown
-                                                x:Name="Width"
-                                                Width="105"
+                                                Width="135"
                                                 VerticalContentAlignment="Center"
                                                 IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}"
                                                 Value="{Binding Value}" />

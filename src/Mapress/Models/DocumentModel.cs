@@ -16,6 +16,10 @@ public sealed class DocumentModel(Guid projectId, Document data) : NotifyPropCha
     public readonly ObservableCollection<ulong> Layers = [];
     public readonly ObservableCollection<ulong> SelectedMarks = [];
 
+    // TODO: to avoid ListBox lost selection when item moved
+    // https://github.com/AvaloniaUI/Avalonia/issues/17819
+    public ulong? MarkToBeSelected;
+
     public ulong? Layer
     {
         get;
