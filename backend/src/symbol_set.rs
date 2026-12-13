@@ -23,6 +23,18 @@ impl SymbolSet {
         SymbolSet::from(symbol::SymbolSet::default())
     }
 
+    fn duplicate_symbol(&self, symbol: &Symbol) -> Result<Symbol, Error> {
+        let id = self.symbol_id_factory.write().next()?;
+
+        let mut symbol = (*symbol.inner.read()).clone();
+        symbol.id = id;
+
+        let symbol = Symbol::from((SymbolRef::new(self.inner.read().id, id), symbol));
+        self.inner.write().data.insert(id, symbol.inner.clone());
+
+        Ok(symbol)
+    }
+
     fn get_id(&self) -> String {
         self.inner.read().id.to_string()
     }

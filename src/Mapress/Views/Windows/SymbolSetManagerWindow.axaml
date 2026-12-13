@@ -132,15 +132,20 @@
                                                 Orientation="Horizontal"
                                                 Spacing="2">
                                                 <Button
+                                                    Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).DuplicateSymbolCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{materialIcons:MaterialIconExt Kind=ContentDuplicate}"
+                                                    ToolTip.Tip="Duplicate Symbol" />
+                                                <Button
                                                     Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).EditSymbolCommand}"
                                                     CommandParameter="{Binding}"
                                                     Content="{materialIcons:MaterialIconExt Kind=Pencil}"
-                                                    ToolTip.Tip="Edit Selected Symbol" />
+                                                    ToolTip.Tip="Edit Symbol" />
                                                 <Button
                                                     Command="{Binding $parent[ItemsControl].((vm:SymbolSetManagerWindowViewModel)DataContext).RemoveSymbolCommand}"
                                                     CommandParameter="{Binding}"
                                                     Content="{materialIcons:MaterialIconExt Kind=Delete}"
-                                                    ToolTip.Tip="Remove Selected Symbol" />
+                                                    ToolTip.Tip="Remove Symbol" />
                                             </StackPanel>
                                         </Grid>
                                     </DataTemplate>
@@ -157,11 +162,11 @@
                     <Button
                         Command="{Binding NewSymbolSetCommand}"
                         Content="{materialIcons:MaterialIconExt Kind=Plus}"
-                        ToolTip.Tip="Create New SymbolSet" />
+                        ToolTip.Tip="Create New Symbol Set" />
                     <Button
                         Command="{Binding DuplicateSymbolSetCommand}"
                         Content="{materialIcons:MaterialIconExt Kind=ContentDuplicate}"
-                        ToolTip.Tip="Duplicate Selected SymbolSet" />
+                        ToolTip.Tip="Duplicate Selected Symbol Set" />
                 </StackPanel>
             </Grid>
 
