@@ -438,7 +438,16 @@ public sealed class SymbolSetModel : NotifyPropChanged
 
     public Symbol? GetSymbol(ulong id)
     {
-        return Data.GetSymbol(id);
+        try
+        {
+            return Data.GetSymbol(id);
+        }
+        catch (System.Exception ex)
+        {
+            Serilog.Log.Warning($"Failed to get symbol {id} from symbol set {Id}: {ex}");
+        }
+
+        return null;
     }
 
     public void SetSymbol(ulong id, Symbol symbol)
@@ -470,6 +479,19 @@ public sealed class SymbolSetModel : NotifyPropChanged
     public Symbol[] SymbolPoints()
     {
         return [.. Data.GetSymbols().Where(x => x.IsPoint())];
+    }
+
+    /// <exception cref="Backend.Exception"></exception>
+    public Symbol TryDuplicateSymbol(Symbol origin)
+    {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin symbol sets are read-only");
+        }
+
+        var symbol = Data.DuplicateSymbol(origin);
+        UpdatedFlag = !UpdatedFlag;
+        return symbol;
     }
 
     /// <exception cref="Backend.Exception"></exception>

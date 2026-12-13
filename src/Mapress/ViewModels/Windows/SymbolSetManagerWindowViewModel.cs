@@ -8,6 +8,7 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
+using Mapress.Backend;
 using Mapress.Models;
 using Mapress.Services;
 using Mapress.Views;
@@ -93,7 +94,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
                 symbolSet.MarkChangesSaved();
             }
-            catch (Exception ex)
+            catch (System.Exception ex)
             {
                 NotificationService.Current.Error($"Failed to save symbol set to {symbolSet.Data.FileUri.LocalPath}: {ex}");
             }
@@ -118,7 +119,43 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
-    private async Task DuplicateSymbolSetAsync()
+    private void DuplicateSymbol(SymbolViewModel origin)
+    {
+        Symbol symbol;
+        try
+        {
+            symbol = SelectedSymbolSet.Data.TryDuplicateSymbol(origin.Data.Data);
+        }
+        catch (System.Exception ex)
+        {
+            NotificationService.Current.Error($"Failed to duplicate symbol: {ex}");
+            return;
+        }
+
+        SymbolViewModel viewModel;
+        if (symbol.IsBlock())
+        {
+            viewModel = new BlockSymbolViewModel(new BlockSymbolModel(symbol));
+        }
+        else if (symbol.IsLine())
+        {
+            viewModel = new LineSymbolViewModel(new LineSymbolModel(symbol));
+        }
+        else if (symbol.IsPoint())
+        {
+            viewModel = new PointSymbolViewModel(new PointSymbolModel(symbol));
+        }
+        else
+        {
+            throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+        }
+        SymbolSetService.Current.AddViewModel(SelectedSymbolSet.Id, viewModel);
+
+        SelectedSymbol = viewModel;
+    }
+
+    [ReactiveCommand]
+    private void DuplicateSymbolSet()
     {
         var id = SymbolSetService.Current.Duplicate(SelectedSymbolSet.Id);
         var model = new SymbolSetViewModel(id)
@@ -229,7 +266,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
                 {
                     File.Delete(uri.LocalPath);
                 }
-                catch (Exception)
+                catch (System.Exception)
                 {
                 }
             }
@@ -290,7 +327,7 @@ public partial class SymbolSetManagerWindowViewModel : ViewModelBase
 
             viewModel.MarkChangesSaved();
         }
-        catch (Exception ex)
+        catch (System.Exception ex)
         {
             NotificationService.Current.Error($"Failed to save symbol set to {symbolSet.ExternalFileUri.LocalPath}: {ex}");
         }
