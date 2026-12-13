@@ -1,8 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Linq;
 using System.Reactive.Linq;
+using Avalonia.Threading;
 using DynamicData;
 using DynamicData.Binding;
 using DynamicData.Kernel;
@@ -195,10 +195,39 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
 
                     _syncViewModel = false;
 
-                    DocumentService.Current.DeselectAllMarks(documentId);
+                    var document = DocumentService.Current.Get(documentId)!;
+                    var selectedMarks = document.SelectedMarks;
+                    var markIds = selectedMarks.ToArray();
+                    foreach (var markId in markIds)
+                    {
+                        if (value.All(x => x.Id != markId))
+                        {
+                            DocumentService.Current.DeselectMark(documentId, markId);
+                        }
+                    }
+
                     foreach (var mark in value)
                     {
-                        DocumentService.Current.SelectMark(documentId, mark.Id);
+                        if (!markIds.Contains(mark.Id))
+                        {
+                            DocumentService.Current.SelectMark(documentId, mark.Id);
+                        }
+                    }
+
+                    if (value.Count == 0)
+                    {
+                        if (document.MarkToBeSelected is ulong markId)
+                        {
+                            _syncViewModel = true;
+
+                            Dispatcher.UIThread.Post(() =>
+                            {
+                                DocumentService.Current.SelectMark(documentId, markId);
+                                document.MarkToBeSelected = null;
+                            });
+
+                            _syncViewModel = false;
+                        }
                     }
 
                     HasSelectedMarks = SelectedMarks.Count > 0;
@@ -243,7 +272,15 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
 
                 _syncService = false;
 
-                SelectedMarks.Clear();
+                var marks = SelectedMarks.ToArray();
+                foreach (var mark in marks)
+                {
+                    if (value.All(x => x.Id != mark.Id))
+                    {
+                        SelectedMarks.Remove(mark);
+                    }
+                }
+
                 foreach (var mark in value)
                 {
                     if (!Marks.Contains(mark) || SelectedMarks.Contains(mark))

@@ -125,6 +125,10 @@ public sealed class LayerService
     public void TryMoveMark(Guid documentId, ulong layerId, int from, int to)
     {
         var model = (VectorLayerModel)Get(documentId, layerId)!;
+
+        var markId = model.Marks[from];
+        DocumentService.Current.Get(documentId)!.MarkToBeSelected = markId;
+
         model.TryMoveMark((ulong)from, (ulong)to);
         model.Marks.Move(from, to);
     }
