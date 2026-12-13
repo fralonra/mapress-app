@@ -50,7 +50,7 @@ sealed class Program
 #if !DEBUG
         loggerConfig.WriteTo.File(
             path: "logs/errors-.txt",
-            restrictedToMinimumLevel: Serilog.Events.LogEventLevel.Information,
+            restrictedToMinimumLevel: Serilog.Events.LogEventLevel.Debug,
             rollingInterval: RollingInterval.Day,
             outputTemplate: "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}"
         );
