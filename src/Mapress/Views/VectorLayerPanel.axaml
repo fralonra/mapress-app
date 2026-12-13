@@ -44,15 +44,18 @@
                 <MenuItem
                     Command="{Binding Cmds.MoveMarkUpCB.Action}"
                     Header="{Binding Cmds.MoveMarkUpCB.Header}"
-                    InputGesture="{Binding Cmds.MoveMarkUpCB.Hotkey}" />
+                    InputGesture="{Binding Cmds.MoveMarkUpCB.Hotkey}"
+                    IsVisible="{Binding HasSingleSelectedMark}" />
                 <MenuItem
                     Command="{Binding Cmds.MoveMarkDownCB.Action}"
                     Header="{Binding Cmds.MoveMarkDownCB.Header}"
-                    InputGesture="{Binding Cmds.MoveMarkDownCB.Hotkey}" />
+                    InputGesture="{Binding Cmds.MoveMarkDownCB.Hotkey}"
+                    IsVisible="{Binding HasSingleSelectedMark}" />
                 <MenuItem
                     Command="{Binding Cmds.MoveMarkToBottomCB.Action}"
                     Header="{Binding Cmds.MoveMarkToBottomCB.Header}"
-                    InputGesture="{Binding Cmds.MoveMarkToBottomCB.Hotkey}" />
+                    InputGesture="{Binding Cmds.MoveMarkToBottomCB.Hotkey}"
+                    IsVisible="{Binding HasSingleSelectedMark}" />
             </ContextMenu>
         </Grid.ContextMenu>
 

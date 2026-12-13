@@ -132,7 +132,9 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
             var palettePipeline = data.WhenAnyValue(x => x.PaletteId)
                 .Subscribe(value =>
                 {
+                    Serilog.Log.Debug($"palette id: {value}");
                     var palettes = PaletteService.Current.PaletteViewModels;
+                    Serilog.Log.Debug($"palettes: {string.Join(", ", palettes)}");
                     for (var i = 0; i < palettes.Count; i++)
                     {
                         var item = palettes[i];
@@ -143,7 +145,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
                         }
                     }
 
-                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+                    // throw new UnreachableException("THIS SHOULD NOT HAPPEN");
                 });
 
             Disposables.Add(palettePipeline);
