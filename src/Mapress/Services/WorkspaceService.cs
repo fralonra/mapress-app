@@ -281,7 +281,7 @@ public sealed class WorkspaceService : NotifyPropChanged
                 if (newDocument.AddRasterLayer)
                 {
                     var layerId = DocumentService.Current.TryNewLayerRaster(documentId);
-                    var layer = LayerService.Current.Get(documentId, layerId)!;
+                    var layer = LayerService.Current.Get(documentId, layerId);
                     if (layer is RasterLayerModel raster)
                     {
                         raster.PaletteId = PaletteService.Current.List().First().Value.Id;
