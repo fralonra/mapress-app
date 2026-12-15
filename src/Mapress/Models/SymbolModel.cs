@@ -142,17 +142,6 @@ public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
                     var fillWidth = stroke.GetWidth();
                     var strokeWidth = stroke.GetStrokeWidth();
 
-                    if (fillPen is not null)
-                    {
-                        var y = targetSize.Height * 0.5;
-                        context.DrawRectangle(
-                            null,
-                            fillPen,
-                            rect.Deflate((fillWidth + strokeWidth) * 0.5)
-                        );
-                        rendered = true;
-                    }
-
                     if (strokePen is not null)
                     {
                         context.DrawRectangle(
@@ -164,6 +153,17 @@ public sealed class BlockSymbolModel(Symbol data) : SymbolModel(data)
                             null,
                             strokePen,
                             rect.Deflate(fillWidth + strokeWidth * 0.5)
+                        );
+                        rendered = true;
+                    }
+
+                    if (fillPen is not null)
+                    {
+                        var y = targetSize.Height * 0.5;
+                        context.DrawRectangle(
+                            null,
+                            fillPen,
+                            rect.Deflate((fillWidth + strokeWidth) * 0.5)
                         );
                         rendered = true;
                     }
