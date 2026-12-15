@@ -186,6 +186,9 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                 .ToCollection()
                 .Subscribe(value =>
                 {
+                    HasSelectedMarks = SelectedMarks.Count > 0;
+                    HasSingleSelectedMark = SelectedMarks.Count == 1;
+
                     if (!_syncService)
                     {
                         return;
@@ -227,9 +230,6 @@ public sealed partial class VectorLayerViewModel : LayerViewModel
                             _syncViewModel = false;
                         }
                     }
-
-                    HasSelectedMarks = SelectedMarks.Count > 0;
-                    HasSingleSelectedMark = SelectedMarks.Count == 1;
 
                     ChoreographyService.MarkStaleBoundingBoxes(documentId);
 
