@@ -96,14 +96,14 @@ public sealed class PaletteModel : NotifyPropChanged
         return Data.GetIsoLines();
     }
 
-    public void RemoveIsoLine(double value)
+    public void RemoveIsoLine(ulong index)
     {
         if (IsBuiltin)
         {
             throw new ApplicationException("Builtin palettes are read-only");
         }
 
-        Data.RemoveIsoLine(value);
+        Data.RemoveIsoLine(index);
         UpdatedFlag = !UpdatedFlag;
     }
 
@@ -115,6 +115,28 @@ public sealed class PaletteModel : NotifyPropChanged
         }
 
         Data.SetBandColor(index, color);
+        UpdatedFlag = !UpdatedFlag;
+    }
+
+    public void SetIsoStroke(ulong index, Color? stroke)
+    {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin palettes are read-only");
+        }
+
+        Data.SetIsoStroke(index, stroke);
+        UpdatedFlag = !UpdatedFlag;
+    }
+
+    public void SetIsoValue(ulong index, double value)
+    {
+        if (IsBuiltin)
+        {
+            throw new ApplicationException("Builtin palettes are read-only");
+        }
+
+        Data.SetIsoValue(index, value);
         UpdatedFlag = !UpdatedFlag;
     }
 

@@ -50,7 +50,10 @@
             <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedLeft">
                     <StackPanel Width="200">
-                        <Button Padding="12" Command="{Binding ResetCommand}">
+                        <Button
+                            Padding="12"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding ResetCommand}">
                             <TextBlock Classes.current="{Binding IsUnchanged}" Text="[Unchanged]" />
                         </Button>
                         <ListBox ItemsSource="{Binding History}" SelectedIndex="{Binding CurrentHistory}">

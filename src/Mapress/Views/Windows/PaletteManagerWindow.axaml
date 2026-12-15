@@ -92,30 +92,53 @@
 
                                 <ItemsControl.DataTemplates>
                                     <DataTemplate DataType="vm:PaletteBandViewModel">
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <ColorPicker IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}" Color="{Binding Color}" />
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                                            <ColorPicker
+                                                Grid.Column="0"
+                                                IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}"
+                                                Color="{Binding Color}" />
+                                            <Panel Grid.Column="1" />
+                                            <Button
+                                                Grid.Column="2"
+                                                Margin="0,0,12,0"
+                                                Command="{Binding $parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).AddIsoCommand}"
+                                                CommandParameter="{Binding}"
+                                                Content="{materialIcons:MaterialIconExt Kind=Plus}"
+                                                ToolTip.Tip="Add Iso Line" />
+                                        </Grid>
                                     </DataTemplate>
 
                                     <DataTemplate DataType="vm:PaletteIsoLineViewModel">
-                                        <StackPanel
-                                            Height="36"
-                                            Orientation="Horizontal"
-                                            Spacing="4">
-                                            <ui:SafeNumericUpDown
-                                                Width="135"
-                                                VerticalContentAlignment="Center"
-                                                IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}"
-                                                Value="{Binding Value}" />
-                                            <SplitButton>
-                                                <CheckBox IsChecked="{Binding StrokeEnabled}" IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}">Border</CheckBox>
-                                                <SplitButton.Flyout>
-                                                    <Flyout Placement="BottomEdgeAlignedLeft">
-                                                        <ColorPicker IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}" Color="{Binding Stroke}" />
-                                                    </Flyout>
-                                                </SplitButton.Flyout>
-                                            </SplitButton>
-                                        </StackPanel>
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                                            <StackPanel
+                                                Grid.Column="0"
+                                                Height="36"
+                                                Orientation="Horizontal"
+                                                Spacing="4">
+                                                <ui:SafeNumericUpDown
+                                                    Width="135"
+                                                    VerticalContentAlignment="Center"
+                                                    IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}"
+                                                    Value="{Binding Value}" />
+                                                <SplitButton>
+                                                    <CheckBox IsChecked="{Binding StrokeEnabled}" IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}">Border</CheckBox>
+                                                    <SplitButton.Flyout>
+                                                        <Flyout Placement="BottomEdgeAlignedLeft">
+                                                            <ColorPicker IsEnabled="{Binding !$parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).SelectedPalette.IsBuiltin}" Color="{Binding Stroke}" />
+                                                        </Flyout>
+                                                    </SplitButton.Flyout>
+                                                </SplitButton>
+                                            </StackPanel>
+
+                                            <Panel Grid.Column="1" />
+                                            <Button
+                                                Grid.Column="2"
+                                                Margin="0,0,12,0"
+                                                Command="{Binding $parent[ItemsControl].((vm:PaletteManagerWindowViewModel)DataContext).RemoveIsoCommand}"
+                                                CommandParameter="{Binding}"
+                                                Content="{materialIcons:MaterialIconExt Kind=DeleteOutline}"
+                                                ToolTip.Tip="Remove iso line and the band after it" />
+                                        </Grid>
                                     </DataTemplate>
                                 </ItemsControl.DataTemplates>
                             </ItemsControl>
