@@ -284,6 +284,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
+name = "base64"
+version = "0.23.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
+
+[[package]]
 name = "basic-toml"
 version = "0.1.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1300,9 +1306,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_backend_skia"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fceb41611aca236736d8e4c04d89792835cd4b90de1c7058d01ae942dcd1081b"
+checksum = "52b873b818542d3ce784ac22be3a234e5402d6fb9bb768ca8f7244141c436e07"
 dependencies = [
  "log",
  "mapress_cartographer",
@@ -1312,9 +1318,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_cartographer"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e1d1c429f14fc0b6f43f2f6861a46bb254a6c75f58c715c071a47b3fb705e048"
+checksum = "63444b0a988bd62f0ef19e432774e28ae0c9ac83010cd890cbdc696612ba4037"
 dependencies = [
  "contour",
  "geo",
@@ -1328,9 +1334,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_core"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "55da994c9502fa17df442cffb2fbc96e636eb3a57b28591b8192a04785656475"
+checksum = "0e68c5ef0e320040c34758462a4057a9648ccd91ee3afe7c14a38ef69fe3c973"
 dependencies = [
  "indexmap",
  "mapress_primitives",
@@ -1343,9 +1349,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_mpp"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "05dc2ddcf6da87041ac8745e15f8842cc0026b88a94c1a408eb334a1a892c857"
+checksum = "d605630479672d2163f2c389ee29f6ba4c11c6d4957df74df511e4b063e24067"
 dependencies = [
  "binrw",
  "image",
@@ -1364,18 +1370,18 @@ dependencies = [
 
 [[package]]
 name = "mapress_primitives"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "029c99d40e588f9778e2f08a3bdee31870b0be07cb36338806055566bb381033"
+checksum = "d904ad26a3487ca32ea449b1bebaa288ee1720e9a2990f54ba60c36a8818cb8d"
 dependencies = [
  "geo-types",
 ]
 
 [[package]]
 name = "mapress_raster"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d526bc53b41e58301acdcae2c03aca1a62e7dad4e3af28be2ffe62135acd9109"
+checksum = "f2c8c20df78be3277dd3e288fc976e5643b097e71af53a6deb3ecdb8f4323b94"
 dependencies = [
  "defaulted",
  "mapress_styles",
@@ -1385,9 +1391,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_resources"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "470f4d4788af428b7d68f0fc300f8c5ff94a01c3b61ba6abcf9532801128cc71"
+checksum = "980076fbef851d68583711b19fc03b952425fa51d25d14ee7ccf6a006f81eba4"
 dependencies = [
  "mapress_core",
  "parking_lot",
@@ -1395,9 +1401,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_styles"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7cff7a36eee5d06d40df60dd18f7a715174565736618a749033a6a5260a366b0"
+checksum = "a0c4d3a9584469c733bb4017760a0880f25b19ad73d8893a190ee6a5dacdc5c2"
 dependencies = [
  "defaulted",
  "mapress_primitives",
@@ -1406,9 +1412,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_vector"
-version = "0.1.0-rc.1"
+version = "0.1.0-rc.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "231c6b81df1c0da8182921add01245dddcc2b4b466c8cfcc509d488d9f34e30b"
+checksum = "f04ce02d019332f014a13f29d68aaa342a2b4e58a077f189be359c887604b4ad"
 dependencies = [
  "defaulted",
  "mapress_primitives",
@@ -2204,7 +2210,7 @@ checksum = "a15e3bc297370dc9c526bcf0986f29167a9286cfaad404f2f572b3074dabe5ec"
 dependencies = [
  "ahash",
  "annotate-snippets",
- "base64",
+ "base64 0.22.1",
  "encoding_rs_io",
  "getrandom 0.3.4",
  "granit-parser",
@@ -2292,9 +2298,9 @@ checksum = "8ee5873ec9cce0195efcb7a4e9507a04cd49aec9c83d0389df45b1ef7ba2e649"
 
 [[package]]
 name = "skia-bindings"
-version = "0.97.2"
+version = "0.153.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6a38f4d460276ea40588c958396a9de0eec808c679009a5b52afdf6ebf34132"
+checksum = "eb325787c91b3f6c34a7c6f2b8a2297b20292d733ca53a08c233e5028aec49af"
 dependencies = [
  "bindgen",
  "cc",
@@ -2309,11 +2315,11 @@ dependencies = [
 
 [[package]]
 name = "skia-safe"
-version = "0.97.2"
+version = "0.153.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ecfc54fcd40dc5dea15dd2a84f8422cdb0f76c6a51ebb8835ce0b7ef590a21f"
+checksum = "c61cb643dac43067f3eb76c866635a74377ac0abca0ff2590674e1e295514c3d"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "bitflags",
  "percent-encoding",
  "skia-bindings",
@@ -2322,13 +2328,13 @@ dependencies = [
 
 [[package]]
 name = "skia-svg-macros"
-version = "0.1.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "044dd2233c9717a74f75197f3e7f0a966db2127c0ffb5e05013b480a9b75b2c7"
+checksum = "161ac1ce4a89f5ea5c2946c169ec388fc6c1c314992c3a7cbcb1403683c06115"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 2.0.117",
+ "syn 3.0.10",
 ]
 
 [[package]]
