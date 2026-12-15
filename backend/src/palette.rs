@@ -83,12 +83,22 @@ impl Palette {
         self.inner.read().name.clone()
     }
 
-    fn remove_iso_line(&self, value: f64) {
-        self.inner.write().remove_iso(value);
+    fn remove_iso_line(&self, index: u64) {
+        self.inner.write().remove_iso(index as usize);
     }
 
     fn save(&self, path: String) -> Result<(), Error> {
         write_to_yaml(&*self.inner.read(), &path)
+    }
+
+    fn set_iso_stroke(&self, index: u64, stroke: Option<Color>) {
+        self.inner
+            .write()
+            .set_iso_stroke(index as usize, stroke.map(|color| color.into()));
+    }
+
+    fn set_iso_value(&self, index: u64, value: f64) {
+        self.inner.write().set_iso_value(index as usize, value);
     }
 
     fn set_name(&self, name: String) {
