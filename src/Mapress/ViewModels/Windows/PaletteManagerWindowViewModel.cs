@@ -24,10 +24,8 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     private readonly ObservableCollection<PaletteViewModel> _palettes;
     public ReadOnlyObservableCollection<PaletteViewModel> Palettes { get; }
 
-    private readonly ObservableCollection<PaletteItemViewModel> _items = [];
-    public ReadOnlyObservableCollection<PaletteItemViewModel> Items { get; }
-
     [Reactive] private PaletteViewModel _selectedPalette;
+    [Reactive] private ReadOnlyObservableCollection<PaletteItemViewModel> _items;
 
     [Reactive] private bool _isSaving;
 
@@ -41,7 +39,6 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         Trace.Assert(Palettes.Count > 0, "No usable palettes found");
 
         SelectedPalette = Palettes.First();
-        Items = new(_items);
 
         _canSave = this.WhenAnyValue(
             x => x.IsSaving,
@@ -50,20 +47,12 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         this.WhenAnyValue(x => x.SelectedPalette)
             .Subscribe(value =>
             {
-                _items.Clear();
-                foreach (var item in value.Items)
-                {
-                    _items.Add(item);
-                }
+                Items = value.Items;
             });
     }
 
     public bool HasUnsavedChanges()
     {
-        foreach (var palette in Palettes)
-        {
-            palette.CheckDataChanges();
-        }
         return Palettes.Any(x => x.HasUnsavedChanges);
     }
 
@@ -77,13 +66,8 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
                 continue;
             }
 
-            if (palette.HasUnsavedDataChanges)
-            {
-                palette.ApplyChanges();
-
-                PaletteService.Current.MarkPaletteUpdated(palette.Id);
-                updated = true;
-            }
+            PaletteService.Current.MarkPaletteUpdated(palette.Id);
+            updated = true;
 
             if (palette.Data.FileUri is null)
             {
@@ -111,6 +95,12 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
     }
 
     [ReactiveCommand]
+    private void AddIso(PaletteBandViewModel item)
+    {
+        SelectedPalette.AddIso(item);
+    }
+
+    [ReactiveCommand]
     private async Task CloseAsync() => await CloseInteraction.Handle(Unit.Default);
 
     [ReactiveCommand]
@@ -133,8 +123,7 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         var id = PaletteService.Current.Duplicate(SelectedPalette.Id);
         var model = new PaletteViewModel(id)
         {
-            HasUnsavedDataChanges = true,
-            HasUnsavedMetaChanges = true
+            HasUnsavedChanges = true
         };
 
         _palettes.Add(model);
@@ -147,12 +136,17 @@ public partial class PaletteManagerWindowViewModel : ViewModelBase
         var id = PaletteService.Current.New();
         var model = new PaletteViewModel(id)
         {
-            HasUnsavedDataChanges = true,
-            HasUnsavedMetaChanges = true
+            HasUnsavedChanges = true
         };
 
         _palettes.Add(model);
         SelectedPalette = model;
+    }
+
+    [ReactiveCommand]
+    private void RemoveIso(PaletteIsoLineViewModel item)
+    {
+        SelectedPalette.RemoveIso(item);
     }
 
     [ReactiveCommand]

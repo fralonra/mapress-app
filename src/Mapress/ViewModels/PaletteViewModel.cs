@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
+using System.Linq;
 using System.Reactive.Linq;
 using Avalonia.Media;
 using Mapress.Backend;
@@ -126,10 +126,7 @@ public partial class PaletteViewModel : ViewModelBase
     public Guid Id { get; }
 
     public bool IsBuiltin => Data.IsBuiltin;
-
-    public bool HasUnsavedChanges => HasUnsavedDataChanges || HasUnsavedMetaChanges;
-    public bool HasUnsavedDataChanges;
-    public bool HasUnsavedMetaChanges;
+    public bool HasUnsavedChanges;
 
     private readonly ObservableCollection<PaletteItemViewModel> _items;
     public ReadOnlyObservableCollection<PaletteItemViewModel> Items { get; }
@@ -152,12 +149,12 @@ public partial class PaletteViewModel : ViewModelBase
             if (i % 2 == 0)
             {
                 var band = bands[i / 2];
-                items.Add(new PaletteBandViewModel(band));
+                items.Add(CreateBandViewModel(band));
             }
             else
             {
                 var iso = isos[(i - 1) / 2];
-                items.Add(new PaletteIsoLineViewModel(iso));
+                items.Add(CreateIsoLineViewModel(iso));
             }
         }
 
@@ -174,92 +171,131 @@ public partial class PaletteViewModel : ViewModelBase
             .Subscribe(value =>
             {
                 Name = value;
-                HasUnsavedMetaChanges = true;
+                HasUnsavedChanges = true;
             });
         var updatePipeline = Data
             .WhenAnyValue(x => x.UpdatedFlag)
             .Skip(1)
-            .Subscribe(_ => HasUnsavedMetaChanges = true);
+            .Subscribe(_ => HasUnsavedChanges = true);
 
         Disposables.Add(namePipeline);
         Disposables.Add(updatePipeline);
     }
 
-    public void ApplyChanges()
+    public void AddIso(PaletteBandViewModel item)
     {
-        // MUST invoke CheckDataChanges before calling this
-        if (!HasUnsavedDataChanges)
+        var index = Items.IndexOf(item);
+
+        double value;
+        if (index == 0)
         {
-            return;
+            value = Items.Count > 1 ?
+                ((PaletteIsoLineViewModel)Items[1]).Value - 1 :
+                0;
+        }
+        else if (index == Items.Count - 1)
+        {
+            value = ((PaletteIsoLineViewModel)Items[index - 1]).Value + 1;
+        }
+        else
+        {
+            value = (((PaletteIsoLineViewModel)Items[index - 1]).Value +
+                ((PaletteIsoLineViewModel)Items[index + 1]).Value) * 0.5;
         }
 
-        Data.Clear();
-        for (var i = 0; i < Items.Count; i++)
-        {
-            var item = Items[i];
-            if (item is PaletteIsoLineViewModel iso)
-            {
-                Data.AddIsoLine(
-                    iso.Value,
-                    iso.Stroke is Avalonia.Media.Color color ? Utils.ToBackendColor(color) : null
-                );
-            }
-            else if (item is PaletteBandViewModel band)
-            {
-                switch (band.Type)
-                {
-                    case BandType.Color:
-                        Data.SetBandColor((ulong)i / 2, Utils.ToBackendColor(band.Color));
-                        break;
-                    default:
-                        throw new UnreachableException("THIS SHOULD NOT HAPPEN");
-                }
-            }
-        }
+        var color = Utils.ToBackendColor(((PaletteBandViewModel)Items[index]).Color);
+
+        Data.AddIsoLine(value, null);
+        Data.SetBandColor((ulong)index / 2, color);
+
+        var bandItem = CreateBandViewModel(new Band.Color(color));
+        _items.Insert(index + 1, bandItem);
+
+        var isoItem = CreateIsoLineViewModel(new IsoLine(value, null));
+        _items.Insert(index + 1, isoItem);
     }
 
-    public void CheckDataChanges()
+    public PaletteBandViewModel CreateBandViewModel(Band band)
     {
-        var originalBands = Data.Bands();
-        var originalIsos = Data.IsoLines();
-        if (originalBands.Length + originalIsos.Length != Items.Count)
-        {
-            HasUnsavedDataChanges = true;
-            return;
-        }
+        var viewModel = new PaletteBandViewModel(band);
 
-        for (var i = 0; i < Items.Count; i++)
-        {
-            if (i % 2 == 0)
+        viewModel.WhenAnyValue(x => x.Color)
+            .Skip(1)
+            .Subscribe(value =>
             {
-                if (Items[i] is PaletteBandViewModel band)
-                {
-                    if (!band.IsEqual(originalBands[i / 2]))
-                    {
-                        HasUnsavedDataChanges = true;
-                        return;
-                    }
-                }
-            }
-            else
-            {
-                if (Items[i] is PaletteIsoLineViewModel iso)
-                {
-                    if (!iso.IsEqual(originalIsos[(i - 1) / 2]))
-                    {
-                        HasUnsavedDataChanges = true;
-                        return;
-                    }
-                }
-            }
-        }
+                var index = Items.IndexOf(viewModel) / 2;
+                Data.SetBandColor((ulong)index, Utils.ToBackendColor(value));
+            });
 
-        return;
+        return viewModel;
+    }
+
+    public PaletteIsoLineViewModel CreateIsoLineViewModel(IsoLine iso)
+    {
+        var viewModel = new PaletteIsoLineViewModel(iso);
+
+        viewModel.WhenAnyValue(x => x.Stroke)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                var index = (Items.IndexOf(viewModel) - 1) / 2;
+                if (viewModel.StrokeEnabled && value is Avalonia.Media.Color color)
+                {
+                    Data.SetIsoStroke((ulong)index, Utils.ToBackendColor(color));
+                }
+                else
+                {
+                    Data.SetIsoStroke((ulong)index, null);
+                }
+            });
+        viewModel.WhenAnyValue(x => x.Value)
+            .Skip(1)
+            .Subscribe(value =>
+            {
+                var index = Items.IndexOf(viewModel);
+
+                PaletteIsoLineViewModel? prevIso = null;
+                PaletteIsoLineViewModel? nextIso = null;
+                if (index > 1 &&
+                    Items.ElementAtOrDefault(index - 2) is PaletteIsoLineViewModel pIso)
+                {
+                    prevIso = pIso;
+                }
+                if (index < Items.Count - 2 &&
+                    Items.ElementAtOrDefault(index + 2) is PaletteIsoLineViewModel nIso)
+                {
+                    nextIso = nIso;
+                }
+
+                double v = (prevIso, nextIso) switch
+                {
+                    (null, null) => value,
+                    (null, PaletteIsoLineViewModel n) => value >= n.Value ? n.Value - 1 : value,
+                    (PaletteIsoLineViewModel p, null) => value <= p.Value ? p.Value + 1 : value,
+                    (PaletteIsoLineViewModel p, PaletteIsoLineViewModel n)
+                        when value >= n.Value || value <= p.Value => (n.Value + p.Value) * 0.5,
+                    (PaletteIsoLineViewModel p, PaletteIsoLineViewModel n) => value
+                };
+                viewModel.Value = v;
+
+                Data.SetIsoValue((ulong)(index - 1) / 2, v);
+            });
+
+        return viewModel;
     }
 
     public void MarkChangesSaved()
     {
-        HasUnsavedDataChanges = false;
-        HasUnsavedMetaChanges = false;
+        HasUnsavedChanges = false;
+    }
+
+    public void RemoveIso(PaletteIsoLineViewModel item)
+    {
+        var index = Items.IndexOf(item);
+
+        Data.RemoveIsoLine((ulong)(index - 1) / 2);
+
+        _items.RemoveAt(index);
+        _items.RemoveAt(index);
     }
 }
