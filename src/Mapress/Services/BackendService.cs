@@ -13,7 +13,7 @@ public sealed class BackendService(ushort width, ushort height)
     private double _height = height;
 
     private double _scale = 1;
-private double _pivotX = 0;
+    private double _pivotX = 0;
     private double _pivotY = 0;
     private double _translateX = 0;
     private double _translateY = 0;
@@ -72,7 +72,7 @@ private double _pivotX = 0;
 
     public void Resize(ushort width, ushort height)
     {
-if (width == _width && height == _height)
+        if (width == _width && height == _height)
         {
             return;
         }
@@ -84,7 +84,7 @@ if (width == _width && height == _height)
 
     public void Scale(double scale)
     {
-if (scale == _scale)
+        if (scale == _scale)
         {
             return;
         }
@@ -95,19 +95,19 @@ if (scale == _scale)
 
     public void SetPivot(double x, double y)
     {
-if (x == _pivotX && y == _pivotY)
+        if (x == _pivotX && y == _pivotY)
         {
             return;
         }
 
         _backend.SetPivot(x, y);
-_pivotX = x;
+        _pivotX = x;
         _pivotY = y;
     }
 
     public void Translate(double x, double y)
     {
-if (x == _translateX && y == _translateY)
+        if (x == _translateX && y == _translateY)
         {
             return;
         }
