@@ -22,6 +22,7 @@ public sealed class LineAction(string label) : ActionBase(label)
     public ulong? MarkId;
     public ulong? SymbolId;
     public Guid? SymbolSetId;
+    public bool ForceDisableAutoSimplify;
 
     public override void Execute()
     {
@@ -55,7 +56,7 @@ public sealed class LineAction(string label) : ActionBase(label)
         else _mark ??= MarkService.Current.Get(DocumentId, (ulong)MarkId)?.Data ??
                 throw new ApplicationException($"Cannot find line mark {MarkId}");
 
-        if (SettingService.Current.Settings.AutoSimplifyPaths)
+        if (!ForceDisableAutoSimplify && SettingService.Current.Settings.AutoSimplifyPaths)
         {
             (double, double)[] path = [.. _path.Select(point => (point.X, point.Y))];
             var simplified = RamerDouglasPeucker.Simplify(

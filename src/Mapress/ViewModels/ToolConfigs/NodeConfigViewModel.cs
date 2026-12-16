@@ -283,7 +283,8 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             _action = new BlockAction("Add node")
             {
                 DocumentId = documentId,
-                MarkId = markId
+                MarkId = markId,
+                ForceDisableAutoSimplify = true
             };
             if (_action is BlockAction action)
             {
@@ -304,7 +305,8 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
             _action = new LineAction("Add node")
             {
                 DocumentId = documentId,
-                MarkId = markId
+                MarkId = markId,
+                ForceDisableAutoSimplify = true
             };
             if (_action is LineAction action)
             {
@@ -360,7 +362,8 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 _action = new BlockAction("Remove node")
                 {
                     DocumentId = documentId,
-                    MarkId = markId
+                    MarkId = markId,
+                    ForceDisableAutoSimplify = true
                 };
 
                 if (_action is BlockAction action)
@@ -386,7 +389,8 @@ public partial class NodeConfigViewModel : ToolConfigViewModelBase<NodeTool>
                 _action = new LineAction("Remove node")
                 {
                     DocumentId = documentId,
-                    MarkId = markId
+                    MarkId = markId,
+                    ForceDisableAutoSimplify = true
                 };
                 if (_action is LineAction action)
                 {
