@@ -24,6 +24,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
     public ulong? MarkId;
     public ulong? SymbolId;
     public Guid? SymbolSetId;
+    public bool ForceDisableAutoSimplify;
 
     public override void Execute()
     {
@@ -72,7 +73,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
                 }
             }
 
-            if (SettingService.Current.Settings.AutoSimplifyPaths)
+            if (!ForceDisableAutoSimplify && SettingService.Current.Settings.AutoSimplifyPaths)
             {
                 (double, double)[] path = [.. _pendingExterior.Select(point => (point.X, point.Y))];
                 var simplified = RamerDouglasPeucker.Simplify(
@@ -105,7 +106,7 @@ public sealed class BlockAction(string label) : ActionBase(label)
             }
 
             var interiorPath = interior.Value;
-            if (SettingService.Current.Settings.AutoSimplifyPaths)
+            if (!ForceDisableAutoSimplify && SettingService.Current.Settings.AutoSimplifyPaths)
             {
                 (double, double)[] path = [.. interior.Value.Select(point => (point.X, point.Y))];
                 var simplified = RamerDouglasPeucker.Simplify(
