@@ -295,6 +295,11 @@ jobs:
           name: builds-${{ matrix.arch }}
           path: ${{ env.BUILD_DIR }}
 
+      - name: Copy Visual C++ Redistributable
+        shell: pwsh
+        run: |
+          Copy-Item -Path "C:\Windows\System32\msvcp140.dll" -Destination "${env:BUILD_DIR}\"
+
       - name: Build .zip
         shell: pwsh
         run: |
