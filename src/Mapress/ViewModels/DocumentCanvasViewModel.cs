@@ -482,7 +482,7 @@ public partial class DocumentCanvasViewModel : ViewModelBase, IPaletteChangedNot
 
     public async Task<Backend.VecRaw?> RenderDocument()
     {
-        if (!_needRedraw && !_needRelayout || _backendLocked)
+        if ((!_needRedraw && !_needRelayout) || _backendLocked)
         {
             return null;
         }

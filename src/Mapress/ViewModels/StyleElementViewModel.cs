@@ -76,9 +76,9 @@ public partial class BlockElementViewModel : ViewModelBase
                 }
 
                 _fillPipeline = value
-                .WhenAnyValue(x => x.Data)
-                .Skip(1)
-                .Subscribe(value => _data.SetFill(value));
+                    .WhenAnyValue(x => x.Data)
+                    .Skip(1)
+                    .Subscribe(value => _data.SetFill(value));
             });
     }
 
