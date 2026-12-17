@@ -1306,9 +1306,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_backend_skia"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "493f822d9481904d51900b3f0b0c55993e45b123deedfb9757d92dbfc6168e6d"
+checksum = "6da63b250d2d1bfaa15d5b532404516a131669e15a75097db7e8285c3ee1fb8c"
 dependencies = [
  "log",
  "mapress_cartographer",
@@ -1318,9 +1318,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_cartographer"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "19c92f54bf916a3e177235d9b74a6a08cbfde0fda0d67bd987f260809c452bd3"
+checksum = "cfad32831930900205b10a299e54fc5bd4ea0568cf521b7d67a0f3a584f42d0e"
 dependencies = [
  "contour",
  "geo",
@@ -1334,9 +1334,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_core"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d606e96fb2ee5ad0c15bb417227c9dc24a4837033587b06c38a21b72cf70e70"
+checksum = "85290d318668aeb0327c6028363028c59f219cd982217acb6c3801b49f0efaa7"
 dependencies = [
  "indexmap",
  "mapress_primitives",
@@ -1349,9 +1349,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_mpp"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a1d7a63707a20ed745c45f7e6f2f5e72db50d0a2d72e210e08743c0afd39b9f"
+checksum = "189ffd10ca96b857b6883cabc900b5fc504adfbaab82624304c0572941889f6b"
 dependencies = [
  "binrw",
  "image",
@@ -1370,18 +1370,18 @@ dependencies = [
 
 [[package]]
 name = "mapress_primitives"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "aec8e137e464f66238773f2ed5fc6382f83bc22cd66a2f54d14cb6bd3b05fd95"
+checksum = "0c39cefd5de28696a3a38951d5e9092f6735862aee2c2a52bf68e1a9be701f50"
 dependencies = [
  "geo-types",
 ]
 
 [[package]]
 name = "mapress_raster"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4fdbf88fbc368d058e3bccbeebbe98f16079e3878ff3208dfc4fba61f9417b79"
+checksum = "77a5fc40a9468c5114233672652a8b315ffc2fb0b097bd9476abbd02350f309a"
 dependencies = [
  "defaulted",
  "mapress_styles",
@@ -1391,9 +1391,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_resources"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "319136c6d4fdb851ca1a31854a784d5d78a20c25ed0046f9411f61ccd0a5e319"
+checksum = "b91602f6ead3c55234ab3c3ea7a008f6458ef1282fd1abbad58879083989ee99"
 dependencies = [
  "mapress_core",
  "parking_lot",
@@ -1401,9 +1401,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_styles"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "58658b9a43e4276e36e561f4c5c1c51fd971f0e03b6e611b933615cd490dda42"
+checksum = "94c0f9f126262cb094438aefefcdd0163aef3bb8ef10196e115f92b40f296fe1"
 dependencies = [
  "defaulted",
  "mapress_primitives",
@@ -1412,9 +1412,9 @@ dependencies = [
 
 [[package]]
 name = "mapress_vector"
-version = "0.1.0-rc.4"
+version = "0.1.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "73d630d7cea3c6514b4e10e1b379f64b1071ecc35f658cccb88b215c0dc20773"
+checksum = "916860640275c64c2c80f0708455d49d007cd959e44e8983fc2444435d56a594"
 dependencies = [
  "defaulted",
  "mapress_primitives",
@@ -2324,6 +2324,7 @@ dependencies = [
  "percent-encoding",
  "skia-bindings",
  "skia-svg-macros",
+ "windows",
 ]
 
 [[package]]
@@ -2815,16 +2816,120 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 
 [[package]]
+name = "windows"
+version = "0.62.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "527fadee13e0c05939a6a05d5bd6eec6cd2e3dbd648b9f8e447c6518133d8580"
+dependencies = [
+ "windows-collections",
+ "windows-core",
+ "windows-future",
+ "windows-numerics",
+]
+
+[[package]]
+name = "windows-collections"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "23b2d95af1a8a14a3c7367e1ed4fc9c20e0a26e79551b1454d72583c97cc6610"
+dependencies = [
+ "windows-core",
+]
+
+[[package]]
+name = "windows-core"
+version = "0.62.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"
+dependencies = [
+ "windows-implement",
+ "windows-interface",
+ "windows-link",
+ "windows-result",
+ "windows-strings",
+]
+
+[[package]]
+name = "windows-future"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e1d6f90251fe18a279739e78025bd6ddc52a7e22f921070ccdc67dde84c605cb"
+dependencies = [
+ "windows-core",
+ "windows-link",
+ "windows-threading",
+]
+
+[[package]]
+name = "windows-implement"
+version = "0.60.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
+name = "windows-interface"
+version = "0.59.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.117",
+]
+
+[[package]]
 name = "windows-link"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
+name = "windows-numerics"
+version = "0.3.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6e2e40844ac143cdb44aead537bbf727de9b044e107a0f1220392177d15b0f26"
+dependencies = [
+ "windows-core",
+ "windows-link",
+]
+
+[[package]]
+name = "windows-result"
+version = "0.4.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"
+dependencies = [
+ "windows-link",
+]
+
+[[package]]
+name = "windows-strings"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091"
+dependencies = [
+ "windows-link",
+]
+
+[[package]]
 name = "windows-sys"
 version = "0.61.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
+dependencies = [
+ "windows-link",
+]
+
+[[package]]
+name = "windows-threading"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3949bd5b99cafdf1c7ca86b43ca564028dfe27d66958f2470940f73d86d75b37"
 dependencies = [
  "windows-link",
 ]
