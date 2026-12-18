@@ -1,45 +1,70 @@
 id: fedd9582-b6b2-459a-a8cb-d99f7ea61b95
-name: Default Terrain 2
-desc: ""
+name: Mapress Height Map 2
+desc: "Color palette for height maps"
 bands:
 - Color:
-  - 182
-  - 227
-  - 219
+  - 122
+  - 174
+  - 205
   - 255
 - Color:
-  - 181
+  - 148
   - 186
-  - 97
+  - 215
   - 255
 - Color:
-  - 124
-  - 141
-  - 76
+  - 171
+  - 202
+  - 230
   - 255
 - Color:
-  - 229
+  - 203
   - 217
-  - 194
+  - 235
   - 255
 - Color:
-  - 114
-  - 84
-  - 40
+  - 140
+  - 167
+  - 94
   - 255
 - Color:
+  - 208
+  - 211
+  - 117
   - 255
+- Color:
+  - 213
+  - 227
+  - 172
   - 255
+- Color:
+  - 254
+  - 242
+  - 202
   - 255
+- Color:
+  - 237
+  - 205
+  - 146
+  - 255
+- Color:
+  - 176
+  - 145
+  - 72
+  - 255
+- Color:
+  - 184
+  - 192
+  - 195
   - 255
 isos:
+- value: -5000.0
+- value: -3500.0
+- value: -300.0
 - value: 0.0
-  stroke:
-  - 30
-  - 90
-  - 255
-  - 255
-- value: 0.25
-- value: 0.5
-- value: 0.75
-- value: 1.0
+- value: 150.0
+- value: 500.0
+- value: 1000.0
+- value: 2000.0
+- value: 3500.0
+- value: 5000.0
