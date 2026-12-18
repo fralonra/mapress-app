@@ -1,31 +1,36 @@
 id: 7a7f152e-bada-4a9b-a6ee-a69db54e425f
-name: Default Terrain
-desc: ""
+name: Mapress Height Map
+desc: "Default color palette for height maps"
 bands:
 - Color:
-  - 30
-  - 144
-  - 255
-  - 255
-- Color:
-  - 0
-  - 100
-  - 0
+  - 171
+  - 224
+  - 250
   - 255
 - Color:
-  - 139
-  - 69
-  - 19
+  - 195
+  - 223
+  - 164
   - 255
 - Color:
-  - 128
-  - 128
-  - 128
+  - 219
+  - 224
+  - 170
+  - 255
+- Color:
+  - 242
+  - 229
+  - 185
   - 255
 - Color:
   - 255
+  - 240
+  - 207
   - 255
+- Color:
   - 255
+  - 254
+  - 249
   - 255
 isos:
 - value: 0.0
@@ -34,6 +39,7 @@ isos:
   - 90
   - 255
   - 255
-- value: 0.25
-- value: 0.5
-- value: 1.0
+- value: 500.0
+- value: 1000.0
+- value: 2000.0
+- value: 3000.0
