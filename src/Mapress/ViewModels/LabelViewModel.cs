@@ -46,6 +46,9 @@ public partial class LabelViewModel : ViewModelBase
         IsHorizontal = data.IsHorizontal;
         PositionViewModel = new LabelPositionViewModel(documentId, markId, data.Position);
 
+        XOffset = data.Offset?.X ?? 0;
+        YOffset = data.Offset?.Y ?? 0;
+
         var style = data.Style;
         StyleEnabled = style is not null;
 

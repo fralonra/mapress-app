@@ -19,6 +19,8 @@ public sealed partial class SculptTool : BrushToolBase<SculptAction>
 
     public override string DetailedTip => $"{ToolTip}. Press ((SHIFT) + [) or ((SHIFT) + ]) to decrease/increase brush size. Press (SPACE) or right click to change direction.";
 
+    protected override bool _isPileUpTool => true;
+
     [Reactive] private SculptMode _mode = SculptMode.Elevate;
 
     [Reactive] private double _offset = 200;

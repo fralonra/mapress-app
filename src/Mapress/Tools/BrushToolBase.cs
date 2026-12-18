@@ -55,8 +55,8 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 
     private Backend.VecRaw? _raw;
 
-    private readonly DispatcherTimer _pileUpTimer;
-    private readonly Timer _waitForPileUpTimer;
+    private readonly DispatcherTimer? _pileUpTimer;
+    private readonly Timer? _waitForPileUpTimer;
 
     private ushort _width;
     private ushort _height;
@@ -67,8 +67,9 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
     private readonly Dictionary<Point, (long, double)?> _visitedPoints = [];
 
     protected T? _action;
+    protected virtual bool _isPileUpTool => false;
     protected bool _isPrimary;
-    protected bool _preCompute = false;
+    protected bool _preCompute;
 
     public Brush.Brush Brush = new();
 
@@ -94,14 +95,17 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
     {
         CursorNeedReticle = false;
 
-        _pileUpTimer = new DispatcherTimer
+        if (_isPileUpTool)
         {
-            Interval = TimeSpan.FromMilliseconds(100)
-        };
-        _pileUpTimer.Tick += OnPileUp;
+            _pileUpTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(100)
+            };
+            _pileUpTimer.Tick += OnPileUp;
 
-        _waitForPileUpTimer = new Timer(TimeSpan.FromSeconds(1));
-        _waitForPileUpTimer.Elapsed += OnPileUpEnabled;
+            _waitForPileUpTimer = new Timer(TimeSpan.FromSeconds(1));
+            _waitForPileUpTimer.Elapsed += OnPileUpEnabled;
+        }
     }
 
     public override void OnKeyDown(Key key, KeyModifiers modifiers, ToolData data)
@@ -138,8 +142,8 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
             return;
         }
 
-        _waitForPileUpTimer.Stop();
-        if (_isPilingUp)
+        _waitForPileUpTimer?.Stop();
+        if (_isPileUpTool && _isPilingUp)
         {
             DisablePilingUp();
         }
@@ -149,7 +153,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 
         _lastMousePosition = e.Position;
 
-        _waitForPileUpTimer.Start();
+        _waitForPileUpTimer?.Start();
     }
 
     public override void OnPointerDown(PaperPointerEventArgs e, ToolData data)
@@ -172,7 +176,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
         var buffer = Utils.GenerateSpan<double>(_raw);
         Apply(e.Position, buffer);
 
-        _waitForPileUpTimer.Start();
+        _waitForPileUpTimer?.Start();
     }
 
     public override void OnPointerUp(PaperPointerEventArgs e, ToolData data)
@@ -182,8 +186,8 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 
         _visitedPoints.Clear();
 
-        _waitForPileUpTimer.Stop();
-        if (_isPilingUp)
+        _waitForPileUpTimer?.Stop();
+        if (_isPileUpTool && _isPilingUp)
         {
             DisablePilingUp();
         }
@@ -230,7 +234,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
         {
             for (var y = minY; y <= maxY; y++)
             {
-                if (!_isPilingUp && !Incremental)
+                if (_isPileUpTool && !_isPilingUp && !Incremental)
                 {
                     continue;
                 }
@@ -255,14 +259,25 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
                 );
                 var force = Brush.Force(relativePosition);
 
-                var calculatedForce = force;
-                if (!_isPilingUp &&
-                    Stopwatch.GetElapsedTime(lastVisitTime).TotalMilliseconds < 800)
+                double calculatedForce;
+                if (_isPileUpTool)
                 {
-                    calculatedForce = force - appliedForce;
+                    if (!_isPilingUp &&
+                        Stopwatch.GetElapsedTime(lastVisitTime).TotalMilliseconds < 800)
+                    {
+                        calculatedForce = force - appliedForce;
+                    }
+                    else
+                    {
+                        calculatedForce = force;
+                    }
+                }
+                else
+                {
+                    calculatedForce = Math.Max(force, appliedForce);
                 }
 
-                if (calculatedForce < 0)
+                if (calculatedForce <= 0)
                 {
                     continue;
                 }
@@ -292,7 +307,7 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 
     private void ApplyPileUp()
     {
-        if (_raw is null || _lastMousePosition is not Point position)
+        if (!_isPileUpTool || _raw is null || _lastMousePosition is not Point position)
         {
             return;
         }
@@ -303,15 +318,25 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
 
     private void EnablePilingUp()
     {
+        if (!_isPileUpTool)
+        {
+            return;
+        }
+
         _isPilingUp = true;
 
         ApplyPileUp();
-        _pileUpTimer.Start();
+        _pileUpTimer?.Start();
     }
 
     private void DisablePilingUp()
     {
-        _pileUpTimer.Stop();
+        if (!_isPileUpTool)
+        {
+            return;
+        }
+
+        _pileUpTimer?.Stop();
 
         _isPilingUp = false;
     }
