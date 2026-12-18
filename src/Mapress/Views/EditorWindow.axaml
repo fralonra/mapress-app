@@ -11,7 +11,8 @@
     MinHeight="480"
     x:DataType="vm:EditorWindowViewModel"
     Icon="/Assets/mapress.ico"
-    WindowStartupLocation="CenterOwner">
+    WindowStartupLocation="CenterOwner"
+    WindowState="Maximized">
 
     <Window.Resources>
         <ContextMenu x:Key="ContextMenuOnCanvas" Placement="Pointer">

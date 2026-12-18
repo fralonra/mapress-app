@@ -46,7 +46,7 @@ public sealed partial class SelectTool : ToolWithChangingCursorBase, IToolWithMa
         ToolKind.Vector,
         RequestedData.Canvas,
         MaterialIconKind.CursorDefault,
-        "Select and move objects"
+        "Select and move marks"
     )
     {
         CursorNeedReticle = false;
