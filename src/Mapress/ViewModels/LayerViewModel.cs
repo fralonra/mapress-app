@@ -124,7 +124,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
 {
     public GlobalCmdsViewModel Cmds { get; } = GlobalCmdsViewModel.Current;
 
-    [Reactive] private PaletteViewModel _selectedPalette;
+    [Reactive] private PaletteViewModel? _selectedPalette;
 
     public RasterLayerViewModel(Guid documentId, ulong id) : base(documentId, id)
     {
@@ -144,7 +144,7 @@ public sealed partial class RasterLayerViewModel : LayerViewModel
                         }
                     }
 
-                    throw new UnreachableException("THIS SHOULD NOT HAPPEN");
+                    SelectedPalette = null;
                 });
 
             Disposables.Add(palettePipeline);
