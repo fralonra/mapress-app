@@ -31,8 +31,8 @@ impl From<Point> for primitives::Point {
 pub struct Rect {
     x: f64,
     y: f64,
-    width: f64,
-    height: f64,
+    pub width: f64,
+    pub height: f64,
 }
 
 impl From<primitives::Rect> for Rect {
