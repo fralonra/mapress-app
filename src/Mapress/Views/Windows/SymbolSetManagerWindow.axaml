@@ -77,13 +77,13 @@
                                     Content="{materialIcons:MaterialIconExt Kind=MapMarker}"
                                     ToolTip.Tip="Create New Point Symbol" />
                                 <Button
-                                    Command="{Binding NewSymbolBlockCommand}"
-                                    Content="{materialIcons:MaterialIconExt Kind=VectorSquare}"
-                                    ToolTip.Tip="Create New Block Symbol" />
-                                <Button
                                     Command="{Binding NewSymbolLineCommand}"
                                     Content="{materialIcons:MaterialIconExt Kind=VectorLine}"
                                     ToolTip.Tip="Create New Line Symbol" />
+                                <Button
+                                    Command="{Binding NewSymbolBlockCommand}"
+                                    Content="{materialIcons:MaterialIconExt Kind=VectorSquare}"
+                                    ToolTip.Tip="Create New Block Symbol" />
                                 <Separator
                                     Width="1"
                                     Height="NaN"
