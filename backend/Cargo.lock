@@ -1307,6 +1307,8 @@ dependencies = [
 [[package]]
 name = "mapress_backend_skia"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8155d9dd2bde83fd5816f7a12b553377f27885d177ef2215df10599b699930fc"
 dependencies = [
  "log",
  "mapress_cartographer",
@@ -1317,6 +1319,8 @@ dependencies = [
 [[package]]
 name = "mapress_cartographer"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d612283694cf7eb44923d24d89056bbb05a96d1ace191f9193fa8204542f0336"
 dependencies = [
  "contour",
  "geo",
@@ -1331,6 +1335,8 @@ dependencies = [
 [[package]]
 name = "mapress_core"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "70e4dcef52463a4e5e6016b8994e88030223bb8a209b65b68198475eaafea7ab"
 dependencies = [
  "indexmap",
  "mapress_primitives",
@@ -1344,6 +1350,8 @@ dependencies = [
 [[package]]
 name = "mapress_mpp"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ab6a4f9cf81f10e717865d7a9ec98edbd39cdc2e964915db84c608de662f95c"
 dependencies = [
  "binrw",
  "image",
@@ -1363,6 +1371,8 @@ dependencies = [
 [[package]]
 name = "mapress_primitives"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a833b128e64ebddcdc853376ee4103c933be18980de1b2b5116f31123e9674e2"
 dependencies = [
  "geo-types",
 ]
@@ -1370,6 +1380,8 @@ dependencies = [
 [[package]]
 name = "mapress_raster"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b4feae0f6cef494bae80bc9d20a921ff86a4fa067ab79c46434065ac596d6e29"
 dependencies = [
  "defaulted",
  "mapress_styles",
@@ -1380,6 +1392,8 @@ dependencies = [
 [[package]]
 name = "mapress_resources"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10b9ef511c8fe3508bbed52de832b01ed6add06949f52c94d7035ea89dea8302"
 dependencies = [
  "mapress_core",
  "parking_lot",
@@ -1388,6 +1402,8 @@ dependencies = [
 [[package]]
 name = "mapress_styles"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1501c8711db819a826f47979a8c41205b2b0ec5f1a2a46bc0ca049b91fc630e3"
 dependencies = [
  "defaulted",
  "mapress_primitives",
@@ -1397,6 +1413,8 @@ dependencies = [
 [[package]]
 name = "mapress_vector"
 version = "0.1.0-rc.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60a8ee343c87a4527175d70fb47950d2d4198ac57d97911cbd71bfd83aaddd3c"
 dependencies = [
  "defaulted",
  "indexmap",

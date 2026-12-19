@@ -30,7 +30,12 @@ public sealed class BackendService(ushort width, ushort height)
 
     public VecRaw? Data(Rect viewport)
     {
+        long startTime = System.Diagnostics.Stopwatch.GetTimestamp();
+
         var raw = _backend.Snapshot(viewport)!;
+
+        TimeSpan elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
+        Serilog.Log.Debug($"snapshot: {elapsed.TotalMilliseconds} ms");
         if (raw is null)
         {
             Serilog.Log.Warning("Failed to get snapshot");
@@ -57,17 +62,27 @@ public sealed class BackendService(ushort width, ushort height)
 
     public void LayoutDocument(Guid id)
     {
+        long startTime = System.Diagnostics.Stopwatch.GetTimestamp();
+
         var document = DocumentService.Current.Get(id)!;
         _backend.LayoutDocument(
             ProjectService.Current.Get(document.ProjectId)!.Data,
             document.Data,
             _resources
         );
+
+        TimeSpan elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
+        Serilog.Log.Debug($"layout doc: {elapsed.TotalMilliseconds} ms");
     }
 
     public void Render()
     {
+        long startTime = System.Diagnostics.Stopwatch.GetTimestamp();
+
         _backend.Render();
+
+        TimeSpan elapsed = System.Diagnostics.Stopwatch.GetElapsedTime(startTime);
+        Serilog.Log.Debug($"render doc: {elapsed.TotalMilliseconds} ms");
     }
 
     public void Resize(ushort width, ushort height)

@@ -122,7 +122,14 @@ impl RustBackend {
     }
 
     fn snapshot(&self, viewport: Rect) -> Option<VecRaw> {
+        let w = viewport.width as u32;
+        let h = viewport.height as u32;
         let buffer = self.inner.read().backend().snapshot(Some(viewport.into()));
+
+        if let Some(buffer) = buffer.clone() {
+            image::save_buffer("out.png", &buffer, w, h, image::ColorType::Rgba8);
+        }
+
         let buffer = buffer.map(|buffer| Box::into_pin(buffer.into_boxed_slice()));
 
         *self.buffer_cache.write() = buffer;
