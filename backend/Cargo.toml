@@ -9,11 +9,11 @@ crate-type = ["cdylib"]
 [dependencies]
 aict = "0.5.0"
 image = { version = "0.25.10", default-features = false, features = ["png"] }
-mapress_backend_skia = "0.1.0-rc.7"
-mapress_cartographer = { version = "0.1.0-rc.7", features = ["heap_alloc"] }
-mapress_core = { version = "0.1.0-rc.7", features = ["heap_alloc_serde"] }
-mapress_mpp = { version = "0.1.0-rc.7", features = ["heap_alloc"] }
-mapress_resources = { version = "0.1.0-rc.7", features = ["heap_alloc"] }
+mapress_backend_skia = "0.1.0-rc.8"
+mapress_cartographer = { version = "0.1.0-rc.8", features = ["heap_alloc"] }
+mapress_core = { version = "0.1.0-rc.8", features = ["heap_alloc_serde"] }
+mapress_mpp = { version = "0.1.0-rc.8", features = ["heap_alloc"] }
+mapress_resources = { version = "0.1.0-rc.8", features = ["heap_alloc"] }
 parking_lot = "0.12.5"
 serde = "1.0.228"
 serde-saphyr = "0.0.28"
