@@ -1,7 +1,7 @@
 # Mapress
 
 ![License](https://img.shields.io/github/license/fralonra/mapress-app)
-![Discord](https://img.shields.io/discord/1579405840002187336)
+[![Discord](https://img.shields.io/discord/1579405840002187336?color=%237289DA&logo=discord&logoColor=%23FFFFFF)](https://discord.gg/YVthmfGYBz)
 ![Downloads](https://img.shields.io/github/downloads/fralonra/mapress-app/total)
 ![Latest version](https://img.shields.io/github/v/release/fralonra/mapress-app)
 
@@ -43,25 +43,29 @@ Make sure you have installed the following tools:
 - [Rust](https://rust-lang.org/tools/install/)
 - [.NET](https://dotnet.microsoft.com/en-us/download) >= 10.0
 - [just](https://github.com/casey/just)
+- [uniffi-bindgen-cs](https://github.com/casey/just)
+
+For just and uniffi-bindgen-cs, you can install them by cargo:
+```
+cargo install just
+cargo install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --tag v0.12.1+v0.32.2
+```
 
 ### Build locally
 
 Mapress consists of a Rust backend and a .NET frontend. Both need to be built separately.
 
 First, clone the repository:
-
 ```
 git clone https://github.com/fralonra/mapress-app.git
 ```
 
 Next, build the backend using just:
-
 ```
 cd backend && just
 ```
 
 Finally, build the frontend:
-
 ```
 cd src/Mapress && dotnet build
 ```
@@ -74,4 +78,4 @@ Mapress stores its log files in the `logs` directory under the application's ins
 
 ## Sponsor
 
-Mapress is free and open-source software. You can support its development by sponsoring the project on [Patreon](https://www.patreon.com/mapress/).
+Mapress is free and open-source software. You can support its development by sponsoring the project on [Patreon](https://www.patreon.com/cw/mapress/).

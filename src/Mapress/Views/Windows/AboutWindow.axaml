@@ -92,7 +92,7 @@
                     <HyperlinkButton
                         Grid.Column="1"
                         Content="Support"
-                        NavigateUri="https://www.patreon.com/mapress" />
+                        NavigateUri="https://www.patreon.com/cw/mapress" />
                 </Grid>
             </StackPanel>
         </TabItem>
