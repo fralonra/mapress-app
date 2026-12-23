@@ -203,8 +203,6 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
             return;
         }
 
-        long startTime = Stopwatch.GetTimestamp();
-
         var modified = false;
 
         var lastPosition = _lastMousePosition.Value;
@@ -300,9 +298,6 @@ public abstract partial class BrushToolBase<T> : BrushToolBaseWithoutGeneric
         {
             ActionService.Current?.ExecuteCommand(_action);
         }
-
-        TimeSpan elapsed = Stopwatch.GetElapsedTime(startTime);
-        Serilog.Log.Debug($"exec: {elapsed.TotalMilliseconds} ms");
     }
 
     private void ApplyPileUp()

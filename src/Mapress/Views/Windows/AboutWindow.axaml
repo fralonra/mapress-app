@@ -18,6 +18,12 @@
                 Margin="16"
                 Grid.IsSharedSizeScope="True"
                 Spacing="8">
+
+                <Image
+                    Width="96"
+                    Height="96"
+                    Source="avares://Mapress/Assets/mapress.ico" />
+
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
@@ -72,10 +78,52 @@
                         Content="Join"
                         NavigateUri="https://discord.gg/YVthmfGYBz" />
                 </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="Labels" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        Grid.Column="0"
+                        VerticalAlignment="Center"
+                        Text="Patreon" />
+                    <HyperlinkButton
+                        Grid.Column="1"
+                        Content="Support"
+                        NavigateUri="https://www.patreon.com/mapress" />
+                </Grid>
             </StackPanel>
         </TabItem>
 
-        <TabItem Header="Release Notes" />
+        <TabItem Header="Handbook">
+            <StackPanel Margin="16,8" Spacing="8">
+                <HyperlinkButton
+                    Content="Handbook of Mapress"
+                    NavigateUri="https://www.patreon.com/mapress/posts/handbook-178724123" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontWeight="Bold"
+                    Text="Fundamentals" />
+                <HyperlinkButton
+                    Content="Layers &amp; Marks"
+                    NavigateUri="https://www.patreon.com/mapress/posts/layers-marks-178524568" />
+                <HyperlinkButton
+                    Content="Symbols"
+                    NavigateUri="https://www.patreon.com/mapress/posts/symbols-178525181" />
+                <HyperlinkButton
+                    Content="Palettes"
+                    NavigateUri="https://www.patreon.com/mapress/posts/palettes-178718167" />
+                <TextBlock
+                    VerticalAlignment="Center"
+                    FontWeight="Bold"
+                    Text="Tutorials" />
+                <HyperlinkButton
+                    Content="Your First Map"
+                    NavigateUri="https://www.patreon.com/mapress/posts/your-first-map-179100147" />
+            </StackPanel>
+        </TabItem>
     </TabControl>
 
 </Window>

@@ -6,33 +6,36 @@
     xmlns:vm="using:Mapress.ViewModels"
     x:DataType="vm:MarkPanelViewModel">
 
-    <Border Margin="4">
-        <StackPanel
-            IsVisible="{Binding SubViewModel, Converter={x:Static ObjectConverters.IsNotNull}}"
-            Orientation="Horizontal"
-            Spacing="8">
-            <TextBlock VerticalAlignment="Center" Text="{Binding SubViewModel.Name}" />
+    <StackPanel
+        Margin="4"
+        IsVisible="{Binding SubViewModel, Converter={x:Static ObjectConverters.IsNotNull}}"
+        Orientation="Horizontal"
+        Spacing="8">
+        <TextBlock VerticalAlignment="Center" Text="{Binding SubViewModel.Name}" />
 
-            <ContentControl Content="{Binding SubViewModel}">
-                <ContentControl.DataTemplates>
-                    <DataTemplate DataType="vm:BlockMarkViewModel">
-                        <v:BlockMarkPanel />
-                    </DataTemplate>
+        <ContentControl Content="{Binding SubViewModel}">
+            <ContentControl.DataTemplates>
+                <DataTemplate DataType="vm:BlockMarkViewModel">
+                    <v:BlockMarkPanel />
+                </DataTemplate>
 
-                    <DataTemplate DataType="vm:LabelMarkViewModel">
-                        <v:LabelMarkPanel />
-                    </DataTemplate>
+                <DataTemplate DataType="vm:LabelMarkViewModel">
+                    <v:LabelMarkPanel />
+                </DataTemplate>
 
-                    <DataTemplate DataType="vm:LineMarkViewModel">
-                        <v:LineMarkPanel />
-                    </DataTemplate>
+                <DataTemplate DataType="vm:LineMarkViewModel">
+                    <v:LineMarkPanel />
+                </DataTemplate>
 
-                    <DataTemplate DataType="vm:PointMarkViewModel">
-                        <v:PointMarkPanel />
-                    </DataTemplate>
-                </ContentControl.DataTemplates>
-            </ContentControl>
-        </StackPanel>
-    </Border>
+                <DataTemplate DataType="vm:PointMarkViewModel">
+                    <v:PointMarkPanel />
+                </DataTemplate>
+
+                <DataTemplate DataType="vm:ExternalMarkViewModel">
+                    <TextBlock VerticalAlignment="Center" Text="This is an external mark" />
+                </DataTemplate>
+            </ContentControl.DataTemplates>
+        </ContentControl>
+    </StackPanel>
 
 </UserControl>
