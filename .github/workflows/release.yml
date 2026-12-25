@@ -101,8 +101,6 @@ jobs:
             -c Release \
             -r "${{ matrix.dotnet_rid }}" \
             --self-contained true \
-            -p:PublishSingleFile=false \
-            -p:Version="${APP_VERSION}" \
             -o "${DIST_DIR}"
 
       - name: Upload artifacts
