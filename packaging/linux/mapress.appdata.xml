@@ -1,29 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 Fralonra -->
 <component type="desktop-application">
 	<id>io.github.fralonra.mapress</id>
 	<metadata_license>CC0-1.0</metadata_license>
 	<project_license>MIT</project_license>
 	<name>Mapress</name>
-	<summary>Simple map editor</summary>
-	<description>
-		<p>Mapress is an easy-to-use 2D map editor for cartographers. Its main features include:</p>
-		<ul>
-			<li>No GIS knowledge or datasets required.</li>
-			<li>Add points, lines, and blocks as map marks.</li>
-			<li>Edit topographic data.</li>
-			<li>Customize symbol sets and palettes.</li>
-			<li>Add labels.</li>
-			<li>Export to image files.</li>
-		</ul>
-	</description>
-	<content_rating type="oars-1.1" />
-	
+	<summary>2D map editor for cartographers</summary>
 	<developer id="io.github.fralonra">
 		<name>Fralonra</name>
 	</developer>
-	<url type="homepage">https://github.com/fralonra/mapress-app</url>
+
+	<description>
+		<p>Mapress is a 2D map editor designed for cartographers. With Mapress, you can create maps
+			without needing GIS knowledge or external datasets.</p>
+		<p>Its main features include:</p>
+		<ul>
+			<li>Add points, lines, and blocks to represent geographic features.</li>
+			<li>Add labels to your maps.</li>
+			<li>Edit topographic data.</li>
+			<li>Customize symbol sets and color palettes.</li>
+			<li>Export maps as image files.</li>
+		</ul>
+	</description>
 
 	<launchable type="desktop-id">io.github.fralonra.mapress.desktop</launchable>
+
+	<categories>
+		<category>Graphics</category>
+		<category>2DGraphics</category>
+	</categories>
+	<keywords>
+		<keyword>map</keyword>
+		<keyword>graphics</keyword>
+		<keyword>cartography</keyword>
+	</keywords>
+
+	<branding>
+		<color type="primary" scheme_preference="light">#b0cdf2</color>
+		<color type="primary" scheme_preference="dark">#283d57</color>
+	</branding>
+	<content_rating type="oars-1.1" />
+
+	<url type="homepage">https://github.com/fralonra/mapress-app</url>
+	<url type="bugtracker">https://github.com/fralonra/mapress-app/issues</url>
+	<url type="donation">https://www.patreon.com/cw/mapress</url>
+
+	<screenshots>
+		<screenshot type="default">
+			<image>https://raw.githubusercontent.com/fralonra/mapress-app/main/docs/screenshots/1.png</image>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/fralonra/mapress-app/main/docs/screenshots/2.png</image>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/fralonra/mapress-app/main/docs/screenshots/3.png</image>
+		</screenshot>
+		<screenshot>
+			<image>https://raw.githubusercontent.com/fralonra/mapress-app/main/docs/screenshots/4.png</image>
+		</screenshot>
+	</screenshots>
+
+	<releases>
+		<release version="0.1.0" date="2026-12-23">
+			<url type="details">https://github.com/fralonra/mapress-app/releases/tag/v0.1.0</url>
+		</release>
+	</releases>
+
 	<provides>
 		<id>io.github.fralonra.mapress.desktop</id>
 	</provides>
